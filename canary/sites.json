@@ -1161,6 +1161,26 @@
   {
    "host": "www.zalando-lounge.cz",
    "expect": "done"
+  },
+  {
+   "host": "www.kalkulator.cz",
+   "expect": "done",
+   "note": "user report 2026-11-26; UXF cookie bar (uxf-cookie-bar)"
+  },
+  {
+   "host": "www.mcdonalds.cz",
+   "expect": "done",
+   "note": "user report 2026-11-26; own dialog (mcdonalds-cz)"
+  },
+  {
+   "host": "tickets.sagradafamilia.org",
+   "expect": "clear",
+   "note": "user report 2026-11-25; own modal (sagradafamilia). Refusing sets user-has-accepted-cookies=false and the site reloads the page, so the tab status starts over (checked 2026-11-27)."
+  },
+  {
+   "host": "www.megapixel.cz",
+   "expect": "done",
+   "note": "user report 2026-11-24; Nette cookie modal (cookie-consent-reject-all)"
   }
  ]
 }

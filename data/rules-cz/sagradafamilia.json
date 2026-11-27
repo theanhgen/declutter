@@ -1,0 +1,36 @@
+{
+  "name": "sagradafamilia",
+  "_comment": "Sagrada Família ticket shop cookie modal, dialog.cookies__modal (user report tickets.sagradafamilia.org 2026-11-25). Buttons have no attributes of their own; order is Accept all, Refuse optional, Configure in every language.",
+  "detectCmp": [
+    {
+      "exists": "dialog.cookies__modal .cookies__buttons button:nth-child(2)"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "dialog.cookies__modal .cookies__buttons"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "dialog.cookies__modal .cookies__buttons button:nth-child(1)"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "dialog.cookies__modal .cookies__buttons button:nth-child(2)"
+    },
+    {
+      "waitForVisible": "dialog.cookies__modal .cookies__buttons",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "dialog.cookies__modal .cookies__buttons",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

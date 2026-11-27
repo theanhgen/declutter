@@ -1,0 +1,36 @@
+{
+  "name": "uxf-cookie-bar",
+  "_comment": "UXF (Next.js) cookie bar, div[data-cookie-bar] (user report www.kalkulator.cz 2026-11-26). Buttons are a[role=button] by variant: text = Odmítnout vše, secondary = Nastavení, default = Rozumím. The root class is a CSS-module hash.",
+  "detectCmp": [
+    {
+      "exists": "[data-cookie-bar=\"true\"] a.uxf-button--variant-text[role=\"button\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "[data-cookie-bar=\"true\"] a.uxf-button--variant-text[role=\"button\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "[data-cookie-bar=\"true\"] a.uxf-button--variant-default[role=\"button\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "[data-cookie-bar=\"true\"] a.uxf-button--variant-text[role=\"button\"]"
+    },
+    {
+      "waitForVisible": "[data-cookie-bar=\"true\"] a.uxf-button--variant-text[role=\"button\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "[data-cookie-bar=\"true\"] a.uxf-button--variant-text[role=\"button\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}
