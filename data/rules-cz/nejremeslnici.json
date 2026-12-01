@@ -1,0 +1,36 @@
+{
+  "name": "nejremeslnici",
+  "_comment": "NejŘemeslníci's own consent modal (Rails monolith shared by nejremeslnici.cz and supermesteri.ro; user reports www.nejremeslnici.cz 2026-11-30, 2026-12-01). turbo-frame#cookie_consent_popup holding a Stimulus cookie-consent controller; shown after a 1 s delay. Buttons: Chci si to nastavit, Souhlasím (cookie-consent#grantAll), Jen povinné (cookie-consent#grantEssentials, which unchecks every group but essentials and submits the form). Saving re-renders the frame without the form.",
+  "detectCmp": [
+    {
+      "exists": "#cookie_consent_popup [data-controller~=\"cookie-consent\"] button[data-action~=\"cookie-consent#grantEssentials\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#cookie_consent_popup form[data-cookie-consent-target=\"form\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#cookie_consent_popup button[data-action~=\"cookie-consent#grantAll\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#cookie_consent_popup button[data-action~=\"cookie-consent#grantEssentials\"]"
+    },
+    {
+      "waitForVisible": "#cookie_consent_popup form[data-cookie-consent-target=\"form\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#cookie_consent_popup form[data-cookie-consent-target=\"form\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

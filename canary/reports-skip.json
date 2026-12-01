@@ -26,5 +26,13 @@
   "vercel.com": {
     "reason": "Reported 2026-11-27 from Safari with state none (version field 1.3.1, which no build of ours has). Chrome refused the Fides banner cleanly the same day (autoconsent's fides rule, state done). Safari not checked.",
     "through": "2026-11-27"
+  },
+  "www.nejremeslnici.cz": {
+    "reason": "Own Stimulus consent modal (turbo-frame#cookie_consent_popup), no rule until data/rules-cz/nejremeslnici.json (2026-12-01). Not in the canary: Imperva shows an hCaptcha to Playwright's Chromium. Checked against the live popup markup served locally (first-run and settings views both refused, state done).",
+    "through": "2026-12-01"
+  },
+  "www.sandbox.nejremeslnici.cz": {
+    "reason": "NejŘemeslníci staging behind HTTP auth; same app and modal as www.nejremeslnici.cz, covered by the nejremeslnici rule (2026-12-01).",
+    "through": "2026-12-01"
   }
 }
