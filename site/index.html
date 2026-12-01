@@ -30,7 +30,7 @@
         <img class="brand-mark" src="images/d.svg" alt="" width="76" height="76">
         <h1 id="title">declutter</h1>
       </div>
-      <p class="pitch">Hides YouTube Shorts and answers cookie banners the way you choose.</p>
+      <p class="pitch">Hides YouTube Shorts, posts in feeds and Playables, and answers cookie banners the way you choose.</p>
       <p class="hero-note">No tracking. No account.</p>
 
       <div class="install" aria-labelledby="install-title">
@@ -50,7 +50,7 @@
         <ul class="features" role="list">
           <li>
             <h3>youtube, without shorts.</h3>
-            <p>Hides the Shorts shelf, tab, and entries in search and subscriptions, on desktop and mobile YouTube. Open a Shorts link and it plays in the normal video player.</p>
+            <p>Hides the Shorts shelf, tab, and entries in search and subscriptions, on desktop and mobile YouTube. Open a Shorts link and it plays in the normal video player. Posts in feeds and the Playables shelf go too; each has its own switch.</p>
           </li>
           <li>
             <h3>cookie banners, answered.</h3>
@@ -58,7 +58,7 @@
           </li>
           <li>
             <h3>pay walls stay your decision.</h3>
-            <p>“Agree to tracking or subscribe” walls are never hidden or refused. Manual mode is the default: a badge tells you there’s a choice to make. Turn on auto mode only if you want declutter to agree to tracking for you.</p>
+            <p>Pay walls (“agree to tracking or pay”) are never hidden or refused. Manual mode is the default: a badge tells you there’s a choice to make. Turn on auto mode only if you want declutter to agree to tracking for you.</p>
           </li>
         </ul>
         <p class="small muted coverage">Works on sites worldwide through DuckDuckGo’s open-source autoconsent, plus its own rules for sites autoconsent misses.</p>
@@ -73,18 +73,18 @@
         <figure class="choice-preview" aria-labelledby="preview-caption">
           <figcaption id="preview-caption" class="small muted">default settings · preview</figcaption>
           <dl class="category-list">
-            <div><dt>preferences &amp; functionality</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
-            <div><dt>performance &amp; analytics</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
-            <div><dt>information storage &amp; access</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
-            <div><dt>content selection &amp; reporting</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
-            <div><dt>ad selection &amp; reporting</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
+            <div><dt>preferences and functionality</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
+            <div><dt>performance and analytics</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
+            <div><dt>information storage and access</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
+            <div><dt>content selection, delivery, and reporting</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
+            <div><dt>ad selection, delivery, and reporting</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
             <div><dt>other purposes</dt><dd><span>[off]</span><span class="unselected"> / on</span></dd></div>
           </dl>
         </figure>
 
         <p class="small muted">Your exact mix is applied on Cookiebot, Didomi, OneTrust, and cookieconsent banners. On other banners, a mixed choice falls back to refusing. All off refuses optional purposes; all on accepts.</p>
-        <p class="site-choice">Per site: <span class="choice-word">refuse</span> / <span class="choice-word">accept</span> / <span class="choice-word">leave</span></p>
-        <p class="small muted">Set exceptions from the toolbar menu. Leave a banner alone when you want to handle it yourself.</p>
+        <p class="site-choice">Per site: <span class="choice-word">refuse</span> / <span class="choice-word">accept</span> / <span class="choice-word">leave alone</span></p>
+        <p class="small muted">Set it from the toolbar menu on that site, or in settings. Choose leave alone when you want to handle a banner yourself.</p>
       </div>
     </section>
 
@@ -92,7 +92,7 @@
       <h2 id="privacy-title">privacy</h2>
       <div class="section-body">
         <p class="statement">No account. No analytics. No tracking.</p>
-        <p>Settings, counters, and your list of reported sites stay in your browser’s extension storage. Nothing leaves your browser unless you press “send to developer: not handled right”, and then only the site’s address (never the page) and what declutter saw there. declutter doesn’t record or transmit your browsing history.</p>
+        <p>Settings, counters, and your list of reported sites stay in your browser’s extension storage. Nothing leaves your browser unless you press “send to developer: not handled right”, and then only the site’s address (never the page), what declutter saw there, its version and your browser type, plus what went wrong if you pick one of four fixed answers. declutter doesn’t record or transmit your browsing history.</p>
         <p class="small muted">Store versions download declutter’s rule list every 12 hours so fixes arrive without an update; that download, and any rule list you add in settings, carries nothing about you beyond your IP address, like any download.</p>
         <a class="text-link" href="privacy.html">read the privacy policy <span aria-hidden="true">↗</span></a>
       </div>
@@ -146,7 +146,7 @@
         </details>
         <details>
           <summary>Does it block ads or bypass pay walls?</summary>
-          <p>No. declutter hides YouTube Shorts and answers consent banners. It doesn’t block ads or unlock paid content. Consent-or-pay walls stay visible, and auto mode means agreeing to tracking.</p>
+          <p>No. declutter hides YouTube Shorts and answers consent banners. It doesn’t block ads or unlock paid content. Pay walls stay visible, and auto mode means agreeing to tracking.</p>
         </details>
         <details>
           <summary>Why does it need access to websites?</summary>
@@ -162,8 +162,8 @@
     <section id="support" class="text-section support" aria-labelledby="support-title">
       <h2 id="support-title">tip jar</h2>
       <div class="section-body">
-        <p>If declutter saves you a few clicks, you can leave a tip to support its upkeep. Every feature is free either way.</p>
-        <a class="tip-link" href="#tip">leave a tip <span aria-hidden="true">↗</span></a>
+        <p>declutter is free. If it saves you clicks, a tip keeps the rules up to date.</p>
+        <p class="small muted">The tip jar is in the Safari app. Every feature is free either way.</p>
       </div>
     </section>
   </main>

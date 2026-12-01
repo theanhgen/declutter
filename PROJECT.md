@@ -4,7 +4,18 @@
 > (2) answers cookie-consent banners, with Czech sites as the coverage target. One product, one extension.
 > Firefox is nice-to-have. Working name, rename freely. Started 2026-09-21.
 
-## Status (2026-09-24)
+## Status (2026-11-24)
+
+| | State |
+|---|---|
+| Version | **1.3.1 (build 15)**, App Store (macOS + iOS, app `6816072545`) submitted 2026-11-25, waiting for review (1.3.0 build 14 was withdrawn from review unreviewed; 1.3.1 includes it); 1.2.2 (13) live there. Other stores at **1.2.2**, submitted 2026-11-23: Chrome Web Store pending, 1.2.1 live; Firefox AMO submitted, 1.2.1 listed. Details: `store/LISTING.md` → Submissions |
+| Czech coverage | Top-200 CZ run (Tranco, 2026-11-23, `research/consent-run-2026-11-23/`): 110 refused, 28 no banner, 21 walls left alone, **31 misses + 10 unrecognised walls → rules and wall entries added** (`ea38b2d`), nothing accepted wrongly. 114 files in `data/rules-cz/`, 39 wall domains. The canary now also covers the other 87 top-200 sites with a banner or wall (`d661dc6`) |
+| User reports | Insert-only Supabase table, checked with `scripts/reports.mjs --open`; `archive.sh` refuses while any are open. 3 open on 2026-11-24 (facebook.com, work.meta.com, app.revolut.com), being handled |
+| Competitor check | Super Agent (super-agent.com, v4.7.4, read statically 2026-11-24): a remote hand-curated rule base, no CMP code, no walls, no Shorts, 10 banners/week free, then paid with an account. Czech UI since 2026-10-20. Takeaways went into #9, #18, #19, #33 and #10; "clear cookies" and a rule-authoring bridge were rejected in dual review |
+| Open work (2026-11-24) | Bugs #50–#56 (from the dual review; read, not reproduced) and #31; 13 premium-UX PRs #37–#49 (all conflicting with main) plus branch `hig-fixes-2026-11` (10 commits, incl. #31) and `fix/23-per-site-settings`; premium-UX issues without a PR (#8–#32, incl. #24 visual language and #25 Czech UI); #57 Safari check of async `applyCategories` |
+| Release plan | Two App Store releases, each submitted for review: bug fixes first, then the premium-UX batch. Chrome/AMO uploads only with the owner's yes |
+
+## Status at first build (2026-09-24)
 
 Built and passing in Chrome; Safari app built, signed and registered, **waiting on the manual Safari checks**
 (see *Safari checklist*). One source tree, one data folder, one command per target:
@@ -44,7 +55,7 @@ from Are.na), findings and ranked recommendations in `research/arena-brand-ux-20
 | D3 | Our own code, MIT. Do not fork any Shorts blocker | **decided** (licenses leave no choice) | `research/shorts.md` |
 | D4 | Consent engine = DuckDuckGo **autoconsent** (MPL-2.0, npm dep, unmodified). Consent-O-Matic's CZ coverage is taken over by our CZ rule pack (bauhaus written fresh from the live page; rozhlas is already covered by autoconsent); CoM's engine is not bundled | **decided** by user 2026-09-24 | `research/consent.md` |
 | D5 | Consent-or-pay walls (Seznam, Mafra, CPEx) are never refused or hidden (refusing is impossible — verified 2026-09-24, see *Walls*). On a wall domain only the `cz-wall-*` rules run, so nothing else on the page is touched | **decided** by user 2026-09-21, refined by D9 | chat |
-| D10 | Per-site choice **refuse / accept / leave** (popup segmented control; settings lists). Plus Consent-O-Matic's **per-category choice** (A/B/D/E/F/X, settings "your choice"): all off = refuse, all on = accept, a mix is applied through the CMP's own API by `consent/categories.js` (Cookiebot, Didomi, OneTrust UI, cookieconsent v2/v3); any other CMP falls back to refuse-all and the popup says so | **built** 2026-09-24, user asked for CoM's options | chat |
+| D10 | Per-site choice **refuse / accept / leave** (popup segmented control; settings lists). Plus Consent-O-Matic's **per-category choice** (A/B/D/E/F/X, settings "your choice"): all off = refuse, all on = accept, a mix is applied through the CMP's own API by `consent/categories.js` (Cookiebot, Didomi, OneTrust UI, cookieconsent v2/v3, consentmanager `__cmp`, Usercentrics `UC_UI`); any other CMP falls back to refuse-all and the popup says so | **built** 2026-09-24, user asked for CoM's options | chat |
 | D11 | "Report this site" and counters are **local only** (settings shows them; copy the report list to get rules written). Since 2026-09-29 the popup can also **send** one report ("send to developer"), only when the user presses it after seeing the address; since 2026-11-20 that is one button, "send to developer: not handled right", which saves locally and sends (a save without the send did nothing for anyone): url, consent state, CMP, version, browser, into an insert-only Supabase table (`supabase/`). Nothing else is sent | **decided** 2026-09-24, send added 2026-09-29, one press 2026-11-20 | chat |
 | D9 | Two wall modes (Settings): **Auto** (default since 2026-09-24, user's call) = click "Souhlasím" on walls only; **Manual** = detect the wall, show a **Kč** badge, accept only when the user presses "Accept this wall" in the popup. Tests and the canary run in manual so monitoring never consents. Loop guard: ≤2 automatic accepts per wall family per tab per minute, then fall back to manual | **decided** by user 2026-09-24 | chat |
 | D6 | Selectors and CZ rules live in data (JSON), fetched at runtime with a bundled fallback, so a fix is a data edit, not a Safari rebuild | **built**; needs a hosting URL (open question below) | chat, autoconsent 16.41.0 source |
@@ -204,6 +215,8 @@ reliably what the new element is, and a wrong guess hides the wrong content with
 
 ## Milestones
 
+As of 2026-11-24 all four are shipped: Chrome, Firefox and Safari (Mac + iPhone) builds have been in the stores since 1.0, and rule fixes ship as data through GitHub Pages. The table below is the original plan with its 2026-09-24 state. The canary's Telegram alert code exists (`canary/alert.mjs`); whether a chat is configured on the canary host isn't recorded here.
+
 | M | Scope | Done when | State 2026-09-24 |
 |---|---|---|---|
 | M0 | Scaffold: esbuild, manifest merge, xcodegen container app, signing on team 28DMV2MR8T | A no-op extension loads in Chrome (unpacked) and in Safari (signed), and **stays enabled after quitting Safari** | Chrome ✓. Safari built, signed, registered; **enable + restart check is yours** |
@@ -236,14 +249,14 @@ certificate; the team already has one for App Store work).
   `https://theanhgen.github.io/declutter/data.json`, built from `data/` by `.github/workflows/pages.yml` on every
   push that changes it. Store builds (`--store`) bake it in; personal builds don't. Users can remove it in settings.
   First store version with it: the one after 1.0.0.
-- **Which tip link** (`DECLUTTER_TIP_URL`). Parked 2026-09-24: fee research and leaning in
+- ~~**Which tip link**~~ **Safari: decided**, a StoreKit tip jar in the container apps, live since 1.1.1 (build 8). The web tip link is #26. Original note: (`DECLUTTER_TIP_URL`). Parked 2026-09-24: fee research and leaning in
   `research/tip-fees.md` (Revolut Business or Stripe link + Czech QR). Not decided.
 - ~~Can autoconsent take extra rules at runtime from our background script (for D6)?~~ **Answered
   2026-09-23**: yes, via the `initResp` message. See D6 above.
 - The second Mac: a development-signed build may not run there. The documented routes are Developer ID +
   notarization, or TestFlight.
 - Home, subscriptions and notifications selectors need a logged-in check (canary account not set up).
-- Firefox: not installed; unsigned installs need Developer Edition or Nightly. Deferred.
+- ~~Firefox: deferred.~~ Shipped: listed on AMO since 1.0 (1.2.1 listed, 1.2.2 submitted 2026-11-23).
 
 ## Gotchas
 

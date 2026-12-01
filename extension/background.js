@@ -3,7 +3,7 @@ import { evalSnippets, filterCompactRules } from '@duckduckgo/autoconsent';
 import compactRulesText from '@duckduckgo/autoconsent/rules/compact-rules.json' with { type: 'text' };
 import { applyCategories } from './consent/categories.js';
 import { declutterSnippets } from './consent/snippets.js';
-import { badgeFor, chipFor, choiceMode, STUCK_AFTER_MS, GPC_RULE_ID, gpcExcludeMatches, gpcRule, hostMatches, keepRemoteLists, mergeData, reportUrl, validData } from './lib.js';
+import { badgeFor, chipFor, choiceMode, STUCK_AFTER_MS, GPC_RULE_ID, gpcExcludeMatches, gpcRule, hostMatches, keepRemoteLists, mergeData, reportUrl, siteMode, validData, FRESH_OUTCOME, afterSend, expireSends, sendsDue, fetchRuleList, ruleListStatus, wallMode, REASON_WORD, reasonWord, markFixed, siteRules, bannerSuspected } from './lib.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 Object.assign(evalSnippets, declutterSnippets);
@@ -31,9 +31,14 @@ const DEFAULT_SETTINGS = {
   // Dev: autoconsent's eval log and a delay before each click (to watch it work).
   debugEvals: false,
   clickDelay: false,
-  // Per-site choices: banners left alone (exceptions) or accepted (acceptSites). Everywhere else: refused.
+  // Per-site choices (siteMode in lib.js): banners left alone (exceptions) or accepted (acceptSites); refuseSites
+  // overrides a parent domain on either. Everywhere else: refused.
   exceptions: [],
   acceptSites: [],
+  refuseSites: [],
+  // Pay-wall sites set to "ask me" in the popup: wait for the popup there even in auto mode. On a wall site
+  // acceptSites means "agree for me" (even in manual mode); see wallMode in lib.js.
+  wallAskSites: [],
   // Consent-or-pay walls: 'auto' (default; 'manual' in store builds, see build.mjs --store) = accept (Souhlasím) automatically; 'manual' = detect, show a currency
   // badge, accept only when asked from the popup. Walls are never refused or hidden either way.
   walls: __WALLS_DEFAULT__,
@@ -77,7 +82,8 @@ api.storage.onChanged.addListener((changes, area) => {
 
 // Per-site lists must be arrays: hostMatches on anything else throws and silently stops every frame's init.
 const normalise = (s) => ({ ...s, exceptions: Array.isArray(s.exceptions) ? s.exceptions : [],
-  acceptSites: Array.isArray(s.acceptSites) ? s.acceptSites : [] });
+  acceptSites: Array.isArray(s.acceptSites) ? s.acceptSites : [], refuseSites: Array.isArray(s.refuseSites) ? s.refuseSites : [],
+  wallAskSites: Array.isArray(s.wallAskSites) ? s.wallAskSites : [] });
 
 function getSettings() {
   settingsCache ??= api.storage.local.get('settings').then(({ settings }) => normalise({ ...DEFAULT_SETTINGS, ...settings }));
@@ -112,20 +118,27 @@ const pattern = (source = '') => {
 
 const ruleListUrls = (s) => [...new Set([...(s.dataUrls ?? []), s.dataUrl].filter(Boolean))];
 
-async function refreshRemoteData() {
+// One refresh at a time, so two runs never race on remoteLists/remoteStatus. A call made while one runs (alarm,
+// settings change, "update rules now") gets one more run after it, which reads the settings as they are by then.
+let refreshing, queued;
+function refreshRemoteData() {
+  if (refreshing) return (queued ??= refreshing.catch(() => {}).then(() => { queued = undefined; return refreshRemoteData(); }));
+  refreshing = doRefreshRemoteData().finally(() => { refreshing = undefined; });
+  return refreshing;
+}
+
+async function refreshesDone() {
+  while (refreshing ?? queued) await (queued ?? refreshing).catch(() => {});
+}
+
+async function doRefreshRemoteData() {
   const urls = ruleListUrls(await getSettings());
   const { remoteStatus = {}, remoteLists: previous } = await api.storage.local.get(['remoteStatus', 'remoteLists']);
   const fetched = {};
   for (const url of urls) {
-    try {
-      const res = await fetch(url, { cache: 'no-store' });
-      const d = await res.json();
-      if (!res.ok || !validData(d)) throw new Error(`invalid payload (${res.status})`);
-      fetched[url] = d;
-      remoteStatus[url] = { ok: true, at: Date.now(), generated: d.generated, rules: d.consent.rules.length };
-    } catch (e) {
-      remoteStatus[url] = { ok: false, at: Date.now(), error: String(e.message || e) };
-    }
+    const result = await fetchRuleList(url);
+    if (result.data) fetched[url] = result.data;
+    remoteStatus[url] = ruleListStatus(remoteStatus[url], result);
   }
   for (const url of Object.keys(remoteStatus)) if (!urls.includes(url)) delete remoteStatus[url];
   const remoteLists = keepRemoteLists(urls, previous, fetched);
@@ -133,6 +146,11 @@ async function refreshRemoteData() {
   await api.storage.local.set({ remoteData: merged, remoteLists, remoteStatus,
     // kept for older settings pages / tests
     remoteDataStatus: urls.length ? { ok: Object.keys(fetched).length === urls.length, at: Date.now(), ...(merged && { generated: merged.generated }) } : undefined });
+  // A reported site the new rules now cover: the popup and settings say it was fixed. Also runs after an update,
+  // whose bundled data may be the fix (start() refreshes on install and update).
+  const { reports = [] } = await api.storage.local.get('reports');
+  const marked = markFixed(reports, mergeData(await getBundledData(), merged));
+  if (marked.some((r, i) => r !== reports[i])) await api.storage.local.set({ reports: marked });
 }
 
 // ---- autoconsent rules ----
@@ -145,17 +163,32 @@ function getCompactRules() {
 }
 
 // ---- per-tab status (session storage survives the worker being suspended) ----
+// One read-modify-write at a time per key: frames of a tab report at once, and two overlapping writes would each start
+// from the same old value, the later one dropping the other's fields.
+const queues = new Map();
+function serial(key, fn) {
+  const run = (queues.get(key) ?? Promise.resolve()).then(fn, fn);
+  const tail = run.catch(() => { /* the caller sees it */ });
+  queues.set(key, tail);
+  tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+  return run;
+}
 const tabKey = (tabId) => `tab-${tabId}`;
 async function getTab(tabId) {
   return (await api.storage.session.get(tabKey(tabId)))[tabKey(tabId)] ?? {};
 }
-async function setTab(tabId, patch, reset = false) {
-  const prev = await getTab(tabId);
-  const next = { ...(reset ? {} : prev), ...patch };
-  await api.storage.session.set({ [tabKey(tabId)]: next });
-  await paintBadge(tabId, next);
-  if ('consent' in patch) await showChip(tabId, prev, next, reset);
-  return next;
+// patch may be a function of the current record (null = no change), to decide on the state it is merged into.
+function setTab(tabId, patchOrFn, reset = false) {
+  return serial(tabKey(tabId), async () => {
+    const prev = await getTab(tabId);
+    const patch = typeof patchOrFn === 'function' ? patchOrFn(prev) : patchOrFn;
+    if (!patch) return prev;
+    const next = { ...(reset ? {} : prev), ...patch };
+    await api.storage.session.set({ [tabKey(tabId)]: next });
+    await paintBadge(tabId, next);
+    if ('consent' in patch) await showChip(tabId, prev, next, reset);
+    return next;
+  });
 }
 
 const chipKey = (tabId) => `chip-${tabId}`;
@@ -178,7 +211,10 @@ async function paintBadge(tabId, state) {
 }
 
 // ---- counters (Settings → about); local only ----
-async function bump(patch, cmp, clicks = 0) {
+function bump(patch, cmp, clicks = 0) {
+  return serial('stats', () => bumpNow(patch, cmp, clicks));
+}
+async function bumpNow(patch, cmp, clicks) {
   const { stats = {} } = await api.storage.local.get('stats');
   for (const [k, v] of Object.entries(patch)) stats[k] = (stats[k] ?? 0) + v;
   if (cmp) {
@@ -191,12 +227,17 @@ async function bump(patch, cmp, clicks = 0) {
   await api.storage.local.set({ stats });
 }
 
-// "report this site" from the popup: kept locally so rules can be written for it later.
+// "report this site" from the popup: kept locally so rules can be written for it later. rulesAtReport: the rules
+// and wall entry that matched it then (markFixed in lib.js compares later rule lists against it).
 async function report(tabId) {
   const tab = await api.tabs.get(tabId);
   const state = await getTab(tabId);
   const { reports = [] } = await api.storage.local.get('reports');
-  const entry = { url: tab.url, host: new URL(tab.url).hostname, at: Date.now(), consent: state.consent ?? 'none', cmp: state.cmp ?? '' };
+  const entry = { url: tab.url, host: new URL(tab.url).hostname, at: Date.now(), consent: state.consent ?? 'none', cmp: state.cmp ?? '',
+    rulesAtReport: siteRules(await getData(), tab.url) };
+  // Reporting the site again must not drop a send the user already approved that is still waiting to go out.
+  const waiting = reports.find((r) => r.host === entry.host)?.sendPending;
+  if (waiting) entry.sendPending = waiting;
   await api.storage.local.set({ reports: [entry, ...reports.filter((r) => r.host !== entry.host)].slice(0, 100) });
   return true;
 }
@@ -206,6 +247,7 @@ async function report(tabId) {
 async function applyGpc() {
   const [s, data] = await Promise.all([getSettings(), getData()]);
   const on = s.gpc && s.consent;
+  // A refuseSites override under an accepted or left-alone parent still gets no GPC: the exclusions cover subdomains.
   const skip = [...new Set([...(s.acceptSites ?? []), ...s.exceptions, ...data.consent.walls])];
   try {
     await api.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [GPC_RULE_ID], ...(on && { addRules: [gpcRule(skip)] }) });
@@ -232,12 +274,16 @@ async function applyShortsRedirect() {
 }
 
 // ---- messages from the content scripts ----
+// Frame 0's init per tab while it runs (set by the listener below). It records the tab's new host; a sub-frame
+// message waits for it, or during a navigation it would read the previous site's host and get that site's choice.
+const tabResets = new Map();
 async function onConsentMessage(msg, sender) {
   const tabId = sender.tab.id;
   const frameId = sender.frameId ?? 0;
   const senderUrl = sender.url || `${sender.origin}/`;
   // The main frame knows its own URL; sub-frames use the host the main frame recorded, because
   // sender.tab.url can still be the previous page while a navigation is in flight.
+  if (frameId !== 0) await tabResets.get(tabId);
   const tabHost = frameId === 0
     ? new URL(senderUrl).hostname
     : (await getTab(tabId)).host ?? new URL(sender.tab.url || senderUrl).hostname;
@@ -246,33 +292,45 @@ async function onConsentMessage(msg, sender) {
     case 'init': {
       const [settings, data] = await Promise.all([getSettings(), getData()]);
       const wall = hostMatches(tabHost, data.consent.walls);
-      const excepted = hostMatches(tabHost, settings.exceptions);
-      const accepting = hostMatches(tabHost, settings.acceptSites ?? []);
+      const excepted = siteMode(tabHost, settings) === 'ignore';
+      const accepting = siteMode(tabHost, settings) === 'accept';
       const prev = await getTab(tabId);
       // "Accept" on Seznam's/Mafra's bottom bar navigates to their consent page; accept there too.
       const wallRules = data.consent.rules.filter((r) => isWallRule(r.name));
       const families = wallRules.filter((r) => pattern(r.runContext?.urlPattern).test(senderUrl)).map((r) => wallFamily(r.name));
       const looping = wall && await isLooping(tabId, families);
-      const acceptPending = prev.acceptUntil > Date.now() && !looping;
+      // Only for the wall family that was accepted (Seznam's page after Seznam's bar), never another wall reached meanwhile.
+      const acceptPending = prev.acceptUntil > Date.now() && families.includes(prev.acceptFamily) && !looping;
+      const reopenPending = prev.reopenUntil > Date.now();
       if (frameId === 0) {
-        // Many sites reload themselves after the choice is saved; keep showing that it was refused.
-        const kept = ['done', 'acceptedSite', 'choice'].includes(prev.consent) && prev.host === tabHost && Date.now() - prev.doneAt < 60000
-          ? { consent: prev.consent, cmp: prev.cmp, doneAt: prev.doneAt, cosmetic: prev.cosmetic, adapter: prev.adapter } : {};
-        await setTab(tabId, { host: tabHost, ...(acceptPending && { acceptUntil: prev.acceptUntil }),
-          ...(excepted ? { consent: 'paused' } : kept) }, true);
+        // Many sites reload themselves after the choice is saved; keep showing that it was refused, marked as kept
+        // (the popup says it happened before the reload).
+        // Not after a switch to accept: that reload is meant to change the answer.
+        const kept = ['done', 'acceptedSite', 'choice', 'accepted'].includes(prev.consent) && prev.host === tabHost && Date.now() - prev.doneAt < 60000
+          ? { consent: prev.consent, cmp: prev.cmp, doneAt: prev.doneAt, cosmetic: prev.cosmetic, adapter: prev.adapter,
+            clicks: prev.clicks, choiceFallback: prev.choiceFallback, kept: true } : {};
+        // A Short opened in the normal player is a new page load: keep the tab's count of those on the same site.
+        // Read at write time (cur), so a redirect counted while this message was being handled is not lost.
+        await setTab(tabId, (cur) => ({ host: tabHost, ...(acceptPending && { acceptUntil: prev.acceptUntil, acceptFamily: prev.acceptFamily }),
+          ...(reopenPending && { reopenUntil: prev.reopenUntil }), ...(excepted ? { consent: 'paused' } : reopenPending ? {} : kept),
+          ...(cur.host === tabHost && cur.shortsRedirects && { shortsRedirects: cur.shortsRedirects }) }), true);
       }
       const logs = { lifecycle: settings.debug, rulesteps: settings.debug, detectionsteps: settings.debug, evals: settings.debugEvals, errors: true };
       // refuse (all categories off) / accept (all on) / mix (applied per CMP on popupFound, else refused).
       const mode = accepting ? 'accept' : choiceMode(settings.categories);
       // On a wall site only the wall rules run: nothing else on the page is refused, hidden or pre-hidden.
-      // Manual mode detects the wall and waits for an optIn from the popup; auto mode accepts at once.
+      // "ask me" (manual mode, or that site's own choice) detects the wall and waits for an optIn from the popup;
+      // "agree for me" (auto mode, or that site's own choice) accepts at once.
       const config = wall
-        ? { enabled: settings.consent && !excepted, autoAction: (settings.walls === 'auto' && !looping) || acceptPending ? 'optIn' : null,
+        ? { enabled: settings.consent && !excepted, autoAction: (wallMode(tabHost, settings) === 'agree' && !looping) || acceptPending ? 'optIn' : null,
           enablePrehide: false, enableCosmeticRules: false, enableGeneratedRules: false, disabledCmps: BUILTIN_CMPS,
           // Sourcepoint wall frames (Spiegel) sometimes render late; look for longer than the default 20 tries.
           detectRetries: 60, logs }
         : { enabled: settings.consent && !excepted, autoAction: { refuse: 'optOut', accept: 'optIn', mix: null }[mode],
           disabledCmps: data.consent.disabledCmps, enablePrehide: settings.display !== 'show', enableCosmeticRules: true,
+          // Top frame only: look for cookie-banner wording no rule matched (bannerSuspected). Detection only, no
+          // clicks: heuristicMode stays off.
+          enableHeuristicDetection: frameId === 0,
           visualTest: settings.clickDelay, logs };
       const rules = wall
         ? { autoconsent: wallRules }
@@ -282,6 +340,8 @@ async function onConsentMessage(msg, sender) {
           compact: filterCompactRules(getCompactRules(), { url: senderUrl, mainFrame: frameId === 0 }),
         };
       await api.tabs.sendMessage(tabId, { type: 'initResp', rules, config }, { frameId });
+      // Just switched to accept in the popup: ask the CMP's stored answer again, so autoconsent can accept it. Once.
+      if (frameId === 0 && reopenPending && accepting && !wall && config.enabled) reopenBanner(tabId);
       break;
     }
     case 'eval': {
@@ -301,20 +361,22 @@ async function onConsentMessage(msg, sender) {
     }
     case 'popupFound':
       if (isWallRule(msg.cmp)) {
-        // Mirrors the autoAction chosen at init: auto mode (unless looping) or a pending accept.
-        const { walls } = await getSettings();
+        // Mirrors the autoAction chosen at init: "agree for me" on this site (unless looping) or a pending accept.
+        const settings = await getSettings();
         const looping = await isLooping(tabId, [wallFamily(msg.cmp)]);
-        const accepting = (walls === 'auto' && !looping) || (await getTab(tabId)).acceptUntil > Date.now();
+        const { acceptUntil, acceptFamily } = await getTab(tabId);
+        const accepting = (wallMode(tabHost, settings) === 'agree' && !looping) || (acceptUntil > Date.now() && acceptFamily === wallFamily(msg.cmp));
         if (accepting) await logAutoAccept(tabId, msg.cmp);
         await setTab(tabId, accepting
-          ? { consent: 'accepting', cmp: msg.cmp, wallFrame: frameId }
-          : { consent: 'wall', cmp: msg.cmp, wallFrame: frameId, looping });
+          ? { ...FRESH_OUTCOME, consent: 'accepting', cmp: msg.cmp, wallFrame: frameId }
+          : { ...FRESH_OUTCOME, consent: 'wall', cmp: msg.cmp, wallFrame: frameId, looping });
       } else {
         const since = Date.now();
-        await setTab(tabId, { consent: 'working', cmp: msg.cmp, since });
+        // A new banner: nothing of the previous answer (its time, clicks, adapter, kept mark) carries over.
+        await setTab(tabId, { ...FRESH_OUTCOME, consent: 'working', cmp: msg.cmp, since });
         watchStuck(tabId, since);
         const settings = await getSettings();
-        const siteAccepted = hostMatches(tabHost, settings.acceptSites ?? []);
+        const siteAccepted = siteMode(tabHost, settings) === 'accept';
         if (!siteAccepted && choiceMode(settings.categories) === 'mix') await applyChoice(tabId, frameId, msg.cmp, settings.categories);
       }
       break;
@@ -323,15 +385,21 @@ async function onConsentMessage(msg, sender) {
       if (!msg.result) await setTab(tabId, { consent: 'failed', cmp: msg.cmp });
       break;
     case 'autoconsentDone': {
-      const siteAccepted = hostMatches(tabHost, (await getSettings()).acceptSites ?? []);
+      const siteAccepted = siteMode(tabHost, await getSettings()) === 'accept';
       const mode = siteAccepted ? 'accept' : choiceMode((await getSettings()).categories);
       // What is recorded is what was done: accepted (this site, or every category switched on), refused, or, for a
       // cosmetic rule, only hidden.
+      const clicks = msg.totalClicks ?? 0;
       await setTab(tabId, isWallRule(msg.cmp)
-        ? { consent: 'accepted', cmp: msg.cmp, acceptUntil: 0 }
-        : { consent: mode === 'accept' ? 'acceptedSite' : 'done', cmp: msg.cmp, doneAt: Date.now(), cosmetic: !!msg.isCosmetic });
-      await bump({ clicks: msg.totalClicks ?? 0, ...(isWallRule(msg.cmp) ? { walls: 1 } : mode === 'accept' ? { accepted: 1 } : { refused: 1 }) },
-        msg.cmp, msg.totalClicks ?? 0);
+        ? { consent: 'accepted', cmp: msg.cmp, acceptUntil: 0, doneAt: Date.now(), clicks }
+        : { consent: mode === 'accept' ? 'acceptedSite' : 'done', cmp: msg.cmp, doneAt: Date.now(), clicks, cosmetic: !!msg.isCosmetic });
+      await bump({ clicks, ...(isWallRule(msg.cmp) ? { walls: 1 } : mode === 'accept' ? { accepted: 1 } : { refused: 1 }) },
+        msg.cmp, clicks);
+      break;
+    }
+    case 'report': {
+      // Kept in session storage for the popup; nothing leaves the browser.
+      await setTab(tabId, (tab) => !tab.banner && bannerSuspected(tab, msg, frameId === 0) ? { banner: 'suspected' } : null);
       break;
     }
     case 'autoconsentError':
@@ -377,28 +445,114 @@ async function applyChoice(tabId, frameId, cmp, categories) {
 async function acceptWall(tabId) {
   const state = await getTab(tabId);
   if (state.consent !== 'wall') return false;
-  // A bottom-bar rule only opens the consent page; let that page accept too (and nothing else later).
-  await setTab(tabId, { consent: 'accepting', ...(state.cmp.endsWith('-teaser') && { acceptUntil: Date.now() + 30000 }) });
+  // A bottom-bar rule only opens the consent page; let that page accept too (and nothing else later: same family only).
+  await setTab(tabId, { consent: 'accepting',
+    ...(state.cmp.endsWith('-teaser') && { acceptUntil: Date.now() + 30000, acceptFamily: wallFamily(state.cmp) }) });
   await api.tabs.sendMessage(tabId, { type: 'optIn' }, { frameId: state.wallFrame ?? 0 });
   return true;
+}
+
+// Popup: this site was just switched to accept. The reload that follows reopens the CMP's banner (DECLUTTER_REOPEN).
+async function reopen(tabId) {
+  await setTab(tabId, { reopenUntil: Date.now() + 30000 });
+  return true;
+}
+async function reopenBanner(tabId) {
+  try {
+    await setTab(tabId, { reopenUntil: 0 });
+    await api.scripting.executeScript({ target: { tabId, frameIds: [0] }, world: 'MAIN', func: declutterSnippets.DECLUTTER_REOPEN });
+  } catch (e) {
+    console.warn('declutter: reopen failed', e);
+  }
+}
+
+// Popup: is this tab's site a pay wall? It then gets the wall control (agree for me / ask me / leave alone).
+// The popup sends the tab's url it already has; tabs.get is only a fallback, and a tab without a url is no wall.
+async function wallSite(tabId, msg = {}) {
+  const url = msg.url ?? (await api.tabs.get(tabId)).url;
+  if (!url) return false;
+  return hostMatches(new URL(url).hostname, (await getData()).consent.walls);
 }
 
 // "send to developer": only when the user presses it in the popup, after seeing the address. Goes to an
 // insert-only Supabase table (supabase/migrations); the publishable key can add rows, never read them.
 const REPORTS_URL = 'https://wpsmgzihqgdmsrvzpcca.supabase.co/rest/v1/reports';
 const REPORTS_KEY = 'sb_publishable_TxwGZ6G_q388MjPCCrFs6w_s9nu8hvC';
-// url: the address the popup showed. If the tab has moved to another site since, send nothing.
+// url: the address the popup showed. If the tab has moved to another site since, send nothing (false).
+// Otherwise the send is kept on the local report first (sendPending, see lib.js), then tried: true once it went
+// out, 'pending' if it could not (offline, server down) and will be retried.
 async function sendReport(tabId, { url }) {
   const tab = await api.tabs.get(tabId);
   if (!url || reportUrl(tab.url) !== url) return false;
   const state = await getTab(tabId);
-  const res = await fetch(REPORTS_URL, {
-    method: 'POST',
-    headers: { apikey: REPORTS_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ url, consent: state.consent ?? 'none', cmp: (state.cmp ?? '').slice(0, 60),
-      version: api.runtime.getManifest().version, browser: __TARGET__ }),
-  });
-  return res.ok;
+  const host = new URL(tab.url).hostname;
+  const pending = { url, at: Date.now(), body: { url, consent: state.consent ?? 'none', cmp: (state.cmp ?? '').slice(0, 60),
+    version: api.runtime.getManifest().version, browser: __TARGET__ } };
+  const { reports = [] } = await api.storage.local.get('reports');
+  const entry = reports.find((r) => r.host === host) ?? { url: tab.url, host, at: pending.at, consent: pending.body.consent, cmp: state.cmp ?? '' };
+  await api.storage.local.set({ reports: [{ ...entry, sendPending: pending }, ...reports.filter((r) => r.host !== host)].slice(0, 100) });
+  return (await trySend(host, pending)) ? true : 'pending';
+}
+
+async function trySend(host, pending) {
+  let result;
+  try {
+    const res = await fetch(REPORTS_URL, {
+      method: 'POST',
+      headers: { apikey: REPORTS_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(pending.body),
+    });
+    result = { ok: res.ok, reason: res.ok ? '' : `server answered ${res.status}` };
+  } catch (e) {
+    result = { ok: false, reason: `offline? ${e.message || e}` };
+  }
+  const { reports = [] } = await api.storage.local.get('reports');
+  await api.storage.local.set({ reports: afterSend(reports, host, pending, result, Date.now()) });
+  return result.ok;
+}
+
+// What went wrong (#18), picked after the send. The public key can only insert, so: a send still waiting carries the
+// reason in its own row; one already sent gets a second row for the same site (scripts/reports.mjs joins them). The
+// reason is also kept on the local report. true: noted (and sent or queued); false: not this tab's site, or unknown.
+async function sendReason(tabId, { url, reason }) {
+  const tab = await api.tabs.get(tabId);
+  const state = await getTab(tabId);
+  const word = reasonWord(reason, state.leakPath);
+  if (!url || reportUrl(tab.url) !== url || !REASON_WORD.test(word)) return false;
+  const host = new URL(tab.url).hostname;
+  const { reports = [] } = await api.storage.local.get('reports');
+  const entry = reports.find((r) => r.host === host);
+  if (!entry) return false;
+  const pending = entry.sendPending && { ...entry.sendPending, body: { ...entry.sendPending.body, reason: word } };
+  await api.storage.local.set({ reports: reports.map((r) => (r.host === host ? { ...r, reason: word, ...(pending && { sendPending: pending }) } : r)) });
+  if (pending || !entry.sentAt) return true;
+  if (__TARGET__ === 'firefox' && !(await api.permissions.contains({ data_collection: ['browsingActivity'] }).catch(() => false))) return true;
+  try {
+    await fetch(REPORTS_URL, {
+      method: 'POST',
+      headers: { apikey: REPORTS_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ url, consent: entry.consent ?? 'none', cmp: (entry.cmp ?? '').slice(0, 60),
+        version: api.runtime.getManifest().version, browser: __TARGET__, reason: word }),
+    });
+  } catch { /* the reason is optional: kept locally, not retried */ }
+  return true;
+}
+
+// The 12 h data alarm and every popup open: try each send still waiting, give up on those a week old. One run at a
+// time, so the alarm and a popup never send the same report twice.
+let retrying = null;
+function retrySends() {
+  retrying ??= (async () => {
+    const { reports = [] } = await api.storage.local.get('reports');
+    const now = Date.now();
+    const due = sendsDue(reports, now);
+    if (due.length !== reports.filter((r) => r.sendPending).length) await api.storage.local.set({ reports: expireSends(reports, now) });
+    // Firefox: sending a page address needs the optional data-collection permission; if it was taken back, wait.
+    if (__TARGET__ === 'firefox' && !(await api.permissions.contains({ data_collection: ['browsingActivity'] }).catch(() => false))) return true;
+    for (const r of due) await trySend(r.host, r.sendPending);
+    return true;
+  })().finally(() => { retrying = null; });
+  return retrying;
 }
 
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -406,24 +560,35 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // (on every state update), which must not reach the popup's handler. Extension pages can be in a tab (tests), so
   // check the sender's URL, not sender.tab (falling back to it if a browser leaves sender.url out).
   const fromExtension = sender.url ? sender.url.startsWith(api.runtime.getURL('')) : !sender.tab;
-  const popupRequest = { acceptWall, report, sendReport }[msg.type];
+  const popupRequest = { acceptWall, reopen, report, sendReport, sendReason, retrySends, wallSite }[msg.type];
   if (fromExtension && popupRequest) {
     popupRequest(msg.tabId, msg).then(sendResponse, () => sendResponse(false));
     return true;
   }
   if (fromExtension && msg.type === 'updateData') {
-    refreshRemoteData().then(() => sendResponse(true));
+    // Answer once every queued refresh has run too: a list removed meanwhile queues one, and the settings page
+    // re-reads storage on this answer, so answering after the older run alone shows the removed list again (#54).
+    refreshRemoteData().then(refreshesDone).then(() => sendResponse(true), () => sendResponse(false));
     return true;
   }
   if (!sender.tab) return;
   if (msg.type === 'shortsLeak') {
     setTab(sender.tab.id, { shortsLeak: msg.count, leakPath: msg.path });
+  } else if (msg.type === 'shortsHidden') {
+    // count: this page's total so far; added: new since the last message; first: the page's first hidden short.
+    setTab(sender.tab.id, { shortsHidden: msg.count });
+    bump({ shortsHidden: msg.added, ...(msg.first && { shortsPages: 1 }) });
   } else if (msg.type === 'shortsRedirect') {
     bump({ shorts: 1 });
+    setTab(sender.tab.id, (t) => ({ shortsRedirects: (t.shortsRedirects ?? 0) + 1 }));
   } else if (msg.type === 'shortsNav') {
-    setTab(sender.tab.id, { shortsLeak: 0 });
+    setTab(sender.tab.id, { shortsLeak: 0, shortsHidden: 0 });
   } else {
-    onConsentMessage(msg, sender).catch((e) => console.warn('declutter:', msg.type, e));
+    const handled = onConsentMessage(msg, sender).catch((e) => console.warn('declutter:', msg.type, e));
+    if (msg.type === 'init' && (sender.frameId ?? 0) === 0) {
+      tabResets.set(sender.tab.id, handled);
+      handled.then(() => { if (tabResets.get(sender.tab.id) === handled) tabResets.delete(sender.tab.id); });
+    }
   }
 });
 
@@ -440,7 +605,10 @@ api.storage.onChanged.addListener((changes, area) => {
 });
 
 api.alarms.onAlarm.addListener((a) => {
-  if (a.name === 'data') refreshRemoteData();
+  if (a.name === 'data') {
+    refreshRemoteData();
+    retrySends().catch((e) => console.warn('declutter: retrying sends', e));
+  }
   const m = a.name.match(/^stuck-(\d+)-(\d+)$/);
   if (m) markStuck(Number(m[1]), Number(m[2]));
 });

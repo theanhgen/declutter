@@ -12,7 +12,8 @@
 //   E content selection/delivery    F ad selection/delivery      X other purposes
 export async function applyCategories(c, cmp = '') {
   const family = /cookiebot/i.test(cmp) ? 'cookiebot' : /didomi/i.test(cmp) ? 'didomi'
-    : /cookieconsent|orestbida/i.test(cmp) ? 'cookieconsent' : /onetrust/i.test(cmp) ? 'onetrust' : '';
+    : /cookieconsent|orestbida/i.test(cmp) ? 'cookieconsent' : /onetrust/i.test(cmp) ? 'onetrust'
+    : /consentmanager/i.test(cmp) ? 'consentmanager' : /usercentrics/i.test(cmp) ? 'usercentrics' : '';
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Category of a purpose/group/category name, by keyword. Necessary/essential is always on and never asked.
   // English and Czech (with and without diacritics) stems; ads before content so "personalizace reklam" is an ad.
@@ -21,6 +22,11 @@ export async function applyCategories(c, cmp = '') {
     const n = String(name).toLowerCase();
     if (/necess|essential|strict|required|technical|technick|nezbyt|nutn/.test(n)) return 'necessary';
     if (/social|sociáln|socialn/.test(n)) return 'X';
+    // Measuring ads or content belongs to ads or content (IAB purposes 7 and 8, as Didomi maps them), not analytics.
+    if (/measure|perform|měřen|mereni|výkon|vykon/.test(n)) {
+      if (/(^|[^a-z])ads?([^a-z]|$)|advert|reklam/.test(n)) return 'F';
+      if (/content|obsah/.test(n)) return 'E';
+    }
     if (/analy|perform|statist|measure|audience|market_research|improve|měřen|mereni|výkon|vykon/.test(n)) return 'B';
     if (/(^|[^a-z])ads?([^a-z]|$)|advert|market|target|remarket|reklam|cílen|cilen/.test(n)) return 'F';
     if (/funct|funkč|funkc|prefer|comfort|convenien|pohodl|personaliz(ation)?$/.test(n)) return 'A';
@@ -31,6 +37,16 @@ export async function applyCategories(c, cmp = '') {
   const want = (name) => { const k = classify(name); return k === 'necessary' || !!c[k]; };
   // Some CMP getters return objects keyed by id rather than arrays (Didomi does, depending on version).
   const list = (x) => (Array.isArray(x) ? x : Object.values(x ?? {}));
+  const visible = (sel) => !!document.querySelector(sel)?.getClientRects?.().length;
+  // An adapter that opened a preferences panel and cannot use it closes it again and waits until it is gone, then
+  // gives up (''): the refusal that follows (autoconsent's optOut) starts from the banner, as it expects.
+  const giveUp = async (closeSel, isOpen) => {
+    const close = document.querySelector(closeSel);
+    if (!close) return '';
+    close.click();
+    for (let i = 0; i < 20 && isOpen(); i++) await wait(100);
+    return '';
+  };
 
   // Cookiebot: preferences / statistics / marketing. Marketing is ad cookies: F only, not content (E).
   if (family === 'cookiebot' && window.Cookiebot?.submitCustomConsent) {
@@ -74,13 +90,14 @@ export async function applyCategories(c, cmp = '') {
     return 'cookieconsent-v3';
   }
   // v3 bundled inside a site's own script with no window.CookieConsent (Česká televize, cmp.js v2.4): the same
-  // through its preferences modal. Open it, set the toggles (value = category name), save.
+  // through its preferences modal. Open it, set the toggles (value = category name), save. No toggles or no save:
+  // close the modal again before giving up, or the refusal that follows answers the banner and leaves it open.
   if (family === 'cookieconsent' && document.querySelector('#cc-main [data-role="show"]')) {
     document.querySelector('#cc-main [data-role="show"]').click();
     for (let i = 0; i < 20 && !document.querySelector('#cc-main input.section__toggle'); i++) await wait(150);
     const inputs = [...document.querySelectorAll('#cc-main input.section__toggle')].filter((el) => !el.disabled);
     const save = document.querySelector('#cc-main [data-role="save"]');
-    if (!inputs.length || !save) return '';
+    if (!inputs.length || !save) return giveUp('#cc-main .pm__close-btn', () => !!document.documentElement?.classList.contains('show--preferences'));
     for (const input of inputs) {
       const on = want(input.value);
       if (input.checked !== on) input.click();
@@ -97,13 +114,17 @@ export async function applyCategories(c, cmp = '') {
   }
 
   // OneTrust: groups C0002 performance (B), C0003 functional (A), C0004 targeting (F), C0005 social (X);
-  // anything else by its label. Set the toggles in the preference centre, then save.
+  // anything else by its label. Set the toggles in the preference centre, then save. No group toggles (a template
+  // without ot-group-id-* inputs) or no save: close the centre if we opened it, and leave the refusal to autoconsent,
+  // which reopens it when it needs it.
   if (family === 'onetrust' && (window.OneTrust || document.querySelector('#onetrust-banner-sdk, #onetrust-pc-sdk'))) {
     const known = { C0002: 'B', C0003: 'A', C0004: 'F', C0005: 'X' };
+    const wasOpen = visible('#onetrust-pc-sdk');
     document.querySelector('#onetrust-pc-btn-handler')?.click();
     for (let i = 0; i < 20 && !document.querySelector('#onetrust-pc-sdk input[id^="ot-group-id-"]'); i++) await wait(150);
     const inputs = [...document.querySelectorAll('#onetrust-pc-sdk input[id^="ot-group-id-"]')].filter((el) => !el.disabled);
-    if (!inputs.length) return '';
+    const save = document.querySelector('#onetrust-pc-sdk .save-preference-btn-handler');
+    if (!inputs.length || !save) return wasOpen ? '' : giveUp('#onetrust-pc-sdk #close-pc-btn-handler', () => visible('#onetrust-pc-sdk'));
     for (const input of inputs) {
       const id = input.id.replace('ot-group-id-', '');
       const label = input.closest('.ot-accordion-layout, .category-item, li')?.querySelector('h3, h4, .ot-cat-header')?.textContent ?? id;
@@ -111,10 +132,38 @@ export async function applyCategories(c, cmp = '') {
       if (input.checked !== on) input.click();
     }
     await wait(200);
-    const save = document.querySelector('#onetrust-pc-sdk .save-preference-btn-handler');
-    if (!save) return '';
     save.click();
     return 'onetrust';
+  }
+
+  // consentmanager (window.__cmp; o2): purposes by name from getCMPData. setPurposeConsent [ids, 1|0, true] also
+  // sets every vendor that has the purpose, and saves the choice. Wanted purposes first, refused ones second, so a
+  // vendor that also has a refused purpose (ad tech that measures too) ends up off. The newer consentmanager-ncmp
+  // banner (window.__npcmp) has no such API and gets no adapter.
+  if (family === 'consentmanager' && typeof window.__cmp === 'function') {
+    const purposes = list(window.__cmp('getCMPData')?.purposesList);
+    if (!purposes.length) return '';
+    const on = purposes.filter((p) => want(p.name)).map((p) => p.id);
+    const off = purposes.map((p) => p.id).filter((id) => !on.includes(id));
+    if (on.length) window.__cmp('setPurposeConsent', [on, 1, true]);
+    if (off.length) window.__cmp('setPurposeConsent', [off, 0, true]);
+    try { window.__cmp('close'); } catch { /* already hidden */ }
+    return 'consentmanager';
+  }
+
+  // Usercentrics browser UI v2 (window.UC_UI; dm): consent is per service, each in a category. The category's label
+  // decides, not its slug: dm files Google Analytics under slug "functional" labelled "Statistické cookies", and
+  // custom categories have slugs like "customCategory-<uuid>". Accept the wanted services, reject the rest, close.
+  if (family === 'usercentrics' && window.UC_UI?.acceptServices && window.UC_UI.rejectServices && window.UC_UI.getServicesBaseInfo) {
+    const labels = Object.fromEntries(list(window.UC_UI.getSettingsLabels?.()?.categories).map((k) => [k.slug, k.label]));
+    const services = list(window.UC_UI.getServicesBaseInfo()).filter((s) => !s.isEssential);
+    if (!services.length) return '';
+    const on = services.filter((s) => want(labels[s.categorySlug] ?? s.categorySlug)).map((s) => s.id);
+    const off = services.map((s) => s.id).filter((id) => !on.includes(id));
+    if (on.length) await window.UC_UI.acceptServices(on);
+    if (off.length) await window.UC_UI.rejectServices(off);
+    try { await window.UC_UI.closeCMP?.(); } catch { /* already closed */ }
+    return 'usercentrics';
   }
   return '';
 }

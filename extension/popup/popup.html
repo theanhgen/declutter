@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
 <style>
   /* A plain-text menu, the settings page's grammar: one mono at its natural width, lowercase, state written as words
      ([on] / off) in one right-hand column, the current row marked by one ink band. Only this page's status is at full
@@ -20,13 +21,13 @@
   :root {
     color-scheme: light dark;
     --bg: hsl(0, 0%, 97%); --fg: hsl(0, 0%, 10%); --muted: hsl(0, 0%, 42%); --faint: hsl(0, 0%, 62%); --line: hsl(0, 0%, 78%);
-    /* handled: the app icon's rose (#c96575) as a pale field under ink */
-    --done: #f1d3d9; --done-fg: hsl(0, 0%, 10%);
+    /* handled: the app icon's rose as a pale field under ink */
+    --done: var(--accent-pale); --done-fg: hsl(0, 0%, 10%);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: hsl(0, 0%, 9%); --fg: hsl(0, 0%, 90%); --muted: hsl(0, 0%, 58%); --faint: hsl(0, 0%, 38%); --line: hsl(0, 0%, 30%);
-      --done: #5e2c37; --done-fg: hsl(0, 0%, 95%);
+      --done: var(--accent-deep); --done-fg: hsl(0, 0%, 95%);
     }
   }
   * { box-sizing: border-box; }
@@ -75,6 +76,8 @@
     position: absolute; top: 0; right: 0; bottom: 0; width: calc(10ch + 48px); height: 100%; margin: 0; padding: 0;
     font: inherit; opacity: 0; cursor: pointer;
   }
+  /* Czech: "[zapnuto] / vypnuto" is nineteen characters; the label column wraps to make room, never the switch. */
+  html[lang="cs"] .row.switch .hit { width: calc(19ch + 48px); }
 
   /* The current row (pointer or keyboard): one ink band across the row, text reversed. */
   .row.switch:has(.hit:hover), .row.switch:has(:focus-visible), button.row:not(:disabled):hover, button.row:focus-visible {
@@ -111,38 +114,53 @@
   .segmented button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
 
   .note { margin: 6px 0 0; padding: 0 16px; color: var(--muted); }
+  /* Read by screen readers only (announcements). */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
   <header><h1><img src="d.svg" alt="" class="logo">declutter</h1><span id="host"></span></header>
 
   <div id="toggles">
-    <div class="row switch"><span class="label" id="shorts-label">hide shorts</span><input type="checkbox" switch class="hit" id="shorts" aria-labelledby="shorts-label"><span class="toggle" aria-hidden="true"><span class="w on">on</span><span class="sep"> / </span><span class="w off">off</span></span></div>
-    <div class="row switch"><span class="label" id="posts-label">hide posts in feeds</span><input type="checkbox" switch class="hit" id="posts" aria-labelledby="posts-label"><span class="toggle" aria-hidden="true"><span class="w on">on</span><span class="sep"> / </span><span class="w off">off</span></span></div>
-    <div class="row switch"><span class="label" id="playables-label">hide playables</span><input type="checkbox" switch class="hit" id="playables" aria-labelledby="playables-label"><span class="toggle" aria-hidden="true"><span class="w on">on</span><span class="sep"> / </span><span class="w off">off</span></span></div>
-    <div class="row switch"><span class="label" id="consent-label">answer cookie banners</span><input type="checkbox" switch class="hit" id="consent" aria-labelledby="consent-label"><span class="toggle" aria-hidden="true"><span class="w on">on</span><span class="sep"> / </span><span class="w off">off</span></span></div>
+    <div class="row switch"><span class="label" id="shorts-label" data-i18n="popup.hideShorts">hide shorts</span><input type="checkbox" switch class="hit" id="shorts" aria-labelledby="shorts-label"><span class="toggle" aria-hidden="true"><span class="w on" data-i18n="on">on</span><span class="sep"> / </span><span class="w off" data-i18n="off">off</span></span></div>
+    <div class="row switch"><span class="label" id="posts-label" data-i18n="popup.hidePosts">hide posts in feeds</span><input type="checkbox" switch class="hit" id="posts" aria-labelledby="posts-label"><span class="toggle" aria-hidden="true"><span class="w on" data-i18n="on">on</span><span class="sep"> / </span><span class="w off" data-i18n="off">off</span></span></div>
+    <div class="row switch"><span class="label" id="playables-label" data-i18n="popup.hidePlayables">hide playables</span><input type="checkbox" switch class="hit" id="playables" aria-labelledby="playables-label"><span class="toggle" aria-hidden="true"><span class="w on" data-i18n="on">on</span><span class="sep"> / </span><span class="w off" data-i18n="off">off</span></span></div>
+    <div class="row switch"><span class="label" id="consent-label" data-i18n="popup.answerBanners">answer cookie banners</span><input type="checkbox" switch class="hit" id="consent" aria-labelledby="consent-label"><span class="toggle" aria-hidden="true"><span class="w on" data-i18n="on">on</span><span class="sep"> / </span><span class="w off" data-i18n="off">off</span></span></div>
   </div>
 
   <section id="pageSection" hidden>
-    <p class="caption">this page</p>
-    <div id="status"></div>
+    <p class="caption" data-i18n="popup.thisPage">this page</p>
+    <div id="status" role="status" aria-live="polite"></div>
   </section>
 
   <section id="siteSection" hidden>
-    <p class="caption">cookie banners on this site</p>
+    <p class="caption" data-i18n="popup.siteCaption">cookie banners on this site</p>
     <div class="segmented" id="siteMode">
-      <button data-mode="refuse">refuse</button><button data-mode="accept">accept</button><button data-mode="ignore">leave</button>
+      <button data-i18n="site.refuse" data-mode="refuse">refuse</button><button data-i18n="site.accept" data-mode="accept">accept</button><button data-i18n="site.ignore" data-mode="ignore">leave alone</button>
+    </div>
+    <p class="note" id="siteNote" hidden data-i18n="popup.siteNote">applies the next time this site asks. the answer it already has stays until you clear its cookies (or use its cookie settings link).</p>
+  </section>
+
+  <section id="wallSection" hidden>
+    <p class="caption" data-i18n="popup.wallCaption">pay wall on this site</p>
+    <div class="segmented" id="wallMode">
+      <button data-i18n="wall.agree" data-mode="agree">agree for me</button><button data-i18n="wall.ask" data-mode="ask">ask me</button><button data-i18n="site.ignore" data-mode="ignore">leave alone</button>
     </div>
   </section>
 
   <section id="actions">
-    <button class="row action wall" id="acceptWall" hidden><span class="label">accept this wall (souhlasím)</span></button>
-    <button class="row action" id="reload" hidden><span class="label">reload page</span></button>
-    <button class="row action" id="report" hidden><span class="label">send to developer: not handled right</span></button>
-    <button class="row" id="settings"><span class="label">settings</span><span class="chevron">›</span></button>
+    <button class="row action wall" id="acceptWall" hidden><span class="label" data-i18n="popup.agreeHere">agree to tracking on this site</span></button>
+    <button class="row action" id="reload" hidden><span class="label" data-i18n="popup.reload">reload page</span></button>
+    <button class="row action" id="report" hidden><span class="label" data-i18n="popup.report">send to developer: not handled right</span></button>
+    <button class="row" id="settings"><span class="label" data-i18n="settings">settings</span><span class="chevron">›</span></button>
   </section>
 
   <p class="note" id="sendNote" hidden></p>
+  <section id="reasonSection" hidden>
+    <p class="caption" data-i18n="popup.reasonCaption">what went wrong? (optional)</p>
+    <div id="reasons"></div>
+  </section>
+  <p class="sr-only" id="announce" role="status" aria-live="polite"></p>
   <script src="popup.js"></script>
 </body>
 </html>

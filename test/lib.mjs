@@ -22,11 +22,13 @@ export async function launch({ extension = true, mobile = false, walls = 'manual
     channel: 'chromium',
     headless: !process.env.HEADED,
     userAgent: mobile ? IPHONE_UA : UA,
-    locale: 'cs-CZ',
     viewport: mobile ? { width: 393, height: 852 } : { width: 1400, height: 900 },
     ...(mobile && { isMobile: true, hasTouch: true, deviceScaleFactor: 3 }),
     // Without this navigator.webdriver is true, and some banners (orestbida cookieconsent) never show.
-    args: ['--disable-blink-features=AutomationControlled',
+    // A Czech visitor in an English browser: sites get cs-CZ (navigator.language, Accept-Language), so banners behave
+    // as for a Czech visitor, while the browser's UI language, which the extension's own words follow (#25), stays
+    // English. Not Playwright's locale option: it overrides the UI language the extension sees as well.
+    args: ['--disable-blink-features=AutomationControlled', '--lang=en-US', '--accept-lang=cs-CZ,cs',
       ...(extension ? [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] : [])],
   });
   const sw = extension ? (ctx.serviceWorkers()[0] ?? await ctx.waitForEvent('serviceworker')) : null;
@@ -74,6 +76,8 @@ export async function shortsChecks(page, sw, check) {
   const entry = sidebar.find(([t]) => t === 'Shorts');
   check('youtube sidebar: Shorts entry hidden', !!entry && !entry[1], entry ? '' : `titles: ${sidebar.map(([t]) => t).join(', ')}`);
   check('youtube search: self-check reports no leak', !((await tabState(sw, page.url()))?.shortsLeak > 0));
+  const hidden = (await tabState(sw, page.url()))?.shortsHidden;
+  check('youtube search: hidden shorts counted for the popup', hidden > 0, `${hidden}`);
 
   const shortId = await page.evaluate(() => document.querySelector('a[href^="/shorts/"]')?.getAttribute('href').split('/')[2]);
   if (shortId) {
@@ -84,6 +88,9 @@ export async function shortsChecks(page, sw, check) {
     }, shortId);
     await page.waitForURL(/\/watch\?v=/, { timeout: 15000 }).catch(() => {});
     check('youtube: click on a Short opens /watch', page.url().includes(`/watch?v=${shortId}`), page.url());
+    await page.waitForTimeout(1000);
+    const redirects = (await tabState(sw, page.url()))?.shortsRedirects;
+    check('youtube: the click is counted as opened in the normal player', redirects === 1, `${redirects}`);
 
     await page.goto(`https://www.youtube.com/shorts/${shortId}`, { waitUntil: 'domcontentloaded' }).catch(() => {});
     await page.waitForTimeout(4000);

@@ -12,16 +12,16 @@
     "through": "2026-11-22"
   },
   "www.facebook.com": {
-    "reason": "Reported 2026-11-24 from Chrome with state none; on 2026-11-27 Chrome refused the logged-out banner cleanly (autoconsent's facebook rule, state done). Not reproducible without the reporter's session.",
+    "reason": "Reported 2026-11-24 (Chrome 1.2.2, state none). Not reproduced: in fresh profiles autoconsent's facebook rule refused Meta's dialog (state done) in 2 of 3 runs; the dialog renders ~6 s after load. One canary-style run missed it with an empty tab state. The host stays in canary/sites.json (expect done), which tracks the flake.",
     "through": "2026-11-24"
   },
   "work.meta.com": {
-    "reason": "Meta Work login page: the cookie dialog says cookies keep you signed in and has only 'Potvrdit použití souborů cookie' (confirm), no refuse. Left alone by design, like other accept-only notices.",
+    "reason": "Meta's essential-only cookie notice with a single 'Potvrdit použití souborů cookie' (confirm) button and no refuse: left alone by design, like maleneglintborg.com. Checked 2026-11-24.",
     "through": "2026-11-24"
   },
   "app.revolut.com": {
-    "reason": "Logged-in web app: logged out it redirects to sso.revolut.com, which shows no banner (2026-11-27). Not reproducible without the reporter’s account.",
-    "through": "2026-11-23"
+    "reason": "Reported 2026-11-23 (Chrome 1.2.2, state none). Not reproduced: a fresh profile (cs-CZ) on 2026-11-24 showed the login page with no cookie banner.",
+    "through": "2026-11-24"
   },
   "vercel.com": {
     "reason": "Reported 2026-11-27 from Safari with state none (version field 1.3.1, which no build of ours has). Chrome refused the Fides banner cleanly the same day (autoconsent's fides rule, state done). Safari not checked.",

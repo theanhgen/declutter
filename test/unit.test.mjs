@@ -3,10 +3,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { alertText, looksOffline, missedDays, previousFile } from '../canary/alert.mjs';
 import { applyCategories } from '../extension/consent/categories.js';
 import { collectDates, videoIdOf } from '../extension/shorts/dates-lib.js';
-import { badgeFor, chipFor, currencyFor, gpcExcludeMatches, gpcRule, reportUrl, choiceMode, hostMatches, keepRemoteLists, mergeData, redirectTarget, validData } from '../extension/lib.js';
+import { badgeFor, chipFor, currencyFor, gpcExcludeMatches, gpcRule, reportUrl, choiceMode, hostMatches, keepRemoteLists, mergeData, redirectTarget, validData, siteEntry, siteHost, siteMode, siteModePatch, outcomeDetail, FRESH_OUTCOME, fetchRuleList, ruleListLine, ruleListStatus, updateOutcome, REASONS, REASON_WORD, reasonsFor, reasonWord, markFixed, siteRules, restoreItem, restoreReports, restoreStats, bannerSuspected, countNewlyHidden, shortsStatsText, shortsSummary, aboutSummary, STATUS, TONE_COLOR, statusKey } from '../extension/lib.js';
+import { declutterSnippets } from '../extension/consent/snippets.js';
+import { LANG, setLang, STRINGS, t } from '../extension/i18n.js';
+
+// The extension's words follow the UI language (#25); these tests are written for English whatever this machine runs.
+setLang('en');
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -19,6 +25,198 @@ test('redirectTarget: Shorts and channel Shorts tabs', () => {
   assert.equal(redirectTarget('https://www.youtube.com/watch?v=abc'), null);
   assert.equal(redirectTarget('https://www.youtube.com/@shorts'), null);
   assert.equal(redirectTarget('https://www.youtube.com/results?search_query=shorts'), null);
+});
+
+test('per-site choice: one model for popup, Settings and background; most specific entry wins', () => {
+  // #51: a parent on accept shows as accept on its subdomains, and refuse on a subdomain stops the accept there only.
+  let s = { acceptSites: ['example.com'], exceptions: [] };
+  assert.equal(siteMode('shop.example.com', s), 'accept');
+  s = { ...s, ...siteModePatch('shop.example.com', 'refuse', s) };
+  assert.deepEqual(s.acceptSites, ['example.com']);
+  assert.deepEqual(s.refuseSites, ['shop.example.com']);
+  assert.equal(siteMode('shop.example.com', s), 'refuse');
+  assert.equal(siteMode('www.example.com', s), 'accept');
+  assert.equal(siteMode('a.shop.example.com', s), 'refuse');
+  // #23 finding 1: changing a subdomain never deletes the parent; siblings keep the parent's choice.
+  s = { exceptions: ['idnes.cz'], acceptSites: [] };
+  s = { ...s, ...siteModePatch('www.idnes.cz', 'accept', s) };
+  assert.deepEqual(s.exceptions, ['idnes.cz']);
+  assert.equal(siteMode('www.idnes.cz', s), 'accept');
+  assert.equal(siteMode('sport.idnes.cz', s), 'ignore');
+  // Back to what it inherits: the override goes, nothing new is added.
+  s = { ...s, ...siteModePatch('www.idnes.cz', 'ignore', s) };
+  assert.deepEqual(s, { exceptions: ['idnes.cz'], acceptSites: [], refuseSites: [] });
+  // No parent: refuse just takes the host off; older settings without refuseSites work as before.
+  assert.equal(siteMode('o2.cz', { acceptSites: ['www.o2.cz'] }), 'refuse');
+  assert.deepEqual(siteModePatch('www.o2.cz', 'refuse', { acceptSites: ['www.o2.cz'] }), { acceptSites: [], exceptions: [], refuseSites: [] });
+  assert.deepEqual(siteEntry('www.o2.cz', { acceptSites: ['o2.cz'], exceptions: ['www.o2.cz'] }), { domain: 'www.o2.cz', mode: 'ignore' });
+  // #23 finding 2: a patch built from what is stored at write time keeps a choice made elsewhere meanwhile.
+  const stored = { exceptions: ['seznam.cz'], acceptSites: [] }; // set in the popup after Settings rendered
+  assert.deepEqual(siteModePatch('o2.cz', 'accept', stored).exceptions, ['seznam.cz']);
+  // "Add a site" takes a host or an address.
+  assert.equal(siteHost(' https://www.iDnes.cz/zpravy?x=1 '), 'idnes.cz');
+  assert.equal(siteHost('sport.idnes.cz'), 'sport.idnes.cz');
+  for (const bad of ['', 'idnes', 'not a site', 'http://']) assert.equal(siteHost(bad), null, bad);
+});
+
+test('per-site choice: popup, Settings and background all go through siteMode, and say "leave alone"', () => {
+  const bg = read('extension/background.js');
+  assert.doesNotMatch(bg, /hostMatches\(tabHost, settings\.(exceptions|acceptSites)|hostMatches\([^)]*acceptSites/);
+  assert.match(bg, /siteMode\(tabHost, settings\) === 'ignore'/);
+  for (const p of ['extension/popup/popup.js', 'extension/options/options.js']) {
+    assert.match(read(p), /siteModePatch\(host, [^,]+, (current|cur)\)/, p);
+    assert.doesNotMatch(read(p), /exceptions\.includes\(host\)|acceptSites\.includes\(host\)/, p);
+  }
+  assert.match(read('extension/popup/popup.html'), /data-mode="ignore">leave alone</);
+  for (const p of ['extension/options/options.html', 'extension/welcome/welcome.html', 'site/index.html']) {
+    assert.match(read(p), /leave alone/, p);
+    assert.doesNotMatch(read(p), /refuse \/ accept \/ leave[^ ]|choice-word">leave<|Set exceptions/, p);
+  }
+});
+
+test('report reasons: fixed words that fit the page, same set as the database check', () => {
+  assert.deepEqual(reasonsFor({ consent: 'failed' }), ['banner', 'other']);
+  assert.deepEqual(reasonsFor({ consent: 'done' }), ['broken', 'banner', 'other']);
+  assert.deepEqual(reasonsFor({ shortsLeak: 2 }), ['shorts', 'banner', 'other']);
+  assert.equal(reasonWord('shorts', '/results'), 'shorts:search');
+  assert.equal(reasonWord('shorts', '/@somechannel/videos'), 'shorts:channel');
+  assert.equal(reasonWord('shorts', '/feed/subscriptions'), 'shorts:home');
+  assert.equal(reasonWord('shorts', '/playlist?list=x'), 'shorts:other');
+  assert.equal(reasonWord('broken'), 'broken');
+  for (const k of Object.keys(REASONS)) assert.ok(REASON_WORD.test(reasonWord(k, '/')), k);
+  assert.ok(!REASON_WORD.test('free text') && !REASON_WORD.test('shorts:/watch?v=x'));
+  // The migration's check constraint is the same pattern.
+  const sql = read('supabase/migrations/20261124000000_reports_reason.sql');
+  assert.ok(sql.includes(`reason ~ '${REASON_WORD.source}'`), 'migration check = REASON_WORD');
+  for (const p of ['site/privacy.html', 'site/bye.html']) for (const w of ['banner still there', 'shorts got through']) assert.match(read(p), new RegExp(w), p);
+});
+
+test('shorts hidden: each element counted once (by video id), however often YouTube re-renders; nav entries never', () => {
+  const link = (href) => ({ getAttribute: () => href });
+  const node = (...hrefs) => ({ querySelectorAll: () => hrefs.map(link) });
+  const a = node('/shorts/AAA', '/shorts/AAA'), b = node('/shorts/BBB?feature=x'), c = node('/shorts/CCC');
+  const shelf = node('/shorts/AAA', '/shorts/AAA', '/shorts/BBB?feature=x'); // a shelf holding cards a and b
+  const guide = node('/shorts/'), tab = node('/@chan/shorts');
+  const S = { shelf: 'ytd-reel-shelf-renderer', card: 'yt-lockup-view-model:has(a[href^="/shorts/"])', guide: 'ytd-guide-entry-renderer', tab: 'yt-tab-shape' };
+  let dom = { [S.shelf]: [shelf], [S.card]: [a, b], [S.guide]: [guide], [S.tab]: [tab] };
+  const root = { querySelectorAll: (s) => { if (s === 'bad(') throw new SyntaxError(s); return dom[s] ?? []; } };
+  const selectors = [...Object.values(S), 'bad('];
+  const seen = new Set();
+  assert.equal(countNewlyHidden(root, selectors, seen), 2, 'two Shorts: nested shelf and cards, two links per card, nav entries');
+  assert.equal(countNewlyHidden(root, selectors, seen), 0, 're-render of the same elements');
+  dom = { ...dom, [S.card]: [a, b, c] };
+  assert.equal(countNewlyHidden(root, selectors, seen), 1, 'only the new one (more results scrolled in)');
+  assert.equal(countNewlyHidden({ querySelectorAll: () => [guide, tab] }, ['x'], new Set()), 0, 'a page with no Shorts counts none');
+});
+
+test('shorts popup row and Settings line say what was hidden and redirected', () => {
+  assert.equal(shortsSummary({ shortsHidden: 12, shortsRedirects: 2 }), '12 shorts hidden on this page · 2 opened in the normal player');
+  assert.equal(shortsSummary({ shortsHidden: 1 }), '1 short hidden on this page');
+  assert.equal(shortsSummary({ shortsRedirects: 1 }), 'no shorts on this page · 1 opened in the normal player');
+  assert.equal(shortsSummary({}), 'no shorts on this page');
+  assert.equal(shortsStatsText({ shortsHidden: 1204, shortsPages: 57 }), '1,204 shorts hidden on 57 youtube pages');
+  assert.equal(shortsStatsText({ shortsHidden: 1, shortsPages: 1 }), '1 short hidden on 1 youtube page');
+  assert.equal(shortsStatsText({}), 'no shorts hidden yet.');
+});
+
+test('aboutSummary: leads with banners answered and shorts hidden; a fresh install gets guidance, not "0"', () => {
+  const empty = aboutSummary({});
+  assert.equal(empty.headline, 'nothing yet. open a site with a cookie banner (bbc.com) or a YouTube search, and it shows up here.');
+  assert.equal(empty.clicks, '');
+  // A banner a cosmetic rule only hid saves no clicks but is still answered (autoconsentDone counts it in `refused`).
+  const s = aboutSummary({ since: Date.UTC(2026, 9, 3, 12), refused: 40, choice: 1, walls: 1, shortsHidden: 310, shorts: 2, clicks: 0 }, 'en-US');
+  assert.equal(s.headline, 'since Oct 3: 42 banners answered, 310 shorts hidden');
+  assert.equal(s.clicks, '0 clicks saved');
+  assert.doesNotMatch(JSON.stringify([empty, s]), /tracker|block/i);
+  // One shorts counter: the about line reads the one YouTube keeps (#14), nothing counts them a second time.
+  assert.equal((read('extension/background.js').match(/bump\(\{ shortsHidden:/g) ?? []).length, 1);
+});
+
+test('one status map: chip, popup and badge share the label and tone for every state (#21)', () => {
+  const now = Date.now();
+  for (const [consent, extra] of [['done', {}], ['done', { cosmetic: true }], ['done', { choiceFallback: true }], ['choice', { adapter: 'onetrust' }],
+    ['acceptedSite', {}], ['accepted', {}], ['wall', { host: 'x.cz' }], ['failed', {}]]) {
+    const state = { consent, cmp: 'c', host: 'x.cz', ...extra };
+    const s = STATUS[statusKey(state, now)];
+    const chip = chipFor({}, state, {}, now);
+    assert.ok(chip.text.startsWith(s.label), `chip ${consent}`);
+    assert.equal(chip.tone, s.tone, `chip tone ${consent}`);
+    const badge = badgeFor(state, now);
+    assert.ok(badge.title.startsWith(`declutter: ${s.label}`), `badge ${consent}: ${badge.title}`);
+    assert.equal(badge.color, TONE_COLOR[s.tone], `badge colour ${consent}`);
+  }
+  // pay wall accepted: one tone everywhere.
+  assert.equal(STATUS.accepted.tone, 'wall');
+  assert.equal(badgeFor({ consent: 'accepted', cmp: 'c' }).color, TONE_COLOR.wall);
+  // States the badge used to leave as plain "declutter" now say what is going on.
+  for (const consent of ['acceptedSite', 'paused', 'accepting', 'working']) assert.notEqual(badgeFor({ consent, since: now }, now).title, 'declutter', consent);
+  // ...but Shorts the backup check caught still show while a banner is being answered or left alone.
+  for (const consent of ['paused', 'working']) assert.match(badgeFor({ consent, since: now, shortsLeak: 2 }, now).title, /2 shorts caught/, consent);
+  assert.match(badgeFor({ consent: 'done', cmp: 'c', shortsLeak: 2 }, now).title, /cookies refused/);
+  // The popup takes its status words from the map.
+  const popup = read('extension/popup/popup.js');
+  for (const w of ["'cookies refused'", "'pay wall accepted'", "'accepted (your choice)'", "'accepting the wall…'", "'banners left alone here'"]) assert.ok(!popup.includes(w), w);
+});
+
+test('one palette: tokens.css matches palette.js, no other hex in the extension (#24)', async () => {
+  const { PALETTE } = await import('../extension/palette.js');
+  const css = read('extension/tokens.css');
+  for (const [k, v] of Object.entries({ 'accent-pale': 'accentPale', 'accent-deep': 'accentDeep', ok: 'ok', wall: 'wall', bad: 'bad', neutral: 'neutral' })) {
+    assert.ok(css.includes(`--${k}: ${PALETTE[v]};`), k);
+  }
+  const files = ['extension/lib.js', 'extension/background.js', 'extension/consent/chip.js', 'extension/popup/popup.html', 'extension/popup/popup.js',
+    'extension/options/options.html', 'extension/options/options.js', 'extension/welcome/welcome.html', 'extension/welcome/welcome.js'];
+  // Comments are left out: "(#100)" there is an issue number, not a colour.
+  const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+  for (const f of files) assert.doesNotMatch(code(read(f)), /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])/, f);
+  // White badge text ("!", the currency) needs 4.5:1 on its background.
+  const lum = (h) => { const c = h.match(/\w\w/g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  for (const c of [badgeFor({ consent: 'wall', host: 'x.cz' }).color, badgeFor({ consent: 'failed' }).color]) assert.ok(1.05 / (lum(c) + 0.05) >= 4.5, c);
+  for (const f of ['extension/popup/popup.html', 'extension/options/options.html', 'extension/welcome/welcome.html']) assert.match(read(f), /href="\.\.\/tokens\.css"/, f);
+});
+
+test('the privacy page names exactly the fields a report sends (#18)', () => {
+  // The top-level keys of the report bodies in background.js: the first send (sendReport) and the reason (sendReason).
+  const keysOf = (src, at) => {
+    let i = src.indexOf('{', at), depth = 0, part = '';
+    const parts = [];
+    for (i += 1; ; i++) {
+      const ch = src[i];
+      if ('({['.includes(ch)) depth++;
+      if (')}]'.includes(ch)) { if (depth === 0) break; depth--; }
+      if (ch === ',' && depth === 0) { parts.push(part); part = ''; } else part += ch;
+    }
+    return [...parts, part].map((p) => p.trim().match(/^(\w+)/)?.[1]).filter(Boolean).sort();
+  };
+  const bg = read('extension/background.js');
+  const first = keysOf(bg, bg.indexOf('body: {', bg.indexOf('async function sendReport')));
+  const second = keysOf(bg, bg.indexOf('JSON.stringify({', bg.indexOf('async function sendReason')));
+  assert.deepEqual(first, ['browser', 'cmp', 'consent', 'url', 'version']);
+  assert.deepEqual(second, [...first, 'reason'].sort());
+  // Each sent field has its line on the privacy page, and the page lists no other.
+  const FIELD = { url: 'site', consent: 'consent state', cmp: 'CMP', version: 'version', browser: 'browser', reason: 'reason' };
+  const listed = [...read('site/privacy.html').matchAll(/<li><strong>([^<]+)<\/strong>/g)].map((m) => m[1]).sort();
+  assert.deepEqual(listed, second.map((k) => FIELD[k]).sort());
+});
+
+test('one feature list and one set of category names on every surface (#27)', async () => {
+  const { FEATURE_LINE, FEATURE_LINE_LOWER, CATEGORIES } = await import('../extension/features.js');
+  // The line, word for word: the Chrome summary (manifest), settings, the site's pitch, the listing; the apps in
+  // their lowercase voice; the App Store text builds on the constant.
+  assert.equal(JSON.parse(read('extension/manifest.base.json')).description, FEATURE_LINE);
+  assert.ok(FEATURE_LINE.length <= 132, 'Chrome summary limit');
+  assert.ok(read('extension/options/options.html').includes(`<p>${FEATURE_LINE} `), 'settings');
+  assert.ok(read('site/index.html').includes(`<p class="pitch">${FEATURE_LINE}</p>`), 'site pitch');
+  assert.ok(read('store/LISTING.md').includes(FEATURE_LINE), 'LISTING');
+  for (const p of ['safari/iOSApp/DeclutterApp.swift', 'safari/App/DeclutterApp.swift']) assert.ok(read(p).includes(`Text("${FEATURE_LINE_LOWER}")`), p);
+  assert.match(read('store/asc-setup.mjs'), /\$\{FEATURE_LINE\}/);
+  // It says they are hidden, so they must be on by default (background.js DEFAULT_SETTINGS).
+  const bg = read('extension/background.js');
+  for (const k of ['shorts', 'posts', 'playables']) assert.match(bg, new RegExp(`DEFAULT_SETTINGS = \\{[^}]*\\b${k}: true`), k);
+  assert.doesNotMatch(read('store/LISTING.md') + read('store/asc-setup.mjs') + read('site/index.html'), /if you like|can be hidden too/i);
+  const site = read('site/index.html');
+  for (const [, name] of CATEGORIES) assert.ok(site.includes(`<dt>${name}</dt>`), name);
+  assert.doesNotMatch(read('extension/options/options.js'), /const CATEGORIES/);
 });
 
 test('hostMatches: exact host and subdomains only', () => {
@@ -42,15 +240,27 @@ test('badgeFor: problems are red, everything else is quiet', () => {
   assert.equal(badgeFor({ consent: 'accepted', cmp: 'x' }).text, '');
 });
 
+test('badgeFor: a site set to accept says so, not the plain idle state', () => {
+  const b = badgeFor({ consent: 'acceptedSite', cmp: 'x' });
+  assert.equal(b.text, '');
+  assert.equal(b.color, TONE_COLOR.neutral); // grey: accepting is the user's choice, not a win (#21)
+  assert.equal(b.title, 'declutter: cookies accepted (x)');
+  assert.notDeepEqual(b, badgeFor({}));
+});
+
 test('chipFor: once per outcome, not on a reload of the same site', () => {
   assert.deepEqual(chipFor({ consent: 'working' }, { consent: 'done', host: 'a.cz' }), { text: 'cookies refused', tone: 'ok' });
   assert.equal(chipFor({}, { consent: 'acceptedSite' }).text, 'cookies accepted');
   assert.equal(chipFor({}, { consent: 'choice' }).text, 'your choice applied');
-  assert.equal(chipFor({}, { consent: 'wall' }).tone, 'wait');
+  assert.equal(chipFor({}, { consent: 'wall' }).tone, 'wall');
   // a cosmetic rule answers nothing: say hidden, never refused or accepted
   assert.equal(chipFor({}, { consent: 'done', cosmetic: true }).text, 'banner hidden');
   assert.equal(chipFor({}, { consent: 'acceptedSite', cosmetic: true }).text, 'banner hidden');
-  assert.equal(chipFor({}, { consent: 'failed', cosmetic: true }).text, 'banner not answered: see the declutter button');
+  assert.deepEqual(chipFor({}, { consent: 'failed', cosmetic: true }), { text: 'banner not answered', tone: 'bad', sub: 'see the declutter button' });
+  // where to act, as the chip's second line (#11)
+  assert.equal(chipFor({}, { consent: 'wall' }).sub, 'agree from the declutter button');
+  // a failure names no rule, on the badge either
+  assert.doesNotMatch(badgeFor({ consent: 'failed', cmp: 'cz-alza' }).title, /cz-alza/);
   assert.equal(chipFor({}, { consent: 'failed' }).tone, 'bad');
   for (const consent of ['working', 'paused', 'accepting', undefined]) assert.equal(chipFor({}, { consent }), null);
   assert.equal(chipFor({ consent: 'done' }, { consent: 'done', host: 'a.cz' }), null);
@@ -63,6 +273,99 @@ test('chipFor: once per outcome, not on a reload of the same site', () => {
   assert.ok(chipFor({ consent: 'done' }, { consent: 'done', host: 'a.cz' }, last, 2000, true));
   assert.equal(chipFor({ consent: 'done' }, { consent: 'done', host: 'a.cz' }, last, 2000, false), null);
   assert.equal(chipFor({ consent: 'done' }, { consent: 'done', host: 'a.cz' }, last, 9000, true), null);
+});
+
+test('when and how the choice was made: popup line and fallback chip', () => {
+  const time = (t) => `t${t}`;
+  assert.equal(outcomeDetail({ consent: 'done', cmp: 'Cookiebot', doneAt: 5, clicks: 3 }, time), 'Cookiebot · t5 · 3 clicks');
+  assert.equal(outcomeDetail({ consent: 'acceptedSite', cmp: 'Onetrust', doneAt: 5, clicks: 1 }, time), 'Onetrust · t5 · 1 click');
+  assert.equal(outcomeDetail({ consent: 'accepted', cmp: 'cz-wall-seznam', doneAt: 5, clicks: 0 }, time), 'cz-wall-seznam · t5');
+  assert.equal(outcomeDetail({ consent: 'choice', cmp: 'Cookiebot', adapter: 'Cookiebot API', doneAt: 5 }, time), 'Cookiebot via Cookiebot API · t5');
+  // kept over a reload the site did itself
+  assert.equal(outcomeDetail({ consent: 'done', cmp: 'Cookiebot', doneAt: 5, clicks: 3, kept: true }, time), 'Cookiebot · t5 · 3 clicks (before the page reloaded)');
+  // a state from before doneAt/clicks were stored: just the banner
+  assert.equal(outcomeDetail({ consent: 'done', cmp: 'Cookiebot' }), 'Cookiebot');
+  assert.match(outcomeDetail({ consent: 'done', cmp: 'x', doneAt: Date.UTC(2026, 0, 1, 14, 2) }), /^x · \S/);
+  // a mix the banner can't take was refused outright: the chip says so
+  assert.equal(chipFor({ consent: 'working' }, { consent: 'done', choiceFallback: true }).text, "refused all: your mix isn't supported here");
+  assert.equal(chipFor({ consent: 'working' }, { consent: 'done', choiceFallback: true, cosmetic: true }).text, 'banner hidden');
+  assert.equal(chipFor({ consent: 'working' }, { consent: 'choice', choiceFallback: false }).text, 'your choice applied');
+  // consecutive answers on one tab (setTab merges): a kept refusal, then a new banner answered through an adapter,
+  // shows none of the first answer's clicks or kept mark
+  const first = { consent: 'done', cmp: 'Onetrust', doneAt: 5, clicks: 3, cosmetic: true, kept: true, choiceFallback: true };
+  const second = { ...first, ...FRESH_OUTCOME, consent: 'working', cmp: 'Cookiebot', ...{ consent: 'choice', cmp: 'Cookiebot', adapter: 'Cookiebot API', doneAt: 9 } };
+  assert.equal(outcomeDetail(second, time), 'Cookiebot via Cookiebot API · t9');
+  const wall = { ...first, ...FRESH_OUTCOME, consent: 'accepting', cmp: 'cz-wall-seznam' };
+  assert.equal(outcomeDetail(wall, time), 'cz-wall-seznam');
+  const bg = read('extension/background.js');
+  assert.equal(bg.match(/\.\.\.FRESH_OUTCOME, consent: '(working|accepting|wall)'/g)?.length, 3, 'every popupFound resets the outcome');
+  assert.match(bg, /\['done', 'acceptedSite', 'choice', 'accepted'\]\.includes\(prev\.consent\)/, 'a pay-wall accept is kept over a reload');
+  assert.equal(statusKey({ consent: 'done', cosmetic: true, choiceFallback: true }), 'hidden', 'a hidden banner is not called refused');
+});
+
+test('pay walls: one name and one definition everywhere, no Czech-only button', () => {
+  assert.equal(chipFor({}, { consent: 'wall' }).text, 'pay wall: agree to tracking or pay');
+  assert.equal(badgeFor({ consent: 'wall', host: 'www.spiegel.de' }).title, 'declutter: pay wall: agree to tracking or pay — decide from this menu');
+  assert.match(read('extension/popup/popup.js'), /STATUS\.wall\.label/);
+  assert.match(read('extension/popup/popup.html'), />agree to tracking on this site</);
+  // user-facing copy; research and review notes keep their own words
+  const copy = ['extension/popup/popup.html', 'extension/popup/popup.js', 'extension/options/options.html',
+    'extension/welcome/welcome.html', 'extension/welcome/welcome.js', 'site/index.html', 'store/LISTING.md', 'store/asc-setup.mjs'];
+  for (const f of copy) assert.doesNotMatch(read(f), /consent-or-pay|souhlasím|\bsubscribe\b|agree or pay" walls/i, f);
+  for (const f of ['extension/welcome/welcome.html', 'site/index.html', 'store/LISTING.md', 'store/asc-setup.mjs']) {
+    assert.match(read(f).replace(/[“”]/g, '"'), /pay walls \("agree to tracking or pay"\) are never hidden or refused/i, f);
+  }
+});
+
+test('bannerSuspected: banner wording in the top frame, only when no rule did anything', () => {
+  const report = (url, heuristicPatterns = ['/accept all/gi']) => ({ type: 'report', url, mainFrame: true, state: { heuristicPatterns } });
+  assert.equal(bannerSuspected({ host: 'www.a.cz' }, report('https://www.a.cz/clanek'), true), true);
+  // no wording, a sub-frame, or another page's late report
+  assert.equal(bannerSuspected({ host: 'www.a.cz' }, report('https://www.a.cz/', []), true), false);
+  assert.equal(bannerSuspected({ host: 'www.a.cz' }, report('https://www.a.cz/'), false), false);
+  assert.equal(bannerSuspected({ host: 'www.a.cz' }, report('https://www.b.cz/'), true), false);
+  assert.equal(bannerSuspected({ host: 'www.a.cz' }, {}, true), false);
+  // a banner a rule found or answered has the same wording: that state wins
+  for (const consent of ['working', 'done', 'failed', 'wall', 'paused', 'acceptedSite', 'choice']) {
+    assert.equal(bannerSuspected({ host: 'www.a.cz', consent }, report('https://www.a.cz/'), true), false);
+  }
+});
+
+test('background: a heuristic report racing popupFound never drops the consent state', async () => {
+  // The built background with a fake chrome whose session writes land late, so unserialized read/merge/writes of
+  // the tab record interleave (report read -> popupFound read -> popupFound write -> report write).
+  const session = {};
+  const later = (ms) => new Promise((r) => setTimeout(r, ms));
+  const listeners = [];
+  const event = () => ({ addListener: (f) => listeners.push(f) });
+  const chrome = {
+    runtime: { onMessage: { addListener: (f) => { chrome.onMessage = f; } }, onInstalled: event(), onStartup: event(), getURL: (p) => `chrome-extension://x/${p}` },
+    storage: {
+      onChanged: event(),
+      local: { get: async () => ({}), set: async () => {} },
+      session: {
+        get: async (k) => { const v = session[k]; await later(1); return v === undefined ? {} : { [k]: structuredClone(v) }; },
+        set: async (o) => { await later(5); Object.assign(session, structuredClone(o)); },
+        remove: async () => {},
+      },
+    },
+    tabs: { onRemoved: event(), sendMessage: async () => {} },
+    alarms: { onAlarm: event(), create() {}, clear() {}, get: async () => null },
+    action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
+  };
+  vm.runInNewContext(read('build/chrome/background.js'), { chrome, console, URL, setTimeout, structuredClone, fetch: () => Promise.reject(new Error('offline')) });
+  session['tab-7'] = { host: 'www.a.cz' };
+  const sender = { tab: { id: 7, url: 'https://www.a.cz/' }, frameId: 0, url: 'https://www.a.cz/' };
+  chrome.onMessage({ type: 'report', url: 'https://www.a.cz/', mainFrame: true, state: { heuristicPatterns: ['/accept all/gi'] } }, sender, () => {});
+  chrome.onMessage({ type: 'popupFound', cmp: 'Onetrust' }, sender, () => {});
+  await later(100);
+  assert.equal(session['tab-7'].consent, 'working');
+  assert.equal(session['tab-7'].cmp, 'Onetrust');
+  // On its own, the same report marks the tab.
+  session['tab-8'] = { host: 'www.a.cz' };
+  chrome.onMessage({ type: 'report', url: 'https://www.a.cz/', mainFrame: true, state: { heuristicPatterns: ['/accept all/gi'] } }, { ...sender, tab: { id: 8, url: 'https://www.a.cz/' } }, () => {});
+  await later(50);
+  assert.deepEqual(session['tab-8'], { host: 'www.a.cz', banner: 'suspected' });
 });
 
 test('currencyFor: country domain, euro otherwise', () => {
@@ -78,6 +381,55 @@ test('reportUrl sends the site only: no path, query, fragment or credentials', (
   assert.equal(reportUrl('file:///Users/x/a.html'), null);
   assert.equal(reportUrl('chrome-extension://abc/options.html'), null);
   assert.equal(reportUrl(''), null);
+});
+
+test('failed report send: kept with the approved body, retried for a week, cancel and sent end it (#17)', async () => {
+  const { afterSend, expireSends, sendsDue, SEND_RETRY_MS } = await import('../extension/lib.js');
+  const body = { url: 'https://www.idnes.cz', consent: 'failed', cmp: 'x', version: '1.0', browser: 'chrome' };
+  const pending = { url: body.url, body, at: 1000 };
+  const other = { host: 'www.alza.cz', url: 'https://www.alza.cz/', at: 1 };
+  const reports = [{ host: 'www.idnes.cz', url: 'https://www.idnes.cz/a', at: 900, sendPending: pending }, other];
+  // Offline: still pending, with why; the body is the one the popup showed, unchanged.
+  const failed = afterSend(reports, 'www.idnes.cz', pending, { ok: false, reason: 'offline? Failed to fetch' }, 2000);
+  assert.deepEqual(failed[0].sendPending, { ...pending, reason: 'offline? Failed to fetch' });
+  assert.equal(failed[1], other);
+  assert.deepEqual(sendsDue(failed, 2000).map((r) => r.sendPending.body), [body]);
+  // Back online: sent, nothing left to retry.
+  const sent = afterSend(failed, 'www.idnes.cz', pending, { ok: true, reason: '' }, 3000);
+  assert.equal(sent[0].sendPending, undefined);
+  assert.equal(sent[0].sentAt, 3000);
+  assert.deepEqual(sendsDue(sent, 3000), []);
+  // Cancelled in Settings while a retry was in flight: the failed retry must not bring it back.
+  const { sendPending, ...cancelled } = failed[0];
+  assert.equal(afterSend([cancelled], 'www.idnes.cz', pending, { ok: false, reason: 'x' }, 4000)[0].sendPending, undefined);
+  // A week on: no longer retried, and dropped.
+  assert.deepEqual(sendsDue(failed, 1000 + SEND_RETRY_MS), []);
+  assert.equal(expireSends(failed, 1000 + SEND_RETRY_MS)[0].sendPending, undefined);
+  assert.deepEqual(expireSends(failed, 2000)[0].sendPending, failed[0].sendPending);
+  // background.js keeps the send before trying, retries it on the data alarm and on popup open.
+  const bg = read('extension/background.js');
+  assert.match(bg, /sendPending: pending/);
+  assert.match(bg, /a\.name === 'data'[\s\S]*retrySends\(\)/);
+  assert.match(read('extension/popup/popup.js'), /type: 'retrySends'/);
+});
+
+test('markFixed: a reported site is fixed once a later rule list adds a rule or wall entry for it', () => {
+  const list = (rules, walls = []) => ({ consent: { walls, rules: rules.map(([name, urlPattern]) => ({ name, ...(urlPattern && { runContext: { urlPattern } }) })) } });
+  const a = list([['cz-shop-old', '^https?://([a-z0-9-]+\\.)*shop\\.cz/'], ['cz-other', '^https?://other\\.cz/'], ['generic']]);
+  const url = 'https://www.shop.cz/kosik';
+  const report = { url, host: 'www.shop.cz', at: 1, rulesAtReport: siteRules(a, url) };
+  assert.deepEqual(report.rulesAtReport, { names: ['cz-shop-old'], wall: false }, 'a rule without a urlPattern does not count');
+  // list B adds a rule for the site
+  const b = list([...a.consent.rules.map((r) => [r.name, r.runContext?.urlPattern]), ['cz-shop', '^https?://www\\.shop\\.cz/']]);
+  assert.equal(markFixed([report], b, 50)[0].fixedAt, 50);
+  // a wall entry for the site counts too
+  assert.equal(markFixed([report], list([], ['shop.cz']), 50)[0].fixedAt, 50);
+  // no new matching rule: still just reported (same list, a rule for another site, a new generic rule)
+  const c = list([...a.consent.rules.map((r) => [r.name, r.runContext?.urlPattern]), ['cz-elsewhere', '^https?://elsewhere\\.cz/'], ['generic-2']], ['other.cz']);
+  for (const d of [a, c]) assert.equal(markFixed([report], d, 50)[0], report);
+  // set once, and never on a report saved before rulesAtReport existed
+  assert.equal(markFixed([{ ...report, fixedAt: 9 }], b, 50)[0].fixedAt, 9);
+  assert.equal(markFixed([{ url, host: 'www.shop.cz', at: 1 }], b, 50)[0].fixedAt, undefined);
 });
 
 test('validData rejects malformed remote payloads', () => {
@@ -101,6 +453,41 @@ test('keepRemoteLists: a failed fetch keeps the last good copy, removed URLs dro
   assert.deepEqual(keepRemoteLists(['a'], { a: { schema: 2 } }, {}), {}, 'an invalid stored copy is not kept');
 });
 
+test('rule lists: a failed refresh keeps the last-good status and says what went wrong', async () => {
+  const d = { schema: 1, generated: '2026-10-26T12:00:00Z', shorts: { hide: [], cards: [] }, consent: { walls: [], rules: [{ name: 'r' }, { name: 's' }], disabledCmps: [] } };
+  const res = (status, body) => ({ ok: status < 400, status, json: async () => (typeof body === 'string' ? JSON.parse(body) : body) });
+  assert.deepEqual(await fetchRuleList('u', async () => { throw new TypeError('Failed to fetch'); }), { error: 'offline' });
+  // a 404 page is HTML: the status is checked before the body is parsed
+  assert.deepEqual(await fetchRuleList('u', async () => res(404, '<!doctype html>')), { error: 'server error 404' });
+  assert.deepEqual(await fetchRuleList('u', async () => res(200, '<!doctype html>')), { error: 'not a rule list' });
+  assert.deepEqual(await fetchRuleList('u', async () => res(200, { schema: 2 })), { error: 'not a rule list' });
+  assert.deepEqual(await fetchRuleList('u', async () => res(200, d)), { data: d });
+  // a stalled server times out instead of hanging the refresh
+  const stall = (u, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+  assert.deepEqual(await fetchRuleList('u', stall, 20), { error: 'timed out' });
+
+  const oct24 = Date.UTC(2026, 9, 24, 12), oct25 = Date.UTC(2026, 9, 25, 12), nov5 = Date.UTC(2026, 10, 5, 12);
+  const good = ruleListStatus(undefined, { data: d }, oct24);
+  assert.deepEqual(good, { ok: true, at: oct24, lastOkAt: oct24, generated: d.generated, rules: 2 });
+  const offline = ruleListStatus(good, { error: 'offline' }, oct25);
+  assert.deepEqual(offline, { ok: false, at: oct25, error: 'offline', lastOkAt: oct24, generated: d.generated, rules: 2 });
+  assert.deepEqual(ruleListStatus(offline, { error: 'server error 404' }, nov5).lastOkAt, oct24, 'kept across repeated failures');
+  assert.equal(ruleListStatus({ ok: true, at: oct24, rules: 2 }, { error: 'offline' }, oct25).lastOkAt, oct24, 'a status saved before lastOkAt');
+  assert.deepEqual(ruleListStatus(undefined, { error: 'offline' }, oct25), { ok: false, at: oct25, error: 'offline' });
+
+  assert.deepEqual(ruleListLine(offline, oct25), { text: "(couldn't reach it (offline); still using 2 rules from Oct 24)", dot: '#30a46c' });
+  assert.equal(ruleListLine(offline, nov5).dot, '#f76b15', 'amber once the rules in use are over a week old');
+  assert.equal(ruleListLine(good, nov5).dot, '#f76b15');
+  assert.equal(ruleListLine({ ok: false, at: oct25, error: 'offline' }, oct25).text, "(couldn't reach it (offline); no rules from it yet)");
+  assert.equal(ruleListLine({ ok: false, at: oct25, error: 'offline' }, oct25).dot, '#e5484d');
+  assert.equal(ruleListLine(undefined).text, '(not checked yet)');
+
+  assert.equal(updateOutcome(['u'], { u: good }, { u: { ...good, at: oct25 } }), 'up to date (Oct 26)');
+  assert.equal(updateOutcome(['u'], { u: { ...good, rules: 1 } }, { u: good }), '1 new rule');
+  assert.equal(updateOutcome(['u'], {}, { u: { ...good, rules: 3 } }), '3 new rules');
+  assert.equal(updateOutcome(['u'], { u: good }, { u: ruleListStatus(good, { error: 'server error 404' }, oct25) }), "couldn't reach it (server error 404)");
+});
+
 test('applyCategories: Czech category names map to the right category', async () => {
   const accepted = [];
   const names = ['necessary', 'Funkční', 'Analytické', 'Reklamní', 'Cílení', 'Marketingové', 'Sociální sítě', 'download_stats', 'ad_storage'];
@@ -113,6 +500,54 @@ test('applyCategories: Czech category names map to the right category', async ()
     assert.equal(await applyCategories({ A: true, B: false, D: false, E: false, F: false, X: true }, 'cookieconsent3'), 'cookieconsent-v3');
     assert.deepEqual(accepted, ['necessary', 'Funkční', 'Sociální sítě', 'download_stats']);
   } finally { delete globalThis.window; }
+});
+
+test('applyCategories: bundled cookieconsent v3 with no save button closes its preferences modal before giving up', async () => {
+  const clicks = [];
+  const el = (name, extra = {}) => ({ click: () => clicks.push(name), ...extra });
+  const dom = {
+    '#cc-main [data-role="show"]': el('show'),
+    '#cc-main input.section__toggle': el('toggle', { value: 'analytics', checked: false }),
+    '#cc-main .pm__close-btn': el('close'),
+  };
+  globalThis.window = {};
+  globalThis.document = { querySelector: (s) => dom[s] ?? null, querySelectorAll: (s) => (dom[s] ? [dom[s]] : []) };
+  try {
+    // No adapter answer: the background refuses through autoconsent, which answers the banner, not the modal.
+    assert.equal(await applyCategories({ A: true, B: true }, 'cookieconsent3'), '');
+    assert.deepEqual(clicks, ['show', 'close']);
+  } finally { delete globalThis.window; delete globalThis.document; }
+});
+
+test('applyCategories: OneTrust without group toggles closes the preference centre it opened, and waits for it (#56)', async () => {
+  const clicks = [];
+  let pcOpen = false;
+  const el = (name, extra = {}) => ({ click: () => clicks.push(name), ...extra });
+  const pc = { getClientRects: () => (pcOpen ? [{}] : []) };
+  const dom = {
+    '#onetrust-banner-sdk, #onetrust-pc-sdk': el('banner'),
+    '#onetrust-pc-sdk': pc,
+    // A template whose switches are not ot-group-id-* inputs: nothing for the adapter to set.
+    '#onetrust-pc-btn-handler': el('settings', { click: () => { clicks.push('settings'); pcOpen = true; } }),
+    '#onetrust-pc-sdk .save-preference-btn-handler': el('save'),
+    // OneTrust animates the centre away: it is still open for a moment after the click.
+    '#onetrust-pc-sdk #close-pc-btn-handler': el('close', { click: () => { clicks.push('close'); setTimeout(() => { pcOpen = false; }, 250); } }),
+  };
+  globalThis.window = {};
+  globalThis.document = { querySelector: (s) => dom[s] ?? null, querySelectorAll: () => [] };
+  try {
+    // Nothing set, nothing saved: the background refuses through autoconsent, from the banner.
+    assert.equal(await applyCategories({ A: true, B: true }, 'Onetrust'), '');
+    assert.deepEqual(clicks, ['settings', 'close']);
+    assert.equal(pcOpen, false, 'returned before the centre was gone');
+    // The centre was already open (no banner, the page shows it first): it is left as it was.
+    clicks.length = 0;
+    pcOpen = true;
+    dom['#onetrust-pc-btn-handler'] = null;
+    assert.equal(await applyCategories({ A: true }, 'Onetrust'), '');
+    assert.deepEqual(clicks, []);
+    assert.equal(pcOpen, true);
+  } finally { delete globalThis.window; delete globalThis.document; }
 });
 
 test('options and background default to the same rule lists (a saved default would pin it for good)', () => {
@@ -194,6 +629,77 @@ test('BUILTIN_CMPS lists every code-based autoconsent rule (walls switch them al
   assert.deepEqual([...listed].sort(), [...names].sort());
 });
 
+test('wall sites: agree for me / ask me / leave alone per site, never refuse (#13)', async () => {
+  // Imported here so the rest of this file still runs against a lib.js without it.
+  const { wallMode } = await import('../extension/lib.js');
+  assert.equal(typeof wallMode, 'function', 'lib.js exports wallMode');
+  const h = 'www.blesk.cz';
+  assert.equal(wallMode(h, { walls: 'auto' }), 'agree');
+  assert.equal(wallMode(h, { walls: 'manual' }), 'ask');
+  // "ask me" overrides auto mode for that site only
+  assert.equal(wallMode(h, { walls: 'auto', wallAskSites: [h] }), 'ask');
+  assert.equal(wallMode('www.novinky.cz', { walls: 'auto', wallAskSites: [h] }), 'agree');
+  // "agree for me" (acceptSites, dead on wall sites before) overrides manual mode for that site
+  assert.equal(wallMode(h, { walls: 'manual', acceptSites: [h] }), 'agree');
+  assert.equal(wallMode(h, { walls: 'auto', exceptions: [h], acceptSites: ['blesk.cz'] }), 'ignore');
+  // The popup's wall patch: each choice reads back, and "agree" on a host under an "ask me" parent wins for that host.
+  const { wallModePatch } = await import('../extension/lib.js');
+  for (const m of ['agree', 'ask', 'ignore']) for (const walls of ['auto', 'manual']) {
+    const s = { walls, wallAskSites: ['blesk.cz'], acceptSites: [], exceptions: [], refuseSites: [] };
+    assert.equal(wallMode(h, { ...s, ...wallModePatch(h, m, s) }), m, `${m} in ${walls}`);
+  }
+  assert.equal(wallMode(h, { walls: 'auto', wallAskSites: ['blesk.cz'] }), 'ask', 'subdomains, like every other site list');
+  // The background's wall autoAction (init and popupFound) follows the site's mode, not the global mode alone.
+  const bg = read('extension/background.js');
+  assert.equal(bg.match(/wallMode\(tabHost, settings\) === 'agree'/g)?.length, 2);
+  assert.doesNotMatch(bg, /walls === 'auto'/);
+  // The popup's wall control has no "refuse".
+  const html = read('extension/popup/popup.html');
+  const wallButtons = html.match(/id="wallMode">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  assert.deepEqual([...wallButtons.matchAll(/data-mode="(\w+)"/g)].map((m) => m[1]), ['agree', 'ask', 'ignore']);
+});
+
+test('walls: a pending teaser accept carries over to its own consent page only, not to another wall', async () => {
+  // The background as built, with an in-memory extension API. Manual mode: walls wait for "Accept" in the popup.
+  const store = { local: { settings: { walls: 'manual', chip: false } }, session: {} };
+  const area = (s) => ({
+    get: async (k) => Object.fromEntries([k].flat().filter((x) => x in s).map((x) => [x, structuredClone(s[x])])),
+    set: async (o) => { Object.assign(s, structuredClone(o)); },
+    remove: async (k) => { for (const x of [k].flat()) delete s[x]; },
+  });
+  const sent = [];
+  let onMessage;
+  const on = { addListener: () => {} };
+  const chrome = {
+    storage: { local: area(store.local), session: area(store.session), onChanged: on },
+    runtime: { onMessage: { addListener: (f) => { onMessage = f; } }, onInstalled: on, onStartup: on, getURL: (p) => `chrome-extension://x/${p}` },
+    tabs: { onRemoved: on, sendMessage: async (tabId, msg, opts) => { sent.push(msg); } },
+    action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
+    alarms: { onAlarm: on },
+  };
+  vm.runInNewContext(read('build/chrome/background.js'), { chrome, console, URL, setTimeout, structuredClone });
+  const settle = () => new Promise((r) => setTimeout(r, 20));
+  const fromPage = async (url, msg) => { onMessage(msg, { tab: { id: 1 }, frameId: 0, url }, () => {}); await settle(); };
+  const tab = () => store.session['tab-1'];
+  const init = async (url) => { sent.length = 0; await fromPage(url, { type: 'init' }); return sent.find((m) => m.type === 'initResp').config; };
+
+  // Seznam's bottom bar, accepted from the popup: its consent page may accept on its own for 30 s.
+  assert.equal((await init('https://www.novinky.cz/')).autoAction, null);
+  await fromPage('https://www.novinky.cz/', { type: 'popupFound', cmp: 'cz-wall-seznam-teaser' });
+  assert.equal(tab().consent, 'wall');
+  await new Promise((r) => onMessage({ type: 'acceptWall', tabId: 1 }, { url: 'chrome-extension://x/popup/popup.html' }, r));
+  assert.equal((await init('https://cmp.seznam.cz/nastaveni-souhlasu?service=novinky')).autoAction, 'optIn');
+  await fromPage('https://cmp.seznam.cz/nastaveni-souhlasu?service=novinky', { type: 'popupFound', cmp: 'cz-wall-seznam-page' });
+  assert.equal(tab().consent, 'accepting');
+
+  // Same accept, but the hand-off is interrupted and the tab reaches a CPEx wall within the 30 s: not accepted.
+  await fromPage('https://www.novinky.cz/', { type: 'popupFound', cmp: 'cz-wall-seznam-teaser' });
+  await new Promise((r) => onMessage({ type: 'acceptWall', tabId: 1 }, { url: 'chrome-extension://x/popup/popup.html' }, r));
+  assert.equal((await init('https://www.blesk.cz/')).autoAction, null, 'another wall family gets no optIn at init');
+  await fromPage('https://www.blesk.cz/', { type: 'popupFound', cmp: 'cz-wall-cpex' });
+  assert.equal(tab().consent, 'wall', 'and stays a wall when found');
+});
+
 test('choiceMode: all off refuses, all on accepts, anything else is a mix', () => {
   assert.equal(choiceMode({}), 'refuse');
   assert.equal(choiceMode({ A: false, B: false, D: false, E: false, F: false, X: false }), 'refuse');
@@ -227,6 +733,18 @@ test('mergeData: a rule list older than the bundled data cannot override a bundl
   assert.equal(m.generated, '2026-03-01');
 });
 
+test('mergeData: an old rule list merged with a newer one cannot override a newer bundled rule (#53)', () => {
+  const list = (generated, rules) => ({ schema: 1, generated, shorts: { hide: [], cards: [] },
+    consent: { walls: [], disabledCmps: [], rules } });
+  const bundled = list('2026-11-20', [{ name: 'X', v: 'fixed' }, { name: 'Y', v: 'bundled' }]);
+  const a = list('2026-11-01', [{ name: 'X', v: 'old' }, { name: 'A' }]);
+  const b = list('2026-11-24', [{ name: 'Y', v: 'new' }, { name: 'B' }]);
+  const remote = [a, b].reduce((acc, d) => mergeData(acc, d), null); // as refreshRemoteData does
+  assert.equal(remote.generated, '2026-11-24');
+  const m = mergeData(bundled, remote); // as getData does
+  assert.deepEqual(m.consent.rules.map((r) => `${r.name}${r.v ?? ''}`).sort(), ['A', 'B', 'Xfixed', 'Ynew']);
+});
+
 test('applyCategories: only the adapter of the CMP autoconsent detected runs', async () => {
   const calls = [];
   globalThis.window = {
@@ -240,6 +758,89 @@ test('applyCategories: only the adapter of the CMP autoconsent detected runs', a
     // A CMP with no adapter: nothing is touched, the background refuses instead.
     assert.equal(await applyCategories({ A: true }, 'Sourcepoint-frame'), '');
     assert.equal(calls.length, 1);
+  } finally { delete globalThis.window; }
+});
+
+test('DECLUTTER_REOPEN: a refused Cookiebot/Didomi banner is opened again for the accept', async () => {
+  const { DECLUTTER_REOPEN: reopen, DECLUTTER_CAN_REOPEN: canReopen } = declutterSnippets;
+  const calls = [];
+  try {
+    // Stored answers, as the live CMPs report them after a refuse and a reload.
+    globalThis.window = { Cookiebot: { hasResponse: true, renew: () => calls.push('cookiebot') } };
+    assert.equal(await reopen(0), 'cookiebot');
+    // Didomi's notice, not preferences.show(): autoconsent's optIn clicks the notice's agree button.
+    globalThis.window = { Didomi: { shouldConsentBeCollected: () => false, notice: { show: () => calls.push('didomi') },
+      preferences: { show: () => calls.push('didomi-preferences') } } };
+    assert.equal(await reopen(0), 'didomi');
+    assert.deepEqual(calls, ['cookiebot', 'didomi']);
+    assert.ok(canReopen());
+    // OneTrust's reopen is the preference centre, which can leave a modal with no accept button: not reopened.
+    globalThis.window = { OneTrust: { IsAlertBoxClosed: () => true, ToggleInfoDisplay: () => calls.push('onetrust') } };
+    assert.equal(await reopen(0), false);
+    assert.equal(canReopen(), false);
+    // No stored answer yet: the banner shows by itself, nothing is reopened, and the wait ends at once, so the
+    // banner is not reopened after autoconsent answers it.
+    const cb = { hasResponse: false, renew: () => calls.push('again') };
+    globalThis.window = { Cookiebot: cb };
+    setTimeout(() => { cb.hasResponse = true; }, 100);
+    const t0 = Date.now();
+    assert.equal(await reopen(2000), false);
+    assert.ok(Date.now() - t0 < 100);
+    await new Promise((r) => setTimeout(r, 150));
+    // A CMP that loads late is waited for.
+    globalThis.window = {};
+    setTimeout(() => { globalThis.window.Cookiebot = { hasResponse: true, renew: () => calls.push('late') }; }, 100);
+    assert.equal(await reopen(2000), 'cookiebot');
+    // Any other CMP: nothing to reopen, the popup explains instead.
+    globalThis.window = { __tcfapi: () => {} };
+    assert.equal(await reopen(0), false);
+    assert.equal(canReopen(), false);
+    assert.deepEqual(calls, ['cookiebot', 'didomi', 'late']);
+  } finally { delete globalThis.window; }
+});
+
+test('applyCategories: consentmanager and Usercentrics get the mix, not refuse-all', async () => {
+  const MIX = { A: true, B: true, D: false, E: false, F: false, X: false };
+  const calls = [];
+  // o2's purposes, as getCMPData returned them live.
+  globalThis.window = { __cmp: (cmd, arg) => {
+    if (cmd === 'getCMPData') return { purposesList: [{ id: 'c51', name: 'Nezbytné' }, { id: 'c52', name: 'Marketingové' }, { id: 'c54', name: 'Analytické' }] };
+    calls.push([cmd, arg]);
+  } };
+  try {
+    assert.equal(await applyCategories(MIX, 'consentmanager.net'), 'consentmanager');
+    // Wanted first, refused last: a vendor with both an analytics and a marketing purpose ends up off.
+    assert.deepEqual(calls, [['setPurposeConsent', [['c51', 'c54'], 1, true]], ['setPurposeConsent', [['c52'], 0, true]], ['close', undefined]]);
+  } finally { delete globalThis.window; }
+  // dm's categories: the label decides (Google Analytics sits under slug "functional", labelled as statistics).
+  const accepted = [], rejected = [];
+  globalThis.window = { UC_UI: {
+    getSettingsLabels: () => ({ categories: [
+      { slug: 'essential', label: 'Nezbytné cookies' }, { slug: 'functional', label: 'Statistické cookies' },
+      { slug: 'customCategory-1f59', label: 'Pokročilé funkce' }, { slug: 'marketing', label: 'Marketingové cookies' }] }),
+    getServicesBaseInfo: () => [
+      { id: 'uc', categorySlug: 'essential', isEssential: true }, { id: 'ga', categorySlug: 'functional', isEssential: false },
+      { id: 'yt', categorySlug: 'customCategory-1f59', isEssential: false }, { id: 'fb', categorySlug: 'marketing', isEssential: false }],
+    acceptServices: async (ids) => accepted.push(...ids), rejectServices: async (ids) => rejected.push(...ids), closeCMP: async () => true,
+  } };
+  try {
+    assert.equal(await applyCategories(MIX, 'usercentrics-api'), 'usercentrics');
+    assert.deepEqual({ accepted, rejected }, { accepted: ['ga', 'yt'], rejected: ['fb'] });
+  } finally { delete globalThis.window; }
+});
+
+test('applyCategories: measuring ads or content is not analytics', async () => {
+  const calls = [];
+  globalThis.window = { __cmp: (cmd, arg) => {
+    if (cmd === 'getCMPData') return { purposesList: [
+      { id: '7', name: 'Measure advertising performance' }, { id: '8', name: 'Measure content performance' },
+      { id: '9', name: 'Understand audiences through statistics' }, { id: 'c1', name: 'Měření výkonu reklamy' }] };
+    calls.push([cmd, arg]);
+  } };
+  try {
+    // Analytics only (B on, E and F off): ad and content measurement stay off.
+    assert.equal(await applyCategories({ A: false, B: true, D: false, E: false, F: false, X: false }, 'consentmanager.net'), 'consentmanager');
+    assert.deepEqual(calls.slice(0, 2), [['setPurposeConsent', [['9'], 1, true]], ['setPurposeConsent', [['7', '8', 'c1'], 0, true]]]);
   } finally { delete globalThis.window; }
 });
 
@@ -260,6 +861,29 @@ test('build: welcome page, GPC script and store-only URLs', () => {
   assert.ok(fs.existsSync(path.join(root, 'build/chrome/consent/gpc.js')));
   // npm test builds without --store: no baked-in rule list, no uninstall page.
   assert.ok(!bg.includes('theanhgen.github.io/declutter/data.json') && !bg.includes('bye.html'));
+});
+
+test('live test scripts build build/chrome first, so a stale build cannot fail (or pass) them', () => {
+  const { scripts } = JSON.parse(read('package.json'));
+  for (const [name, cmd] of Object.entries(scripts)) {
+    if (/^test:/.test(name)) assert.match(cmd, /^node build\.mjs chrome && /, name);
+  }
+  assert.match(scripts.canary, /canary\/run\.mjs --build/);
+});
+
+// No Xcode test target: the macOS app's status check is pinned by its source.
+test('macOS app: re-checks Safari on activate and after Settings, and an error is not "off" (#31)', () => {
+  const app = read('safari/App/DeclutterApp.swift');
+  assert.match(app, /\.onReceive\(NotificationCenter\.default\.publisher\(for: NSApplication\.didBecomeActiveNotification\)\)[^}]*await refresh\(\)/);
+  assert.match(app, /showPreferencesForExtension\(withIdentifier: extensionID\) \{ _ in\s+Task \{ await refresh\(\) \}/);
+  assert.doesNotMatch(app, /try\? await SFSafariExtensionManager/, 'a failed check must not read as off');
+  assert.ok(app.includes("couldn't ask Safari. open Safari Settings → Extensions to check."));
+  assert.ok(app.includes("declutter is on. last step: Always Allow on Every Website, or cookie banners won't be answered."));
+  // Checks overlap (launch, Settings button, activate): only the newest sets the state, on the main actor.
+  assert.match(app, /@MainActor private func refresh\(\) async \{\s+checks \+= 1\s+let check = checks/);
+  assert.match(app, /guard check == checks else \{ return \}\s+justTurnedOn = /);
+  // "Last step" only on the check that sees it go from off to on, not on every later activate.
+  assert.match(app, /justTurnedOn = result == \.on && safari == \.off\n/);
 });
 
 test('canary: baseline is the newest earlier day, never today (a rerun)', () => {
@@ -303,4 +927,280 @@ test('dates: upload dates by video id from any renderer, in the page language', 
   assert.equal(videoIdOf('/watch?v=y6nn4p5JOBM&pp=ugUH'), 'y6nn4p5JOBM');
   assert.equal(videoIdOf('/@channel'), null);
   assert.equal(videoIdOf(undefined), null);
+});
+
+test('site: every link on index.html resolves; tip worded like the Safari tip jar', () => {
+  const html = read('site/index.html');
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  // External links are https store/GitHub URLs (not fetched here); the rest must point at the page or a site/ file.
+  for (const [, href] of html.matchAll(/\shref="([^"]+)"/g)) {
+    if (href.startsWith('#')) assert.ok(ids.has(href.slice(1)), `${href} points at nothing on the page`);
+    else if (!href.startsWith('https://')) assert.ok(fs.existsSync(path.join(root, 'site', href)), `${href} is not in site/`);
+  }
+  // Tips exist only as StoreKit purchases in the Safari app; the site and settings use its sentence.
+  const tip = read('safari/Shared/TipJar.swift').match(/"(declutter is free\.[^"]+)"/)[1];
+  const text = (p) => read(p).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  // The site's body copy is sentence case ("If it saves you clicks"), the apps and settings lowercase: same words.
+  assert.ok(text('site/index.html').toLowerCase().includes(tip.toLowerCase()), `site: "${tip}"`);
+  assert.ok(text('extension/options/options.html').includes(tip), `settings: "${tip}"`);
+});
+
+test('settings undo: restores exactly, keeps what changed meanwhile', () => {
+  // A removed site or rule list goes back in its place; not twice, and not over the popup's newer choice for it.
+  assert.deepEqual(restoreItem(['a.cz', 'c.cz'], 'b.cz', 1), ['a.cz', 'b.cz', 'c.cz']);
+  assert.deepEqual(restoreItem(['a.cz'], 'b.cz', 5), ['a.cz', 'b.cz']);
+  assert.deepEqual(restoreItem(undefined, 'b.cz', 0), ['b.cz']);
+  assert.deepEqual(restoreItem(['b.cz', 'a.cz'], 'b.cz', 1), ['b.cz', 'a.cz']);
+  assert.deepEqual(restoreItem(['a.cz'], 'b.cz', 1, ['b.cz']), ['a.cz'], 'popup moved it to the other list');
+
+  const old = { refused: 40, walls: 2, clicks: 90, since: 1000, byCmp: { didomi: { filled: 42, clicks: 90 } } };
+  assert.deepEqual(restoreStats(old, {}), old);
+  assert.deepEqual(restoreStats(old, { refused: 1, clicks: 3, since: 5000, byCmp: { didomi: { filled: 1, clicks: 3 }, x: { filled: 1, clicks: 0 } } }),
+    { refused: 41, walls: 2, clicks: 93, since: 1000, byCmp: { didomi: { filled: 43, clicks: 93 }, x: { filled: 1, clicks: 0 } } });
+
+  const r = (host, at) => ({ host, url: `https://${host}/`, at });
+  const reports = [r('b.cz', 2), r('a.cz', 1)];
+  assert.deepEqual(restoreReports(reports, []), reports);
+  assert.deepEqual(restoreReports(reports, [r('a.cz', 9), r('c.cz', 8)]), [r('a.cz', 9), r('c.cz', 8), r('b.cz', 2)]);
+  assert.equal(restoreReports(Array.from({ length: 100 }, (_, i) => r(`${i}.cz`, i)), [r('new.cz', 999)]).length, 100);
+});
+
+test('settings undo: every removal and both clear links offer one, shown where it happened', () => {
+  const js = read('extension/options/options.js');
+  for (const [offer, shown] of [['offerUndo(key,', 'undoNotes(key)'], ["offerUndo('ruleLists',", "undoLine('ruleLists')"],
+    ["offerUndo('byCmp',", "undoLine('byCmp')"], ["offerUndo('reports',", "undoLine('reports')"]]) {
+    assert.ok(js.includes(offer), offer);
+    assert.ok(js.includes(shown), shown);
+  }
+});
+
+// The background loaded as built, with an in-memory extension API whose storage answers asynchronously like the real one.
+async function loadBackground({ settings = {}, session = {} } = {}) {
+  const vm = await import('node:vm');
+  const tick = () => new Promise((r) => setTimeout(r, 1));
+  const area = (data) => ({
+    data,
+    async get(keys) {
+      await tick();
+      const list = keys == null ? Object.keys(data) : [keys].flat();
+      return JSON.parse(JSON.stringify(Object.fromEntries(list.filter((k) => k in data).map((k) => [k, data[k]]))));
+    },
+    async set(items) { await tick(); Object.assign(data, JSON.parse(JSON.stringify(items))); },
+    async remove(keys) { await tick(); for (const k of [keys].flat()) delete data[k]; },
+  });
+  const listeners = {};
+  const on = (name) => ({ addListener: (fn) => { (listeners[name] ??= []).push(fn); } });
+  const sent = [];
+  const chrome = {
+    storage: { local: area({ settings }), session: area(session), onChanged: on('storage') },
+    runtime: { onMessage: on('message'), onInstalled: on('installed'), onStartup: on('startup'),
+      getURL: (p) => `chrome-extension://x/${p}`, getManifest: () => ({ version: '0' }) },
+    tabs: { onRemoved: on('removed'), sendMessage: async (tabId, msg, opts) => { sent.push({ tabId, msg, frameId: opts?.frameId }); } },
+    action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
+    alarms: { onAlarm: on('alarm'), create() {}, clear() {}, get: async () => null },
+  };
+  vm.runInNewContext(read('build/chrome/background.js'), { chrome, console, setTimeout, clearTimeout, URL, fetch });
+  const send = (msg, sender) => listeners.message.forEach((fn) => fn(msg, sender, () => {}));
+  // Until done() holds, then a little longer for any write still in flight (5 s at most).
+  const settle = async (done) => {
+    for (const end = Date.now() + 5000; !done() && Date.now() < end;) await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 100));
+  };
+  return { chrome, sent, send, settle };
+}
+
+test('background: a sub-frame on the new site gets the new site\'s choice, not the previous one\'s (#50)', async () => {
+  // a.cz is accepted; the tab navigates to b.cz (refused) and its CMP iframe inits before frame 0 has recorded b.cz.
+  const bg = await loadBackground({ settings: { acceptSites: ['a.cz'] }, session: { 'tab-7': { host: 'a.cz' } } });
+  const tab = { id: 7, url: 'https://a.cz/' };
+  bg.send({ type: 'init' }, { tab, frameId: 0, url: 'https://b.cz/' });
+  bg.send({ type: 'init' }, { tab, frameId: 3, url: 'https://cmp.example/frame' });
+  await bg.settle(() => bg.sent.filter((m) => m.msg.type === 'initResp').length === 2);
+  const action = (frameId) => bg.sent.find((m) => m.frameId === frameId && m.msg.type === 'initResp').msg.config.autoAction;
+  assert.equal(action(0), 'optOut');
+  assert.equal(action(3), 'optOut');
+});
+
+test('background: concurrent tab-state and counter updates keep every field (#50)', async () => {
+  const bg = await loadBackground();
+  const sender = { tab: { id: 7, url: 'https://b.cz/' }, frameId: 0, url: 'https://b.cz/' };
+  bg.send({ type: 'shortsLeak', count: 2, path: '/x' }, sender);
+  bg.send({ type: 'optOutResult', result: false, cmp: 'c' }, sender);
+  bg.send({ type: 'shortsRedirect' }, sender);
+  bg.send({ type: 'shortsRedirect' }, sender);
+  await bg.settle(() => bg.chrome.storage.local.data.stats?.shorts === 2 && bg.chrome.storage.session.data['tab-7']?.shortsLeak === 2
+    && bg.chrome.storage.session.data['tab-7']?.consent === 'failed');
+  const state = bg.chrome.storage.session.data['tab-7'];
+  assert.equal(state.shortsLeak, 2);
+  assert.equal(state.consent, 'failed');
+  assert.equal(bg.chrome.storage.local.data.stats.shorts, 2);
+});
+
+// #54: refreshes overlap (a list removed while one is fetching). background.js in a vm with a fake chrome API; fetch(url) is the caller's. Returns local storage and a function that
+// sends updateData the way the settings page does (resolves when the background responds).
+async function loadRefreshBackground(settings, fetch) {
+  const vm = await import('node:vm');
+  const local = { settings };
+  const session = {};
+  const ev = () => { const fns = []; return { addListener: (f) => fns.push(f), fns }; };
+  const onChanged = ev();
+  const onMessage = ev();
+  const get = (store) => async (keys) => Object.fromEntries([].concat(keys).filter((k) => k in store).map((k) => [k, store[k]]));
+  const set = (store, area) => async (obj) => {
+    const changes = {};
+    for (const [k, v] of Object.entries(obj)) { changes[k] = { oldValue: store[k], newValue: v }; store[k] = v; }
+    for (const f of onChanged.fns) f(changes, area);
+  };
+  const noop = async () => {};
+  const chrome = {
+    storage: { local: { get: get(local), set: set(local, 'local') }, session: { get: get(session), set: set(session, 'session'), remove: noop }, onChanged },
+    runtime: { onMessage, onInstalled: ev(), onStartup: ev(), getURL: (p) => `chrome-extension://x/${p}`, getManifest: () => ({ version: '0' }) },
+    alarms: { onAlarm: ev(), create: noop, get: noop, clear: noop },
+    tabs: { onRemoved: ev(), sendMessage: noop, get: noop, create: noop },
+    action: { setBadgeText: noop, setBadgeBackgroundColor: noop, setTitle: noop },
+    declarativeNetRequest: { updateDynamicRules: noop, updateEnabledRulesets: noop },
+    scripting: { getRegisteredContentScripts: async () => [], unregisterContentScripts: noop, registerContentScripts: noop, executeScript: noop },
+  };
+  vm.runInContext(read('build/chrome/background.js'), vm.createContext({ chrome, fetch, console, setTimeout, clearTimeout, URL, AbortSignal }));
+  const updateData = () => new Promise((r) => onMessage.fns[0]({ type: 'updateData' }, { url: 'chrome-extension://x/options/options.html' }, r));
+  return { local, setLocal: chrome.storage.local.set, updateData };
+}
+// A rule list holding one rule named after its host.
+const ruleList = (url) => ({ ok: true, status: 200, json: async () => ({ schema: 1, generated: '2099-01-01', shorts: { hide: [], cards: [] },
+  consent: { walls: [], disabledCmps: [], rules: [{ name: `rule-${new URL(url).hostname}` }] } }) });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('refreshRemoteData: a list removed while an older refresh is still fetching stays removed', async () => {
+  // The first refresh's fetches are slow, later ones instant.
+  let delay = 200;
+  const { local, setLocal, updateData } = await loadRefreshBackground({ dataUrls: ['https://a/', 'https://b/'] },
+    async (url) => { await sleep(delay); return ruleList(url); });
+  const firstDone = updateData();
+  await sleep(10);
+  delay = 0;
+  await setLocal({ settings: { dataUrls: ['https://a/'] } }); // removing b queues a second refresh
+  await firstDone; // the response waits for the queued refresh too
+  assert.deepEqual(local.remoteData.consent.rules.map((r) => r.name), ['rule-a']);
+  assert.deepEqual(Object.keys(local.remoteLists), ['https://a/']);
+  assert.deepEqual(Object.keys(local.remoteStatus), ['https://a/']);
+});
+
+test('refreshRemoteData: a newer refresh that fails keeps what an older overlapping one fetched', async () => {
+  let calls = 0;
+  const { local, updateData } = await loadRefreshBackground({ dataUrls: ['https://a/'] }, async (url) => {
+    if (++calls > 1) throw new Error('offline');
+    await sleep(100);
+    return ruleList(url);
+  });
+  await Promise.all([updateData(), updateData()]);
+  assert.deepEqual(local.remoteData.consent.rules.map((r) => r.name), ['rule-a']);
+  assert.equal(local.remoteStatus['https://a/'].ok, false, 'the newest attempt is what the status shows');
+});
+
+test('Czech UI: the string table has every key in both languages, nothing empty, the same slots (#25)', () => {
+  const { en, cs } = STRINGS;
+  assert.deepEqual(Object.keys(cs).sort(), Object.keys(en).sort(), 'same keys');
+  const vars = (n) => ({ n, pages: n, rules: n, selectors: n, banners: n, shorts: n, refused: n, choice: n, accepted: n, walls: n,
+    at: 'x', date: 'x', since: 'x', error: 'x', rest: 'x', host: 'x', path: 'x', url: 'x', reason: 'x', item: 'x', status: 'x', cmp: 'x', adapter: 'x' });
+  const slots = (s) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort();
+  for (const k of Object.keys(en)) {
+    for (const [lang, v] of [['en', en[k]], ['cs', cs[k]]]) {
+      assert.ok(['string', 'function'].includes(typeof v), lang + ' ' + k);
+      for (const n of [0, 1, 2, 5, 22]) assert.ok(String(typeof v === 'function' ? v(vars(n)) : v).trim(), lang + ' ' + k + ' empty');
+      if (typeof v === 'function') for (const n of [1, 2, 5]) assert.doesNotMatch(v(vars(n)), /undefined|NaN|\{\w+\}/, lang + ' ' + k);
+    }
+    if (typeof en[k] === 'string' && typeof cs[k] === 'string') assert.deepEqual(slots(cs[k]), slots(en[k]), 'slots ' + k);
+  }
+  // Czech is spelled with its diacritics; a table typed without them would show here.
+  assert.match(Object.values(cs).filter((v) => typeof v === 'string').join(' '), /[ěščřžýáíéůú]/);
+});
+
+test('Czech UI: every data-i18n key on the pages is in the table, and its English is the page\'s own text (#25)', () => {
+  const pages = ['extension/popup/popup.html', 'extension/options/options.html', 'extension/welcome/welcome.html'];
+  let keys = 0;
+  for (const p of pages) {
+    const html = read(p);
+    for (const m of html.matchAll(/<(\w+)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>/g)) {
+      const [open, tag, key] = m;
+      keys++;
+      assert.ok(key in STRINGS.en, p + ': ' + key);
+      const inner = html.slice(m.index + open.length, html.indexOf('</' + tag + '>', m.index + open.length));
+      let i = 0;
+      const text = inner.replace(/<(img|input|br)\b[^>]*>|<(\w+)\b[^>]*>[\s\S]*?<\/\2>/g, () => '{' + i++ + '}').replace(/\s+/g, ' ').trim();
+      assert.equal(STRINGS.en[key], text, p + ': ' + key);
+      // As many child slots in the Czech as the element has children.
+      assert.deepEqual((STRINGS.cs[key].match(/\{\d+\}/g) ?? []).sort(), (STRINGS.en[key].match(/\{\d+\}/g) ?? []).sort(), key);
+    }
+  }
+  assert.ok(keys > 60, 'pages are marked: ' + keys);
+  for (const p of ['extension/popup/popup.js', 'extension/options/options.js', 'extension/welcome/welcome.js']) assert.match(read(p), /applyI18n\(\)/, p);
+  // Every key the scripts ask for exists.
+  for (const f of ['extension/lib.js', ...pages.map((p) => p.replace('.html', '.js'))]) {
+    for (const [, k] of read(f).matchAll(/\bt\('([\w.]+)'/g)) assert.ok(k in STRINGS.en, f + ': ' + k);
+  }
+  for (const target of ['chrome', 'firefox', 'safari']) assert.ok('popup.allow.' + target in STRINGS.en, target);
+  // The settings intro is set from the table (its HTML is pinned to the feature line); the two agree.
+  const intro = read('extension/options/options.html').match(/<\/h1>\s*<p>([\s\S]*?)<\/p>/)[1].replace(/\s+/g, ' ').trim();
+  assert.equal(STRINGS.en['settings.intro'], intro);
+  assert.match(read('extension/options/options.js'), /querySelector\('h1 \+ p'\)\.textContent = t\('settings\.intro'\)/);
+});
+
+test('Czech UI: the status map, report reasons and categories have Czech for every English word (#25)', async () => {
+  const { STATUS_CS, REASONS_CS } = await import('../extension/lib.js');
+  const { CATEGORIES, CATEGORIES_CS } = await import('../extension/features.js');
+  assert.deepEqual(Object.keys(STATUS_CS).sort(), Object.keys(STATUS).sort());
+  for (const [k, s] of Object.entries(STATUS)) {
+    const text = Object.keys(s).filter((f) => f !== 'tone');
+    assert.deepEqual(Object.keys(STATUS_CS[k]).sort(), text.sort(), k);
+    for (const f of text) assert.ok(STATUS_CS[k][f].trim() && STATUS_CS[k][f] !== s[f], k + '.' + f);
+  }
+  assert.deepEqual(Object.keys(REASONS_CS).sort(), Object.keys(REASONS).sort());
+  for (const k of Object.keys(REASONS)) assert.ok(REASONS_CS[k].trim(), k);
+  for (const [k] of CATEGORIES) assert.ok(CATEGORIES_CS[k]?.length === 2 && CATEGORIES_CS[k].every((w) => w.trim()), k);
+  assert.equal(Object.keys(CATEGORIES_CS).length, CATEGORIES.length);
+});
+
+test('Czech UI: chip, badge tooltip and the popup lines speak Czech in a Czech browser, English otherwise (#25)', async () => {
+  const { STATUS_CS, reasonText, statusWords } = await import('../extension/lib.js');
+  const states = [{ consent: 'done', cmp: 'c', host: 'a.cz' }, { consent: 'wall', host: 'www.seznam.cz' }, { consent: 'failed', cmp: 'x' },
+    { consent: 'choice', adapter: 'onetrust' }, { consent: 'working', since: 0 }, { shortsLeak: 3 }, {}];
+  const english = states.map((s) => [chipFor({}, s, {}, 1000), badgeFor(s, 1000)]);
+  const enLines = [shortsSummary({ shortsHidden: 3, shortsRedirects: 1 }), outcomeDetail({ consent: 'done', cmp: 'c', doneAt: 5, clicks: 2 }, (x) => 't' + x)];
+  setLang('cs');
+  try {
+    assert.equal(LANG, 'cs');
+    assert.deepEqual(chipFor({ consent: 'working' }, { consent: 'done', host: 'a.cz' }), { text: 'cookies odmítnuty', tone: 'ok' });
+    assert.deepEqual(chipFor({}, { consent: 'failed' }), { text: 'lišta nezodpovězena', tone: 'bad', sub: STATUS_CS.failed.chip });
+    assert.equal(chipFor({}, { consent: 'wall' }).text, STATUS_CS.wall.label);
+    assert.equal(chipFor({}, { consent: 'wall' }).sub, STATUS_CS.wall.chip);
+    assert.equal(badgeFor({ consent: 'wall', host: 'www.seznam.cz' }).title, 'declutter: ' + STATUS_CS.wall.label + ' — ' + STATUS_CS.wall.next);
+    assert.equal(badgeFor({ consent: 'wall', host: 'www.seznam.cz' }).text, 'Kč');
+    assert.equal(badgeFor({ consent: 'done', cmp: 'Cookiebot' }).title, 'declutter: cookies odmítnuty (Cookiebot)');
+    assert.equal(badgeFor({ consent: 'failed', cmp: 'cz-alza' }).title, 'declutter: lišta nezodpovězena — ' + STATUS_CS.failed.next);
+    assert.equal(badgeFor({ shortsLeak: 3 }).title, 'declutter: 3 shorty zachyceny záložní kontrolou a skryty');
+    assert.equal(badgeFor({}).title, 'declutter');
+    // Tones and colours do not change with the language.
+    for (const [i, s] of states.entries()) {
+      assert.equal(chipFor({}, s, {}, 1000)?.tone, english[i][0]?.tone);
+      assert.equal(badgeFor(s, 1000).color, english[i][1].color);
+      assert.equal(badgeFor(s, 1000).text, english[i][1].text);
+    }
+    assert.equal(statusWords().paused.label, STATUS_CS.paused.label);
+    assert.equal(reasonText('banner'), 'lišta tam pořád je');
+    // Czech counts: 1, 2-4, 5+.
+    assert.equal(shortsSummary({ shortsHidden: 1 }), '1 short skrytý na této stránce');
+    assert.equal(shortsSummary({ shortsHidden: 3, shortsRedirects: 1 }), '3 shorty skryté na této stránce · 1 otevřený v normálním přehrávači');
+    assert.equal(shortsStatsText({ shortsHidden: 12, shortsPages: 1 }), '12 shortů skrytých na 1 stránce youtube');
+    assert.equal(outcomeDetail({ consent: 'done', cmp: 'c', doneAt: 5, clicks: 2, kept: true }, (x) => 't' + x), 'c · t5 · 2 kliky (před znovunačtením stránky)');
+    assert.equal(updateOutcome(['u'], {}, { u: { ok: true, rules: 5 } }), '5 nových pravidel');
+    assert.equal(updateOutcome(['u'], {}, { u: { ok: false, error: 'server error 404' } }), 'nelze načíst (chyba serveru 404)');
+    assert.equal(ruleListLine(undefined).text, '(zatím nezkontrolováno)');
+    assert.equal(aboutSummary({ since: Date.UTC(2026, 9, 3, 12), refused: 1, shortsHidden: 2, clicks: 5 }).clicks, '5 ušetřených kliků');
+    assert.equal(t('popup.noBanner'), 'žádná známá cookie lišta nenalezena');
+  } finally { setLang('en'); }
+  // Back in English: the same words as before the switch.
+  assert.deepEqual(states.map((s) => [chipFor({}, s, {}, 1000), badgeFor(s, 1000)]), english);
+  assert.deepEqual([shortsSummary({ shortsHidden: 3, shortsRedirects: 1 }), outcomeDetail({ consent: 'done', cmp: 'c', doneAt: 5, clicks: 2 }, (x) => 't' + x)], enLines);
+  assert.equal(enLines[0], '3 shorts hidden on this page · 1 opened in the normal player');
+  assert.equal(t('popup.noBanner'), 'no known cookie banner found');
 });

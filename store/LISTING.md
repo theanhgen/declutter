@@ -34,7 +34,7 @@ before submitting. The manifest `name` stays `declutter`.)
 
 ## Short description (≤132 chars, Chrome "summary")
 
-Hides YouTube Shorts and answers cookie banners the way you choose. No tracking, no account.
+Hides YouTube Shorts, posts in feeds and Playables, and answers cookie banners the way you choose.
 
 ## Long description
 
@@ -43,8 +43,8 @@ declutter does two things, both entirely inside your browser.
 YOUTUBE SHORTS
 Removes the Shorts shelf, the Shorts tab and Shorts in search and subscriptions, on desktop and mobile
 YouTube. A Shorts link opens in the normal video player instead.
-Community posts (pictures, polls, text) between the videos in your feeds can be hidden too; a channel's own
-Posts tab stays.
+Community posts (pictures, polls, text) between the videos in your feeds are hidden too; a channel's own
+Posts tab stays. So is the YouTube Playables (games) shelf. Each has its own switch.
 
 COOKIE BANNERS
 Answers cookie-consent banners for you. By default it refuses everything that is not strictly necessary.
@@ -54,7 +54,7 @@ settings, and elsewhere a mix is answered by refusing.
 • per site: refuse, accept, or leave the banner alone
 • works on sites worldwide: hundreds of consent platforms (via DuckDuckGo's open-source autoconsent) plus
   its own rules for sites autoconsent misses
-• pay walls ("agree to tracking or subscribe") are never hidden or refused; declutter shows a badge and
+• pay walls ("agree to tracking or pay") are never hidden or refused; declutter shows a badge and
   lets you decide, or agrees automatically if you turn that on
 • a short note in the corner says what was done ("cookies refused"), then goes away; it can be switched off
 • a counter of clicks saved, and a "not handled right" list you keep locally
@@ -63,7 +63,8 @@ settings, and elsewhere a mix is answered by refusing.
 PRIVACY
 No account, no analytics, no tracking. Settings, counters and your reported-sites list stay in the
 browser's extension storage. declutter sends something only when you ask: a site you choose to send to the
-developer (the site's address only, not the page; what declutter saw; the version). It downloads its own rule
+developer (the site's address only, not the page; what declutter saw; the version and browser; and, if you
+pick one, what went wrong from four fixed answers). It downloads its own rule
 list from GitHub every 12 hours so site fixes arrive without an update; that download sends nothing about you.
 
 Open source (MIT): https://github.com/theanhgen/declutter
@@ -95,7 +96,9 @@ every 12 hours; it is checked against a fixed shape (`validData` in `extension/l
 as the fallback. Say this in the reviewer notes of every store.
 
 **Data usage** (Chrome disclosure checkboxes): "Web history", only the address of a page the user explicitly
-chooses to send as a report, reduced to the site (e.g. https://www.idnes.cz). Nothing else. Not sold, not used
+chooses to send as a report, reduced to the site (e.g. https://www.idnes.cz). The report also carries what
+declutter did there (consent state, CMP name), the version, the browser type and, if the user picks one, a
+reason from four fixed words (never free text). Nothing else. Not sold, not used
 for anything unrelated to the single purpose, not used for creditworthiness.
 
 **Firefox** `data_collection_permissions`: `required: ['none']`, `optional: ['browsingActivity']`; the popup asks for it before the first send.
@@ -145,13 +148,13 @@ handling ("send to developer" only). The full text is in App Store Connect; cont
 
 | Store | State (2026-11-23) | Notes |
 |---|---|---|
-| App Store (macOS + iOS) | 1.2.2 (13) waiting for review (submitted 2026-11-23); 1.2.1 (12) live | App `6816072545`. App Privacy: Data Not Collected. 1.2: popup redesign (Martian Mono, [on] / off rows, haptic switches on iOS), one-press "send to developer", Shoptet/Inspire/archa-plus rules, sharp Safari toolbar icon. Builds 9 and 10 were pulled from review and replaced the same day. Review recording `dist/declutter-app-review-ios.mp4` re-attached (attachments don't carry over). |
+| App Store (macOS + iOS) | 1.3.1 (15) waiting for review (submitted 2026-11-25); 1.2.2 (13) live | App `6816072545`. App Privacy: Data Not Collected. 1.3.1: Czech UI (#25), one status map and palette (#21, #24), failed/wall next step (#11), tip-jar spinner (#32); 1.3.0 (build 14, submissions iOS `d43c9c8b`, macOS `22ea1624`) was withdrawn from review on 2026-11-25 before Apple reviewed it and its version records were renamed to 1.3.1, so 1.3.1 also ships 1.3.0: per-site pay-wall choice, popup says how a banner was answered, report reasons and retry, tip-jar outcome messages, Mac app status recheck (#31), bug fixes #50–#56, more Czech rules. 1.2: popup redesign (Martian Mono, [on] / off rows, haptic switches on iOS), one-press "send to developer", Shoptet/Inspire/archa-plus rules, sharp Safari toolbar icon. Builds 9 and 10 were pulled from review and replaced the same day. Review recording `dist/declutter-app-review-ios.mp4` re-attached (attachments don't carry over). |
 | Firefox AMO | 1.2.2 submitted 2026-11-23 (version id `6749729`, source zip attached, validated with no warnings); 1.2.1 listed | Listing name `declutter: shorts & cookies`, slug `declutter-shorts-and-cookies`, version id `6738193`. Compatible: Firefox + Firefox for Android. Source zip, release notes and build notes on the version page. Categories: Privacy & Security; Photos, Music & Videos. MIT. |
 | Chrome Web Store | 1.2.2 pending review (submitted 2026-11-23, publishes automatically); 1.2.1 live | Item `ipggncgnmnbfbdkpgkollcpdjabfonim`, publisher `be12818b-259a-4c0a-860f-5e5ffc0fb652`. Category Tools, language English. Data usage: Web history only. Free, Public. Screenshots: the 1.0 one replaced by the five `site/screenshots/*.png` (1.2 popup), submitted 2026-11-21 (listing change, Pending review, publishes automatically). Google Analytics 4 opted in for the store listing (2026-11-21, owner's choice). |
 | Edge Add-ons | Not started | Partner Center account has no Edge developer enrolment yet. |
 | Opera, Whale | Not started | Same chrome zip; each needs its own developer account. |
 
-The 1.2.0 Chrome, Firefox and source zips were built from commit `b264897`; the 1.2.1 ones (and App Store build 12) from `7c56fbb`; the 1.2.2 ones (and build 13) from `a847c0f`. 1.2.1: T-Mobile hidden-dialog loop in Safari, Harvest cookie wall and vilgain.cz rules, cookieconsent v3 category choice through the preferences modal (ceskatelevize.cz). 1.2.2: popup switches respond only to the on/off column; the unchosen word fainter.
+The 1.2.0 Chrome, Firefox and source zips were built from commit `b264897`; the 1.2.1 ones (and App Store build 12) from `7c56fbb`; the 1.2.2 ones (and build 13) from `a847c0f`; App Store build 14 (1.3.0, App Store only, withdrawn) from `b239421`; build 15 (1.3.1, App Store only) from `e30ba4c`. 1.2.1: T-Mobile hidden-dialog loop in Safari, Harvest cookie wall and vilgain.cz rules, cookieconsent v3 category choice through the preferences modal (ceskatelevize.cz). 1.2.2: popup switches respond only to the on/off column; the unchosen word fainter.
 
 Automation limits found on 2026-10-01: Google refuses sign-in in an automated browser; Chrome lets no extension
 (including Claude's) read or script the Web Store dashboard; AMO's forms can be filled through the Claude extension.
