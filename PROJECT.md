@@ -112,7 +112,7 @@ declutter/
     shorts/dnr-rules.json    # static /shorts/<id> → /watch redirect for full page loads
     consent/content.js       # AutoConsent in every frame
     consent/snippets.js      # our named page-world snippets (DECLUTTER_*), D8
-    consent/open-shadow.js   # page world, mapy/kupi/cmp.seznam.cz only: opens Seznam's closed shadow root
+    consent/open-shadow.js   # page world, Seznam consent pages + myprivacy.dpgmedia.*: opens Seznam's closed root; marks DPG's host
     options/                 # Settings page (Safari's "Settings" button): switches, wall mode, exceptions
     popup/                   # two toggles, this site's status, "leave banners alone on this site"
   data/                      # EVERYTHING that changes when a site changes (D6)
@@ -272,6 +272,9 @@ certificate; the team already has one for App Store work).
   the test and fail for you. `test/lib.mjs` sets both.
 - **Seznam's consent dialog uses a closed shadow root** for real browsers. `consent/open-shadow.js` (page world,
   mapy/kupi only) opens that one root; walls are on the wall list and never reach it.
+- **DPG Media's consent page (nu.nl) ignores untrusted clicks** (2026-12-10, #105): its shadow root (open) has a
+  random-id host and a capture-phase click listener that cancels any event with `isTrusted` false. `open-shadow.js`
+  marks the host `data-declutter-host="dpg"` and skips registering that listener; the rule selects the marked host.
 - **Seznam shares the choice across its sites**: refusing on mapy.com also clears kupi.cz in the same browser.
 - Some sites **reload after the choice** (T-Mobile); the background keeps "done" for the same host for 60 s.
 - **Alza's reject link is `href="javascript:…"`**, which Alza's CSP blocks when an extension clicks it. The rule calls
