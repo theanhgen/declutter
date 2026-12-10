@@ -370,6 +370,44 @@ test('background: a heuristic report racing popupFound never drops the consent s
   assert.deepEqual(session['tab-8'], { host: 'www.a.cz', banner: 'suspected' });
 });
 
+test('background: wall auto-accepts arriving together are all logged, so the loop guard counts both (#97)', async () => {
+  // Top frame and a wall iframe report the same wall family at once; session writes land late, so an unserialized
+  // read/append/write of the wall log keeps only one entry and isLooping allows an extra auto-accept. The next init
+  // must then see the loop and not auto-accept again.
+  const session = {};
+  const later = (ms) => new Promise((r) => setTimeout(r, ms));
+  const event = () => ({ addListener: () => {} });
+  const chrome = {
+    runtime: { onMessage: { addListener: (f) => { chrome.onMessage = f; } }, onInstalled: event(), onStartup: event(), getURL: (p) => `chrome-extension://x/${p}` },
+    storage: {
+      onChanged: event(),
+      // walls: 'auto' explicitly, so the test does not depend on the build's default (--store builds use 'manual').
+      local: { get: async () => ({ settings: { walls: 'auto' } }), set: async () => {} },
+      session: {
+        get: async (k) => { const v = session[k]; await later(1); return v === undefined ? {} : { [k]: structuredClone(v) }; },
+        set: async (o) => { await later(5); Object.assign(session, structuredClone(o)); },
+        remove: async () => {},
+      },
+    },
+    tabs: { onRemoved: event(), sendMessage: async (id, m) => { if (m.type === 'initResp') sent.push(m); } },
+    alarms: { onAlarm: event(), create() {}, clear() {}, get: async () => null },
+    action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
+  };
+  const sent = [];
+  vm.runInNewContext(read('build/chrome/background.js'), { chrome, console, URL, setTimeout, structuredClone, fetch: () => Promise.reject(new Error('offline')) });
+  const tab = { id: 9, url: 'https://www.seznam.cz/' };
+  chrome.onMessage({ type: 'popupFound', cmp: 'cz-wall-seznam-teaser' }, { tab, frameId: 0, url: tab.url }, () => {});
+  chrome.onMessage({ type: 'popupFound', cmp: 'cz-wall-seznam-page' }, { tab, frameId: 3, url: 'https://cmp.seznam.cz/' }, () => {});
+  await later(100);
+  assert.deepEqual(session['wall-log-9']?.map((e) => e.family), ['seznam', 'seznam']);
+  assert.equal(session['tab-9'].consent, 'accepting');
+  // The wall comes back: the loop guard (two auto-accepts logged) stops a third.
+  chrome.onMessage({ type: 'init' }, { tab, frameId: 0, url: tab.url }, () => {});
+  await later(100);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].config.autoAction, null);
+});
+
 test('currencyFor: country domain, euro otherwise', () => {
   assert.equal(currencyFor('metro.co.uk'), '£');
   assert.equal(currencyFor('elpais.com'), '€');
