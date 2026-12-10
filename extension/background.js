@@ -66,8 +66,12 @@ async function isLooping(tabId, families) {
   const log = await wallLog(tabId);
   return families.some((f) => log.filter((e) => e.family === f).length >= WALL_AUTO_LIMIT);
 }
-async function logAutoAccept(tabId, cmp) {
-  await api.storage.session.set({ [wallLogKey(tabId)]: [...await wallLog(tabId), { family: wallFamily(cmp), at: Date.now() }] });
+// Serialized like setTab: the top frame and a wall iframe can report the same wall at once, and two overlapping
+// read/append/writes would keep one entry, letting the loop guard allow an extra auto-accept.
+function logAutoAccept(tabId, cmp) {
+  return serial(wallLogKey(tabId), async () => {
+    await api.storage.session.set({ [wallLogKey(tabId)]: [...await wallLog(tabId), { family: wallFamily(cmp), at: Date.now() }] });
+  });
 }
 
 // Settings and merged data are read for every frame's init; keep them for the worker's lifetime and drop them
