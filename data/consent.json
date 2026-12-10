@@ -52,6 +52,7 @@
     "liferay-cookies-banner",
     "nordnet",
     "chatgpt",
-    "temu"
+    "temu",
+    "anthropic"
   ]
 }

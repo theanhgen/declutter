@@ -1181,6 +1181,41 @@
    "host": "tickets.sagradafamilia.org",
    "expect": "clear",
    "note": "user report 2026-11-25; own modal (sagradafamilia). Refusing sets user-has-accepted-cookies=false and the site reloads the page, so the tab status starts over (checked 2026-11-27)."
+  },
+  {
+   "host": "portalprazana.cz",
+   "expect": "done",
+   "note": "user report 2026-12-08; own styled-components popup, refuse is in the settings modal (portalprazana)"
+  },
+  {
+   "host": "www.sephora.cz",
+   "expect": "done",
+   "note": "user report 2026-12-05; Commanders Act TrustCommander banner (sephora-cz). Akamai answers Access Denied after a few loads in a row from one IP (seen 2026-12-10), so a failure here can be the block, not the rule."
+  },
+  {
+   "host": "www.ticketswap.com",
+   "expect": "done",
+   "note": "user report 2026-12-05; own cookie toast (ticketswap)"
+  },
+  {
+   "host": "openrouter.ai",
+   "expect": "done",
+   "note": "user report 2026-12-04; own banner (openrouter)"
+  },
+  {
+   "host": "claude.ai",
+   "expect": "done",
+   "note": "user report 2026-12-04; Anthropic banner (dt-anthropic, upstream anthropic disabled). Redirects to /login."
+  },
+  {
+   "host": "claude.dev",
+   "expect": "done",
+   "note": "user report 2026-12-03; Anthropic banner, own markup (dt-anthropic)"
+  },
+  {
+   "host": "platform.claude.com",
+   "expect": "done",
+   "note": "console.anthropic.com redirects here; upstream anthropic rule accepted on it (2026-12-10), dt-anthropic refuses"
   }
  ]
 }
