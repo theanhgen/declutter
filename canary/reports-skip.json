@@ -38,5 +38,9 @@
   "www.netflix.com": {
     "reason": "Reported 2026-12-07 from Safari with state done (autoconsent's Onetrust). Not reproduced on 2026-12-10 in Chromium with desktop, Safari (macOS) and iPhone user agents: Onetrust clicked Odmítnout (reject all), the banner closed and stayed closed after a reload, and OptanonConsent read C0001:1,C0002:1,C0003:0,C0004:0, exactly what pressing Odmítnout by hand stores: Netflix marks C0002 (first-party performance and functional cookies) 'always active', so that 1 cannot be refused. Real Safari and logged-in pages not checked. Stays in canary/sites.json (expect done).",
     "through": "2026-12-10"
+  },
+  "goout.net": {
+    "reason": "Reported 2026-12-10 from Safari 1.3.1 with state none, no reason given. Not reproduced on 2026-12-10 in Chromium (desktop UA): autoconsent's Cybotcookiebot detected the banner and declined (Cookiebot logged action=decline), no banner left. Real Safari not checked.",
+    "through": "2026-12-10"
   }
 }
