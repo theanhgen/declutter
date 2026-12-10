@@ -62,15 +62,21 @@ async function wallLog(tabId) {
   const log = (await api.storage.session.get(wallLogKey(tabId)))[wallLogKey(tabId)] ?? [];
   return log.filter((e) => Date.now() - e.at < WALL_AUTO_WINDOW_MS);
 }
-async function isLooping(tabId, families) {
-  const log = await wallLog(tabId);
-  return families.some((f) => log.filter((e) => e.family === f).length >= WALL_AUTO_LIMIT);
+const loops = (log, families) => families.some((f) => log.filter((e) => e.family === f).length >= WALL_AUTO_LIMIT);
+// Reads and writes of the wall log go through serial() like setTab: the top frame and a wall iframe can report the
+// same wall at once, and two overlapping read/append/writes would keep one entry (or read a stale count), letting the
+// loop guard allow an extra auto-accept.
+function isLooping(tabId, families) {
+  return serial(wallLogKey(tabId), async () => loops(await wallLog(tabId), families));
 }
-// Serialized like setTab: the top frame and a wall iframe can report the same wall at once, and two overlapping
-// read/append/writes would keep one entry, letting the loop guard allow an extra auto-accept.
-function logAutoAccept(tabId, cmp) {
+// decide(looping) -> whether this wall is auto-accepted; if so it is logged in the same step as the check.
+function checkAndLogAutoAccept(tabId, cmp, decide) {
   return serial(wallLogKey(tabId), async () => {
-    await api.storage.session.set({ [wallLogKey(tabId)]: [...await wallLog(tabId), { family: wallFamily(cmp), at: Date.now() }] });
+    const log = await wallLog(tabId);
+    const looping = loops(log, [wallFamily(cmp)]);
+    const accepting = await decide(looping);
+    if (accepting) await api.storage.session.set({ [wallLogKey(tabId)]: [...log, { family: wallFamily(cmp), at: Date.now() }] });
+    return { looping, accepting };
   });
 }
 
@@ -367,10 +373,10 @@ async function onConsentMessage(msg, sender) {
       if (isWallRule(msg.cmp)) {
         // Mirrors the autoAction chosen at init: "agree for me" on this site (unless looping) or a pending accept.
         const settings = await getSettings();
-        const looping = await isLooping(tabId, [wallFamily(msg.cmp)]);
-        const { acceptUntil, acceptFamily } = await getTab(tabId);
-        const accepting = (wallMode(tabHost, settings) === 'agree' && !looping) || (acceptUntil > Date.now() && acceptFamily === wallFamily(msg.cmp));
-        if (accepting) await logAutoAccept(tabId, msg.cmp);
+        const { looping, accepting } = await checkAndLogAutoAccept(tabId, msg.cmp, async (looping) => {
+          const { acceptUntil, acceptFamily } = await getTab(tabId);
+          return (wallMode(tabHost, settings) === 'agree' && !looping) || (acceptUntil > Date.now() && acceptFamily === wallFamily(msg.cmp));
+        });
         await setTab(tabId, accepting
           ? { ...FRESH_OUTCOME, consent: 'accepting', cmp: msg.cmp, wallFrame: frameId }
           : { ...FRESH_OUTCOME, consent: 'wall', cmp: msg.cmp, wallFrame: frameId, looping });
