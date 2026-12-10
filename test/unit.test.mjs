@@ -1,6 +1,6 @@
 // Pure logic + build output. Run: npm test (builds first).
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -1255,5 +1255,24 @@ test('build.mjs runs from a checkout whose path has a space (#99)', () => {
     const { generated, ...built } = JSON.parse(fs.readFileSync(path.join(dir, 'build/data.json'), 'utf8'));
     const { generated: _, ...expected } = JSON.parse(read('build/data.json'));
     assert.deepEqual(built, expected);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a --store build refuses a dirty tree, so the AMO source zip (git archive HEAD) matches the packed zips (#98)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'declutter-store-'));
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, stdio: 'pipe' });
+  try {
+    for (const p of ['build.mjs', 'package.json', 'data']) fs.cpSync(path.join(root, p), path.join(dir, p), { recursive: true });
+    fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'));
+    fs.writeFileSync(path.join(dir, '.gitignore'), 'node_modules\nbuild/\ndist/\n');
+    git('init', '-q');
+    git('add', '.');
+    git('commit', '-qm', 'base');
+    fs.writeFileSync(path.join(dir, 'data', 'uncommitted.json'), '{}');
+    const r = spawnSync(process.execPath, ['build.mjs', '--store', 'firefox'], { cwd: dir, encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /clean tree[\s\S]*uncommitted\.json/);
+    assert.equal(fs.existsSync(path.join(dir, 'dist')), false);
+    // Safari ships through Xcode, not a zip, so archive.sh's store build is not held to it.
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

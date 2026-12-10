@@ -306,6 +306,16 @@ if (process.argv.includes('--app-icon')) {
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const names = wanted.length ? wanted : Object.keys(TARGETS);
 for (const n of names) if (!TARGETS[n]) throw new Error(`unknown target ${n}`);
+// The store zips are packed from the working tree, the AMO source zip from HEAD (git archive): with uncommitted or
+// untracked changes the two differ, and AMO's reviewers rebuild something other than what was uploaded (#98).
+if (STORE && names.some((n) => n !== 'safari')) {
+  const { execFileSync } = await import('node:child_process');
+  const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim();
+  if (dirty) {
+    console.error(`--store needs a clean tree (the AMO source zip is git archive HEAD); commit or remove first:\n${dirty}`);
+    process.exit(1);
+  }
+}
 const data = buildData();
 fs.mkdirSync(path.join(root, 'build'), { recursive: true });
 fs.writeFileSync(path.join(root, 'build/data.json'), JSON.stringify(data, null, 2));
