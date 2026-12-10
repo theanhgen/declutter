@@ -1,0 +1,39 @@
+{
+  "name": "sephora-cz",
+  "_comment": "Sephora CZ: Commanders Act TrustCommander banner, #footer_tc_privacy with overlay #tc-privacy-overlay-banner (user report www.sephora.cz 2026-12-05, Safari, state none; Chrome did nothing either). autoconsent has only per-site TrustCommander rules (sephora.fr/.de, not .cz). Buttons: PŘIJMOUT VŠE (#footer_tc_privacy_button_3), Pokračovat bez souhlasu (#footer_tc_privacy_button_2, the refuse), UPRAVIT NASTAVENÍ (#footer_tc_privacy_button).",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*sephora\\.cz/"
+  },
+  "detectCmp": [
+    {
+      "exists": "#footer_tc_privacy #footer_tc_privacy_button_2"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#footer_tc_privacy #footer_tc_privacy_button_2"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#footer_tc_privacy #footer_tc_privacy_button_3"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#footer_tc_privacy #footer_tc_privacy_button_2"
+    },
+    {
+      "waitForVisible": "#footer_tc_privacy #footer_tc_privacy_button_2",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#footer_tc_privacy #footer_tc_privacy_button_2",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

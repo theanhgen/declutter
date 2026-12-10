@@ -1,0 +1,42 @@
+{
+  "name": "portalprazana",
+  "_comment": "Portál Pražana's own styled-components cookie popup (user report portalprazana.cz 2026-12-08, Safari, state none; Chrome did nothing either). First layer: Povolit vše (PopupAcceptButton) and Nastavení cookies (PopupSettingsButton), no refuse; the settings modal has Povolit nezbytné (ModalSettingsButton), the refuse. Matched on the styled-components display names, not the hashed suffixes.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*portalprazana\\.cz/"
+  },
+  "detectCmp": [
+    {
+      "exists": "[class*=\"PopupButtons-sc-\"] [class*=\"PopupSettingsButton-sc-\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "[class*=\"PopupButtons-sc-\"] [class*=\"PopupSettingsButton-sc-\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "[class*=\"PopupButtons-sc-\"] [class*=\"PopupAcceptButton-sc-\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "[class*=\"PopupButtons-sc-\"] [class*=\"PopupSettingsButton-sc-\"]"
+    },
+    {
+      "waitForThenClick": "[class*=\"ModalButtons-sc-\"] [class*=\"ModalSettingsButton-sc-\"]"
+    },
+    {
+      "waitForVisible": "[class*=\"PopupButtons-sc-\"] [class*=\"PopupSettingsButton-sc-\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "[class*=\"PopupButtons-sc-\"] [class*=\"PopupSettingsButton-sc-\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

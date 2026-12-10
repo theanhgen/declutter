@@ -1,0 +1,36 @@
+{
+  "name": "dt-anthropic",
+  "_comment": "Anthropic's cookie banner, replacing autoconsent's 'anthropic' rule (disabled in consent.json; user reports claude.ai 2026-12-04 failed, claude.dev 2026-12-03 stuck). That rule clicks 'button:nth-child(2)' inside the div holding the cookie-policy link, which no longer fits: on claude.ai/login each button is wrapped in its own <cds-button> (no match, failed), on claude.dev the buttons sit outside that div (waits forever), and on platform.claude.com (console.anthropic.com) the second child is Accept, so it accepted. Every variant (checked 2026-12-10) is [data-testid=consent-banner] holding the policy link, with Customize / Reject all / Accept all: data-testid=consent-reject|accept on claude.ai, claude.com, code.claude.com, platform.claude.com; .consent-choices > button (Accept is .primary) on claude.dev; CSS-module classes *rejectButton / *acceptButton on www.anthropic.com. The choice is the anthropic-consent-preferences cookie.",
+  "detectCmp": [
+    {
+      "exists": "[data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"])"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "[data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"])"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "[data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"]) button[data-testid=consent-accept], [data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"]) .consent-choices > button.primary, [data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"]) button[class*=acceptButton]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "[data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"]) button[data-testid=consent-reject], [data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"]) .consent-choices > button:not(.primary), [data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"]) button[class*=rejectButton]"
+    },
+    {
+      "waitForVisible": "[data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"])",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "[data-testid=consent-banner]:has(a[href=\"https://www.anthropic.com/legal/cookies\"])",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}
