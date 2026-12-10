@@ -5,7 +5,7 @@ import { launch, reporter, setSettings } from './lib.mjs';
 import { STATUS } from '../extension/lib.js';
 
 const { results, check } = reporter();
-const server = http.createServer((_, res) => { res.setHeader('Content-Type', 'text/html'); res.end('<!doctype html><title>t</title><p>plain page'); });
+const server = http.createServer((_, res) => { res.setHeader('Content-Type', 'text/html'); res.end(`<!doctype html><title>t</title>${_.url === '/reopenable' ? '<script>window.Cookiebot = { renew() {} };</script>' : ''}<p>plain page`); });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
@@ -79,6 +79,21 @@ await pop.close();
 await sw.evaluate((id) => chrome.storage.session.remove(`tab-${id}`), tabId);
 ({ pop, status } = await popup());
 check('no record but live script: still no banner', status.includes('no known cookie banner found') && !(await pop.locator('#reload').isVisible()), status);
+await pop.close();
+
+// The kept-answer note (#100): a CMP that can't be reopened gets the plain note; one that can (Cookiebot here) gets the
+// note that says accept asks again while "leave alone" keeps the answer it already has.
+await setTabState({ consent: 'done', cmp: 'x', host: '127.0.0.1', since: Date.now() });
+({ pop, status } = await popup());
+await pop.locator('#siteNote').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+check('refused, not reopenable: kept-answer note', await pop.locator('#siteNote').isVisible() && (await pop.locator('#siteNote').innerText()).startsWith('applies the next time'), await pop.evaluate(() => JSON.stringify({ h: document.getElementById('siteNote').hidden, s: document.getElementById('siteSection').hidden, t: document.getElementById('siteNote').textContent })));
+await pop.close();
+await page.goto(url + 'reopenable');
+await page.waitForTimeout(800);
+await setTabState({ consent: 'done', cmp: 'Cybotcookiebot', host: '127.0.0.1', since: Date.now() });
+({ pop, status } = await popup());
+await pop.locator('#siteNote').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+check('refused, reopenable: note says accept asks again, other changes keep the answer', await pop.locator('#siteNote').isVisible() && (await pop.locator('#siteNote').innerText()).startsWith('accept asks this site again'), await pop.evaluate(() => JSON.stringify({ h: document.getElementById('siteNote').hidden, s: document.getElementById('siteSection').hidden, t: document.getElementById('siteNote').textContent })));
 await pop.close();
 
 await close();

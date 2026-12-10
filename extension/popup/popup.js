@@ -131,10 +131,12 @@ async function main() {
   $(wall ? 'wallSection' : 'siteSection').hidden = false;
   // After a switch to accept the reload asks again a CMP DECLUTTER_REOPEN knows (not on a wall site, where only the
   // wall rules run). Any other change, and any other CMP, keeps the answer the site already has: say so before the press.
+  // On a reopenable CMP the note says both, since "leave alone" keeps the stored answer there too (#100).
   if (wall) { /* the wall control has no refuse to undo */ } else if (mode === 'accept' || /^(cz-)?wall-/.test(state.cmp ?? '')) $('siteNote').hidden = false;
   else {
     api.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, world: 'MAIN', func: declutterSnippets.DECLUTTER_CAN_REOPEN })
-      .then(([r] = []) => { $('siteNote').hidden = !!r?.result; }, () => { $('siteNote').hidden = false; });
+      .then(([r] = []) => { if (r?.result) $('siteNote').textContent = t('popup.siteNoteReopen'); }, () => {})
+      .finally(() => { $('siteNote').hidden = false; });
   }
 
   $('report').hidden = false;
