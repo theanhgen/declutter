@@ -1,6 +1,8 @@
 // Pure logic + build output. Run: npm test (builds first).
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -1203,4 +1205,17 @@ test('Czech UI: chip, badge tooltip and the popup lines speak Czech in a Czech b
   assert.deepEqual([shortsSummary({ shortsHidden: 3, shortsRedirects: 1 }), outcomeDetail({ consent: 'done', cmp: 'c', doneAt: 5, clicks: 2 }, (x) => 't' + x)], enLines);
   assert.equal(enLines[0], '3 shorts hidden on this page · 1 opened in the normal player');
   assert.equal(t('popup.noBanner'), 'no known cookie banner found');
+});
+
+test('build.mjs runs from a checkout whose path has a space (#99)', () => {
+  // new URL(import.meta.url).pathname keeps %20, so the build looked for ".../My%20Projects/package.json".
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'declutter build-'));
+  try {
+    for (const p of ['build.mjs', 'package.json', 'data']) fs.cpSync(path.join(root, p), path.join(dir, p), { recursive: true });
+    fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'));
+    execFileSync(process.execPath, ['build.mjs', '--data-only'], { cwd: dir, stdio: 'pipe' });
+    const { generated, ...built } = JSON.parse(fs.readFileSync(path.join(dir, 'build/data.json'), 'utf8'));
+    const { generated: _, ...expected } = JSON.parse(read('build/data.json'));
+    assert.deepEqual(built, expected);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
