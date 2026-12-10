@@ -1,18 +1,18 @@
 {
   "name": "dpg-media",
-  "_comment": "DPG Media (nu.nl, and its other NL/BE titles) consent page: Instellen -> Alles weigeren. 2026-11-11: the shadow host is now #pg-dom-shadow-host (was #pg-shadow-host-dom).",
+  "_comment": "DPG Media (nu.nl, and its other NL/BE titles) consent page: Instellen -> Alles weigeren. 2026-12-10 (#105): the shadow host has a random id; open-shadow.js marks it data-declutter-host=\"dpg\" and drops the root's untrusted-click guard.",
   "runContext": {
     "urlPattern": "^https://myprivacy\\.dpgmedia\\.(nl|be)/consent"
   },
   "detectCmp": [
     {
-      "exists": "#pg-dom-shadow-host"
+      "exists": "[data-declutter-host=\"dpg\"]"
     }
   ],
   "detectPopup": [
     {
       "visible": [
-        "#pg-dom-shadow-host",
+        "[data-declutter-host=\"dpg\"]",
         "#pg-configure-btn"
       ]
     }
@@ -20,7 +20,7 @@
   "optIn": [
     {
       "waitForThenClick": [
-        "#pg-dom-shadow-host",
+        "[data-declutter-host=\"dpg\"]",
         "#pg-accept-btn"
       ]
     }
@@ -28,13 +28,13 @@
   "optOut": [
     {
       "waitForThenClick": [
-        "#pg-dom-shadow-host",
+        "[data-declutter-host=\"dpg\"]",
         "#pg-configure-btn"
       ]
     },
     {
       "waitForThenClick": [
-        "#pg-dom-shadow-host",
+        "[data-declutter-host=\"dpg\"]",
         "#pg-reject-btn"
       ],
       "timeout": 5000
