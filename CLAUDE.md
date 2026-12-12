@@ -30,6 +30,10 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
 - App Store release: `UPLOAD=1 scripts/archive.sh`, then the `app-store-submit` skill (version, What's New, review notes + recording, build, submit)
 - Store: `npm run store` (store build: walls default manual; zips + 1280x800 screenshots in `dist/`); listing, permission justifications, checklist: `store/LISTING.md`
 - Canary job: `scripts/canary-agent.sh install|remove`; log `/tmp/declutter-canary.log`
+- Usage numbers (Chrome users, AMO, App Store analytics; no telemetry in the extension): `node scripts/usage.mjs [--raw]`
+- User reports: `node scripts/reports.mjs [days]` (all) · `--open` (unhandled only, exit 1). Check them at the start of
+  every declutter session and before every build; `scripts/archive.sh` checks first and refuses to build while any are
+  open (`REPORTS_OK=1` overrides). Handled = rule + host in `canary/sites.json`, or host → `{ reason, through: <date> }` in `canary/reports-skip.json` (reports after that date are open again).
 - Installed copies: `scripts/installed.sh` (one declutter per browser, no dev copy; exit 1 otherwise)
 
 ## Testing in the user's browsers
@@ -44,10 +48,6 @@ Two copies answer every banner twice and fight over settings.
 - `npm run ios` replaces the store app on the phone; reinstall from the App Store afterwards.
 - Before ending the session: `scripts/installed.sh` must print OK. Tell the user if a browser needs a manual step
   (enabling the extension in Safari settings, a Chrome prompt).
-- Usage numbers (Chrome users, AMO, App Store analytics; no telemetry in the extension): `node scripts/usage.mjs [--raw]`
-- User reports: `node scripts/reports.mjs [days]` (all) · `--open` (unhandled only, exit 1). Check them at the start of
-  every declutter session and before every build; `scripts/archive.sh` checks first and refuses to build while any are
-  open (`REPORTS_OK=1` overrides). Handled = rule + host in `canary/sites.json`, or host → `{ reason, through: <date> }` in `canary/reports-skip.json` (reports after that date are open again).
 
 ## Conventions
 
