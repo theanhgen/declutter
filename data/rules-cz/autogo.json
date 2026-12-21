@@ -1,0 +1,39 @@
+{
+  "name": "autogo",
+  "_comment": "AutoGo carsharing's own cookie bar (div#agCookie, user report 2026-12-13, Safari 1.3.3, state none). Buttons carry data-act: all (Povolit vše), sel (Povolit výběr), deny (Odmítnout); optional categories start unticked.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*autogo\\.cz/"
+  },
+  "detectCmp": [
+    {
+      "exists": "#agCookie button[data-act=\"deny\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#agCookie button[data-act=\"deny\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#agCookie button[data-act=\"all\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#agCookie button[data-act=\"deny\"]"
+    },
+    {
+      "waitForVisible": "#agCookie button[data-act=\"deny\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#agCookie button[data-act=\"deny\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "gpuwerk",
+  "_comment": "GPUwerk's own consent bar (div.gpw-consent from /assets/consent.js, user report 2026-12-15, Safari 1.3.3, state none). Buttons carry data-act: reject (Reject all), details (Options), accept (Accept all).",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*gpuwerk\\.com/"
+  },
+  "detectCmp": [
+    {
+      "exists": ".gpw-consent button[data-act=\"reject\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": ".gpw-consent button[data-act=\"reject\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": ".gpw-consent button[data-act=\"accept\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": ".gpw-consent button[data-act=\"reject\"]"
+    },
+    {
+      "waitForVisible": ".gpw-consent button[data-act=\"reject\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": ".gpw-consent button[data-act=\"reject\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

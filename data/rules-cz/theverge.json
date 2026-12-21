@@ -1,0 +1,94 @@
+{
+  "name": "theverge",
+  "_comment": "The Verge shows two panels at once (user report 2026-12-21, Safari 1.3.3: Onetrust refused, a second panel left): Vox Media's OneTrust TCF banner (Accept / Reject Non-Essential / Manage Settings) and Penske Media's notice (aside 'Terms of Use/Your Privacy Rights', only a 'Dismiss privacy notice' button; The Verge is now part of PMC). autoconsent answers one CMP per page, so its Onetrust and pmc-privacy-banner rules each left the other panel up. This rule answers both: refuse OneTrust, then dismiss the PMC notice (a notice with no choice, dismissed as autoconsent's pmc-privacy-banner does). Each panel is clicked only while visible, so an answered or absent one is left alone.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*theverge\\.com/"
+  },
+  "detectCmp": [
+    {
+      "exists": "#onetrust-banner-sdk, aside[aria-labelledby=\"pmc-privacy-banner-heading\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#onetrust-banner-sdk #onetrust-reject-all-handler, aside[aria-labelledby=\"pmc-privacy-banner-heading\"]",
+      "check": "any"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForVisible": "#onetrust-banner-sdk #onetrust-accept-btn-handler",
+      "timeout": 4000,
+      "optional": true
+    },
+    {
+      "if": {
+        "visible": "#onetrust-banner-sdk #onetrust-accept-btn-handler"
+      },
+      "then": [
+        {
+          "click": "#onetrust-banner-sdk #onetrust-accept-btn-handler"
+        }
+      ]
+    },
+    {
+      "waitForVisible": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]",
+      "timeout": 4000,
+      "optional": true
+    },
+    {
+      "if": {
+        "visible": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]"
+      },
+      "then": [
+        {
+          "click": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"] button[aria-label=\"Dismiss privacy notice\"]"
+        }
+      ]
+    }
+  ],
+  "optOut": [
+    {
+      "waitForVisible": "#onetrust-banner-sdk #onetrust-reject-all-handler",
+      "timeout": 4000,
+      "optional": true
+    },
+    {
+      "if": {
+        "visible": "#onetrust-banner-sdk #onetrust-reject-all-handler"
+      },
+      "then": [
+        {
+          "click": "#onetrust-banner-sdk #onetrust-reject-all-handler"
+        }
+      ]
+    },
+    {
+      "waitForVisible": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]",
+      "timeout": 4000,
+      "optional": true
+    },
+    {
+      "if": {
+        "visible": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]"
+      },
+      "then": [
+        {
+          "click": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"] button[aria-label=\"Dismiss privacy notice\"]"
+        }
+      ]
+    },
+    {
+      "waitForVisible": "#onetrust-banner-sdk #onetrust-reject-all-handler, aside[aria-labelledby=\"pmc-privacy-banner-heading\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#onetrust-banner-sdk #onetrust-reject-all-handler, aside[aria-labelledby=\"pmc-privacy-banner-heading\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

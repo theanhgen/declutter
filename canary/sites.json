@@ -1216,6 +1216,30 @@
    "host": "platform.claude.com",
    "expect": "done",
    "note": "console.anthropic.com redirects here; upstream anthropic rule accepted on it (2026-12-10), dt-anthropic refuses"
+  },
+  {
+   "host": "www.svet-svitidel.cz",
+   "expect": "done"
+  },
+  {
+   "host": "autogo.cz",
+   "expect": "done"
+  },
+  {
+   "host": "gpuwerk.com",
+   "expect": "done"
+  },
+  {
+   "host": "www.noctua.at",
+   "expect": "done"
+  },
+  {
+   "host": "www.slevomat.cz",
+   "expect": "done"
+  },
+  {
+   "host": "www.theverge.com",
+   "expect": "done"
   }
  ]
 }
