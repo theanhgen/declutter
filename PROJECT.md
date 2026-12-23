@@ -215,7 +215,7 @@ reliably what the new element is, and a wrong guess hides the wrong content with
 
 ## Milestones
 
-As of 2026-11-24 all four are shipped: Chrome, Firefox and Safari (Mac + iPhone) builds have been in the stores since 1.0, and rule fixes ship as data through GitHub Pages. The table below is the original plan with its 2026-09-24 state. The canary's Telegram alert code exists (`canary/alert.mjs`); whether a chat is configured on the canary host isn't recorded here.
+As of 2026-11-24 all four are shipped: Chrome, Firefox and Safari (Mac + iPhone) builds have been in the stores since 1.0, and rule fixes ship as data through GitHub Pages. The table below is the original plan with its 2026-09-24 state. The canary's Telegram alert code exists (`canary/alert.mjs`); it is not configured on the canary host (checked 2026-12-23), so failures only reach the log.
 
 | M | Scope | Done when | State 2026-09-24 |
 |---|---|---|---|

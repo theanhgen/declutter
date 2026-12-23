@@ -51,10 +51,6 @@
     "reason": "Reported 2026-12-12 from Safari 1.3.3 with state none. Not reproduced on 2026-12-18 in Chromium (desktop UA): autoconsent's consentmo rule refused the banner, state done, no banner left. Real Safari not checked.",
     "through": "2026-12-18"
   },
-  "uloz.to": {
-    "reason": "Reported 2026-12-15 from Safari 1.3.3 with state none. Not reproduced on 2026-12-18 in Chromium (desktop UA, cs-CZ): no cookie banner with or without the extension. Real Safari not checked.",
-    "through": "2026-12-18"
-  },
   "ndcdyn.interactivebrokers.com": {
     "reason": "Reported 2026-12-21 from Chrome 1.3.3 with state none. Not reproduced on 2026-12-21 in Chromium (desktop UA, cs-CZ): the interactivebrokers rule clicked Reject All, the POST to /response_handlers/cookies/ carried perf=false&func=false&targ=false, the page reloaded once and #cookie-modal stayed gone (state done after the reload). Same host family as the canary's www.interactivebrokers.com/.ie entries.",
     "through": "2026-12-21"
