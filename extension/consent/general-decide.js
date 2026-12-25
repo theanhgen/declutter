@@ -179,6 +179,8 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const purposes = purposesIn(about, [6]);
   // Without the buttons' own words, which run into the last sentence.
   const parts = [...new Set(buttons.map((b) => b.label))].filter(Boolean).sort((a, b) => b.length - a.length).reduce((x, l) => (l.length > 2 ? x.split(l).join('\n') : x), raw).split(/[.!?…\n]+(?:\s|$)/).map(norm).filter((p) => p.trim().length > 1 && !labels.includes(p));
+  // A row of buttons without a word around them: what they answer stands in the box around it, which is read as well.
+  if (layer === 1 && !parts.length) return bad('only buttons');
   // A list of switches, one for what is necessary and others for ads or statistics: a preference panel, whatever it says.
   const names = all.filter((e) => e.matches('input[type=checkbox],input[type=radio],[role=switch],[role=checkbox]')).slice(0, 20).map(toggleText);
   const panel = names.panel = names.length > 1 && names.some((x) => W.NECESSARY.test(x) || W.FUNCTIONAL.test(x)) && new Set(names.filter((x) => purposesIn(x, [4, 5, 6]))).size > 0;
@@ -197,6 +199,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     const where = said.match(W.ELSEWHERE);
     if (where) return bad(`elsewhere:${where[0].trim()}`);
     const them = said.replace(pick.join(' '), ' ').match(W.ABOUT_THEM) ?? start.match(W.COOKIE_BANNER);
+    if (W.BLOCKED.test(parts.join(' ')) && COOKIE.test(t)) return bad('a browser that blocks cookies');
     if (them) return bad(`about them:${them[0].trim()}`);
     if (W.ELSEWHERE.test(t.replace(W.NOT_ELSEWHERE, ' '))) out.score -= clear ? 1 : 3;
     if (W.TERMS.test(start) && !cookieNamed && !needed) out.score -= 5;
@@ -205,7 +208,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     if (lead.length > 260) return bad('cookies come last');
     // "Accept all" with a way to the settings is a form only consent boxes have: any heading will do.
     const form = whole && kinds('settings').length > 0;
-    if (form) { /* no penalty */ } else if (lead.length > 24 && !names.panel) out.score -= trio || needed || inButtons ? 3 : 7;
+    if (form) { /* no penalty */ } else if (lead.length > 24 && !names.panel) out.score -= trio || needed ? 3 : inButtons ? 5 : 7;
     // A heading of its own subject, however short ("Vote", "Group photo").
     else if (lead.length > 2 && !names.panel) out.score -= 4;
   }
