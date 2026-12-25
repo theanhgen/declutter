@@ -14,6 +14,8 @@ import path from 'node:path';
 import { launch, reporter, shortsChecks, consentCheck, root } from '../test/lib.mjs';
 import { alertText, looksOffline, missedDays, previousFile } from './alert.mjs';
 import { controlTime } from './control.mjs';
+import { telegram } from './telegram.mjs';
+import { lineStopped } from '../repair/alarm.mjs';
 import { triage } from './triage.mjs';
 
 const WORKERS = 3;
@@ -86,6 +88,8 @@ if (offline) {
   await telegram(`declutter canary: ${consent.filter((r) => r.err).length}/${consent.length} sites did not load. Network down? Results not saved.`);
   process.exit(2);
 }
+const line = lineStopped(path.join(root, 'repair/state/heartbeat.json'));
+if (line) await telegram(`declutter: ${line}`);
 const text = alertText({ summary, failing, before, missed: missedDays(previous, today), unjudged });
 // Saved only once the alert is out: if the send fails, the next run sees the same change and alerts again.
 // Unjudged checks are not in `failing`, so the next run treats them as new and tries them again.
@@ -124,27 +128,4 @@ async function retryNew(names) {
   const out = await triage(names, { retry, control: () => controlTime(ctx, sw), log: console.log });
   await run.close().catch(() => {});
   return out;
-}
-
-async function telegram(text) {
-  let token = process.env.DECLUTTER_TELEGRAM_TOKEN;
-  if (!token) {
-    try {
-      token = execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'declutter-telegram-token', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    } catch { /* not configured */ }
-  }
-  const chat = process.env.DECLUTTER_TELEGRAM_CHAT_ID;
-  // Not configured counts as sent: there is nowhere to retry to.
-  if (!token || !chat) { console.log('(Telegram not configured; alert not sent)\n' + text); return true; }
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
-    });
-    if (!res.ok) console.error('Telegram send failed', res.status, await res.text());
-    return res.ok;
-  } catch (e) {
-    console.error('Telegram send failed', e.message);
-    return false;
-  }
 }
