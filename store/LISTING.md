@@ -32,6 +32,20 @@ tracking, and reviewers read "clicks agree to tracking by default" as a dark pat
 `declutter: shorts & cookies` (the bare name "declutter" is likely taken on at least one store; check
 before submitting. The manifest `name` stays `declutter`.)
 
+## Languages
+
+`npm run listings` writes every text a store asks for, in every language it has, to `dist/listings/<store>/<locale>.txt`
+and fails if one breaks that store's limits (101 listings: Chrome, Edge and Opera 22, Firefox 17, App Store 18). The
+words are in `store/i18n/` (name, subtitle, keywords, search terms), `site/i18n/` and `extension/i18n/`; the English
+below is the version already in the stores, kept for the forms. No store has Irish or Maltese; Firefox also lacks
+Bulgarian, Danish, Estonian, Latvian and Lithuanian, the App Store Bulgarian, Estonian, Latvian and Lithuanian (2026-12).
+
+- **Chrome, Edge, Opera**: name and short text come from the package (`_locales`); paste the description per language.
+- **App Store**: `node store/asc-setup.mjs` sends all 18. Each new language then needs its own What's New before the next
+  submission. "YouTube" in the subtitle is someone else's name: if review objects, use `Hide Shorts, answer cookies`.
+- **Never promise less tracking** (`research/notebooklm-2026-10-03.md` #7): declutter gives an answer; the site may still
+  track. "It doesn't track you" is about declutter itself.
+
 ## Short description (≤132 chars, Chrome "summary")
 
 Hides YouTube Shorts, posts in feeds and Playables, and answers cookie banners the way you choose.
@@ -61,7 +75,7 @@ settings, and elsewhere a mix is answered by refusing.
 • optional: send Global Privacy Control ("do not sell or share") to every site you don't accept
 
 PRIVACY
-No account, no analytics, no tracking. Settings, counters and your reported-sites list stay in the
+No account, no analytics. declutter doesn't track you. Settings, counters and your reported-sites list stay in the
 browser's extension storage. declutter sends something only when you ask: a site you choose to send to the
 developer (the site's address only, not the page; what declutter saw; the version and browser; and, if you
 pick one, what went wrong from four fixed answers). It downloads its own rule

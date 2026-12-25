@@ -18,6 +18,7 @@
     "test:dates": "node build.mjs chrome && node test/dates.mjs",
     "test:states": "node build.mjs chrome && node test/states.mjs",
     "test:i18n": "node build.mjs chrome && node test/i18n-pages.mjs",
+    "listings": "node store/listings.mjs",
     "store": "node build.mjs --store && node store/screenshots.mjs"
   },
   "license": "MIT",

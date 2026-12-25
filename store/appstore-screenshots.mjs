@@ -12,9 +12,9 @@ const DEVICES = {
   mac: { w: 1440, h: 900, scale: 2, ios: false },
 };
 const SHOTS = [
-  { name: '1-popup', title: 'cookie banners,\nanswered for you', body: 'Refuses tracking by default. Per site: refuse, accept or leave alone.' },
+  { name: '1-popup', title: 'cookie banners,\nanswered for you', body: 'Refuses what isn’t strictly necessary. Per site: refuse, accept or leave alone.' },
   { name: '2-choice', title: 'your choice,\ncategory by category', body: 'Allow only what you want. Applied through the banner’s own settings.', tab: 'choice' },
-  { name: '3-about', title: 'no tracking,\nno account', body: 'No analytics. Settings and counters stay on your device.', tab: 'about' },
+  { name: '3-about', title: 'it doesn’t track you,\nno account', body: 'No analytics. Settings and counters stay on your device.', tab: 'about' },
 ];
 const out = path.join(root, 'dist/appstore-screenshots');
 fs.rmSync(out, { recursive: true, force: true });

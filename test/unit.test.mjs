@@ -212,7 +212,8 @@ test('one feature list and one set of category names on every surface (#27)', as
   assert.ok(read('site/index.html').includes(`<p class="pitch" data-t="description">${FEATURE_LINE}</p>`), 'site pitch');
   assert.ok(read('store/LISTING.md').includes(FEATURE_LINE), 'LISTING');
   for (const p of ['safari/iOSApp/DeclutterApp.swift', 'safari/App/DeclutterApp.swift']) assert.ok(read(p).includes(`Text("${FEATURE_LINE_LOWER}")`), p);
-  assert.match(read('store/asc-setup.mjs'), /\$\{FEATURE_LINE\}/);
+  const { listing } = await import('../store/listings.mjs');
+  for (const store of ['chrome', 'appstore']) assert.ok(listing(store, 'en').description.startsWith(FEATURE_LINE), store);
   // It says they are hidden, so they must be on by default (background.js DEFAULT_SETTINGS).
   const bg = read('extension/background.js');
   for (const k of ['shorts', 'posts', 'playables']) assert.match(bg, new RegExp(`DEFAULT_SETTINGS = \\{[^}]*\\b${k}: true`), k);

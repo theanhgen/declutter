@@ -31,8 +31,8 @@ await shot.setViewportSize({ width: 1280, height: 800 });
 await shot.setContent(`<body style="margin:0;height:800px;display:flex;align-items:center;justify-content:center;gap:96px;
   background:#f7f7f7;font-family:ui-monospace,'SF Mono',Menlo,monospace;color:#1a1a1a">
   <div style="max-width:420px"><div style="font-size:34px;line-height:1.2">cookie banners,<br>answered for you</div>
-  <p style="font-size:17px;line-height:1.5;color:#737373">Refuses tracking by default, or applies the categories you
-  allow. Per-site accept / refuse / leave alone. No tracking.</p></div>
+  <p style="font-size:17px;line-height:1.5;color:#737373">Refuses what isn't strictly necessary, or applies the categories
+  you allow. Per site: refuse, accept or leave alone. It doesn't track you.</p></div>
   <img src="data:image/png;base64,${popupPng.toString('base64')}" style="width:352px;border-radius:14px;
   box-shadow:0 10px 40px rgba(0,0,0,.14)"></body>`);
 await shot.screenshot({ path: path.join(out, '1-popup.png') });
