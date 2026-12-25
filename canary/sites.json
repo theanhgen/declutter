@@ -1245,6 +1245,11 @@
    "host": "uloz.to",
    "expect": "done",
    "note": "user report 2026-12-15; the bar is in the page flow, so only the rule's own check sees it"
+  },
+  {
+   "host": "samfirstrecords.com",
+   "expect": "done",
+   "note": "Blocksy theme, shown to visitors from every country"
   }
  ]
 }
