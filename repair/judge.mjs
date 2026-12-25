@@ -110,6 +110,14 @@ export function judge({ none, refused, accepted }) {
   const table = [], good = [], allowed = [], differs = [], mute = [];
   for (const k of new Set([...r.keys(), ...a.keys()])) {
     const R = r.get(k), A = a.get(k), N = n.get(k);
+    // The consent tool's own list of allowed purposes: any after a refusal is a yes; none, where an accept has some, is
+    // a no as long as the refusal left a mark of its own (below).
+    if ((R ?? A).where === 'tcf') {
+      if (R && R.value !== 'none' && !same(R, N)) allowed.push(show(R));
+      else if (A && A.value !== 'none' && R?.value === 'none') good.push({ p: A, absent: true, text: `allowed purposes: none; after an accept: ${A.value}` });
+      if (R || A) table.push({ what: 'tcf: allowed purposes', none: N?.value ?? '-', accept: A?.value ?? '-', refuse: R?.value ?? '-' });
+      continue;
+    }
     if (!(R ?? A).about || !fresh(R, k) && !fresh(A, k)) continue;
     const v = (p) => (p ? (p.list ? 'listed' : p.value) : '-');
     if (table.length < 40) table.push({ what: `${(R ?? A).where}: ${(R ?? A).path}${(R ?? A).list ? ` ${(R ?? A).value}` : ''}`, none: v(N), accept: v(A), refuse: v(R) });

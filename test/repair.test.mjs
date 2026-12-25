@@ -39,6 +39,12 @@ test('stored choice: never a refusal', () => {
   assert.notEqual(verdict(v({ cookie_closed: '1' }, [post('https://x.cz/consent', '{"choice":"reject"}')]), v({ cookie_closed: '1' }, [post('https://x.cz/consent', '{"choice":"accept"}')])), 'refused', 'the same mark for both');
   assert.notEqual(verdict(v({ consent: 'no' }), v({ consent: 'yes' }), v({ consent: 'no' })), 'refused', 'it said no before anybody answered');
 });
+test('stored choice: the consent tool lists the purposes', () => {
+  const tcf = (value, id) => ({ sent: [], stored: [...(id ? [{ where: 'cookie', key: 'euconsent-v2', value: id, site: 'x' }] : []), { where: 'tcf', key: 'purposes', value, site: 'x' }] });
+  assert.equal(verdict(tcf('none', 'CPab'), tcf('1+2', 'CPcd'), tcf('none')), 'refused');
+  assert.equal(verdict(tcf('2', 'CPab'), tcf('1+2', 'CPcd'), tcf('none')), 'allowed');
+  assert.notEqual(verdict(tcf('none'), tcf('1+2', 'CPcd'), tcf('none')), 'refused', 'no mark of the refusal');
+});
 test('stored choice: a code counts only with tracking that starts after an accept alone', () => {
   assert.equal(verdict(v({ cookie_level: '2' }), v({ cookie_level: '3', _ga: 'GA1.1.6' })), 'refused');
   assert.equal(verdict(v({ cookie_level: '2' }), v({ cookie_level: '3' })), 'unclear');

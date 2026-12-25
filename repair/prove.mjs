@@ -106,7 +106,13 @@ export async function visitAccept(host, opts, none, dir) {
     if (!accept) return { refuse, accept: null };
     await inFrame(page, found, 'press', accept);
     await pause(1500);
-    const gone = !(await bannerSeen(page, sig(found), 300));
+    let gone = !(await bannerSeen(page, sig(found), 300));
+    // The page was not listening yet: once more.
+    if (!gone && await inFrame(page, found, 'matches', accept, found.accept.label)) {
+      await inFrame(page, found, 'press', accept);
+      await pause(1500);
+      gone = !(await bannerSeen(page, sig(found), 300));
+    }
     await pause(1500 * opts.pace);
     const health = await top(page, 'health');
     await visit(run, page, url);
@@ -126,6 +132,8 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     const page = await run.ctx.newPage();
     const url = address(host, opts);
     let loads = 0;
+    // Every state the extension goes through: a page that loads again with the click wipes "working" before "done".
+    await run.sw.evaluate(() => { globalThis.__states = []; chrome.storage.session.onChanged.addListener((c) => { for (const [k, v] of Object.entries(c)) if (/^tab-/.test(k) && v.newValue?.consent) globalThis.__states.push([v.newValue.consent, v.newValue.cmp]); }); });
     page.on('framenavigated', (f) => { if (f === page.mainFrame()) loads++; });
     await visit(run, page, url);
     const began = loads;
@@ -141,7 +149,8 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
       if (!now?.consent && !run.clicks.length && Date.now() > end - 11000) { if (++quiet > 1) break; }
     }
     await pause(1200);
-    const out = { state: state?.consent ?? 'none', by: state?.cmp ?? '', cosmetic: !!state?.cosmetic, clicks: [...run.clicks], loads: loads - began };
+    const out = { state: state?.consent ?? 'none', by: state?.cmp ?? '', cosmetic: !!state?.cosmetic, clicks: [...run.clicks], loads: loads - began,
+      went: await run.sw.evaluate(() => globalThis.__states ?? []).catch(() => []) };
     out.gone = !(await bannerSeen(page, sig(none.found), 1500, deep));
     out.health = await top(page, 'health');
     await shot(page, dir && path.join(dir, 'after.png'));
@@ -173,7 +182,9 @@ export function checks({ none, accept, run, labels, toggles = false, name }) {
   const refused = run.clicks.filter((c) => c.label === labels.at(-1));
   const other = run.clicks.filter((c) => !labels.includes(c.label) && !known.has(c.label) && !(toggles && (/^(checkbox|radio)$/.test(c.type) || /^(label|button|div|span)$/.test(c.tag) && c.label.length < 80 && c.type !== 'submit')));
   check('without an answer the banner comes back (after a reload and on a second page)', none.afterReload && none.onSecond, none.afterReload ? none.onSecond ? '' : 'not on the second page' : 'it shows only once by itself, so staying away proves nothing');
-  check('the extension answered with this rule and says it is done', run.state === 'done' && (!name || run.by === name), `${run.state}${run.by ? ` by ${run.by}` : ''}`);
+  const said = run.state === 'done' && (!name || run.by === name);
+  const cutOff = !said && name && run.state === 'none' && run.loads > 0 && run.went.length > 0 && run.went.every(([s, cmp]) => s === 'working' && cmp === name);
+  check('the extension answered with this rule and says it is done', said || cutOff, cutOff ? `${name} pressed it, and the page loaded again before it could say so` : `${run.state}${run.by ? ` by ${run.by}` : ''}`);
   check('it was not merely hidden', !run.cosmetic && run.clicks.length > 0, run.cosmetic ? 'a rule that only hides' : '');
   check('the refuse button was pressed', refused.length > 0, refused.map((c) => `“${c.label}”`).join(', ') || `pressed: ${run.clicks.map((c) => `“${c.label}”`).join(', ') || 'nothing'}`);
   check('nothing else on the page was pressed', !other.length, other.map((c) => `“${c.label}” (${c.tag})`).join(', '));
