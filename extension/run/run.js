@@ -15,6 +15,7 @@ const front = () => api.tabs.update(tabId, { active: true }).catch(() => {});
 function ask(x) {
   return new Promise((resolve) => {
     let done = false;
+    const near = (x.context ?? []).filter((s) => !x.said.some((c) => s.includes(c)));
     const say = (a) => (e) => { if (done || !e.isTrusted) return; done = true; show(p('working on the page...', 'loud')); resolve(a); };
     const go = (label) => row(label, null, say('go'), 'main'), stop = row('stop here', null, say('stop'));
     const view = {
@@ -31,7 +32,7 @@ function ask(x) {
         el('div', { class: 'field', id: 'press' }, p(`leave will press "${x.label}"`), p(`on ${new URL(x.url).hostname}, to ${GOAL_WORDS[x.goal]}`)),
         x.effect && p(`what it does: ${x.effect}`),
         p(x.undo ? `can it be undone? ${x.undo}` : 'treat it as something that can\'t be undone.'),
-        x.context.length ? el('div', {}, el('p', { class: 'caption' }, 'next to the button the page says'), x.context.map((s) => p(s, 'quote'))) : null,
+        near.length ? el('div', {}, el('p', { class: 'caption' }, 'next to the button the page says'), near.map((s) => p(s, 'quote'))) : null,
         el('p', { class: 'caption' }, 'what it costs, and dates'),
         x.cost && p(x.cost),
         x.said.length ? x.said.map((s) => p(s, 'quote')) : p('the page names no price, fee or date here. leave can\'t tell you what it costs.'),

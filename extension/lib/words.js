@@ -37,6 +37,8 @@ export function meaning(label, lang) {
 const ACTION_BAD = /(^|[^a-z])(accept|keep|stay|pause|upgrade|downgrade|checkout|purchase|buy|pay|resume|reactivate|renew|subscribe|claim|redeem)([^a-z]|$)/;
 const ACTION_OK = /(^|[^a-z])(decline|reject|refuse|skip|no|dont|without)([^a-z]|$)/;
 
+const LINK_ACTS = /cancel|delete|confirm|terminat|unsubscri|close-?account|accept|claim|redeem|pause|upgrade|checkout|purchase|resume|renew|reactivat|kuendig|loesch|bestaetig|resili|supprim|disdi|elimina|zrus|usun|opzeg/;
+
 // 'never'  : pressing it would keep, pause, pay, buy or accept something. We don't, whatever the data says.
 // 'confirm': it may end, delete or send something. Only the user's own press goes on. Every form and script button is here.
 // 'free'   : opens a page or refuses an offer.
@@ -67,6 +69,8 @@ export function verdict(control, lang) {
   // strong: the words themselves say it ends something. Otherwise it is a press that sends or runs something unknown.
   const strong = m.cancelPlan || m.del || m.wd || m.confirm || m.dismiss;
   if (strong || posts) return { level: 'confirm', strong };
+  // A link may do more than its words say: some sites cancel, or accept, on a plain address.
+  if (control.href && LINK_ACTS.test(pathOf(control.href).toLowerCase())) return { level: 'confirm', strong: true };
   return { level: 'free' };
 }
 const pathOf = (u) => { try { return new URL(u).pathname + new URL(u).search; } catch { return String(u ?? ''); } };

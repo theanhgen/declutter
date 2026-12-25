@@ -24,6 +24,7 @@ test('buttons that end something need the person', () => {
   assert.equal(link('Cancel subscription'), 'confirm'); // some sites end it with a plain link
   assert.equal(link('Account settings'), 'free');
   assert.equal(link('No thanks'), 'free');
+  assert.equal(verdict({ label: 'No thanks', tag: 'a', href: 'https://x.eu/cancel/now', checked: [] }, 'en').level, 'confirm');
 });
 test('the form behind the words counts too', () => {
   assert.equal(btn('Confirm cancellation', 'en', { action: 'https://x.eu/accept-offer' }), 'never');

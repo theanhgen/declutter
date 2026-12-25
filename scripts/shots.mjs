@@ -20,7 +20,7 @@ await sw.evaluate(() => {
 const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
 const snap = async (url, name, w = 720) => { await p.setViewportSize({ width: w, height: 400 }); await p.goto('about:blank'); await p.goto(`${base}/${url}`); await p.waitForSelector('html[data-ready]'); await p.screenshot({ path: `shots/${name}.png`, fullPage: true }); };
 const site = await ctx.newPage(); await site.goto(`http://krant.localhost:${PORT}/account`);
-const tab = await sw.evaluate(async () => (await chrome.tabs.query({})).find((t) => t.url.includes('krant')).id);
+const tab = await sw.evaluate(async () => (await chrome.tabs.query({})).find((t) => t.url?.includes('krant')).id);
 await snap(`popup/popup.html?tab=${tab}`, 'popup', 352); await snap('list/list.html', 'list'); await snap('list/list.html#krant', 'exit');
 await snap('list/list.html#krant/late', 'letter-reminder'); await snap('list/list.html#krant/withdraw', 'letter-withdraw'); await snap('settings/settings.html', 'settings'); await snap('list/list.html?report=krant', 'report');
 await p.emulateMedia({ colorScheme: 'dark' }); await snap(`popup/popup.html?tab=${tab}`, 'popup-dark', 352);

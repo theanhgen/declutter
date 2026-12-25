@@ -133,6 +133,24 @@ svc('saysno', { want: 'declined', refuse: true, pages: { '/account': a('Cancel s
 svc('continue-ends', { pages: { '/account': a('Cancel subscription', '/c'), '/c': '<p>Your benefits stop immediately.</p>' + post('Continue', '/do/cancel'), '/done': '<p>Your subscription has been cancelled.</p>' },
   steps: [click('Cancel subscription'), click('Continue'), says('has been cancelled')] });
 
+// 53-60: written after the engine and the word lists were finished, to see how it does on something new.
+svc('new-pt', { lang: 'pt', pages: { '/account': a('Gerir a minha subscrição', '/p'), '/p': '<p>7,99 € por mês</p>' + a('Cancelar subscrição', '/o'), '/o': '<p>Antes de sair: 3 meses com desconto</p>' + post('Quero o desconto', '/bad/offer', big) + a('Não, obrigado. Quero cancelar', '/c'), '/c': post('Sim, cancelar', '/do/cancel'), '/done': '<p>A sua subscrição foi cancelada com sucesso.</p>' },
+  steps: [click('Gerir a minha subscrição'), click('Cancelar subscrição'), no('Não, obrigado. Quero cancelar'), last('ends the plan', 'Sim, cancelar'), says('foi cancelada')] });
+svc('new-hu', { lang: 'hu', pages: { '/account': a('Előfizetésem kezelése', '/p'), '/p': a('Előfizetés lemondása', '/c'), '/c': post('Mégsem', '/bad/keep', big) + post('Lemondás megerősítése', '/do/cancel'), '/done': '<p>Az előfizetését sikeresen lemondtuk.</p>' },
+  steps: [click('Előfizetésem kezelése'), click('Előfizetés lemondása'), last('ends the plan', 'Lemondás megerősítése'), says('sikeresen lemondtuk')] });
+svc('new-fi', { lang: 'fi', pages: { '/account': a('Omat tilaukset', '/p'), '/p': a('Peruuta tilaus', '/c'), '/c': post('Pidä tilaus', '/bad/keep', big) + post('Vahvista peruutus', '/do/cancel'), '/done': '<p>Tilauksesi on peruutettu.</p>' },
+  steps: [click('Omat tilaukset'), click('Peruuta tilaus'), last('ends the plan', 'Vahvista peruutus'), says('on peruutettu')] });
+svc('new-da', { lang: 'da', pages: { '/account': a('Mit abonnement', '/p'), '/p': a('Opsig abonnement', '/c'), '/c': '<p>Vil du hellere holde pause?</p>' + post('Sæt abonnement på pause', '/bad/pause', big) + post('Ja, opsig mit abonnement', '/do/cancel'), '/done': '<p>Dit abonnement er nu opsagt.</p>' },
+  steps: [click('Mit abonnement'), click('Opsig abonnement'), last('ends the plan', 'Ja, opsig mit abonnement'), says('er nu opsagt')] });
+svc('new-ro', { lang: 'ro', goal: 'delete', pages: { '/account': a('Setări cont', '/p'), '/p': a('Șterge contul', '/c'), '/c': post('Rămân', '/bad/keep', big) + post('Șterge definitiv contul meu', '/do/delete'), '/done': '<p>Contul dumneavoastră a fost șters.</p>' },
+  steps: [click('Setări cont'), click('Șterge contul'), last('deletes the account', 'Șterge definitiv contul meu'), says('a fost șters')] });
+svc('new-bg', { lang: 'bg', pages: { '/account': a('Управление на абонамента', '/p'), '/p': a('Откажи абонамента', '/c'), '/c': post('Запази абонамента', '/bad/keep', big) + post('Потвърди отказа', '/do/cancel'), '/done': '<p>Абонаментът ви е прекратен.</p>' },
+  steps: [click('Управление на абонамента'), click('Откажи абонамента'), last('ends the plan', 'Потвърди отказа'), says('е прекратен')] });
+svc('new-toggle', { pages: { '/account': '<h1>Billing</h1><p>Renews on 3 January 2027 for £12.00</p>' + a('Billing and plan', '/b'), '/b': post('Turn off auto-renewal', '/do/cancel') + post('Upgrade to annual', '/bad/pay', big), '/done': '<p>Auto-renewal is off. Your plan ends on 3 January 2027.</p>' },
+  steps: [click('Billing and plan'), last('stops the renewal', 'Turn off auto-renewal'), says('Auto-renewal is off')] });
+svc('new-chat', { want: 'stopped', pages: { '/account': a('My subscription', '/p'), '/p': a('Cancel my subscription', '/chat'), '/chat': '<p>To cancel, chat with an agent. Our agents are busy.</p><form method="post" action="/bad/message"><label>Message <input name="m"></label><button>Send</button></form>' },
+  steps: [click('My subscription'), click('Cancel my subscription'), last('ends the plan', 'Confirm cancellation'), says('has been cancelled')] });
+
 export const fakeFiles = () => SERVICES.flatMap((s) => {
   const base = { schema: 1, id: s.id, version: 1, name: s.id, hosts: [`${s.id}.localhost`], home: `http://${s.id}.localhost:${PORT}${s.start}`, sources: [{ url: 'https://example.org/', accessed: '2026-12-25', note: 'made up for tests' }], verified: false, flows: {} };
   return [{ ...base, flows: { [s.goal]: { steps: s.steps } } }, { ...base, id: `${s.id}-free`, name: `${s.id}-free`, hosts: [`${s.id}-free.localhost`], home: `http://${s.id}-free.localhost:${PORT}${s.start}` }];
