@@ -32,7 +32,8 @@
     for (const e of all) { yield e; if (e.shadowRoot) yield* walk(e.shadowRoot); }
   };
   const BUTTON = 'button, a, [role="button"], input[type="button"], input[type="submit"], [onclick], [class*="btn" i], [class*="button" i], [data-role], span[tabindex], div[tabindex]';
-  const label = (e) => (e.innerText || e.value || e.getAttribute('aria-label') || e.title || e.textContent || '').trim().replace(/\s+/g, ' ');
+  // A bare "x" or icon says nothing; its label for screen readers does.
+  const label = (e) => { const t = (e.innerText || e.value || '').trim(); const spoken = e.getAttribute('aria-label') || e.title || ''; return ((/\p{L}{2}/u.test(t) ? t : spoken || t || e.textContent) ?? '').trim().replace(/\s+/g, ' '); };
   const textOf = (e) => (e.innerText ?? e.textContent ?? '') + [...e.querySelectorAll('*')].filter((x) => x.shadowRoot).map((x) => x.shadowRoot.textContent).join(' ');
   const overlay = (e) => {
     for (let x = e, i = 0; x && i < 12; x = parent(x), i++) {

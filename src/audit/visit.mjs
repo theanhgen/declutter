@@ -10,9 +10,9 @@ const soon = (p, ms, other = null) => Promise.race([Promise.resolve(p).catch(() 
 
 export const TIMING = {
   // Waits in ms. "quiet" ends a wait early once no request started for that long; "least" always passes.
-  normal: { banner: 12000, before: 3500, settle: { least: 3500, most: 8000, quiet: 1500 }, page: { least: 3500, most: 8000, quiet: 1500 }, long: { least: 11000, most: 14000, quiet: 2000 }, load: 30000 },
+  normal: { banner: 12000, before: 3500, settle: { least: 3500, most: 8000, quiet: 1500 }, page: { least: 7000, most: 10000, quiet: 1500 }, long: { least: 11000, most: 14000, quiet: 2000 }, load: 30000 },
   // For local test sites on a fast connection; the long look at one page stays as long as in "normal".
-  local: { banner: 5000, before: 2000, settle: { least: 2000, most: 5000, quiet: 800 }, page: { least: 2000, most: 5000, quiet: 800 }, long: { least: 11000, most: 13000, quiet: 1000 }, load: 15000 },
+  local: { banner: 5000, before: 2000, settle: { least: 2000, most: 5000, quiet: 800 }, page: { least: 7000, most: 9000, quiet: 800 }, long: { least: 11000, most: 13000, quiet: 1000 }, load: 15000 },
 };
 
 const BLOCKED = /just a moment|attention required|access denied|verify(ing)? (you are|you're) (a )?human|are you a robot|unusual traffic|checking your browser|pardon our interruption|request blocked|captcha|overte, ze nejste robot/i;
@@ -179,7 +179,7 @@ export async function visit(browser, { url, mode, timing = TIMING.normal, locale
       }
       if (mode !== 'nothing' && (v.answeredAt || !v.banner)) await moves();
       const last = i === Math.max(0, pages.length - 1);
-      await wait(last && mode === 'refuse' ? timing.long : timing.page);
+      await wait(last ? (mode === 'nothing' ? timing.page : timing.long) : i === plan.length - 1 ? timing.settle : timing.page);
     }
     v.state.end = await soon(page.evaluate(stateJs), 4000);
     await shot('end');
