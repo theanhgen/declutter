@@ -130,13 +130,16 @@ export function read(box, { layer = 1, isNamed = named(box), from = null } = {})
     const top = `${headings} ${t.length < 420 ? t : t.slice(0, 260) + labels}`.replace(W.NOT_ELSEWHERE, ' ');
     const where = top.match(W.ELSEWHERE);
     if (where) return bad(`elsewhere:${where[0].trim()}`);
-    if (buttons.some((b) => W.OTHER.test(norm(b.label)) && /delet|smaz|losch|supprim|elimin|borrar|verwijd|slet|radera|poista|usun|izbris/.test(norm(b.label)))) return bad('delete');
+    if (buttons.some((b) => W.OTHER.test(norm(b.label)) && /delet|smaz|losch|supprim|elimin|borrar|verwijd|slet|radera|poista|usun|izbris|obris|изтри|обриш|избриш|видал|διαγραφ|sterge|torol|torles|fshi|hassar|scrios/.test(norm(b.label)))) return bad('delete');
     out.terms = W.TERMS.test(top);
     // What it is about comes first: a line on cookies under something else does not make it a cookie banner.
     if (!isNamed) {
       const parts = raw.split(/[.!?\n]+(?:\s|$)/).map(norm).filter((p) => p.trim().length > 3);
       const at = parts.findIndex((p) => COOKIE.test(p.replace(W.COOKIE_POLICY, ' ')) || PRIVACY.test(p) || W.PURPOSES[4].test(p));
-      if (at > 1 || (at === 1 && parts[0].length > 40 && !purposesIn(parts[0]))) out.score -= 4;
+      const lead = parts.slice(0, at < 0 ? 0 : at).join(' ');
+      // "We need your consent" as a heading, with cookies in the sentence right under it, is one.
+      const asks = at === 1 && lead.length < 60 && lead.search(W.CONSENT_NOUN) >= 0;
+      if (lead.length > 260 || (lead.length > 24 && !purposesIn(lead) && !asks)) return bad('cookies come last');
     }
   }
   const inButtons = buttons.some((b) => ['reject', 'accept', 'nec', 'settings'].includes(b.kind) && COOKIE.test(norm(b.label)));
@@ -230,7 +233,7 @@ function pick(box, r, layer) {
   const bare = of('nec').find((b) => accepts.some((a) => siblings(a.el, b.el)) && !b.el.matches('[aria-expanded],[aria-controls],[role=tab],[data-toggle],summary') && !toggles(box, r.all).count);
   if (bare) return act(bare, 'reject');
   const no = of('no')[0];
-  if (no && accepts.length && r.score >= NEED + 1 && siblings(accepts[0].el, no.el)) return act(no, 'reject');
+  if (no && accepts.length && r.score >= (of('settings').length ? NEED : NEED + 1) && siblings(accepts[0].el, no.el)) return act(no, 'reject');
   const save = of('save')[0];
   if (save) {
     const s = toggles(box, r.all);
