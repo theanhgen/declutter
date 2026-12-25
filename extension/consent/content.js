@@ -1,6 +1,7 @@
 // Every frame. autoconsent asks the background for config + rules (initResp), then refuses the banner.
 import AutoConsent, { evalSnippets } from '@duckduckgo/autoconsent';
 import { showChip } from './chip.js';
+import { startGate } from './general-gate.js';
 import { declutterSnippets } from './snippets.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -22,9 +23,16 @@ const send = (msg, retries = msg.type === 'init' ? 2 : 0) => {
   }
 };
 const consent = new AutoConsent((msg) => send(msg));
+// The general refuser (general.js), if it comes, runs in this same script world and reads autoconsent's state here.
+globalThis.__declutterConsent = consent;
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // The popup asks whether this page has a live content script (tabs opened before an install or update do not).
   if (msg.type === 'ping') { sendResponse(true); return; }
   if (msg.type === 'chip') return showChip(msg);
   consent.receiveMessageCallback(msg);
+  if (msg.type === 'initResp' && msg.general) {
+    const start = () => startGate({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load' }), held: () => send({ type: 'general', step: 'held' }),
+      verify: msg.general.verify });
+    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();
+  }
 });

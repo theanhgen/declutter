@@ -82,6 +82,7 @@ export const STRINGS = {
     // lib.js: the badge tooltip, and lines the popup and settings show
     'badge.leak': 'declutter: {n} shorts caught by the backup check and hidden',
     'detail.via': '{cmp} via {adapter}',
+    'detail.pressed': 'pressed “{label}”',
     'detail.clicks': ({ n }) => n + ' ' + en(n, 'click', 'clicks'),
     'detail.kept': ' (before the page reloaded)',
     'shorts.hiddenOnPage': ({ n }) => num(n, 'en') + ' ' + en(n, 'short', 'shorts') + ' hidden on this page',
@@ -127,6 +128,8 @@ export const STRINGS = {
     'settings.perSite': 'per site:',
     'settings.perSiteDesc': 'the same choice as the toolbar menu on that site: refuse / accept / leave alone. a site covers its subdomains unless a subdomain has its own line.',
     'settings.addSite': 'add a site: {0} {1}',
+    'settings.general': 'refuse banners no rule knows: {0}',
+    'settings.generalDesc': 'when no rule fits, declutter reads the banner itself and presses its refusal, in any European language. it never presses accept, leaves pay walls and anything it is not sure about alone, and checks that the banner is gone.',
     'settings.gpc': 'send Global Privacy Control: {0}',
     'settings.gpcDesc': 'tells every site "do not sell or share my data" (the Sec-GPC signal), before any banner. some consent platforms then refuse on their own; most sites in Europe ignore it so far. not sent to sites you accept or leave alone, nor to pay walls. it makes your browser a little easier to tell apart, so it is off by default.',
     'settings.wallsIntro': 'These sites offer only "agree to tracking" or "pay"; refusing is not possible, and declutter never hides them. {0} clicks "agree" for you; {1} shows a currency badge (Kč, €, £…) and waits for you.',
@@ -263,6 +266,7 @@ export const STRINGS = {
 
     'badge.leak': ({ n }) => 'declutter: ' + n + ' ' + cz(n, 'short zachycen', 'shorty zachyceny', 'shortů zachyceno') + ' záložní kontrolou a ' + cz(n, 'skryt', 'skryty', 'skryto'),
     'detail.via': '{cmp} přes {adapter}',
+    'detail.pressed': 'stisknuto „{label}“',
     'detail.clicks': ({ n }) => n + ' ' + cz(n, 'klik', 'kliky', 'kliků'),
     'detail.kept': ' (před znovunačtením stránky)',
     'shorts.hiddenOnPage': ({ n }) => num(n, 'cs') + ' ' + cz(n, 'short skrytý', 'shorty skryté', 'shortů skrytých') + ' na této stránce',
@@ -307,6 +311,8 @@ export const STRINGS = {
     'settings.perSite': 'pro jednotlivé weby:',
     'settings.perSiteDesc': 'stejná volba jako v nabídce tlačítka declutter na daném webu: odmítnout / přijmout / nechat být. web zahrnuje i své subdomény, pokud subdoména nemá vlastní řádek.',
     'settings.addSite': 'přidat web: {0} {1}',
+    'settings.general': 'odmítat lišty, na které není pravidlo: {0}',
+    'settings.generalDesc': 'když žádné pravidlo nesedí, declutter si lištu přečte sám a stiskne na ní odmítnutí, v kterémkoli evropském jazyce. nikdy nestiskne souhlas, placené zdi a všechno, čím si není jistý, nechá být a zkontroluje, že lišta zmizela.',
     'settings.gpc': 'posílat Global Privacy Control: {0}',
     'settings.gpcDesc': 'řekne každému webu „neprodávejte ani nesdílejte moje data“ (signál Sec-GPC), ještě před lištou. některé platformy pro souhlas pak samy odmítnou; většina webů v Evropě ho zatím ignoruje. neposílá se webům, které přijímáte nebo necháváte být, ani placeným zdím. protože je s ním váš prohlížeč o trochu snáz rozpoznatelný, je tato volba ve výchozím stavu vypnutá.',
     'settings.wallsIntro': 'Tyto weby nabízejí jen „souhlas se sledováním“, nebo „platbu“; odmítnout nejde a declutter je nikdy neskrývá. {0} za vás klikne na souhlas; {1} ukáže odznak s měnou (Kč, €, £…) a počká na vás.',

@@ -145,6 +145,7 @@ export function wallModePatch(host, mode, s = {}) {
 export const TONE_COLOR = { ok: PALETTE.ok, wall: PALETTE.wallBadge, bad: PALETTE.badBadge, neutral: PALETTE.neutral };
 export const STATUS = {
   done: { label: 'cookies refused', tone: 'ok' },
+  general: { label: 'cookies refused without a rule', tone: 'ok' },
   hidden: { label: 'banner hidden', tone: 'ok' },
   fallback: { label: "refused all: your mix isn't supported here", tone: 'ok' },
   choice: { label: 'your choice applied', tone: 'ok' },
@@ -159,6 +160,7 @@ export const STATUS = {
 // The same words in Czech (#25), field for field.
 export const STATUS_CS = {
   done: { label: 'cookies odmítnuty' },
+  general: { label: 'cookies odmítnuty bez pravidla' },
   hidden: { label: 'lišta skryta' },
   fallback: { label: 'vše odmítnuto: vaše volba tu nejde nastavit' },
   choice: { label: 'vaše volba použita' },
@@ -177,7 +179,7 @@ export const statusWords = () => Object.fromEntries(Object.keys(STATUS).map((k) 
 export function statusKey(state = {}, now = Date.now()) {
   const c = state.consent;
   if (c === 'failed' || (c === 'working' && now - (state.since ?? now) > STUCK_AFTER_MS)) return 'failed';
-  if (c === 'done') return state.cosmetic ? 'hidden' : state.choiceFallback ? 'fallback' : 'done';
+  if (c === 'done') return state.cosmetic ? 'hidden' : state.choiceFallback ? 'fallback' : state.general ? 'general' : 'done';
   if (c === 'acceptedSite' && state.cosmetic) return 'hidden';
   return STATUS[c] ? c : null;
 }
@@ -189,7 +191,7 @@ export function badgeFor(state, now = Date.now()) {
     const { label, tone, next } = statusOf(key);
     const text = key === 'failed' ? '!' : key === 'wall' ? currencyFor(state.host) : '';
     // A failure names no rule: "cz-alza" means nothing to the user (#11).
-    const via = key === 'failed' ? '' : key === 'choice' ? state.adapter : state.cmp;
+    const via = key === 'failed' || state.general ? '' : key === 'choice' ? state.adapter : state.cmp;
     return { text, color: TONE_COLOR[tone], title: `declutter: ${label}${via ? ` (${via})` : ''}${next ? ` — ${next}` : ''}` };
   }
   // Shorts the backup check caught are already hidden: worth a line, not an alarm.
@@ -264,7 +266,7 @@ export function markFixed(reports, data, now = Date.now()) {
 export const CHIP_REPEAT_MS = 60000;
 export const CHIP_VISIBLE_MS = 2500;
 // The chip speaks only for outcomes (not for answering in progress or left alone), in the STATUS words and tone.
-const CHIP_KEYS = ['done', 'hidden', 'fallback', 'choice', 'acceptedSite', 'accepted', 'wall', 'failed'];
+const CHIP_KEYS = ['done', 'general', 'hidden', 'fallback', 'choice', 'acceptedSite', 'accepted', 'wall', 'failed'];
 export function chipFor(prev, next, last = {}, now = Date.now(), reloaded = false) {
   // Only a recorded failure: an answer still running (even a slow one) gets no chip.
   const key = next.consent === 'working' ? null : statusKey(next, now);
@@ -315,14 +317,16 @@ export function reasonWord(reason, leakPath = '') {
   return `shorts:${type}`;
 }
 
-export const FRESH_OUTCOME = { kept: false, choiceFallback: false, clicks: 0, doneAt: 0, adapter: '', cosmetic: false };
+export const FRESH_OUTCOME = { kept: false, choiceFallback: false, clicks: 0, doneAt: 0, adapter: '', cosmetic: false,
+  general: false, pressed: '', verify: false };
 
 // The popup's line under an answered banner: which banner (and adapter, for your choice), the local time it was
 // answered and how many clicks it took ("Cookiebot · 14:02 · 3 clicks"). kept: the state carried over a reload the
 // site did itself (background init), so the line says it happened before that. time formats a timestamp.
 const localTime = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 export function outcomeDetail(state, time = localTime) {
-  const parts = [state.consent === 'choice' && state.adapter ? t('detail.via', { cmp: state.cmp, adapter: state.adapter }) : state.cmp];
+  // Without a rule there is no name to give: say which button was pressed instead.
+  const parts = [state.general ? state.pressed && t('detail.pressed', { label: state.pressed }) : state.consent === 'choice' && state.adapter ? t('detail.via', { cmp: state.cmp, adapter: state.adapter }) : state.cmp];
   if (state.doneAt) parts.push(time(state.doneAt));
   if (state.clicks > 0) parts.push(t('detail.clicks', { n: state.clicks }));
   return parts.filter(Boolean).join(' · ') + (state.kept ? t('detail.kept') : '');
