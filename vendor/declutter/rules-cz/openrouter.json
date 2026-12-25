@@ -1,0 +1,39 @@
+{
+  "name": "openrouter",
+  "_comment": "OpenRouter's own cookie banner, div#cookie-consent-banner (user report openrouter.ai 2026-12-04). Buttons have no ids or labels: Decline first, Accept second (after a Privacy policy link). Only shown where the or_consent_region cookie says opt_in; Decline sets or_analytics_consent=false.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*openrouter\\.ai/"
+  },
+  "detectCmp": [
+    {
+      "exists": "#cookie-consent-banner button:nth-of-type(2)"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#cookie-consent-banner"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#cookie-consent-banner button:nth-of-type(2)"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#cookie-consent-banner button:nth-of-type(1)"
+    },
+    {
+      "waitForVisible": "#cookie-consent-banner",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#cookie-consent-banner",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

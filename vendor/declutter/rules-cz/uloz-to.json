@@ -1,0 +1,39 @@
+{
+  "name": "uloz-to",
+  "_comment": "uloz.to's own bar in the page's news carousel (user report 2026-12-15, Safari 1.3.3, state none): 'Accept' / 'Reject' links to /announcement/event with event=yes / no. It sits in the page flow (position static, ~38 px high), so the canary's banner detector does not see it; the last optOut step checks that it is gone.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*uloz\\.to/"
+  },
+  "detectCmp": [
+    {
+      "exists": ".cookies-bar a.cancel"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": ".cookies-bar a.cancel"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": ".cookies-bar a.accept"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": ".cookies-bar a.cancel"
+    },
+    {
+      "waitForVisible": ".cookies-bar a.cancel",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": ".cookies-bar a.cancel",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

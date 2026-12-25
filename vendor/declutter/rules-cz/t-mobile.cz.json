@@ -1,0 +1,39 @@
+{
+  "name": "cz-t-mobile",
+  "runContext": {
+    "urlPattern": "^https://(www\\.t-mobile\\.cz/_cookies/dialog|consent\\.t-mobile\\.cz/dialog)",
+    "main": false,
+    "frame": true
+  },
+  "detectCmp": [
+    {
+      "exists": "#rejectAllQuick"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#rejectAllQuick"
+    },
+    {
+      "exists": ".consent-input.new-recipient"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#acceptAllQuick"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#rejectAllQuick"
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#rejectAllQuick",
+      "check": "none",
+      "timeout": 3000
+    }
+  ],
+  "_comment": "No closing check: the page reloads after the click and destroys this frame first. Once answered, the dialog stays loaded in a display:none iframe that WebKit still reports as visible, so Safari refused (and reloaded) on every page; T-Mobile marks undecided recipients .new-recipient, and only then is there anything to answer."
+}

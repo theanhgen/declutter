@@ -1,0 +1,34 @@
+{
+  "name": "slevomat",
+  "_comment": "Slevomat's own consent dialog (dialog.message-overlay 'Na vašem soukromí nám záleží', user report 2026-12-18, Safari 1.3.3, state none). Pouze nezbytné is a link (data-ga-event=consent_decline) to /souhlas-s-pouzivanim-souboru-cookies/0?backlink=…, which stores the choice and redirects back; Přijmout vše goes to …/3. Exception to the end-with-a-check convention, as in upol: the click navigates away at once, so a check step never finishes; the reloaded page without the dialog shows the choice took.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*slevomat\\.cz/"
+  },
+  "detectCmp": [
+    {
+      "exists": "dialog[data-slevomat-message-overlay-id=\"na-vasem-soukromi-nam-zalezi\"] a[data-ga-event=\"consent_decline\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "dialog[data-slevomat-message-overlay-id=\"na-vasem-soukromi-nam-zalezi\"][open] a[data-ga-event=\"consent_decline\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "dialog[data-slevomat-message-overlay-id=\"na-vasem-soukromi-nam-zalezi\"] a[data-ga-event=\"consent_confirm\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "dialog[data-slevomat-message-overlay-id=\"na-vasem-soukromi-nam-zalezi\"] a[data-ga-event=\"consent_decline\"]"
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "dialog[data-slevomat-message-overlay-id=\"na-vasem-soukromi-nam-zalezi\"][open] a[data-ga-event=\"consent_decline\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

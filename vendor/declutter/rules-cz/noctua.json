@@ -1,0 +1,39 @@
+{
+  "name": "noctua",
+  "_comment": "Noctua's own consent modal (HeroUI / react-aria section[role=dialog] 'Consent preferences', user report 2026-12-16, Safari 1.3.3, state none). Site statistics starts switched on. Buttons have no ids or stable classes, so they are matched by text: Save settings, Reject optional, Accept all. English text only (www.noctua.at redirected to /en from a cs-CZ browser on 2026-12-18).",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*noctua\\.at/"
+  },
+  "detectCmp": [
+    {
+      "exists": "xpath///section[@role=\"dialog\"][.//h4[normalize-space(.)=\"Consent preferences\"]]//footer/button[normalize-space(.)=\"Reject optional\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "xpath///section[@role=\"dialog\"][.//h4[normalize-space(.)=\"Consent preferences\"]]//footer/button[normalize-space(.)=\"Reject optional\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "xpath///section[@role=\"dialog\"][.//h4[normalize-space(.)=\"Consent preferences\"]]//footer/button[normalize-space(.)=\"Accept all\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "xpath///section[@role=\"dialog\"][.//h4[normalize-space(.)=\"Consent preferences\"]]//footer/button[normalize-space(.)=\"Reject optional\"]"
+    },
+    {
+      "waitForVisible": "xpath///section[@role=\"dialog\"][.//h4[normalize-space(.)=\"Consent preferences\"]]//footer/button[normalize-space(.)=\"Reject optional\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "xpath///section[@role=\"dialog\"][.//h4[normalize-space(.)=\"Consent preferences\"]]//footer/button[normalize-space(.)=\"Reject optional\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

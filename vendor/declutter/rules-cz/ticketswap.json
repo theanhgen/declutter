@@ -1,0 +1,39 @@
+{
+  "name": "ticketswap",
+  "_comment": "TicketSwap's own cookie toast (user report www.ticketswap.com 2026-12-05): a role=alert toast in a ticketswap-portal, buttons Accept, Reject, Settings in that order. Class names are CSS-module hashes (prefix changes per deploy), so only their stable suffixes (_buttonWrapper, _settingsButton) and button order are matched; the text is English even for cs-CZ visitors. Reject sets cookieAccepted=[\"cookieFunctionalAccepted\",null]. autoconsent's generated rule auto_NL_ticketswap.com_d3j did not answer it (state none, 2026-12-10).",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*ticketswap\\.[a-z.]+/"
+  },
+  "detectCmp": [
+    {
+      "exists": "ticketswap-portal [role=alert] [class*=\"_buttonWrapper\"]:has(> button[class*=\"_settingsButton\"]) > button:nth-child(2)"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "ticketswap-portal [role=alert] [class*=\"_buttonWrapper\"]:has(> button[class*=\"_settingsButton\"]) > button:nth-child(2)"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "ticketswap-portal [role=alert] [class*=\"_buttonWrapper\"]:has(> button[class*=\"_settingsButton\"]) > button:nth-child(1)"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "ticketswap-portal [role=alert] [class*=\"_buttonWrapper\"]:has(> button[class*=\"_settingsButton\"]) > button:nth-child(2)"
+    },
+    {
+      "waitForVisible": "ticketswap-portal [role=alert] [class*=\"_buttonWrapper\"]:has(> button[class*=\"_settingsButton\"]) > button:nth-child(2)",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "ticketswap-portal [role=alert] [class*=\"_buttonWrapper\"]:has(> button[class*=\"_settingsButton\"]) > button:nth-child(2)",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

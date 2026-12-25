@@ -1,0 +1,36 @@
+{
+  "name": "mcdonalds-cz",
+  "_comment": "McDonald's CZ cookie dialog, dialog#cookie-bar-dialog (user report www.mcdonalds.cz 2026-11-26). Accept and refuse are links to ?opt=in / ?opt=out&do=cookies.",
+  "detectCmp": [
+    {
+      "exists": "#cookie-bar-dialog a[href*=\"opt=out\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#cookie-bar-dialog a[href*=\"opt=out\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#cookie-bar-dialog a[href*=\"opt=in\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#cookie-bar-dialog a[href*=\"opt=out\"]"
+    },
+    {
+      "waitForVisible": "#cookie-bar-dialog a[href*=\"opt=out\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#cookie-bar-dialog a[href*=\"opt=out\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

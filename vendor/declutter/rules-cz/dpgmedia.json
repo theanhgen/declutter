@@ -1,0 +1,43 @@
+{
+  "name": "dpg-media",
+  "_comment": "DPG Media (nu.nl, and its other NL/BE titles) consent page: Instellen -> Alles weigeren. 2026-12-10 (#105): the shadow host has a random id; open-shadow.js marks it data-declutter-host=\"dpg\" and drops the root's untrusted-click guard.",
+  "runContext": {
+    "urlPattern": "^https://myprivacy\\.dpgmedia\\.(nl|be)/consent"
+  },
+  "detectCmp": [
+    {
+      "exists": "[data-declutter-host=\"dpg\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": [
+        "[data-declutter-host=\"dpg\"]",
+        "#pg-configure-btn"
+      ]
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": [
+        "[data-declutter-host=\"dpg\"]",
+        "#pg-accept-btn"
+      ]
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": [
+        "[data-declutter-host=\"dpg\"]",
+        "#pg-configure-btn"
+      ]
+    },
+    {
+      "waitForThenClick": [
+        "[data-declutter-host=\"dpg\"]",
+        "#pg-reject-btn"
+      ],
+      "timeout": 5000
+    }
+  ]
+}
