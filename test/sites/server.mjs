@@ -63,9 +63,10 @@ export async function serve({ port = 0, sites = allSites } = {}) {
       if (s.status) return send({ status: s.status, body: '<title>Access denied</title><h1>Access denied</h1>' });
       if (url.pathname.startsWith('/tarteaucitron/')) { const b = tarteFile(url.pathname.slice(15)); return b ? send({ type: url.pathname.endsWith('.css') ? 'text/css' : 'text/javascript', body: b }) : send({ status: 404, body: '' }); }
       if (url.pathname === '/dice') { // shows the tracker in the first refusing visit only: visits are told apart by their first call without a choice
-        const n = (counters.get(host) ?? 0) + (/site_cookie_choice=[^;]*false/.test(req.headers.cookie ?? '') && !/seen=1/.test(req.headers.cookie ?? '') ? 1 : 0);
+        const jar = req.headers.cookie ?? ''; const refused = /site_cookie_choice=[^;]*false/.test(jar);
+        const n = (counters.get(host) ?? 0) + (refused && !/seen=1/.test(jar) ? 1 : 0);
         counters.set(host, n);
-        return send({ type: 'text/plain', body: /site_cookie_choice=[^;]*false/.test(req.headers.cookie ?? '') && n === 1 ? '1' : '0', headers: { 'set-cookie': 'seen=1; Path=/' } });
+        return send({ type: 'text/plain', body: refused && n === 1 ? '1' : '0', headers: refused ? { 'set-cookie': 'seen=1; Path=/' } : {} });
       }
       if (url.pathname in PAGES) {
         const old = /_fbp=/.test(req.headers.cookie ?? '');
