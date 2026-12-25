@@ -1,6 +1,7 @@
 # leave: how it is built
 
-**Private for now: never push.** Owner's approval is needed for any publishing, mail, store upload or legal request.
+The code is public: branch `claude/leave` of `theanhgen/declutter` (owner, 25 December 2026). The owner's approval is needed for any
+guide page, mail, store upload or legal request.
 
 | Part | File |
 |---|---|
