@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-25",
+  "lists": {
+    "easylist-analytics": {
+      "name": "EasyPrivacy (tracking servers)",
+      "domains": 4024,
+      "licence": "CC BY-SA 3.0+ / GPLv3+",
+      "source": "https://raw.githubusercontent.com/easylist/easylist/master"
+    },
+    "easylist-ad": {
+      "name": "EasyList (ad servers)",
+      "domains": 50609,
+      "licence": "CC BY-SA 3.0+ / GPLv3+",
+      "source": "https://raw.githubusercontent.com/easylist/easylist/master"
+    },
+    "open-cookie-database": {
+      "name": "Open Cookie Database",
+      "cookies": 2303,
+      "licence": "Apache-2.0",
+      "source": "https://github.com/jkwakman/Open-Cookie-Database"
+    },
+    "third-party-web": {
+      "name": "third-party-web",
+      "version": "0.30.0",
+      "licence": "MIT",
+      "source": "https://github.com/patrickhulett/third-party-web"
+    }
+  }
+}
