@@ -26,7 +26,8 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
 - Unit: `npm test` (builds first)
 - E2E smoke (live sites): `npm run test:e2e` · walls: `npm run test:walls` · features: `npm run test:features` · posts: `npm run test:posts` · playables: `npm run test:playables` · mobile dates: `npm run test:dates` · popup states (local page): `npm run test:states` · remote data: `node test/remote-data.mjs`
 - General refuser: `node test/general.mjs --dir <folder>` scores a folder of cases · `node test/general/make-cases.mjs` writes
-  the development set to `build/general-dev` · `node test/general/fast.mjs` decisions only · `node test/general-flow.mjs` who gets
+  the development set to `build/general-dev`, `corpus.mjs` (npm downloads) then `make-varied.mjs` the varied one to
+  `build/general-varied` · `node test/general/fast.mjs` decisions only · `node test/general-flow.mjs` who gets
   the last word · `node test/general-perf.mjs` cost · `node test/general-live.mjs <sites.txt>` live sites
 - Canary: `npm run canary` (all) · `node canary/run.mjs <host> …` (subset, no alert)
 - Xcode: `safari.sh`/`ios.sh` use 27.2 beta; `scripts/archive.sh` (App Store) uses release Xcode, since beta builds are rejected

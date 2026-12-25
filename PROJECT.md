@@ -202,10 +202,21 @@ Left alone on purpose: pay-or-consent and any box with a price, notices with onl
 accept or leave, "allow every category", and a page where a rule matched, even if that rule then failed.
 
 The three objections of `research/notebooklm-2026-10-03.md`:
-- *Misclicks*: 0 clicks on 1,428 made-up pages without a refusable banner (945 of them look-alikes), 0 accepts on 1,265
-  banners. All of these pages are ours, so that shows the known traps are covered, no more. The first version clicked 30 of
-  92 look-alikes written to fool it; after the fix, a second such set of 30, scored before any change, still got **3 clicks**.
-  All 122 are in the development set now and pass, which means there is no unseen set of ours left.
+- *Misclicks*: a blind set of 300 pages by someone else gave the first version 0 wrong clicks but only 68 of 150 banners
+  refused. The reader was then rebuilt to weigh evidence. Every new set of ours was scored once before anything was changed
+  because of it, and is in the development set since:
+
+  | Set (`test/general/`) | Banners refused, first look | Look-alikes clicked, first look |
+  |---|---|---|
+  | texts of consent tools from npm + `informal.mjs`, held half | 319/419 (76%), some rounds in | 0/312 |
+  | `third.mjs` | 101/213 (47%) | 37/70 |
+  | `fourth.mjs` | 68/183 (37%) | 2/79 |
+  | `fifth.mjs` | 152/183 (83%) | 0/67 |
+  | `sixth.mjs` | 157/175 (90%) | **12/56** |
+
+  These are decisions only (`fast.mjs`), about 50 texts per set in several layouts, so the cases are not independent.
+  The clicks in the sixth set were browser dialogs of the kind "third-party cookies are blocked in this window" (11) and an order for
+  biscuits (1). They are fixed, but each new set of traps with the word cookie in them has to be expected to find something.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 
