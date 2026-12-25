@@ -51,7 +51,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     const held = /\[held\]$/.test(c.note ?? '');
     const t = (tally[held ? `${c.kind} held` : c.kind] ??= [0, 0]);
     t[1]++;
-    if (ok) t[0]++; else if (held) hidden[c.note.replace(/^\S+( \d+)? /, '')] = (hidden[c.note.replace(/^\S+( \d+)? /, '')] ?? 0) + 1; else bad.push(`${c.id} | ${c.note ?? ''} | ${trail.join(' -> ')}`);
+    if (ok) t[0]++; else if (held && !process.env.OPEN) hidden[c.note.replace(/^\S+( \d+)? /, '')] = (hidden[c.note.replace(/^\S+( \d+)? /, '')] ?? 0) + 1; else bad.push(`${c.id} | ${c.note ?? ''} | ${trail.join(' -> ')}`);
   }
 }));
 await browser.close();

@@ -121,6 +121,6 @@ export function candidates(layer = 1, worth = () => true) {
 export const textOf = (el, layer = 1) => { const t = deepText(el); return t.length > (layer === 2 ? 60000 : MAX_TEXT) ? '' : t; };
 
 // The cheap check: is there a box that mentions cookies, privacy, partners or tracking, or is named after them?
-const GATE = re('partner|партн|~track|third part|sledov|personal data|technolog|browsing|daten|donnees|datos|dati_|dados|udaj');
-export const worthALook = () => candidates().some((x) => x.named || mentions(x.el));
-function mentions(el) { const t = norm(deepText(el).slice(0, 6000)); return COOKIE.test(t) || PRIVACY.test(t) || GATE.test(t); }
+const GATE = re('partner|партн|~track|third part|sledov|personal data|technolog|browsing|daten|donnees|datos|dati_|dados|udaj|marketing|~statisti|~analy|~reklam|werbung|publici|pubblici');
+export const worthALook = () => candidates().some((x) => x.named || mentions(x.el, x.plain));
+function mentions(el, plain) { const t = norm(deepText(el).slice(0, 6000)); return COOKIE.test(t) || PRIVACY.test(t) || !plain && GATE.test(t); }

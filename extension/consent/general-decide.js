@@ -9,7 +9,7 @@ const purposesIn = (t, skip = []) => W.PURPOSES.filter((p, i) => !skip.includes(
 const CATEGORY = [0, 1]; // analytics, ads: never part of "necessary"
 
 // "No problem", "do not show again".
-const NOT_NO = /problem|проблем|bezwa|objec|einwand|pokaz|affich|anzeig|verberg|benachricht|zobraz|show|mostr|visa_|naytt|vis_|sluit|clos|schlie|zavr|ferm|chiud|cerr/;
+const NOT_NO = /problem|probleem|проблем|bezwa|objec|einwand|pokaz|affich|anzeig|verberg|benachricht|zobraz|show|mostr|visa_|naytt|vis_|sluit|clos|schlie|zavr|ferm|chiud|cerr/;
 
 // What pressing a button with this text does: reject | nec (a bare "necessary") | no | accept | settings | save | pay | other.
 export function classify(raw) {
@@ -18,7 +18,7 @@ export function classify(raw) {
   if (/^[\s×✕✖✗╳xX⨯]{1,3}$/.test(String(raw))) return 'close';
   if (t.length < 4 || t.length > 110 || words > 14 || /[?？]\s*$/.test(String(raw).trim())) return 'other';
   if (has(W.PAY, t)) return 'pay';
-  if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t)) return 'other';
+  if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
   if (W.NO.test(t)) return 'no';
   let rest = t.replace(W.REJECT, ' ');
   const refuses = rest !== t;
@@ -41,7 +41,8 @@ export function classify(raw) {
   if (has(W.SAVE_VERB, t)) return 'save';
   if (has(W.SELECTED, t) && (has(W.ACCEPT, t) || only)) return 'save';
   // "No, let me choose" is a way to the settings, "no, accept" nothing we understand.
-  const no = W.NO_START.test(t) || has(W.NO_SHORT, t) || W.WITHOUT.test(t) || (only && !category && !optional && words > 1) || has(W.BASIC, t);
+  if (has(W.WHY_NOT, t)) return 'accept';
+  const no = W.NO_START.test(t) || W.NO_END.test(t) || has(W.NO_SHORT, t) || W.WITHOUT.test(t) || (only && !category && !optional && words > 1) || has(W.BASIC, t);
   if (no && NOT_NO.test(t)) return has(W.CLOSE, t) ? 'close' : 'other';
   if (no) {
     if (has(W.SETTINGS, t) || has(W.CHOOSE, t)) return 'settings';
@@ -129,7 +130,7 @@ const QUOTED = /„[^“”„]{30,}[“”]|“[^“”„]{30,}”|«[^«»]{3
 const COOKIE_NAME = /cookie|kolac|piskot|biscott/i;
 const HEADINGS = 'h1,h2,h3,h4,h5,h6,[role=heading],legend';
 const DELETE = /delet|smaz|losch|supprim|elimin|borrar|verwijd|slet|radera|poista|usun|izbris|obris|изтри|обриш|избриш|видал|διαγραφ|sterge|torol|torles|fshi|hassar|scrios/;
-const isTopic = (t) => COOKIE.test(t) || PRIVACY.test(t) || W.CATEGORIES.test(t) || W.TRACK.test(t) || W.PURPOSES[4].test(t);
+const isTopic = (t) => COOKIE.test(t) || PRIVACY.test(t) || W.CATEGORIES.test(t) || (W.PURPOSES[1].test(t) && W.NECESSARY.test(t)) || W.TRACK.test(t) || W.PURPOSES[4].test(t);
 
 // "If you close this, only the necessary ones stay": then the cross is the refusal.
 function closingRefuses(sentences) {
@@ -156,14 +157,18 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const about = t.replace(W.COOKIE_POLICY, ' ');
   const labels = buttons.map((b) => norm(b.label));
   const pick = buttons.filter((b) => ['accept', 'reject', 'nec', 'settings', 'save'].includes(b.kind)).map((b) => norm(b.label));
-  const inButtons = pick.some((l) => COOKIE.test(l)), needed = saysNo.some((b) => W.NECESSARY.test(norm(b.label)));
+  const inButtons = pick.some((l) => COOKIE.test(l)), needed = saysNo.some((b) => W.NECESSARY.test(norm(b.label)) || W.BASIC.test(norm(b.label)));
   const accepts = kinds('accept'), both = saysNo.some((b) => W.ALL.test(norm(b.label))) && accepts.some((b) => W.ALL.test(norm(b.label)));
   const trio = accepts.length > 0 && saysNo.length > 0 && kinds('settings').length > 0;
   const clear = inButtons || needed || trio || both;
   const cookies = COOKIE.test(about), tracking = W.isTracking(t), privacy = PRIVACY.test(t);
   const cookieNamed = isNamed && COOKIE_NAME.test(`${box.id} ${box.getAttribute('class') ?? ''} ${box.tagName}`);
   const purposes = purposesIn(about, [6]);
-  const parts = raw.split(/[.!?…\n]+(?:\s|$)/).map(norm).filter((p) => p.trim().length > 1 && !labels.includes(p));
+  // Without the buttons' own words, which run into the last sentence.
+  const parts = [...new Set(buttons.map((b) => b.label))].filter(Boolean).sort((a, b) => b.length - a.length).reduce((x, l) => (l.length > 2 ? x.split(l).join('\n') : x), raw).split(/[.!?…\n]+(?:\s|$)/).map(norm).filter((p) => p.trim().length > 1 && !labels.includes(p));
+  // A list of switches, one for what is necessary and others for ads or statistics: a preference panel, whatever it says.
+  const names = all.filter((e) => e.matches('input[type=checkbox],input[type=radio],[role=switch],[role=checkbox]')).slice(0, 20).map(toggleText);
+  const panel = names.panel = names.length > 1 && names.some((x) => W.NECESSARY.test(x) || W.FUNCTIONAL.test(x)) && new Set(names.filter((x) => purposesIn(x, [4, 5, 6]))).size > 0;
   if (layer === 1) {
     // Something to fill in: a sign-up, a payment, a data request.
     if (all.some((e) => e.matches('input:not([type]),input[type=text],input[type=email],input[type=tel],input[type=password],input[type=date],input[type=number],input[type=url],input[type=file],textarea') && !/search|filter|such|hled/i.test(`${e.type} ${e.name} ${e.placeholder} ${e.className} ${e.id}`) && shown(e))) return bad('form');
@@ -172,19 +177,21 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     const headings = norm([...all].filter((e) => e.matches(HEADINGS)).map((e) => e.textContent).join(' ').slice(0, 400));
     let at = parts.findIndex((p) => COOKIE.test(p.replace(W.COOKIE_POLICY, ' ')) || W.PURPOSES[4].test(p) && isTopic(p));
     if (at < 0) at = parts.findIndex(isTopic);
-    const start = `${headings} ${parts.slice(0, at < 0 ? 3 : at + 1).join(' ')} ${pick.join(' ')}`.replace(W.NOT_ELSEWHERE, ' ');
-    const where = start.match(W.ELSEWHERE);
+    const start = `${headings} ${parts.slice(0, at < 0 ? 3 : at + 2).join(' ')} ${pick.join(' ')}`.replace(W.NOT_ELSEWHERE, ' ');
+    // Without the word cookie anywhere, the whole text has to stay on the subject.
+    const said = COOKIE.test(t) ? start : `${start} ${t.replace(W.NOT_ELSEWHERE, ' ')}`;
+    const where = said.match(W.ELSEWHERE);
     if (where) return bad(`elsewhere:${where[0].trim()}`);
-    const them = start.replace(pick.join(' '), ' ').match(W.ABOUT_THEM) ?? start.match(W.COOKIE_BANNER);
+    const them = said.replace(pick.join(' '), ' ').match(W.ABOUT_THEM) ?? start.match(W.COOKIE_BANNER);
     if (them) return bad(`about them:${them[0].trim()}`);
     if (W.ELSEWHERE.test(t.replace(W.NOT_ELSEWHERE, ' '))) out.score -= clear ? 1 : 3;
     if (W.TERMS.test(start) && !cookieNamed && !needed) out.score -= 5;
     // A line on cookies under something else does not make it a cookie banner.
     const lead = parts.slice(0, Math.max(at, 0)).filter((p) => !W.GREETING.test(p) && !isTopic(p) && !purposesIn(p)).join(' ');
     if (lead.length > 260) return bad('cookies come last');
-    if (lead.length > 24) out.score -= clear && !both || needed ? 3 : 7;
+    if (lead.length > 24 && !names.panel) out.score -= trio || needed || inButtons ? 3 : 7;
   }
-  const uses = cookies && W.USE.test(about);
+  const uses = cookies && (W.USE.test(about) || W.HELPS.test(about));
   const web = W.webWords(about);
   if (cookies) out.score += 3; else if (COOKIE.test(t)) out.score += 1;
   if (tracking) out.score += 3;
@@ -197,23 +204,26 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (W.OPTIONAL.test(about)) out.score += 1;
   if (needed || W.NECESSARY.test(about)) out.score += 1;
   if (accepts.length && saysNo.length) out.score += 1;
-  if (trio) out.score += 1;
+  if (trio || (accepts.length && !saysNo.length && kinds('settings').length)) out.score += 1;
   if (both) out.score += 1;
   if (all.some((e) => e.matches('a[href]') && /cookie|privacy|datenschutz|gdpr|osobni/i.test(e.getAttribute('href')))) out.score += 1;
-  // A list of switches, one for what is necessary and others for ads or statistics: a preference panel, whatever it says.
-  const names = all.filter((e) => e.matches('input[type=checkbox],input[type=radio],[role=switch],[role=checkbox]')).slice(0, 20).map(toggleText);
-  const panel = names.length > 1 && names.some((x) => W.NECESSARY.test(x) || W.FUNCTIONAL.test(x)) && new Set(names.filter((x) => purposesIn(x, [4, 5, 6]))).size > 0;
   if (panel) out.score += 3;
-  if (plain) out.score -= 1;
+  // Short, and every sentence of it on the subject.
+  if (cookies && parts.length && parts.length < 5 && parts.every((p) => isTopic(p) || purposesIn(p) || W.GREETING.test(p) || p.length < 16)) out.score += 1;
+  // "Your privacy, your choice" over "allow all", "only the basics" and a way to the settings.
+  const choice = privacy && ((needed || both) && (trio || panel) || accepts.some((b) => W.ALL.test(norm(b.label))) && kinds('settings').length > 0) && parts.length > 0 && PRIVACY.test(parts[0]);
+  if (choice && !cookies) out.score += 2;
   // The settings of a banner we have already read as one.
   if (from && (from === box || from.contains(box) || box.contains(from))) out.score += 3;
-  out.closing = closingRefuses(parts);
+  out.cookies = cookies;
+  out.closing = closingRefuses(raw.split(/[.!?…\n]+(?:\s|$)/).map(norm));
+  if (out.closing && accepts.length && kinds('close').length) out.score += 2;
   // What it says must be about the site's cookies. A box that is only named "consent" can be a form about anything
   // (treatment, a photo, a study), and one that only mentions cookies can be about the ones you eat.
   const forWhat = uses || clear || purposesIn(about, [6]) > 0 || privacy || W.OPTIONAL.test(about) || W.SITE.test(about) || W.TRACK.test(about) || out.closing;
   // Never says "cookie": it has to talk like a consent box about ads, content or tracking, several things at once.
-  const talks = privacy && W.webCore(about) && (web >= 4 || (web >= 3 && (W.PURPOSES[4].test(about) || clear)));
-  out.about = (cookies && forWhat) || tracking || talks || panel || inButtons || (cookieNamed && (privacy || clear)) || (layer === 2 && !!from);
+  const talks = privacy && W.isAdsConsent(about) && (trio || panel || (web >= 2 && accepts.length && kinds('settings').length)) || privacy && W.webCore(about) && (web >= 4 || (web >= 3 && (W.PURPOSES[4].test(about) || clear)));
+  out.about = (cookies && forWhat) || tracking || talks || panel || choice || inButtons || (cookieNamed && (privacy || clear)) || (layer === 2 && !!from);
   if (talks && !cookies) out.score += 3;
   return out;
 }
@@ -332,7 +342,7 @@ export function decide(layer = 1, from = null) {
   for (const { r } of reads.values()) if (r.why === 'wall' && isTopic(norm(r.raw))) return { act: null, why: 'wall' };
   for (const { el, edge, plain, r } of reads.values()) {
     if (r.score < 0) { why = r.why || why; continue; }
-    if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : edge || plain ? NEED + 1 : NEED) || !onScreen(el)) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}`; continue; }
+    if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}`; continue; }
     // The dialog this box sits in says it is something else.
     if (vetoed(el, reads, layer)) { why = 'inside something else'; continue; }
     const p = pick(el, r, layer);
