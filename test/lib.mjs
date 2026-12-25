@@ -22,7 +22,7 @@ export async function launch({ extension = true, mobile = false, walls = 'manual
   const ctx = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
     // Chromium on Linux takes its UI language from here, on the Mac and Windows from --lang.
-    env: { ...process.env, LANGUAGE: uiLang === 'en' ? 'en_US' : uiLang },
+    env: { ...process.env, LANGUAGE: { en: 'en_US', pt: 'pt_PT' }[uiLang] ?? uiLang },
     headless: !process.env.HEADED,
     userAgent: mobile ? IPHONE_UA : UA,
     viewport: mobile ? { width: 393, height: 852 } : { width: 1400, height: 900 },
@@ -31,7 +31,7 @@ export async function launch({ extension = true, mobile = false, walls = 'manual
     // A Czech visitor in an English browser: sites get cs-CZ (navigator.language, Accept-Language), so banners behave
     // as for a Czech visitor, while the browser's UI language, which the extension's own words follow (#25), stays
     // English. Not Playwright's locale option: it overrides the UI language the extension sees as well.
-    args: ['--disable-blink-features=AutomationControlled', `--lang=${uiLang === 'en' ? 'en-US' : uiLang}`,
+    args: ['--disable-blink-features=AutomationControlled', `--lang=${{ en: 'en-US', pt: 'pt-PT' }[uiLang] ?? uiLang}`,
       // Irish and Maltese have no browser UI: there the extension goes by the first preferred language.
       `--accept-lang=${['ga', 'mt'].includes(uiLang) ? uiLang : accept}`,
       ...(extension ? [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] : [])],

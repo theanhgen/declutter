@@ -71,7 +71,7 @@ for (const l of langs) {
       plain: {},
       wall: { consent: 'wall', cmp: 'x', host: '127.0.0.1' },
       failed: { consent: 'failed', cmp: 'x', host: '127.0.0.1' },
-      refused: { consent: 'done', cmp: 'Cybotcookiebot', host: '127.0.0.1', doneAt: Date.now(), clicks: 2, shortsHidden: 12, shortsRedirects: 3, shortsLeak: 5 },
+      refused: { consent: 'done', cmp: 'Cybotcookiebot', host: '127.0.0.1', doneAt: Date.now(), clicks: 2, shortsHidden: 12, shortsRedirects: 3, shortsLeak: 5, leakPath: '/results' },
       fallback: { consent: 'choice', adapter: 'fallback', host: '127.0.0.1' },
     };
     for (const [name, state] of Object.entries(states)) {
@@ -97,6 +97,7 @@ for (const l of langs) {
       }
       await view.goto(`chrome-extension://${extId}/welcome/welcome.html`);
       await view.waitForTimeout(300);
+      if (l !== 'en') check(`${l} welcome at ${width}: speaks the language`, (await view.locator('h1').innerText()).includes(T['welcome.title']));
       await look(`welcome-${width}`);
     }
     check(`${l}: nothing cut off or overlapping`, !problems.length, problems.slice(0, 12).join(' · '));
