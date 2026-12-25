@@ -17,6 +17,8 @@
     "test:playables": "node build.mjs chrome && node test/playables.mjs",
     "test:dates": "node build.mjs chrome && node test/dates.mjs",
     "test:states": "node build.mjs chrome && node test/states.mjs",
+    "test:accept": "node build.mjs chrome && node test/accept-rules.mjs",
+    "test:truth": "node build.mjs chrome && node test/accept-truth.mjs",
     "store": "node build.mjs --store && node store/screenshots.mjs"
   },
   "license": "MIT",

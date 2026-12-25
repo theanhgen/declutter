@@ -13,8 +13,8 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 
 // mobile: pose as iPhone Safari (YouTube then serves m.youtube.com). Chromium engine, real extension.
 // walls: tests and the canary default to 'manual' so monitoring detects walls without consenting to them.
-export async function launch({ extension = true, mobile = false, walls = 'manual' } = {}) {
-  const ext = path.join(root, 'build/chrome');
+// ext: another built extension folder (an older version to compare with; also DECLUTTER_EXT).
+export async function launch({ extension = true, mobile = false, walls = 'manual', ext = process.env.DECLUTTER_EXT || path.join(root, 'build/chrome') } = {}) {
   if (extension && !fs.existsSync(path.join(ext, 'manifest.json'))) throw new Error('run npm run build first');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'declutter-'));
   // channel 'chromium' = Playwright's Chromium (Chrome for Testing); branded Chrome ignores --load-extension.
