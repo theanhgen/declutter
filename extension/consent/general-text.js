@@ -28,10 +28,10 @@ export function source(list) {
 export const re = (list) => new RegExp(source(list), 'u');
 
 // The word for a web cookie. Also the only list the cheap check on every page uses (general-gate.js).
-export const COOKIE_WORDS = `~cookie|kuki|~kakor|kakfil|~kaker_|informationskaps|informasjonskaps|~evaste|vafrakok|vafrakak|vefkok|fotspor|kupsis|sikdat|sikfail
+export const COOKIE_WORDS = `~cookie|kuki|~kakor|kakfil|~kaker_|informationskaps|informasjonskaps|~evaste|vafrakok|vafrakak|vefkok|fotspor|~kupsis|sikdat|sikfail
 slapuk|ciastecz|piskotk|kolacic|колачи|бисквитк|куки|кукі|μπισκοτ|suti_|sutik|sutit|sutie|cerez|biskot|fianan|fianain|temoins de connex|traceur|susenk`;
 export const COOKIE = re(COOKIE_WORDS);
-export const PRIVACY = re(`privacy|privat|priva|consent|gdpr|rgpd|dsgvo|souhlas|suhlas|soukrom|sukrom|datenschutz|einwillig|vie privee|confidential
+export const PRIVACY = re(`privacy|fridhelgi|gizlilig|~phriobhaid|szemelyi ad|adatkez|privat|priva|consent|gdpr|rgpd|dsgvo|souhlas|suhlas|soukrom|sukrom|datenschutz|einwillig|vie privee|confidential
 confidencial|riservat|toestemming|samtyk|samtyck|personvern|integritet|yksityis|tietosuoj|suostum|personuvernd|samthykk|nousolek|piekris|sutikim|prywatn
 zgod|zasebnost|soglas|privol|pristan|saglasn|приватн|согласн|сагласн|поверит|съглас|конфіденц|згод|απορρητ|συγκαταθ|consimt|adatved|hozzajar|pelqim
-gizlilik|riza_|onay|kunsens|priobhaid|toiliu|osobni_uda|osobne_uda|personal_data|personenbezog|personoplysn|personuppg`);
+gizlilik|riza_|onay|kunsens|priobhaid|toiliu|osobni_uda|osobne_uda|personal_data|personal inform|personliga? (?:data|info)|personlige? info|informati\\p{L}* (?:dvs |tale )?personal|informations person|informacion person|informacoes pess|informazioni person|kisisel ver|kisisel bil|osobnich informac|informacj?[ie] osobow|persoonsgeg|persoonlijke geg|personlige? oplys|personlige? opplys|personlig inform|henkilotie|szemelyes ada|date personale|datele personale|date cu caracter|personas dat|asmens duom|isikuandm|personupply|личн|персональ|лични под|особист|τα προσωπ|προσωπικ|te dhena person|data personali|sonrai pears|podaci o lic|osebni pod|osebnih pod|osobne pod|osobnih pod|lichni|личне под|personenbez|datos person|dados pess|dati person|donnees person|donnees a car|dades pers|personenbezog|personoplysn|personuppg`);

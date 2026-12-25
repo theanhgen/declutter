@@ -206,10 +206,25 @@ Left alone on purpose: pay-or-consent and any box with a price, notices with onl
 accept or leave, "allow every category", and a page where a rule matched, even if that rule then failed.
 
 The three objections of `research/notebooklm-2026-10-03.md`:
-- *Misclicks*: 0 clicks on 1,428 made-up pages without a refusable banner (945 of them look-alikes), 0 accepts on 1,265
-  banners. All of these pages are ours, so that shows the known traps are covered, no more. The first version clicked 30 of
-  92 look-alikes written to fool it; after the fix, a second such set of 30, scored before any change, still got **3 clicks**.
-  All 122 are in the development set now and pass, which means there is no unseen set of ours left.
+- *Misclicks*: a blind set of 300 pages by someone else gave the first version 0 wrong clicks but only 68 of 150 banners
+  refused. The reader was then rebuilt to weigh evidence. Every new set of ours was scored once before anything was changed
+  because of it, and is in the development set since:
+
+  | Set (`test/general/`) | Banners refused, first look | Look-alikes clicked, first look |
+  |---|---|---|
+  | texts of consent tools from npm + `informal.mjs`, held half | 319/419 (76%), some rounds in | 0/312 |
+  | `third.mjs` | 101/213 (47%) | 37/70 |
+  | `fourth.mjs` | 68/183 (37%) | 2/79 |
+  | `fifth.mjs` | 152/183 (83%) | 0/67 |
+  | `sixth.mjs` | 157/175 (90%) | **12/56** |
+  | `seventh.mjs` | 42/60 (70%) | **17/74** |
+  | `eighth.mjs` | 86/90 (96%) | **7/42** |
+
+  These are decisions only (`fast.mjs`), 16 to 57 texts per set in several layouts, so the cases are not independent.
+  The clicks were browser dialogs ("third-party cookies are blocked in this window"), add-ons that want to read the cookies of
+  this website, and "a client asks: remove analytics cookies". They are fixed, but **every new set of traps about cookies still
+  found something**: short dialogs that talk about website cookies without being the site's own question are the weak spot.
+  They live in tools for people who run websites, hardly on ordinary pages.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

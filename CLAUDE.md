@@ -32,7 +32,8 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
   about 5-10 minutes; name rules to run only those) · `npm run test:truth` (slow, dead, reloading banners) · size and time per page:
   `node test/consent-cost.mjs`. On real sites: `node test/accept-live.mjs [--refuse] <sites.txt | host …>`
 - General refuser: `node test/general.mjs --dir <folder>` scores a folder of cases · `node test/general/make-cases.mjs` writes
-  the development set to `build/general-dev` · `node test/general/fast.mjs` decisions only · `node test/general-flow.mjs` who gets
+  the development set to `build/general-dev`, `corpus.mjs` (npm downloads) then `make-varied.mjs` the varied one to
+  `build/general-varied` · `node test/general/fast.mjs` decisions only · `node test/general-flow.mjs` who gets
   the last word · `node test/general-perf.mjs` cost · `node test/general-live.mjs <sites.txt>` live sites
 - Repair line: `node repair/fix.mjs <host>` (one site; writes `repair/out/…/report.html` and `change/`) · `node repair/line.mjs run
   --from <reports.json> [--watch 10]` · `serve` (approve or turn down; approving only commits to the local branch `repair/approved`) ·

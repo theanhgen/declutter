@@ -33,7 +33,7 @@ function pressHard(el) {
 const kept = () => { try { return `${document.cookie}|${Object.keys(localStorage).map((k) => k + String(localStorage[k]).length).join()}`; } catch { return ''; } };
 // In a frame the page may hide the frame, not the banner.
 const frameGone = () => window !== window.top && (innerWidth < 2 || innerHeight < 2);
-const isGone = (d) => frameGone() || !d.box.isConnected || !onScreen(d.box) || (!d.el.isConnected || !shown(d.el)) && !decide().act && !decide(2).act;
+const isGone = (d) => frameGone() || !d.box.isConnected || !onScreen(d.box) && !onScreen(d.el) || (!d.el.isConnected || !shown(d.el)) && !decide().act && !decide(2).act;
 
 // After a refusal: true once the banner is gone. A layer that only switched everything off is saved.
 async function goes(d) {
