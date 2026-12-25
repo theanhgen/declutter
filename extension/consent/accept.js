@@ -6,6 +6,8 @@
 export const CHECK_MS = 13000;
 // A banner that closes later than that corrects the "not accepted" already shown, for this long.
 export const LATE_MS = 60000;
+// A press on a banner that was still invisible: how long the banner gets to appear after all.
+const APPEAR_MS = 3000;
 // After a reload: how long the new page must stay without the banner.
 export const QUIET_MS = 2500;
 
@@ -63,7 +65,10 @@ export function createAccept(consent, send) {
       if (s.any) { const r = s.any.map((x) => step(x)); return r.includes(true) ? true : r.includes(false) ? false : null; }
       if (s.if) return all((step(s.if, true) === false ? s.else : s.then) ?? []);
       const visible = s.visible ?? s.waitForVisible, exists = s.exists ?? s.waitFor;
-      if (visible) return still(visible, (sel) => consent.domActions.elementVisible(sel, 'any'));
+      // Pressed before the banner showed (cookieconsent v3): its wrapper has no size and passes autoconsent's check for
+      // ever. Nothing of it on screen for a while, nor the pressed button: the banner is gone.
+      const neverCame = run?.button && !run.active && Date.now() - run.ended > APPEAR_MS && !shown(run.button);
+      if (visible) return still(visible, (sel) => !neverCame && consent.domActions.elementVisible(sel, 'any'));
       if (exists) return cond ? find(exists).length > 0 : still(exists, (sel) => find(sel).length > 0);
       return null;
     };
@@ -168,6 +173,7 @@ export function createAccept(consent, send) {
       consent.undoPrehide();
     }
     r.active = false;
+    r.ended = Date.now();
     // Steps that accept through a function of the page leave no press to see.
     r.acted = ok && (!cmp.rule || pageSteps(steps));
     progress(r);
