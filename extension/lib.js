@@ -1,7 +1,7 @@
 // Pure helpers shared by the background and content scripts; unit-tested in test/unit.test.mjs.
 
 import { PALETTE } from './palette.js';
-import { LANG, t } from './i18n.js';
+import { dateLocale, t, tOr } from './i18n.js';
 export const STUCK_AFTER_MS = 15000;
 
 export const hostMatches = (host, domains) =>
@@ -87,7 +87,7 @@ export function ruleListStatus(prev, result, now = Date.now()) {
 
 // Settings' line for one rule list: its text and dot. Amber once the rules in use are more than a week old.
 export const RULES_STALE_MS = 7 * 24 * 60 * 60 * 1000;
-const shortDate = (at) => new Date(at).toLocaleDateString(LANG, { month: 'short', day: 'numeric' });
+export const shortDate = (at) => new Date(at).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
 // A fetch error (fetchRuleList's words, kept in storage in English) in the UI language.
 const errorText = (e = '') => {
   const server = /^server error (\d+)$/.exec(e);
@@ -98,7 +98,7 @@ export function ruleListLine(st, now = Date.now()) {
   if (!st) return { text: t('lists.notChecked'), dot: PALETTE.neutral };
   const lastOkAt = st.lastOkAt ?? (st.ok ? st.at : undefined);
   const dot = !lastOkAt ? PALETTE.bad : now - lastOkAt > RULES_STALE_MS ? PALETTE.wall : PALETTE.ok;
-  if (st.ok) return { text: t('lists.ok', { n: st.rules, at: new Date(st.at).toLocaleString() }), dot };
+  if (st.ok) return { text: t('lists.ok', { n: st.rules, at: new Date(st.at).toLocaleString(dateLocale()) }), dot };
   const rest = lastOkAt ? t('lists.stillUsing', { n: st.rules, date: shortDate(lastOkAt) }) : t('lists.noneYet');
   return { text: t('lists.unreachable', { error: errorText(st.error), rest }), dot };
 }
@@ -156,22 +156,9 @@ export const STATUS = {
   working: { label: 'answering the banner…', tone: 'neutral' },
   paused: { label: 'banners left alone here', tone: 'neutral' },
 };
-// The same words in Czech (#25), field for field.
-export const STATUS_CS = {
-  done: { label: 'cookies odmítnuty' },
-  hidden: { label: 'lišta skryta' },
-  fallback: { label: 'vše odmítnuto: vaše volba tu nejde nastavit' },
-  choice: { label: 'vaše volba použita' },
-  acceptedSite: { label: 'cookies přijaty' },
-  accepted: { label: 'placená zeď přijata' },
-  wall: { label: 'placená zeď: souhlas se sledováním, nebo platba', chip: 'souhlaste přes tlačítko declutter', next: 'rozhodněte v této nabídce' },
-  accepting: { label: 'přijímá se placená zeď…' },
-  failed: { label: 'lišta nezodpovězena', chip: 'viz tlačítko declutter', next: 'odpovězte na ni na stránce' },
-  working: { label: 'odpovídá se na lištu…' },
-  paused: { label: 'lišty se tu nechávají být' },
-};
 // One status in the UI language; statusWords: the whole map.
-export const statusOf = (key) => (LANG === 'cs' ? { ...STATUS[key], ...STATUS_CS[key] } : STATUS[key]);
+export const statusOf = (key) => ({ ...STATUS[key], ...Object.fromEntries(['label', 'chip', 'next'].filter((f) => STATUS[key][f])
+  .map((f) => [f, tOr(`status.${key}.${f}`, STATUS[key][f])])) });
 export const statusWords = () => Object.fromEntries(Object.keys(STATUS).map((k) => [k, statusOf(k)]));
 // The STATUS key for a tab state, or null (nothing to say): a stuck answer is a failure, a cosmetic rule only hid.
 export function statusKey(state = {}, now = Date.now()) {
@@ -289,14 +276,8 @@ export const REASONS = {
   shorts: 'shorts got through',
   other: 'something else',
 };
-export const REASONS_CS = {
-  banner: 'lišta tam pořád je',
-  broken: 'web se po odpovědi declutteru rozbil',
-  shorts: 'shorty prošly',
-  other: 'něco jiného',
-};
 // A reason in the UI language (the word sent is always the key).
-export const reasonText = (k) => (LANG === 'cs' ? REASONS_CS : REASONS)[k];
+export const reasonText = (k) => REASONS[k] && tOr(`reason.${k}`, REASONS[k]);
 export const REASON_WORD = /^(banner|broken|other|shorts:(home|search|channel|watch|other))$/;
 // The reasons that fit what declutter saw on the page, most likely first.
 export function reasonsFor(state = {}) {
@@ -320,12 +301,12 @@ export const FRESH_OUTCOME = { kept: false, choiceFallback: false, clicks: 0, do
 // The popup's line under an answered banner: which banner (and adapter, for your choice), the local time it was
 // answered and how many clicks it took ("Cookiebot · 14:02 · 3 clicks"). kept: the state carried over a reload the
 // site did itself (background init), so the line says it happened before that. time formats a timestamp.
-const localTime = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const localTime = (t) => new Date(t).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' });
 export function outcomeDetail(state, time = localTime) {
   const parts = [state.consent === 'choice' && state.adapter ? t('detail.via', { cmp: state.cmp, adapter: state.adapter }) : state.cmp];
   if (state.doneAt) parts.push(time(state.doneAt));
   if (state.clicks > 0) parts.push(t('detail.clicks', { n: state.clicks }));
-  return parts.filter(Boolean).join(' · ') + (state.kept ? t('detail.kept') : '');
+  return parts.filter(Boolean).join(' · ') + (state.kept ? ` ${t('detail.kept')}` : '');
 }
 
 // Global Privacy Control (opt-in): the Sec-GPC request header as one dynamic declarativeNetRequest rule. skip = sites
@@ -393,7 +374,7 @@ export function aboutSummary(stats = {}, locale = undefined) {
   if (!stats.since) return { headline: t('about.empty'), clicks: '' };
   const n = (k) => stats[k] ?? 0;
   const banners = n('refused') + n('choice') + n('accepted') + n('walls');
-  const since = new Date(stats.since).toLocaleDateString(locale ?? (LANG === 'cs' ? 'cs' : undefined), { month: 'short', day: 'numeric' });
+  const since = new Date(stats.since).toLocaleDateString(locale ?? dateLocale(), { month: 'short', day: 'numeric' });
   return { headline: t('about.headline', { since, banners, shorts: n('shortsHidden') }), clicks: t('about.clicks', { n: n('clicks') }) };
 }
 

@@ -1,36 +1,40 @@
-import { siteHost, siteMode, siteModePatch, ruleListLine, updateOutcome, reasonText, UNDO_MS, restoreItem, restoreReports, restoreStats, shortsStatsText, aboutSummary } from '../lib.js';
-import { CATEGORIES, CATEGORIES_CS } from '../features.js';
-import { applyI18n, LANG, t } from '../i18n.js';
+import { shortDate, siteHost, siteMode, siteModePatch, ruleListLine, updateOutcome, reasonText, UNDO_MS, restoreItem, restoreReports, restoreStats, shortsStatsText, aboutSummary } from '../lib.js';
+import { CATEGORIES } from '../features.js';
+import { applyI18n, dateLocale, i18nReady, lang, t, tOr } from '../i18n.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
-applyI18n();
-// The intro line carries no key: test/unit.test.mjs pins its HTML to the feature line, word for word.
-if (LANG !== 'en') document.querySelector('h1 + p').textContent = t('settings.intro');
 // A sent reason word ("shorts:search") in the popup's words ("shorts got through (search)").
 const reasonLabel = (w) => { const [k, type] = w.split(':'); return `· ${reasonText(k) ?? k}${type ? ` (${type})` : ''}`; };
 
 // Each setting is a line of words; the current one is shown as [word], the others are dimmed links.
-const ONOFF = [[true, t('on')], [false, t('off')]];
-const OFFON = [[false, t('off')], [true, t('on')]];
-const CHOICES = {
-  shorts: ONOFF,
-  posts: ONOFF,
-  playables: ONOFF,
-  dates: ONOFF,
-  consent: ONOFF,
-  walls: [['auto', t('walls.auto')], ['manual', t('walls.manual')]],
-  display: [['hide', t('display.hide')], ['show', t('display.show')]],
-  chip: ONOFF,
-  gpc: ONOFF,
-  debug: OFFON,
-  debugEvals: OFFON,
-  clickDelay: OFFON,
-};
-// The popup's per-site words, same order.
-const SITE_MODES = [['refuse', t('site.refuse')], ['accept', t('site.accept')], ['ignore', t('site.ignore')]];
-// A mode in an undo note: English keeps the mode's own word, as before.
-const modeWord = (m) => (LANG === 'en' ? m : t(`site.${m}`));
+// The words are filled in by start(), once the language is known.
+let OFFON, CHOICES, SITE_MODES;
+function start() {
+  applyI18n();
+  // The intro line carries no key: test/unit.test.mjs pins its HTML to the feature line, word for word.
+  if (lang() !== 'en') document.querySelector('h1 + p').textContent = t('settings.intro');
+  const ONOFF = [[true, t('on')], [false, t('off')]];
+  OFFON = [...ONOFF].reverse();
+  CHOICES = {
+    shorts: ONOFF,
+    posts: ONOFF,
+    playables: ONOFF,
+    dates: ONOFF,
+    consent: ONOFF,
+    walls: [['auto', t('walls.auto')], ['manual', t('walls.manual')]],
+    display: [['hide', t('display.hide')], ['show', t('display.show')]],
+    chip: ONOFF,
+    gpc: ONOFF,
+    debug: OFFON,
+    debugEvals: OFFON,
+    clickDelay: OFFON,
+  };
+  // The popup's per-site words, same order.
+  SITE_MODES = [['refuse', t('site.refuse')], ['accept', t('site.accept')], ['ignore', t('site.ignore')]];
+  render();
+}
+const modeWord = (m) => t(`site.${m}`);
 const DEFAULTS = {
   shorts: true, posts: true, playables: true, dates: true, consent: true, walls: __WALLS_DEFAULT__, display: 'hide', chip: true, gpc: false, debug: false, debugEvals: false, clickDelay: false,
   // Same default rule list as the background's (the build-time one), so adding or removing a list keeps it.
@@ -86,7 +90,7 @@ async function render() {
     node.replaceChildren(...choiceLine(CHOICES[key], s[key], (v) => save({ [key]: v })));
   }
 
-  $('categories').replaceChildren(...CATEGORIES.map(([k, ...en]) => [k, ...(LANG === 'cs' ? CATEGORIES_CS[k] : en)]).flatMap(([k, name, desc]) => [
+  $('categories').replaceChildren(...CATEGORIES.map(([k, ...en]) => [k, tOr(`category.${k}.name`, en[0]), tOr(`category.${k}.desc`, en[1])]).flatMap(([k, name, desc]) => [
     el('p', { className: 'bullet' }, `${name}: `,
       el('span', { className: 'choice' }, ...choiceLine(OFFON, s.categories[k], (v) => save({ categories: { ...s.categories, [k]: v } })))),
     el('p', { className: 'desc', textContent: desc }),
@@ -131,7 +135,7 @@ async function render() {
 
   // rule lists
   const urls = [...new Set([...s.dataUrls, s.dataUrl].filter(Boolean))];
-  const when = (t) => new Date(t).toLocaleString();
+  const when = (t) => new Date(t).toLocaleString(dateLocale());
   const removeList = (url) => {
     const at = s.dataUrls.indexOf(url), wasLegacy = s.dataUrl === url;
     offerUndo('ruleLists', t('settings.removed', { item: url }), async () => {
@@ -155,7 +159,7 @@ async function render() {
     save({ dataUrls: [...new Set([...s.dataUrls, url])] });
   };
   const bundled = await (await fetch(api.runtime.getURL('data.json'))).json();
-  $('data').replaceChildren(t('settings.builtIn', { rules: bundled.consent.rules.length, selectors: bundled.shorts.hide.length, date: when(bundled.generated) }),
+  $('data').replaceChildren(t('settings.builtIn', { rules: bundled.consent.rules.length, selectors: bundled.shorts.hide.length, date: when(bundled.generated) }), ' ',
     ...(urls.length ? [link(t('settings.updateNow'), async () => {
       if (updating) return;
       updating = true;
@@ -190,8 +194,8 @@ async function render() {
     const { stats: old = {} } = await api.storage.local.get('stats');
     await api.storage.local.set({ stats: {} });
     const banners = ['refused', 'choice', 'accepted', 'walls'].reduce((t, k) => t + (old[k] ?? 0), 0);
-    const since = old.since ? new Date(old.since).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
-    offerUndo('byCmp', t('settings.countersCleared', { n: banners, since }), async () => {
+    const since = old.since ? shortDate(old.since) : '';
+    offerUndo('byCmp', t(since ? 'settings.countersClearedSince' : 'settings.countersCleared', { n: banners, since }), async () => {
       const { stats: now = {} } = await api.storage.local.get('stats');
       await api.storage.local.set({ stats: restoreStats(old, now) });
       render();
@@ -206,7 +210,7 @@ async function render() {
 
   // reported sites; fixedAt: a later rule list added a rule or wall entry for the site (markFixed in lib.js)
   const lines = reports.map((r) => `${new Date(r.at).toISOString().slice(0, 16).replace('T', ' ')}  ${r.url}  [${r.consent}${r.cmp ? ' ' + r.cmp : ''}]${r.reason ? ` ${reasonLabel(r.reason)}` : ''}` +
-    (r.fixedAt ? t('settings.fixedIn', { date: new Date(r.fixedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) }) : ''));
+    (r.fixedAt ? `  ${t('settings.fixedIn', { date: shortDate(r.fixedAt) })}` : ''));
   const actions = el('p', { className: 'bullet' });
   actions.append(link(t('settings.copyList'), async () => { await navigator.clipboard.writeText(lines.join('\n')); actions.firstChild.textContent = t('settings.copied'); }), ' / ',
     link(t('settings.clear'), async () => {
@@ -231,7 +235,7 @@ async function render() {
     ? [...lines.map((t, i) => el('p', { className: 'bullet', style: `--dot:var(${reports[i].fixedAt ? '--ok' : '--bad'})` }, t, ...sendState(reports[i]))), actions]
     : [el('p', { className: 'muted', textContent: t('settings.noReports') })]), ...undoLine('reports'));
 }
-render();
+i18nReady.then(start);
 
 // One section at a time, picked by the #hash (so a tab survives reload and the back button works).
 function showSection() {

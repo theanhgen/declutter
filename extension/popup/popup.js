@@ -1,10 +1,9 @@
-import { choiceMode, reportUrl, siteModePatch, siteMode, wallMode, wallModePatch, outcomeDetail, reasonText, reasonsFor, shortsSummary, statusWords, statusKey } from '../lib.js';
+import { choiceMode, reportUrl, siteModePatch, siteMode, wallMode, wallModePatch, outcomeDetail, reasonText, reasonsFor, shortDate, shortsSummary, statusWords, statusKey } from '../lib.js';
 import { declutterSnippets } from '../consent/snippets.js';
-import { applyI18n, t } from '../i18n.js';
+import { applyI18n, i18nReady, t } from '../i18n.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
-applyI18n();
 
 // iPhone/iPad: full-width sheet with larger touch targets.
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches)) {
@@ -21,11 +20,16 @@ function statusRow(kind, text, sub) {
   return row;
 }
 // The shared status words (lib.js STATUS), the same as the chip's and the badge tooltip's, in the UI language.
-const STATUS = statusWords();
+let STATUS;
 const label = (state) => STATUS[statusKey(state)]?.label ?? '';
 const handled = (thing, ...sub) => statusRow('done', thing, sub.filter(Boolean).join(' · '));
 
 async function main() {
+  await i18nReady;
+  applyI18n();
+  STATUS = statusWords();
+  // The switch column is as wide as "[on] / off" in this language; the label column wraps to make room.
+  document.body.style.setProperty('--switch-ch', [...t('on'), ...t('off')].length + 5);
   $('settings').onclick = () => { api.runtime.openOptionsPage(); window.close(); };
   // A report that could not be sent earlier goes out now if it can (the background keeps it, see sendReport).
   api.runtime.sendMessage({ type: 'retrySends' }).catch(() => { /* worker busy starting; the alarm retries too */ });
@@ -104,7 +108,7 @@ async function main() {
   }
   // A site the user reported that a later rule list now covers (markFixed in lib.js).
   const reported = reports.find((r) => r.host === host);
-  if (reported?.fixedAt) rows.push(statusRow('', t('popup.fixedSince', { date: new Date(reported.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) })));
+  if (reported?.fixedAt) rows.push(statusRow('', t('popup.fixedSince', { date: shortDate(reported.at) })));
   $('status').replaceChildren(...rows);
   // On a failure reporting is the next step (#11): the report button goes right under the status, with its note on
   // what it sends and the reasons that follow a send (outside the live region, which only speaks the status).

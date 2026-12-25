@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "declutter",
-  "description": "Hides YouTube Shorts, posts in feeds and Playables, and answers cookie banners the way you choose.",
+  "description": "__MSG_description__",
+  "default_locale": "en",
   "permissions": [
     "storage",
     "scripting",

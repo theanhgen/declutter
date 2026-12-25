@@ -87,6 +87,27 @@ function shortsCss(selectors, module = 'shorts') {
   return selectors.map((s) => `html:not([data-declutter-${module}="off"]) ${s} { display: none !important; }\n`).join('');
 }
 
+// ---- languages: extension/i18n/<lang>.json -> _locales/<dir>/messages.json (extension/i18n/README.md) ----
+// Chrome and its store have no Irish or Maltese and refuse an unknown locale folder; Portuguese is pt_PT there. Those
+// two languages are read from i18n/<lang>.json by i18n.js. Firefox and Safari also get their manifest words.
+const EXTRA_LANGS = ['ga', 'mt'];
+async function writeLocales(name, out) {
+  const { LANGS, messageKey } = await import('./extension/i18n.js');
+  for (const lang of LANGS) {
+    const strings = readJson(`extension/i18n/${lang}.json`);
+    const extra = EXTRA_LANGS.includes(lang);
+    if (extra) {
+      fs.mkdirSync(path.join(out, 'i18n'), { recursive: true });
+      fs.writeFileSync(path.join(out, 'i18n', `${lang}.json`), JSON.stringify(strings));
+      if (name === 'chrome') continue;
+    }
+    const words = Object.entries(strings).filter(([k]) => !extra || k === 'description');
+    const dir = path.join(out, '_locales', lang === 'pt' ? 'pt_PT' : lang);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'messages.json'), JSON.stringify(Object.fromEntries(words.map(([k, message]) => [messageKey(k), { message }]))));
+  }
+}
+
 // ---- icons: a bold rose lowercase "d", drawn on a 16-unit grid without an image library ----
 // Flattens M/L/C commands into a polygon.
 function flatten(cmds) {
@@ -246,7 +267,7 @@ async function buildTarget(name, data) {
   copy('extension/tokens.css', 'tokens.css');
   copy('extension/popup/d.svg', 'popup/d.svg');
   // Martian Mono (OFL-1.1, @fontsource-variable/martian-mono 5.3.0): the same mono on every OS.
-  for (const f of ['martian-mono-latin.woff2', 'martian-mono-latin-ext.woff2', 'OFL.txt']) copy(`extension/fonts/${f}`, `fonts/${f}`);
+  for (const f of ['martian-mono-latin.woff2', 'martian-mono-latin-ext.woff2', 'martian-mono-cyrillic.woff2', 'OFL.txt']) copy(`extension/fonts/${f}`, `fonts/${f}`);
   copy('extension/options/options.html', 'options/options.html');
   copy('extension/welcome/welcome.html', 'welcome/welcome.html');
   copy('extension/consent/gpc.js', 'consent/gpc.js');
@@ -267,6 +288,7 @@ async function buildTarget(name, data) {
   if (name === 'safari') fs.writeFileSync(path.join(out, 'icons/toolbar-safari.png'), icon(128, { scale: 1.26 }));
 
   const manifest = t.manifest({ ...readJson('extension/manifest.base.json'), version: pkg.version });
+  await writeLocales(name, out);
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2));
   console.log(`built build/${name}`);
 }
