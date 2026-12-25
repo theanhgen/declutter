@@ -138,7 +138,7 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
       if (now?.consent) state = now;
       if (['done', 'failed', 'wall'].includes(now?.consent)) break;
       if (run.clicks.length && Date.now() - run.clicks.at(-1).at > 7000) break;
-      if (!now?.consent && !run.clicks.length && Date.now() > end - 9000) { if (++quiet > 3) break; }
+      if (!now?.consent && !run.clicks.length && Date.now() > end - 11000) { if (++quiet > 1) break; }
     }
     await pause(1200);
     const out = { state: state?.consent ?? 'none', by: state?.cmp ?? '', cosmetic: !!state?.cosmetic, clicks: [...run.clicks], loads: loads - began };

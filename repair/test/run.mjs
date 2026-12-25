@@ -31,7 +31,8 @@ async function truth(host, files) {
     await run.ctx.exposeBinding('__t', (_, v) => { seen.push(v); });
     await run.ctx.addInitScript(() => { let v; Object.defineProperty(window, '__truth', { get: () => v, set: (x) => { v = x; x.push = (c) => { window.__t(c); return Array.prototype.push.call(x, c); }; }, configurable: true }); });
     await visit(run, page, `http://${host}/`);
-    await pause(8000);
+    for (let i = 0; i < 24 && !seen.length; i++) await pause(400);
+    await pause(1000);
     return seen.length > 0 && seen.every((c) => c === 'no');
   } finally { await run.close().catch(() => {}); made.drop(); }
 }

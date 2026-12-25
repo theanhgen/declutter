@@ -28,13 +28,15 @@ test('stored choice: a readable refusal', () => {
 });
 test('stored choice: never a refusal', () => {
   for (const [no, yes, why] of [['{"analytics":true}', '{"analytics":true}', 'same as accept'], ['all', 'all', 'same word'], ['1', '1', 'same number'], ['7', '4', 'unknown code'], ['{"analytics":true,"ads":false}', '{"analytics":true,"ads":true}', 'half a refusal'],
-    ['accepted', 'rejected', 'the wrong way round'], ['necessary,marketing', 'necessary,marketing,analytics', 'marketing allowed']]) {
+    ['accepted', 'rejected', 'the wrong way round'], ['necessary_analytics', 'necessary_analytics_marketing', 'more than necessary'], ['necessary,marketing', 'necessary,marketing,analytics', 'marketing allowed']]) {
     assert.notEqual(verdict(v({ cookie_consent: no }), v({ cookie_consent: yes })), 'refused', why);
   }
   assert.notEqual(verdict(v(), v()), 'refused', 'nothing stored');
   assert.notEqual(verdict(v(), v({ cookie_consent: 'accepted' })), 'refused', 'only the accept is stored');
   assert.equal(verdict(v({ cookie_consent: 'rejected', '_ga': 'GA1.1.5' }), v({ cookie_consent: 'accepted', _ga: 'GA1.1.6' })), 'allowed', 'tracks after a refusal');
   assert.notEqual(verdict(v({ consent_state: 'granted' }, [post('https://x.cz/consent', '{"choice":"reject"}')]), v({ consent_state: 'granted' }, [post('https://x.cz/consent', '{"choice":"accept"}')])), 'refused', 'told no, stores yes');
+  assert.notEqual(verdict(v({ cookie_closed: '1' }, [post('https://x.cz/collect', '{"event":"cookie_reject"}')]), v({ cookie_closed: '1' }, [post('https://x.cz/collect', '{"event":"cookie_accept"}')])), 'refused', 'only a statistics event says reject');
+  assert.notEqual(verdict(v({ cookie_closed: '1' }, [post('https://x.cz/consent', '{"choice":"reject"}')]), v({ cookie_closed: '1' }, [post('https://x.cz/consent', '{"choice":"accept"}')])), 'refused', 'the same mark for both');
   assert.notEqual(verdict(v({ consent: 'no' }), v({ consent: 'yes' }), v({ consent: 'no' })), 'refused', 'it said no before anybody answered');
 });
 test('stored choice: a code counts only with tracking that starts after an accept alone', () => {

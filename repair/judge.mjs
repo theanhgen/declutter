@@ -56,7 +56,9 @@ export function says({ path, value, list, empty }) {
   if (empty) return '';
   if (list) return OPTIONAL.test(value) ? (INVERTED.test(path) ? 'no' : 'yes') : '';
   const bare = /^(true|false|0|1|yes|no|on|off)$/i.test(value);
-  let v = NO.test(value) ? 'no' : YES.test(value) ? 'yes' : '';
+  // "necessary_analytics": more than the necessary was allowed.
+  const more = OPTIONAL.test(value) && !/reject|refus|den(y|ied)|declin|disallow|withdraw|without|(^|[^a-z])no([^a-z]|$)/i.test(value);
+  let v = more ? 'yes' : NO.test(value) ? 'no' : YES.test(value) ? 'yes' : '';
   if (bare && INVERTED.test(last(path)) && v) v = v === 'no' ? 'yes' : 'no';
   // "banner = 0", "seen = 1": says nothing about the answer.
   if (bare && ANSWERED.test(last(path)) && !OPTIONAL.test(last(path)) && !INVERTED.test(last(path))) return '';
@@ -84,7 +86,8 @@ function asked(requests) {
     try { u = new URL(r.url); } catch { continue; }
     if (/^(image|font|stylesheet|media|script)$/.test(r.type) && r.method === 'GET') continue;
     const at = `${u.hostname}${mask(u.pathname)}`;
-    if (!CONSENTISH.test(u.pathname + u.search + r.body.slice(0, 2000)) || TRACKER_HOST.test(u.hostname)) continue;
+    // The address itself must be about consent: a statistics event that says "reject pressed" stores nothing.
+    if (!CONSENTISH.test(u.hostname + u.pathname) || TRACKER_HOST.test(u.hostname)) continue;
     // /cookies/reject against /cookies/accept: the last part of the path is the value.
     const bits = u.pathname.split('/').filter(Boolean);
     if (r.method !== 'GET' || NO.test(bits.at(-1) ?? '') || YES.test(bits.at(-1) ?? '')) out.push({ where: 'sent', key: `${u.hostname}/${bits.slice(0, -1).join('/')}.path`, value: bits.at(-1) ?? '' });
@@ -111,7 +114,7 @@ export function judge({ none, refused, accepted }) {
     const v = (p) => (p ? (p.list ? 'listed' : p.value) : '-');
     if (table.length < 40) table.push({ what: `${(R ?? A).where}: ${(R ?? A).path}${(R ?? A).list ? ` ${(R ?? A).value}` : ''}`, none: v(N), accept: v(A), refuse: v(R) });
     const rs = R ? says(R) : '', as = A ? says(A) : '';
-    const optional = R && (OPTIONAL.test(last(R.path)) || (R.list && OPTIONAL.test(R.value)));
+    const optional = R && (OPTIONAL.test(last(R.path)) || OPTIONAL.test(R.value));
     if (R && fresh(R, k) && rs === 'yes' && (optional || (same(R, A) && !/^(1|true|yes|on)$/i.test(R.value)))) { allowed.push(show(R)); continue; }
     if (R && A && same(R, A)) { if (fresh(R, k)) mute.push(R); continue; }
     if (R && fresh(R, k) && rs === 'no' && as !== 'no') good.push({ p: R, text: `${show(R)}; after an accept: ${v(A)}` });
@@ -137,7 +140,8 @@ export function judge({ none, refused, accepted }) {
   // Kept on the site's side: what was sent says no. A saved value that is the same for yes and no contradicts it.
   const vague = mute.filter((p) => p.where !== 'sent' && !ANSWERED.test(p.path));
   if (good.some((g) => g.p.where === 'sent' && !g.absent)) {
-    if (vague.length) return out('unclear', `the site was told no, but keeps the same value for yes and no: ${show(vague[0])}`);
+    const alike = mute.find((p) => p.where !== 'sent' && p.value !== '#');
+    if (alike) return out('unclear', `the site was told no, but keeps the same value for yes and no: ${show(alike)}`);
     return out('refused', 'the site was told no, and told yes on an accept; it keeps the answer on its own side');
   }
   const stored = differs.filter((d) => d.p.where !== 'sent' && d.R && d.A && fresh(d.R, d.k));

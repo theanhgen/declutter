@@ -60,10 +60,13 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
     let labels = [none.found.refuse.label];
     const base = await visitRule(host, opts, none, now.ext);
     const sites = rulesOf(root).filter(({ rule }) => { try { const re = new RegExp(rule.runContext?.urlPattern ?? '$^'); return re.test(`https://${host}/`) && !re.test('https://nobody-has-this.example/') || rule.name === base.by && !!rule.runContext?.urlPattern && !re.test('https://nobody-has-this.example/'); } catch { return false; } });
-    const old = sites.find(({ rule }) => rule.name === base.by) ?? sites.find(({ rule }) => !!rule.runContext.frame === !none.found.main) ?? null;
+    // Other sites on the daily check that the same rule serves: then it is not rewritten for this one.
+    const shared = ({ rule }) => read(root, 'canary/sites.json').sites.some((s) => s.host.replace(/^www\./, '') !== host.replace(/^www\./, '') && new RegExp(rule.runContext.urlPattern).test(`https://${s.host}/`));
+    const mine = sites.find(({ rule }) => rule.name === base.by) ?? sites.find(({ rule }) => !!rule.runContext.frame === !none.found.main) ?? null;
+    const old = mine && !shared(mine) ? mine : null;
     const was = base.clicks.length ? checks({ none, accept, run: base, labels: [...labels, ...base.clicks.map((c) => c.label).filter((l) => labels.includes(l))] }) : null;
     result.before = { state: base.state, rule: base.by, clicked: base.clicks.map((c) => c.label) };
-    result.why = !base.by ? (old ? `the rule ${old.rule.name} is for this site but no longer finds the banner` : 'no rule matched')
+    result.why = !base.by ? (mine ? `the rule ${mine.rule.name} is for this site but no longer finds the banner` : 'no rule matched')
       : base.state === 'failed' ? `the rule ${base.by} matched, but its steps failed`
       : was?.choice.verdict === 'allowed' ? `the rule ${base.by} matched and made the site store a yes: ${was.choice.why}`
       : base.cosmetic ? `the rule ${base.by} only hides the banner` : base.back ? `the rule ${base.by} matched, but the banner came back after a reload`
@@ -111,7 +114,7 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
       last = { proof, change, run };
       if (proof.ok) {
         const session = run.stored.length && run.stored.filter((e) => proof.choice.evidence.some((t) => t.includes(e.key))).every((e) => e.session) && proof.choice.evidence.length;
-        return end('proven', result.why, { change, checks: proof.list, choice: proof.choice, notChecked: [...result.notChecked, ...(none.second ? [] : ['a second page: the site links to none, so the same page was opened in a new tab']), ...(session ? ['the site itself keeps this refusal only until the browser is closed'] : [])] });
+        return end('proven', result.why, { change, checks: proof.list, choice: proof.choice, notChecked: [...result.notChecked, ...(old ? [`other sites the rewritten rule ${old.rule.name} may cover`] : []), ...(none.second ? [] : ['a second page: the site links to none, so the same page was opened in a new tab']), ...(session ? ['the site itself keeps this refusal only until the browser is closed'] : [])] });
       }
       // The click was made and the page or frame left with it, taking the closing check along.
       if (run.state !== 'done' && run.gone && run.clicks.length && closing) tries.push({ closing: false, retry });
