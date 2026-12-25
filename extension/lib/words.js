@@ -38,7 +38,7 @@ const ACTION_BAD = /(^|[^a-z])(accept|keep|stay|pause|upgrade|downgrade|checkout
 const ACTION_OK = /(^|[^a-z])(decline|reject|refuse|skip|no|dont|without)([^a-z]|$)/;
 
 // 'never'  : pressing it would keep, pause, pay, buy or accept something. We don't, whatever the data says.
-// 'confirm': it may end, delete or send something. Only the user's own press goes on.
+// 'confirm': it may end, delete or send something. Only the user's own press goes on. Every form and script button is here.
 // 'free'   : opens a page or refuses an offer.
 export function verdict(control, lang) {
   const labels = [control.label, control.aria, control.title].filter(Boolean);
@@ -64,12 +64,22 @@ export function verdict(control, lang) {
   const bad = (control.checked ?? []).find((c) => { const m = meaning(c, lang); return (m.accept || m.keep || m.pause || m.pay || m.resume) && !m.decline; });
   if (bad) return { level: 'never', why: `a ticked box on this form says "${bad}"` };
   const m = ms.reduce((a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k] || b[k]])));
-  const ends = m.cancelPlan || m.del || m.wd || m.confirm || m.dismiss;
-  if (ends) return { level: 'confirm', final: m.confirm || posts };
-  if (posts && !m.decline && !m.cont) return { level: 'confirm', final: true };
+  // strong: the words themselves say it ends something. Otherwise it is a press that sends or runs something unknown.
+  const strong = m.cancelPlan || m.del || m.wd || m.confirm || m.dismiss;
+  if (strong || posts) return { level: 'confirm', strong };
   return { level: 'free' };
 }
 const pathOf = (u) => { try { return new URL(u).pathname + new URL(u).search; } catch { return String(u ?? ''); } };
+
+// Does the page itself say one of these texts, as a statement and not as a question or a condition?
+export function says(text, wants, lang) {
+  const t = table(lang);
+  for (const s of sentences(text)) {
+    const n = norm(s);
+    for (const w of wants) { const at = n.indexOf(norm(w)); if (at >= 0 && !n.endsWith('?') && !t.not.test(n.slice(0, at))) return s; }
+  }
+  return null;
+}
 
 export const sentences = (text) => String(text ?? '').split(/\n+|(?<=[.!?;])\s+(?=[\p{Lu}\p{N}"„«¿¡])/u).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
 

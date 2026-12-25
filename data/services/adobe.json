@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "adobe",
+  "version": 1,
+  "name": "Adobe",
+  "countries": [
+    "*"
+  ],
+  "kind": "software",
+  "hosts": [
+    "adobe.com"
+  ],
+  "home": "https://account.adobe.com/",
+  "help": "https://helpx.adobe.com/manage-account/using/cancel-subscription.html",
+  "sources": [
+    {
+      "url": "https://helpx.adobe.com/manage-account/using/cancel-subscription.html",
+      "accessed": "2026-12-25",
+      "note": "official help page found by web search; page not opened, steps not checked on the live site"
+    }
+  ],
+  "verified": false,
+  "flows": {}
+}

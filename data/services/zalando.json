@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "zalando",
+  "version": 1,
+  "name": "Zalando",
+  "countries": [
+    "DE",
+    "FR",
+    "IT",
+    "PL",
+    "NL",
+    "CZ"
+  ],
+  "kind": "shop",
+  "hosts": [
+    "zalando.de",
+    "zalando.fr",
+    "zalando.it",
+    "zalando.pl",
+    "zalando.nl",
+    "zalando.cz"
+  ],
+  "home": "https://www.zalando.de/",
+  "sources": [
+    {
+      "url": "https://www.zalando.de/",
+      "accessed": "2026-12-25",
+      "note": "only the domain is recorded. no help page or steps checked"
+    }
+  ],
+  "verified": false,
+  "flows": {}
+}

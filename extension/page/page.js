@@ -91,7 +91,7 @@
       const radios = Object.groupBy ? Object.values(Object.groupBy(fields.filter((f) => f.type === 'radio'), (f) => f.name)) : [];
       return {
         url: location.href, title: document.title, lang: document.documentElement.lang || '', ready: document.readyState, text: text(),
-        password: fields.some((e) => e.type === 'password'), code: fields.some((e) => e.type !== 'password' && !e.value && isCode(e)),
+        password: fields.some((e) => e.type === 'password' && !e.value), code: fields.some((e) => e.type !== 'password' && !e.value && isCode(e)),
         card: fields.some(isCard), frames: [...document.querySelectorAll('iframe')].filter((f) => visible(f) && f.getBoundingClientRect().height > 120).length,
         open: fields.filter((e) => !['checkbox', 'radio'].includes(e.type) && e.willValidate && !e.checkValidity()).map(fieldName),
         choices: radios.filter((g) => !g.some((r) => r.checked)).map((g) => g.map(optionName)),
@@ -123,6 +123,11 @@
       Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(e, value);
       e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
       return { ok: e.value === value };
+    },
+    hasChoice(t) {
+      const want = t.text.map(norm);
+      return query('input[type=radio], input[type=checkbox]').some((e) => want.includes(norm(optionName(e))))
+        || query('select').some((x) => [...x.options].some((o) => want.includes(norm(o.text))));
     },
     choose(t) {
       const want = t.text.map(norm);

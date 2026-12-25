@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "dazn",
+  "version": 1,
+  "name": "DAZN",
+  "countries": [
+    "DE",
+    "AT",
+    "IT",
+    "ES",
+    "BE"
+  ],
+  "kind": "sport",
+  "hosts": [
+    "dazn.com"
+  ],
+  "home": "https://www.dazn.com/",
+  "sources": [
+    {
+      "url": "https://www.dazn.com/",
+      "accessed": "2026-12-25",
+      "note": "only the domain is recorded. no help page or steps checked"
+    }
+  ],
+  "verified": false,
+  "flows": {}
+}

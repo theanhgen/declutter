@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "disneyplus",
+  "version": 1,
+  "name": "Disney+",
+  "countries": [
+    "*"
+  ],
+  "kind": "streaming",
+  "hosts": [
+    "disneyplus.com"
+  ],
+  "home": "https://www.disneyplus.com/",
+  "sources": [
+    {
+      "url": "https://www.disneyplus.com/",
+      "accessed": "2026-12-25",
+      "note": "only the domain is recorded. no help page or steps checked"
+    }
+  ],
+  "verified": false,
+  "flows": {}
+}

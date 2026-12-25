@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "linkedin",
+  "version": 1,
+  "name": "LinkedIn",
+  "countries": [
+    "*"
+  ],
+  "kind": "work",
+  "hosts": [
+    "linkedin.com"
+  ],
+  "home": "https://www.linkedin.com/",
+  "sources": [
+    {
+      "url": "https://www.linkedin.com/",
+      "accessed": "2026-12-25",
+      "note": "only the domain is recorded. no help page or steps checked"
+    }
+  ],
+  "verified": false,
+  "flows": {}
+}

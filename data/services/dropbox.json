@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "dropbox",
+  "version": 1,
+  "name": "Dropbox",
+  "countries": [
+    "*"
+  ],
+  "kind": "storage",
+  "hosts": [
+    "dropbox.com"
+  ],
+  "home": "https://www.dropbox.com/",
+  "sources": [
+    {
+      "url": "https://www.dropbox.com/",
+      "accessed": "2026-12-25",
+      "note": "only the domain is recorded. no help page or steps checked"
+    }
+  ],
+  "verified": false,
+  "flows": {}
+}
