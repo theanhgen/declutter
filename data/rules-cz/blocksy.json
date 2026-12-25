@@ -1,0 +1,33 @@
+{
+  "name": "dt-blocksy",
+  "_comment": "Blocksy WordPress theme. Upstream's blocksy rule looks for a stylesheet id that 9 of 9 live sites no longer have (2026-12-25); it keeps the sites that do.",
+  "detectCmp": [
+    {
+      "exists": ".cookie-notification .ct-cookies-accept-button"
+    },
+    {
+      "exists": "#blocksy-ext-cookies-consent-styles-css",
+      "negated": true
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": ".cookie-notification .ct-cookies-accept-button"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": ".cookie-notification .ct-cookies-accept-button"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": ".cookie-notification .ct-cookies-decline-button"
+    },
+    {
+      "waitForVisible": ".cookie-notification .ct-cookies-decline-button",
+      "check": "none",
+      "timeout": 5000
+    }
+  ]
+}

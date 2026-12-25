@@ -1330,6 +1330,8 @@ test('accept: the popup says when there are no accept steps, in both languages',
 const stillWrong = {
   blocksy: [{'click': '.cookie-notification .ct-cookies-decline-button'}],
   substack: [{ waitForThenClick: ['.pencraft', "xpath///button[contains(., 'Accept All')] or contains(., 'Accept')]"] }],
+  'tarteaucitron deny': [{ click: '#tarteaucitronPersonalize2' }],
+  'gov.uk': [{ click: ['.govuk-cookie-banner__message', "xpath///button[contains(., 'Accept')] | //a[contains(., 'Accept')]"] }],
 };
 test('data/accept-fixes.json: only for rules that are still wrong in the installed autoconsent', () => {
   for (const [name, { optIn, why }] of Object.entries(JSON.parse(read('data/accept-fixes.json')))) {
