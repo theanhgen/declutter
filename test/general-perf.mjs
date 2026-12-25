@@ -1,6 +1,6 @@
 // What the general refuser costs: sizes, and the page's main-thread time with it on and off, on a small page and one of
 // 3,000 blocks, without a banner, with a line about cookies, and on a page that never stops changing.
-//   node build.mjs chrome && node test/general-perf.mjs [--runs 5] [--slow 4]   (--slow: how many times slower the CPU is)
+//   node build.mjs chrome && node test/general-perf.mjs [--runs 5] [--slow 4] [--pages 'small|3000 blocks']   (--slow: how many times slower the CPU is)
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -8,6 +8,7 @@ import { launch, root, setSettings } from './lib.mjs';
 
 const opt = (n, or) => (process.argv.includes(`--${n}`) ? Number(process.argv[process.argv.indexOf(`--${n}`) + 1]) : or);
 const runs = opt('runs', 5), slow = opt('slow', 1);
+const wanted = process.argv.includes('--pages') ? process.argv[process.argv.indexOf('--pages') + 1].split('|') : null;
 for (const f of ['content.js', 'general.js']) {
   const b = fs.readFileSync(path.join(root, 'build/chrome/consent', f));
   console.log(`${f}: ${(b.length / 1024).toFixed(1)} KB, ${(zlib.gzipSync(b).length / 1024).toFixed(1)} KB gzipped`);
@@ -46,7 +47,7 @@ async function measure(name, general) {
   return { during: b.TaskDuration - a.TaskDuration, after: d.TaskDuration - c.TaskDuration, long };
 }
 console.log(`main-thread ms, median of ${runs}${slow > 1 ? `, CPU ${slow}x slower` : ''}`);
-for (const name of Object.keys(PAGES)) {
+for (const name of wanted ?? Object.keys(PAGES)) {
   const r = { on: [], off: [] };
   for (let i = 0; i < runs; i++) for (const k of i % 2 ? ['on', 'off'] : ['off', 'on']) r[k].push(await measure(name, k === 'on'));
   const m = (k, f) => median(r[k].map((x) => x[f])).toFixed(0);
