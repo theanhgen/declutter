@@ -1,0 +1,34 @@
+{
+  "name": "reject-proof",
+  "version": "0.1.0",
+  "description": "Checks whether a website's Reject button really stops tracking, says how to fix it and keeps dated proof",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "reject-proof": "./cli.mjs"
+  },
+  "scripts": {
+    "build": "node scripts/build-engine.mjs",
+    "lists": "node scripts/update-lists.mjs",
+    "test": "node --test test/unit/*.test.mjs",
+    "test:sites": "node test/bench.mjs",
+    "serve": "node cli.mjs serve"
+  },
+  "dependencies": {
+    "@duckduckgo/autoconsent": "^18.3.0",
+    "playwright": "^1.63.0",
+    "third-party-web": "^0.30.0",
+    "tldts": "^7.6.10"
+  },
+  "devDependencies": {
+    "cookieconsent": "^3.1.1",
+    "esbuild": "^0.28.2",
+    "klaro": "^0.7.21",
+    "tarteaucitronjs": "^1.40.0",
+    "vanilla-cookieconsent": "^3.3.1"
+  }
+}
