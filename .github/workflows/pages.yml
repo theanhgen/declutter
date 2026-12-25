@@ -1,10 +1,10 @@
-# Publishes site/ (landing page, privacy policy, uninstall page) to GitHub Pages on every push to main that touches
-# it, plus data.json: declutter's own rule list, built from data/, which store builds fetch every 12 hours (D6).
+# Publishes site/ (landing page, privacy policy, uninstall page; built in 24 languages by scripts/site.mjs) to GitHub
+# Pages on every push to main that touches it, plus data.json: declutter's own rule list, built from data/, which store builds fetch every 12 hours (D6).
 name: pages
 on:
   push:
     branches: [main]
-    paths: [site/**, data/**, build.mjs, .github/workflows/pages.yml]
+    paths: [site/**, data/**, build.mjs, scripts/site.mjs, extension/i18n/**, extension/i18n.js, .github/workflows/pages.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node build.mjs --data-only && cp build/data.json site/data.json
+      - run: node build.mjs --data-only && node scripts/site.mjs
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
+        with: { path: build/site }
       - id: deploy
         uses: actions/deploy-pages@v4

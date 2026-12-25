@@ -33,7 +33,10 @@ final class TipJar: ObservableObject {
         var text: String {
             // Some locales end the date with a period (cs: "24. 11."); don't add a second one.
             let day = date.formatted(.dateTime.month(.abbreviated).day())
-            return "thank you for the \(price) tip on \(day.hasSuffix(".") ? String(day.dropLast()) : day). it pays for keeping the rules current."
+            let on = day.hasSuffix(".") ? String(day.dropLast()) : day
+            // No price: the store did not name one ("your" is what older versions saved then).
+            if price.isEmpty || price == "your" { return String(localized: "thank you for the tip on \(on). it pays for keeping the rules current.") }
+            return String(localized: "thank you for the \(price) tip on \(on). it pays for keeping the rules current.")
         }
     }
 
@@ -56,7 +59,7 @@ final class TipJar: ObservableObject {
             // An approved Ask to Buy arrives here: the "waiting for approval" note is done.
             note = nil
             let price = products.first { $0.id == t.productID }?.displayPrice
-                ?? t.price.map { $0.formatted(.currency(code: t.currency?.identifier ?? "USD")) } ?? "your"
+                ?? t.price.map { $0.formatted(.currency(code: t.currency?.identifier ?? "USD")) } ?? ""
             let tip = Tip(price: price, date: t.purchaseDate)
             lastTip = tip
             if let data = try? JSONEncoder().encode(tip) { UserDefaults.standard.set(data, forKey: Tip.key) }
@@ -85,23 +88,23 @@ final class TipJar: ObservableObject {
             switch try await product.purchase() {
             case .success(let result):
                 await handle(result)
-                if case .unverified = result { note = "the App Store could not verify that purchase." }
+                if case .unverified = result { note = String(localized: "the App Store could not verify that purchase.") }
             case .pending:
                 // Cleared when the approved purchase arrives (handle).
-                note = "waiting for approval. thanks!"
+                note = String(localized: "waiting for approval. thanks!")
             case .userCancelled:
                 break
             @unknown default:
                 break
             }
         } catch Product.PurchaseError.purchaseNotAllowed {
-            note = "purchases are turned off on this device (Screen Time)."
+            note = String(localized: "purchases are turned off on this device (Screen Time).")
         } catch StoreKitError.notAvailableInStorefront {
-            note = "tips aren't available in your country's App Store."
+            note = String(localized: "tips aren't available in your country's App Store.")
         } catch StoreKitError.networkError {
-            note = "couldn't reach the App Store. try again later."
+            note = String(localized: "couldn't reach the App Store. try again later.")
         } catch {
-            note = "the tip didn't go through. try again later."
+            note = String(localized: "the tip didn't go through. try again later.")
         }
     }
 }
@@ -128,7 +131,7 @@ struct TipJarView: View {
 
     @ViewBuilder private var content: some View {
         Text("tip jar").font(Martian.font(.headline, weight: 600))
-        Text(jar.lastTip?.text ?? "declutter is free. if it saves you clicks, a tip keeps the rules up to date.")
+        Text(jar.lastTip?.text ?? String(localized: "declutter is free. if it saves you clicks, a tip keeps the rules up to date."))
             .font(Martian.font(.callout, weight: 300))
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -137,7 +140,7 @@ struct TipJarView: View {
             HStack(spacing: 8) { buttons }
             VStack(alignment: .leading, spacing: 8) { buttons }
         }
-        if let note = jar.note ?? (jar.loadFailed ? "couldn't reach the App Store." : nil) {
+        if let note = jar.note ?? (jar.loadFailed ? String(localized: "couldn't reach the App Store.") : nil) {
             Text(note).font(Martian.font(.caption, weight: 300)).foregroundStyle(.secondary)
         }
     }
@@ -162,7 +165,7 @@ struct TipJarView: View {
                 .font(Martian.font(.body))
                 .disabled(jar.busy)
                 .accessibilityLabel("tip \(p.displayPrice)")  // the price alone doesn't say what the button does
-                .accessibilityValue(jar.buying == p.id ? "buying…" : "")
+                .accessibilityValue(jar.buying == p.id ? Text("buying…") : Text(verbatim: ""))
         }
         if jar.loadFailed {
             Button("retry") { Task { await jar.load() } }

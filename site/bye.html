@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>declutter removed</title>
+<title data-t="bye.title">declutter is removed</title>
 <style>
   /* Opened by the browser when declutter is removed (runtime.setUninstallURL, store builds). No script, no tracking. */
   @font-face {
@@ -16,6 +16,11 @@
     src: url(fonts/martian-mono-latin-ext.woff2) format("woff2");
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
   }
+  @font-face {
+    font-family: "Martian Mono"; font-style: normal; font-display: swap; font-weight: 100 800; font-stretch: 75% 112.5%;
+    src: url(fonts/martian-mono-cyrillic.woff2) format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
   :root { --fg: hsl(0, 0%, 10%); --bg: hsl(0, 0%, 97%); --muted: hsl(0, 0%, 45%); }
   @media (prefers-color-scheme: dark) { :root { --fg: hsl(0, 0%, 88%); --bg: hsl(0, 0%, 9%); } }
   body { color: var(--fg); background: var(--bg); font-family: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace; font-stretch: 100%;
@@ -25,16 +30,17 @@
   li { margin: 0.4em 0; }
   .muted { color: var(--muted); }
 </style>
+<!-- head -->
 </head>
 <body>
-<h1>declutter is removed</h1>
-<p>Thanks for trying it. If something went wrong, one line helps fix it for everyone:</p>
+<h1 data-t="bye.title">declutter is removed</h1>
+<p data-t="bye.thanks">Thanks for trying it. If something went wrong, one line helps fix it for everyone:</p>
 <ul>
-  <li><a href="https://github.com/theanhgen/declutter/issues/new?title=Banner%20still%20there%3A%20">banner still there</a></li>
-  <li><a href="https://github.com/theanhgen/declutter/issues/new?title=Site%20broke%20after%20declutter%20answered%3A%20">site broke after declutter answered</a></li>
-  <li><a href="https://github.com/theanhgen/declutter/issues/new?title=Shorts%20got%20through%3A%20">shorts got through</a></li>
-  <li><a href="https://github.com/theanhgen/declutter/issues/new">something else</a></li>
+  <li><a href="https://github.com/theanhgen/declutter/issues/new?title=Banner%20still%20there%3A%20" data-t="reason.banner">banner still there</a></li>
+  <li><a href="https://github.com/theanhgen/declutter/issues/new?title=Site%20broke%20after%20declutter%20answered%3A%20" data-t="reason.broken">site broke after declutter answered</a></li>
+  <li><a href="https://github.com/theanhgen/declutter/issues/new?title=Shorts%20got%20through%3A%20" data-t="reason.shorts">shorts got through</a></li>
+  <li><a href="https://github.com/theanhgen/declutter/issues/new" data-t="reason.other">something else</a></li>
 </ul>
-<p class="muted">This page records nothing. Removing declutter deleted its settings and counters from your browser.</p>
+<p class="muted" data-t="bye.note">This page records nothing. Removing declutter deleted its settings and counters from your browser.</p>
 </body>
 </html>

@@ -7,9 +7,12 @@ import { classify } from '../extension/consent/general-decide.js';
 import { COOKIE, norm } from '../extension/consent/general-text.js';
 import { ELSEWHERE, isWallText } from '../extension/consent/general-words.js';
 import { chipFor, badgeFor, outcomeDetail, statusKey, FRESH_OUTCOME } from '../extension/lib.js';
+import { useTable } from '../extension/i18n.js';
 import { LANGS } from './general/langs.mjs';
 import { LOOKALIKES } from './general/lookalikes.mjs';
 import { score } from './general/labels.mjs';
+
+useTable(JSON.parse(fs.readFileSync(new URL('../extension/i18n/en.json', import.meta.url), 'utf8')));
 
 test('general refuser: every language it promises is there', () => {
   const eu = 'bg hr cs da nl en et fi fr de el hu ga it lv lt mt pl pt ro sk sl es sv'.split(' ');

@@ -1,7 +1,10 @@
 // The popup's status for each state of a page, on a local page (no live sites).
 //   npm run build && node test/states.mjs
 import http from 'node:http';
-import { launch, reporter, setSettings } from './lib.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { launch, reporter, root, setSettings } from './lib.mjs';
+import { messageKey } from '../extension/i18n.js';
 import { STATUS } from '../extension/lib.js';
 
 const { results, check } = reporter();
@@ -18,7 +21,11 @@ const tabId = await sw.evaluate(async (u) => (await chrome.tabs.query({})).find(
 
 const popup = async (id = tabId, lang) => {
   const pop = await ctx.newPage();
-  if (lang) await pop.addInitScript((l) => { chrome.i18n.getUILanguage = () => l; }, lang);
+  // The browser picks the words' file by its own language; here the page is handed another language's instead.
+  if (lang) {
+    const words = JSON.parse(fs.readFileSync(path.join(root, `extension/i18n/${lang}.json`), 'utf8'));
+    await pop.addInitScript((w) => { chrome.i18n.getMessage = (k) => w[k] ?? ''; }, Object.fromEntries(Object.entries(words).map(([k, v]) => [messageKey(k), v])));
+  }
   await pop.goto(`chrome-extension://${extId}/popup/popup.html?tab=${id}`);
   await pop.waitForTimeout(600);
   const status = await pop.locator('#status').innerText().catch(() => '');

@@ -6,7 +6,7 @@
 //   DECLUTTER_TIP_URL=https://… node build.mjs    -> tip link in settings (not in Safari)
 //   node build.mjs --store    -> store build: walls default to manual (strangers opt in to accepting
 //                                 tracking), declutter's own rule list and an uninstall page on GitHub Pages,
-//                                 plus upload zips in dist/ for chrome (+ Edge) and firefox
+//                                 plus upload zips in dist/ for chrome, edge, opera and firefox
 //   node build.mjs --data-only -> build/data.json only (the Pages workflow publishes it as the rule list)
 import * as esbuild from 'esbuild';
 import crypto from 'node:crypto';
@@ -97,6 +97,28 @@ function acceptSteps() {
 // selector list, one selector a browser can't parse drops the whole rule, i.e. all the hiding.
 function shortsCss(selectors, module = 'shorts') {
   return selectors.map((s) => `html:not([data-declutter-${module}="off"]) ${s} { display: none !important; }\n`).join('');
+}
+
+// ---- languages: extension/i18n/<lang>.json -> _locales/<dir>/messages.json (extension/i18n/README.md) ----
+// Chrome and its store have no Irish or Maltese and refuse an unknown locale folder; Portuguese is pt_PT there. Those
+// two languages are read from i18n/<lang>.json by i18n.js. Firefox and Safari also get their manifest words.
+const EXTRA_LANGS = ['ga', 'mt'];
+async function writeLocales(name, out) {
+  const { LANGS, messageKey } = await import('./extension/i18n.js');
+  for (const lang of LANGS) {
+    // The name in the browser and the store: "declutter" first, then what people search for.
+    const strings = { name: readJson(`store/i18n/${lang}.json`).name, ...readJson(`extension/i18n/${lang}.json`) };
+    const extra = EXTRA_LANGS.includes(lang);
+    if (extra) {
+      fs.mkdirSync(path.join(out, 'i18n'), { recursive: true });
+      fs.writeFileSync(path.join(out, 'i18n', `${lang}.json`), JSON.stringify(strings));
+      if (name === 'chrome') continue;
+    }
+    const words = Object.entries(strings).filter(([k]) => !extra || k === 'name' || k === 'description');
+    const dir = path.join(out, '_locales', lang === 'pt' ? 'pt_PT' : lang);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'messages.json'), JSON.stringify(Object.fromEntries(words.map(([k, message]) => [messageKey(k), { message }]))));
+  }
 }
 
 // ---- icons: a bold rose lowercase "d", drawn on a 16-unit grid without an image library ----
@@ -262,7 +284,7 @@ async function buildTarget(name, data) {
   copy('extension/tokens.css', 'tokens.css');
   copy('extension/popup/d.svg', 'popup/d.svg');
   // Martian Mono (OFL-1.1, @fontsource-variable/martian-mono 5.3.0): the same mono on every OS.
-  for (const f of ['martian-mono-latin.woff2', 'martian-mono-latin-ext.woff2', 'OFL.txt']) copy(`extension/fonts/${f}`, `fonts/${f}`);
+  for (const f of ['martian-mono-latin.woff2', 'martian-mono-latin-ext.woff2', 'martian-mono-cyrillic.woff2', 'OFL.txt']) copy(`extension/fonts/${f}`, `fonts/${f}`);
   copy('extension/options/options.html', 'options/options.html');
   copy('extension/welcome/welcome.html', 'welcome/welcome.html');
   copy('extension/consent/gpc.js', 'consent/gpc.js');
@@ -283,6 +305,7 @@ async function buildTarget(name, data) {
   if (name === 'safari') fs.writeFileSync(path.join(out, 'icons/toolbar-safari.png'), icon(128, { scale: 1.26 }));
 
   const manifest = t.manifest({ ...readJson('extension/manifest.base.json'), version: pkg.version });
+  await writeLocales(name, out);
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2));
   console.log(`built build/${name}`);
 }
@@ -338,16 +361,20 @@ fs.writeFileSync(path.join(root, 'build/data.json'), JSON.stringify(data, null, 
 if (process.argv.includes('--data-only')) process.exit(0);
 for (const n of names) await buildTarget(n, data);
 
-// Store zips (manifest at the zip root). Chrome's zip also goes to Edge Add-ons unchanged; Safari ships
+// Store zips (manifest at the zip root). Edge and Opera take the same package as Chrome; each gets a zip under its own
+// name so a form is never fed the wrong file (scripts/check-packages.mjs checks what each store refuses). Safari ships
 // through App Store Connect from Xcode, not a zip.
+const PACKED_FOR = { chrome: ['chrome', 'edge', 'opera'], firefox: ['firefox'] };
 if (STORE) {
   const { execFileSync } = await import('node:child_process');
   fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
   for (const n of names.filter((n) => n !== 'safari')) {
-    const zip = path.join(root, 'dist', `declutter-${n}-${pkg.version}.zip`);
-    fs.rmSync(zip, { force: true });
-    execFileSync('zip', ['-qrX', zip, '.', '-x', '.*'], { cwd: path.join(root, 'build', n) });
-    console.log(`packed ${path.relative(root, zip)}`);
+    for (const store of PACKED_FOR[n]) {
+      const zip = path.join(root, 'dist', `declutter-${store}-${pkg.version}.zip`);
+      fs.rmSync(zip, { force: true });
+      execFileSync('zip', ['-qrX', zip, '.', '-x', '.*'], { cwd: path.join(root, 'build', n) });
+      console.log(`packed ${path.relative(root, zip)}`);
+    }
   }
   // AMO asks for source when the upload is bundled: the tracked tree, rebuilt with `npm ci && npm run store`.
   const src = path.join(root, 'dist', `declutter-source-${pkg.version}.zip`);

@@ -1,9 +1,11 @@
 // Fills the App Store Connect record through the API: tip products (consumables, price, all territories,
-// en-US text) and the listing text (subtitle, privacy URL, category, description, keywords, URLs).
+// en-US text) and the listing text in every App Store language (subtitle, privacy URL, category, description, keywords,
+// URLs). A new language needs its What's New too before the next submission, and shows the en-US screenshots until it
+// has its own.
 // Idempotent: existing tips are left alone, text fields are overwritten with what is here.
 // Never submits anything for review.   node store/asc-setup.mjs
 import { asc } from '../scripts/asc.mjs';
-import { FEATURE_LINE } from '../extension/features.js';
+import { listing, problems, STORES } from './listings.mjs';
 
 const APP = '6816072545';
 const SITE = 'https://theanhgen.github.io/declutter/';
@@ -14,31 +16,16 @@ const TIPS = [
   { productId: 'com.theanhgen.declutter.tip.large', name: 'Large tip', price: '4.99', text: 'A large thank-you.' },
 ];
 
-const SUBTITLE = 'Hide Shorts, answer cookies'; // 30 chars max
-const KEYWORDS = 'cookie,consent,banner,gdpr,youtube,shorts,privacy,extension,reject,popup,tracking,block,safari';
-const PROMO = 'Free. Cookie banners answered the way you choose, YouTube Shorts gone. No tracking, no account.';
-const DESCRIPTION = `${FEATURE_LINE} Entirely on your device, in Safari.
-
-YOUTUBE SHORTS
-Removes the Shorts shelf, the Shorts tab and Shorts in search and subscriptions, on desktop and mobile YouTube. A Shorts link opens in the normal video player instead.
-Community posts (pictures, polls, text) between the videos in your feeds and the YouTube Playables (games) shelf are hidden too; each has its own switch.
-
-COOKIE BANNERS
-Answers cookie-consent banners for you. By default it refuses everything that is not strictly necessary. You can instead allow categories (preferences, analytics, storage, content, ads, other); where the site uses Cookiebot, Didomi, OneTrust or cookieconsent, your exact mix is applied through the banner's own settings, and elsewhere a mix is answered by refusing.
-• per site: refuse, accept, or leave the banner alone
-• works on sites worldwide: hundreds of consent platforms (via DuckDuckGo's open-source autoconsent) plus its own rules for sites autoconsent misses
-• pay walls ("agree to tracking or pay") are never hidden or refused; declutter shows a badge and lets you decide, or agrees automatically if you turn that on
-• a counter of clicks saved, and a "not handled right" list you keep on your device
-
-PRIVACY
-No account, no analytics, no tracking. Settings and counters stay in Safari's extension storage on your device. If a site is not handled right, you can choose to send the site's address (not the page's), what declutter did there, its version, the browser and, if you pick one, what went wrong from four fixed answers, to the developer; nothing is sent otherwise.
-
-FREE
-Everything is free. If it saves you clicks, there is an optional tip jar in the app.
-
-To turn it on: Settings → Apps → Safari → Extensions → declutter (iPhone, iPad), or Safari → Settings → Extensions (Mac). Allow it on all websites so it can answer banners everywhere.
-
-Open source (MIT): https://github.com/theanhgen/declutter`;
+// The texts of every App Store language: store/listings.mjs (words in store/i18n, site/i18n), limits checked there.
+// Pay walls ("agree to tracking or pay") are never hidden or refused; the listing says so in each language.
+const LOCALES = Object.entries(STORES.appstore.locales);
+const LISTINGS = Object.fromEntries(LOCALES.map(([lang, locale]) => [locale, { lang, ...listing('appstore', lang) }]));
+for (const [lang, locale] of LOCALES) {
+  const bad = problems('appstore', lang);
+  if (bad.length) throw new Error(`${locale}: ${bad.join('; ')}`);
+}
+// A version Apple has released, or is reviewing, can't be edited.
+const EDITABLE = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'];
 
 const all = async (path) => {
   const out = [];
@@ -83,23 +70,30 @@ for (const tip of TIPS) {
 // ---- app info: subtitle, privacy URL, category ----
 const [info] = await all(`/v1/apps/${APP}/appInfos`);
 const infoLocs = await all(`/v1/appInfos/${info.id}/appInfoLocalizations`);
-for (const l of infoLocs.filter((l) => l.attributes.locale === 'en-US')) {
-  await asc('PATCH', `/v1/appInfoLocalizations/${l.id}`, { data: { type: 'appInfoLocalizations', id: l.id,
-    attributes: { subtitle: SUBTITLE, privacyPolicyUrl: `${SITE}privacy.html` } } });
+for (const [locale, l] of Object.entries(LISTINGS)) {
+  const attributes = { subtitle: l.subtitle, privacyPolicyUrl: `${SITE}privacy.html` };
+  const have = infoLocs.find((x) => x.attributes.locale === locale);
+  if (have) await asc('PATCH', `/v1/appInfoLocalizations/${have.id}`, { data: { type: 'appInfoLocalizations', id: have.id, attributes } });
+  else await asc('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, name: l.name, ...attributes },
+    relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } });
 }
 await asc('PATCH', `/v1/appInfos/${info.id}`, { data: { type: 'appInfos', id: info.id, relationships: {
   primaryCategory: { data: { type: 'appCategories', id: 'PRODUCTIVITY' } },
   secondaryCategory: { data: { type: 'appCategories', id: 'UTILITIES' } } } } });
-console.log('app info: subtitle, privacy URL, categories set');
+console.log(`app info: subtitle, privacy URL (${LOCALES.length} languages), categories set`);
 
 // ---- version text, both platforms ----
 const versions = await all(`/v1/apps/${APP}/appStoreVersions`);
 for (const v of versions) {
+  if (!EDITABLE.includes(v.attributes.appStoreState)) { console.log(`${v.attributes.platform} ${v.attributes.versionString}: ${v.attributes.appStoreState}, left as it is`); continue; }
   const locs = await all(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
-  for (const l of locs.filter((l) => l.attributes.locale === 'en-US')) {
-    await asc('PATCH', `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: 'appStoreVersionLocalizations', id: l.id,
-      attributes: { description: DESCRIPTION, keywords: KEYWORDS, promotionalText: PROMO,
-        supportUrl: 'https://github.com/theanhgen/declutter/issues', marketingUrl: SITE } } });
+  for (const [locale, l] of Object.entries(LISTINGS)) {
+    const attributes = { description: l.description, keywords: l.keywords, promotionalText: l.promo,
+      supportUrl: 'https://github.com/theanhgen/declutter/issues', marketingUrl: `${SITE}${l.lang === 'en' ? '' : `${l.lang}/`}` };
+    const have = locs.find((x) => x.attributes.locale === locale);
+    if (have) await asc('PATCH', `/v1/appStoreVersionLocalizations/${have.id}`, { data: { type: 'appStoreVersionLocalizations', id: have.id, attributes } });
+    else await asc('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale, ...attributes },
+      relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: v.id } } } } });
   }
   await asc('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id,
     attributes: { copyright: '2026 theanhgen' } } });

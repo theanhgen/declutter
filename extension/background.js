@@ -3,6 +3,7 @@ import { evalSnippets, filterCompactRules } from '@duckduckgo/autoconsent';
 import compactRulesText from '@duckduckgo/autoconsent/rules/compact-rules.json' with { type: 'text' };
 import { applyCategories } from './consent/categories.js';
 import { declutterSnippets } from './consent/snippets.js';
+import { i18nReady, lang } from './i18n.js';
 import { ACCEPT_LIMIT, acceptAfterReload, acceptOutcome, badgeFor, chipFor, choiceMode, STUCK_AFTER_MS, GPC_RULE_ID, gpcExcludeMatches, gpcRule, hostMatches, keepRemoteLists, mergeData, reportUrl, siteMode, validData, FRESH_OUTCOME, afterSend, expireSends, sendsDue, fetchRuleList, ruleListStatus, wallMode, REASON_WORD, reasonWord, markFixed, siteRules, bannerSuspected } from './lib.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -216,6 +217,7 @@ function setTab(tabId, patchOrFn, reset = false) {
 const chipKey = (tabId) => `chip-${tabId}`;
 async function showChip(tabId, prev, next, reloaded) {
   const last = (await api.storage.session.get(chipKey(tabId)))[chipKey(tabId)];
+  await i18nReady;
   const chip = chipFor(prev, next, last, Date.now(), reloaded);
   if (!chip || !next.host || !(await getSettings()).chip) return;
   await api.storage.session.set({ [chipKey(tabId)]: { host: next.host, consent: next.consent, text: chip.text, at: Date.now() } });
@@ -224,6 +226,7 @@ async function showChip(tabId, prev, next, reloaded) {
 }
 
 async function paintBadge(tabId, state) {
+  await i18nReady;
   const b = badgeFor(state);
   try {
     await api.action.setBadgeText({ tabId, text: b.text });
@@ -773,8 +776,9 @@ api.alarms.onAlarm.addListener((a) => {
 async function start() {
   await applyShortsRedirect();
   await queueGpc();
+  await i18nReady;
   // eslint-disable-next-line no-undef
-  if (__UNINSTALL_URL__) api.runtime.setUninstallURL?.(__UNINSTALL_URL__)?.catch?.(() => { /* not supported */ });
+  if (__UNINSTALL_URL__) api.runtime.setUninstallURL?.(__UNINSTALL_URL__.replace('/bye.html', lang() === 'en' ? '/bye.html' : `/${lang()}/bye.html`))?.catch?.(() => { /* not supported */ });
   if (!(await api.alarms.get('data'))) api.alarms.create('data', { periodInMinutes: DATA_REFRESH_MINUTES });
   await refreshRemoteData();
 }

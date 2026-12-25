@@ -60,7 +60,7 @@
   .chevron { color: var(--faint); }
 
   /* State as words in one right-hand column, like the settings page: [on] / off. Brackets mark the current word; the
-     other is fainter. Both forms are ten characters, so the column holds. */
+     other is fainter. Both forms are equally long, so the column holds. */
   .toggle { flex: none; white-space: pre; }
   .toggle .sep, .toggle .w { color: var(--faint); }
   /* The word not chosen recedes further than the separator, in the plain row and the reversed one alike. */
@@ -69,15 +69,13 @@
   .hit:checked + .toggle .on::before, .hit:not(:checked) + .toggle .off::before { content: "["; }
   .hit:checked + .toggle .on::after, .hit:not(:checked) + .toggle .off::after { content: "]"; }
   /* Under the words, a real switch, invisible: iOS plays its haptic only when the finger toggles a native switch
-     (input type=checkbox switch). The words show its state. It covers only the right-hand column (ten characters plus
-     the row's padding and a margin), so a finger scrolling the list over the labels doesn't flip anything. */
+     (input type=checkbox switch). The words show its state. It covers only the right-hand column (--switch-ch, set by
+     popup.js from the language's words, plus the row's padding and a margin), so a finger scrolling the list over the labels doesn't flip anything. */
   .row.switch { position: relative; }
   .row.switch .hit {
-    position: absolute; top: 0; right: 0; bottom: 0; width: calc(10ch + 48px); height: 100%; margin: 0; padding: 0;
+    position: absolute; top: 0; right: 0; bottom: 0; width: calc(var(--switch-ch, 10) * 1ch + 48px); height: 100%; margin: 0; padding: 0;
     font: inherit; opacity: 0; cursor: pointer;
   }
-  /* Czech: "[zapnuto] / vypnuto" is nineteen characters; the label column wraps to make room, never the switch. */
-  html[lang="cs"] .row.switch .hit { width: calc(19ch + 48px); }
 
   /* The current row (pointer or keyboard): one ink band across the row, text reversed. */
   .row.switch:has(.hit:hover), .row.switch:has(:focus-visible), button.row:not(:disabled):hover, button.row:focus-visible {
