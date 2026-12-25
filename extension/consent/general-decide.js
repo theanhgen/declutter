@@ -172,6 +172,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const inButtons = pick.some((l) => COOKIE.test(l)), needed = saysNo.some((b) => W.NECESSARY.test(norm(b.label)) || W.BASIC.test(norm(b.label)));
   const accepts = kinds('accept'), both = saysNo.some((b) => W.ALL.test(norm(b.label))) && accepts.some((b) => W.ALL.test(norm(b.label)));
   const trio = accepts.length > 0 && saysNo.length > 0 && kinds('settings').length > 0;
+  const whole = accepts.some((b) => W.ALL.test(norm(b.label)));
   const clear = inButtons || needed || trio || both;
   const cookies = COOKIE.test(about), tracking = W.isTracking(t), privacy = PRIVACY.test(t);
   const cookieNamed = isNamed && COOKIE_NAME.test(`${box.id} ${box.getAttribute('class') ?? ''} ${box.tagName}`);
@@ -185,6 +186,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     // Something to fill in: a sign-up, a payment, a data request.
     if (all.some((e) => e.matches('input:not([type]),input[type=text],input[type=email],input[type=tel],input[type=password],input[type=date],input[type=number],input[type=url],input[type=file],textarea') && !/search|filter|such|hled/i.test(`${e.type} ${e.name} ${e.placeholder} ${e.className} ${e.id}`) && shown(e))) return bad('form');
     if (buttons.some((b) => W.OTHER.test(norm(b.label)) && DELETE.test(norm(b.label)))) return bad('delete');
+    if (buttons.some((b) => ['accept', 'reject', 'no', 'other'].includes(b.kind) && W.ANSWERS_OTHER.test(norm(b.label)) && !COOKIE.test(norm(b.label)))) return bad('answers something else');
     // The start (up to the sentence that brings up cookies) says what the box is about; the rest may mention anything.
     const headings = norm([...all].filter((e) => e.matches(HEADINGS)).map((e) => e.textContent).join(' ').slice(0, 400));
     let at = parts.findIndex((p) => COOKIE.test(p.replace(W.COOKIE_POLICY, ' ')) || W.PURPOSES[4].test(p) && isTopic(p));
@@ -201,7 +203,9 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     // A line on cookies under something else does not make it a cookie banner.
     const lead = parts.slice(0, Math.max(at, 0)).filter((p) => !W.GREETING.test(p) && !isTopic(p) && !purposesIn(p) && !W.DATA.test(p) && !W.HELPS.test(p)).join(' ');
     if (lead.length > 260) return bad('cookies come last');
-    if (lead.length > 24 && !names.panel) out.score -= trio || needed || inButtons ? 3 : 7;
+    // "Accept all" with a way to the settings is a form only consent boxes have: any heading will do.
+    const form = whole && kinds('settings').length > 0;
+    if (form) { /* no penalty */ } else if (lead.length > 24 && !names.panel) out.score -= trio || needed || inButtons ? 3 : 7;
     // A heading of its own subject, however short ("Vote", "Group photo").
     else if (lead.length > 2 && !names.panel) out.score -= 4;
   }
@@ -238,6 +242,9 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const forWhat = uses || asks || clear || purposesIn(about, [6]) > 0 || privacy || W.OPTIONAL.test(about) || W.SITE.test(about) || W.TRACK.test(about) || out.closing;
   // Never says "cookie": it has to talk like a consent box about ads, content or tracking, several things at once.
   const talks = privacy && W.isAdsConsent(about) && (trio || panel || (web >= 2 && accepts.length && kinds('settings').length)) || privacy && W.webCore(about) && (web >= 4 || (web >= 3 && (W.PURPOSES[4].test(about) || clear || accepts.length && kinds('settings').length)))
+    // "… we store information on your device", "… Google Analytics".
+    || privacy && (W.DEVICE.test(about) || W.TRACK.test(about)) && W.USE.test(about) && (trio || both || whole)
+    || W.TOOL.test(about) && (accepts.length > 0 && saysNo.length > 0 || trio)
     // "We and 200 partners store information on your device to choose ads."
     || W.PURPOSES[4].test(about) && W.PURPOSES[1].test(about) && W.DEVICE.test(about) && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0);
   out.about = (cookies && forWhat) || tracking || talks || panel || choice || inButtons || (cookieNamed && (privacy || clear)) || (layer === 2 && !!from);
