@@ -1,0 +1,10 @@
+{
+  "blocksy": {
+    "why": "autoconsent 18.3.0 presses the decline button on accept as well",
+    "optIn": [{ "click": ".cookie-notification .ct-cookies-accept-button" }]
+  },
+  "substack": {
+    "why": "autoconsent 18.3.0 has an XPath that is not valid (a bracket too many), so accepting always failed",
+    "optIn": [{ "waitForThenClick": [".pencraft", "xpath///button[contains(., 'Accept All') or contains(., 'Accept')]"] }]
+  }
+}

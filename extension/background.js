@@ -3,7 +3,7 @@ import { evalSnippets, filterCompactRules } from '@duckduckgo/autoconsent';
 import compactRulesText from '@duckduckgo/autoconsent/rules/compact-rules.json' with { type: 'text' };
 import { applyCategories } from './consent/categories.js';
 import { declutterSnippets } from './consent/snippets.js';
-import { badgeFor, chipFor, choiceMode, STUCK_AFTER_MS, GPC_RULE_ID, gpcExcludeMatches, gpcRule, hostMatches, keepRemoteLists, mergeData, reportUrl, siteMode, validData, FRESH_OUTCOME, afterSend, expireSends, sendsDue, fetchRuleList, ruleListStatus, wallMode, REASON_WORD, reasonWord, markFixed, siteRules, bannerSuspected } from './lib.js';
+import { ACCEPT_LIMIT, acceptAfterReload, acceptOutcome, badgeFor, chipFor, choiceMode, STUCK_AFTER_MS, GPC_RULE_ID, gpcExcludeMatches, gpcRule, hostMatches, keepRemoteLists, mergeData, reportUrl, siteMode, validData, FRESH_OUTCOME, afterSend, expireSends, sendsDue, fetchRuleList, ruleListStatus, wallMode, REASON_WORD, reasonWord, markFixed, siteRules, bannerSuspected } from './lib.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 Object.assign(evalSnippets, declutterSnippets);
@@ -172,6 +172,16 @@ function getCompactRules() {
   return compactRules;
 }
 
+// Accept steps by rule name (build.mjs), for sites set to accept. Only the one rule a page needs is sent to it.
+let builtInAcceptSteps;
+async function acceptStepsFor(cmp) {
+  if (BUILTIN_CMPS.includes(cmp)) return null; // in autoconsent's code, already in the page
+  const own = (await getData()).consent.rules.find((r) => r.name === cmp);
+  if (own) return own.optIn ?? [];
+  builtInAcceptSteps ??= JSON.parse(__ACCEPT_STEPS__);
+  return builtInAcceptSteps[cmp] ?? [];
+}
+
 // ---- per-tab status (session storage survives the worker being suspended) ----
 // One read-modify-write at a time per key: frames of a tab report at once, and two overlapping writes would each start
 // from the same old value, the later one dropping the other's fields.
@@ -312,6 +322,11 @@ async function onConsentMessage(msg, sender) {
       // Only for the wall family that was accepted (Seznam's page after Seznam's bar), never another wall reached meanwhile.
       const acceptPending = prev.acceptUntil > Date.now() && families.includes(prev.acceptFamily) && !looping;
       const reopenPending = prev.reopenUntil > Date.now();
+      // refuse (all categories off) / accept (all on, or this site) / mix. The last two only look for the banner:
+      // popupFound then sends that rule's accept steps, or applies the mix per CMP (else refuses).
+      const mode = accepting ? 'accept' : choiceMode(settings.categories);
+      // Accepting is under way in this frame and it loaded again: this page tells whether the banner is gone.
+      let recheck = null;
       if (frameId === 0) {
         // Many sites reload themselves after the choice is saved; keep showing that it was refused, marked as kept
         // (the popup says it happened before the reload).
@@ -321,13 +336,12 @@ async function onConsentMessage(msg, sender) {
             clicks: prev.clicks, choiceFallback: prev.choiceFallback, kept: true } : {};
         // A Short opened in the normal player is a new page load: keep the tab's count of those on the same site.
         // Read at write time (cur), so a redirect counted while this message was being handled is not lost.
-        await setTab(tabId, (cur) => ({ host: tabHost, ...(acceptPending && { acceptUntil: prev.acceptUntil, acceptFamily: prev.acceptFamily }),
-          ...(reopenPending && { reopenUntil: prev.reopenUntil }), ...(excepted ? { consent: 'paused' } : reopenPending ? {} : kept),
+        const next = await setTab(tabId, (cur) => ({ host: tabHost, ...(acceptPending && { acceptUntil: prev.acceptUntil, acceptFamily: prev.acceptFamily }),
+          ...(reopenPending && { reopenUntil: prev.reopenUntil }), ...(excepted ? { consent: 'paused' } : reopenPending ? {} : { ...kept, ...(mode === 'accept' && !wall && settings.consent && acceptAfterReload(cur, tabHost)) }),
           ...(cur.host === tabHost && cur.shortsRedirects && { shortsRedirects: cur.shortsRedirects }) }), true);
-      }
+        if (next.accept?.pending) { recheck = next.cmp; watchStuck(tabId, next.since); }
+      } else if (prev.consent === 'working' && prev.accept?.clicks?.[frameId]) recheck = prev.cmp;
       const logs = { lifecycle: settings.debug, rulesteps: settings.debug, detectionsteps: settings.debug, evals: settings.debugEvals, errors: true };
-      // refuse (all categories off) / accept (all on) / mix (applied per CMP on popupFound, else refused).
-      const mode = accepting ? 'accept' : choiceMode(settings.categories);
       // On a wall site only the wall rules run: nothing else on the page is refused, hidden or pre-hidden.
       // "ask me" (manual mode, or that site's own choice) detects the wall and waits for an optIn from the popup;
       // "agree for me" (auto mode, or that site's own choice) accepts at once.
@@ -336,7 +350,7 @@ async function onConsentMessage(msg, sender) {
           enablePrehide: false, enableCosmeticRules: false, enableGeneratedRules: false, disabledCmps: BUILTIN_CMPS,
           // Sourcepoint wall frames (Spiegel) sometimes render late; look for longer than the default 20 tries.
           detectRetries: 60, logs }
-        : { enabled: settings.consent && !excepted, autoAction: { refuse: 'optOut', accept: 'optIn', mix: null }[mode],
+        : { enabled: settings.consent && !excepted, autoAction: mode === 'refuse' ? 'optOut' : null,
           disabledCmps: data.consent.disabledCmps, enablePrehide: settings.display !== 'show', enableCosmeticRules: true,
           // Top frame only: look for cookie-banner wording no rule matched (bannerSuspected). Detection only, no
           // clicks: heuristicMode stays off.
@@ -350,6 +364,7 @@ async function onConsentMessage(msg, sender) {
           compact: filterCompactRules(getCompactRules(), { url: senderUrl, mainFrame: frameId === 0 }),
         };
       await api.tabs.sendMessage(tabId, { type: 'initResp', rules, config }, { frameId });
+      if (recheck) api.tabs.sendMessage(tabId, { type: 'recheckAccept', cmp: recheck }, { frameId }).catch(() => { /* page gone */ });
       // Just switched to accept in the popup: ask the CMP's stored answer again, so autoconsent can accept it. Once.
       if (frameId === 0 && reopenPending && accepting && !wall && config.enabled) reopenBanner(tabId);
       break;
@@ -386,8 +401,9 @@ async function onConsentMessage(msg, sender) {
         await setTab(tabId, { ...FRESH_OUTCOME, consent: 'working', cmp: msg.cmp, since });
         watchStuck(tabId, since);
         const settings = await getSettings();
-        const siteAccepted = siteMode(tabHost, settings) === 'accept';
-        if (!siteAccepted && choiceMode(settings.categories) === 'mix') await applyChoice(tabId, frameId, msg.cmp, settings.categories);
+        const mode = siteMode(tabHost, settings) === 'accept' ? 'accept' : choiceMode(settings.categories);
+        if (mode === 'accept') await startAccept(tabId, frameId, msg.cmp);
+        else if (mode === 'mix') await applyChoice(tabId, frameId, msg.cmp, settings.categories);
       }
       break;
     case 'optOutResult':
@@ -395,18 +411,32 @@ async function onConsentMessage(msg, sender) {
       if (!msg.result) await setTab(tabId, { consent: 'failed', cmp: msg.cmp });
       break;
     case 'autoconsentDone': {
-      const siteAccepted = siteMode(tabHost, await getSettings()) === 'accept';
-      const mode = siteAccepted ? 'accept' : choiceMode((await getSettings()).categories);
-      // What is recorded is what was done: accepted (this site, or every category switched on), refused, or, for a
-      // cosmetic rule, only hidden.
+      // A pay wall agreed to, or a banner refused; for a cosmetic rule, only hidden. Accepting reports acceptOutcome.
       const clicks = msg.totalClicks ?? 0;
       await setTab(tabId, isWallRule(msg.cmp)
         ? { consent: 'accepted', cmp: msg.cmp, acceptUntil: 0, doneAt: Date.now(), clicks }
-        : { consent: mode === 'accept' ? 'acceptedSite' : 'done', cmp: msg.cmp, doneAt: Date.now(), clicks, cosmetic: !!msg.isCosmetic });
-      await bump({ clicks, ...(isWallRule(msg.cmp) ? { walls: 1 } : mode === 'accept' ? { accepted: 1 } : { refused: 1 }) },
-        msg.cmp, clicks);
+        : { consent: 'done', cmp: msg.cmp, doneAt: Date.now(), clicks, cosmetic: !!msg.isCosmetic });
+      await bump({ clicks, ...(isWallRule(msg.cmp) ? { walls: 1 } : { refused: 1 }) }, msg.cmp, clicks);
       break;
     }
+    case 'acceptProgress': {
+      // Pressed, or the steps are done: the banner gets its time to close from here.
+      const since = Date.now();
+      let watch = false;
+      const next = await setTab(tabId, (tab) => {
+        const watched = tab.accept?.watched ?? [];
+        watch = frameId !== 0 && msg.acted && !watched.includes(frameId);
+        const accept = { ...tab.accept, ...(watch && { watched: [...watched, frameId] }), clicks: { ...tab.accept?.clicks, [frameId]: msg.clicks }, acted: !!(tab.accept?.acted || msg.acted) };
+        return tab.consent === 'acceptedSite' ? { accept } : { consent: 'working', cmp: msg.cmp, since, stuck: false, acceptFailed: '', accept };
+      });
+      if (next.since !== since) break;
+      watchStuck(tabId, since);
+      if (watch) watchFrame(tabId, frameId, msg.cmp);
+      break;
+    }
+    case 'acceptOutcome':
+      await finishAccept(tabId, frameId, msg);
+      break;
     case 'report': {
       // Kept in session storage for the popup; nothing leaves the browser.
       await setTab(tabId, (tab) => !tab.banner && bannerSuspected(tab, msg, frameId === 0) ? { banner: 'suspected' } : null);
@@ -415,6 +445,42 @@ async function onConsentMessage(msg, sender) {
     case 'autoconsentError':
       console.warn('declutter: autoconsent error', msg.details);
       break;
+  }
+}
+
+// ---- accepting (a site set to accept, or every category on); the page's side is consent/accept.js ----
+// Autoconsent found a banner and waits. Send that rule's accept steps. A rule without any (autoconsent wrote those
+// for refusing only) cannot accept, and a banner that keeps coming back is left alone: both say so.
+async function startAccept(tabId, frameId, cmp) {
+  let steps = await acceptStepsFor(cmp);
+  const state = await setTab(tabId, (tab) => {
+    const tries = { ...tab.accept?.tries, [cmp]: (tab.accept?.tries?.[cmp] ?? 0) + 1 };
+    const why = steps && !steps.length ? 'steps' : tries[cmp] > ACCEPT_LIMIT ? 'open' : '';
+    return { accept: { ...tab.accept, at: Date.now(), tries, pending: false, watched: [] }, acceptFailed: why, ...(why && { consent: 'failed', cmp }) };
+  });
+  if (state.acceptFailed) steps = [];
+  await api.tabs.sendMessage(tabId, { type: 'accept', cmp, steps }, { frameId });
+}
+async function finishAccept(tabId, frameId, msg) {
+  let first = false;
+  const next = await setTab(tabId, (tab) => {
+    first = msg.gone && !tab.accept?.counted;
+    return acceptOutcome(tab, msg, frameId);
+  });
+  // A banner that was only hidden, or left by itself, is not counted as accepted.
+  if (first && !next.cosmetic) await bump({ clicks: next.clicks, accepted: 1 }, msg.cmp, next.clicks);
+}
+// A banner in its own frame takes our script with it when the page removes it: the frame no longer being there is then
+// the sign that it is gone. A frame that only loads something else is still there. Asked twice, to be sure.
+async function watchFrame(tabId, frameId, cmp) {
+  const { accept } = await getTab(tabId);
+  for (let missing = 0, i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    const now = await getTab(tabId);
+    if (now.consent !== 'working' || now.accept?.at !== accept?.at) return; // answered, or another page
+    const there = await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, func: () => true }).then((r) => !!r?.length, () => false);
+    missing = there ? 0 : missing + 1;
+    if (missing === 2) { await finishAccept(tabId, frameId, { cmp, gone: true }); return; }
   }
 }
 
@@ -429,7 +495,7 @@ function watchStuck(tabId, since) {
 async function markStuck(tabId, since) {
   api.alarms.clear(stuckAlarm(tabId, since));
   const state = await getTab(tabId);
-  if (state.consent === 'working' && state.since === since) await setTab(tabId, { consent: 'failed', stuck: true });
+  if (state.consent === 'working' && state.since === since) await setTab(tabId, { consent: 'failed', stuck: true, ...(state.accept && { acceptFailed: 'open' }) });
 }
 
 // "Your choice" with a mix of categories: autoconsent found a banner and waits (autoAction null). Apply the mix
@@ -464,6 +530,7 @@ async function acceptWall(tabId) {
 
 // Popup: this site was just switched to accept. The reload that follows reopens the CMP's banner (DECLUTTER_REOPEN).
 async function reopen(tabId) {
+  settingsCache = null; // the reload may ask before storage.onChanged arrives here, and would still be refused
   await setTab(tabId, { reopenUntil: Date.now() + 30000 });
   return true;
 }

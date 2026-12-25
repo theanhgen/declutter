@@ -80,6 +80,18 @@ function buildData() {
   };
 }
 
+// Accept steps by rule name, for sites set to accept: the shortened rules pages get have none (extension/consent/accept.js).
+// From the same installed autoconsent, with our corrections (data/accept-fixes.json) for steps that do not accept.
+function acceptSteps() {
+  const steps = Object.fromEntries(readJson('node_modules/@duckduckgo/autoconsent/rules/rules.json').autoconsent
+    .filter((r) => r.optIn?.length).map((r) => [r.name, r.optIn.map(({ comment, ...step }) => step)]));
+  for (const [name, { optIn }] of Object.entries(readJson('data/accept-fixes.json'))) {
+    if (!steps[name]) throw new Error(`data/accept-fixes.json: no rule ${name} with accept steps`);
+    steps[name] = optIn;
+  }
+  return steps;
+}
+
 // Every selector is gated on the <html> attribute the content script sets when the module is off,
 // so the stylesheet can stay static (no flash on load) and still be switched off. One rule per selector: in a
 // selector list, one selector a browser can't parse drops the whole rule, i.e. all the hiding.
@@ -232,6 +244,7 @@ async function buildTarget(name, data) {
       __TARGET__: JSON.stringify(name),
       // background.js parses this instead of fetching data.json when the worker wakes.
       __BUNDLED_DATA__: JSON.stringify(JSON.stringify(data)),
+      __ACCEPT_STEPS__: JSON.stringify(JSON.stringify(acceptSteps())),
       // Tip link in settings. Never in Safari: App Store tips must be in-app purchases (the container app has them).
       __TIP_URL__: JSON.stringify(name === 'safari' ? '' : process.env.DECLUTTER_TIP_URL ?? ''),
     },

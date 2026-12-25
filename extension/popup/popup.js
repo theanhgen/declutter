@@ -75,7 +75,7 @@ async function main() {
     $('reload').hidden = false;
     $('reload').onclick = () => { api.tabs.reload(tab.id); window.close(); };
   } else if (state.consent === 'done' || state.consent === 'choice') rows.push(handled(t('popup.cookieBanner'), label(state), outcomeDetail(state)));
-  else if (failed) rows.push(statusRow('bad', STATUS.failed.label, t('popup.failedSub')));
+  else if (failed) rows.push(statusRow('bad', label(state), t(state.acceptFailed === 'steps' ? 'popup.noAcceptSub' : 'popup.failedSub')));
   else if (state.consent === 'wall') {
     rows.push(statusRow('wall', STATUS.wall.label, state.looping
       ? t('popup.wallLooping')

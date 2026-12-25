@@ -153,6 +153,7 @@ export const STATUS = {
   wall: { label: 'pay wall: agree to tracking or pay', tone: 'wall', chip: 'agree from the declutter button', next: 'decide from this menu' },
   accepting: { label: 'accepting the pay wall…', tone: 'wall' },
   failed: { label: 'banner not answered', tone: 'bad', chip: 'see the declutter button', next: 'answer it on the page' },
+  notAccepted: { label: 'banner not accepted', tone: 'bad', chip: 'see the declutter button', next: 'answer it on the page' },
   working: { label: 'answering the banner…', tone: 'neutral' },
   paused: { label: 'banners left alone here', tone: 'neutral' },
 };
@@ -167,6 +168,7 @@ export const STATUS_CS = {
   wall: { label: 'placená zeď: souhlas se sledováním, nebo platba', chip: 'souhlaste přes tlačítko declutter', next: 'rozhodněte v této nabídce' },
   accepting: { label: 'přijímá se placená zeď…' },
   failed: { label: 'lišta nezodpovězena', chip: 'viz tlačítko declutter', next: 'odpovězte na ni na stránce' },
+  notAccepted: { label: 'lišta nepřijata', chip: 'viz tlačítko declutter', next: 'odpovězte na ni na stránce' },
   working: { label: 'odpovídá se na lištu…' },
   paused: { label: 'lišty se tu nechávají být' },
 };
@@ -176,10 +178,36 @@ export const statusWords = () => Object.fromEntries(Object.keys(STATUS).map((k) 
 // The STATUS key for a tab state, or null (nothing to say): a stuck answer is a failure, a cosmetic rule only hid.
 export function statusKey(state = {}, now = Date.now()) {
   const c = state.consent;
+  // On a site set to accept the failure is that it is not accepted (background: acceptFailed says why).
+  if (c === 'failed' && state.acceptFailed) return 'notAccepted';
   if (c === 'failed' || (c === 'working' && now - (state.since ?? now) > STUCK_AFTER_MS)) return 'failed';
   if (c === 'done') return state.cosmetic ? 'hidden' : state.choiceFallback ? 'fallback' : 'done';
   if (c === 'acceptedSite' && state.cosmetic) return 'hidden';
   return STATUS[c] ? c : null;
+}
+
+// A site set to accept whose banner is still there after this many accepts within the time below is left to the user:
+// some reload after every answer and ask again.
+export const ACCEPT_LIMIT = 2;
+export const ACCEPT_WINDOW_MS = 60000;
+// The tab's record of accepting on this page load: { at, tries: { rule: n }, clicks: { frame: n }, acted, counted }.
+// A reload of the same site soon after keeps the tries. pending: something was pressed and the page went away before
+// its banner was seen gone, so the new page decides (recheckAccept).
+export function acceptAfterReload(prev = {}, host, now = Date.now()) {
+  const { accept } = prev;
+  if (!accept || prev.host !== host || now - accept.at > ACCEPT_WINDOW_MS) return {};
+  if (prev.consent !== 'working' || !accept.acted) return { accept: { at: accept.at, tries: accept.tries } };
+  return { consent: 'working', cmp: prev.cmp, since: now, accept: { ...accept, at: now, pending: true } };
+}
+const presses = (accept) => Object.values(accept?.clicks ?? {}).reduce((a, b) => a + b, 0);
+// The tab after a frame said whether its banner is gone. acceptedSite only when it is; and "cookies accepted" only when
+// something was pressed (cosmetic: hidden, or gone by itself). msg: acceptOutcome.
+export function acceptOutcome(tab, msg, frameId = 0, now = Date.now()) {
+  const accept = { ...tab.accept, clicks: { ...tab.accept?.clicks, ...(msg.clicks && { [frameId]: msg.clicks }) }, acted: !!(tab.accept?.acted || msg.acted), pending: false };
+  // A frame sees only itself: when the page already saw the banner gone, that stands.
+  if (!msg.gone) return tab.consent === 'acceptedSite' && frameId !== 0 ? null : { consent: 'failed', cmp: msg.cmp, acceptFailed: 'open', accept };
+  return { consent: 'acceptedSite', cmp: msg.cmp, doneAt: now, clicks: presses(accept), cosmetic: !accept.acted, stuck: false, acceptFailed: '',
+    accept: { ...accept, counted: true } };
 }
 
 export function badgeFor(state, now = Date.now()) {
@@ -187,9 +215,10 @@ export function badgeFor(state, now = Date.now()) {
   // Shorts the backup check caught say more than "answering…" or "left alone": those two give way to the leak line.
   if (key && !(state.shortsLeak > 0 && (key === 'working' || key === 'paused'))) {
     const { label, tone, next } = statusOf(key);
-    const text = key === 'failed' ? '!' : key === 'wall' ? currencyFor(state.host) : '';
+    const failed = key === 'failed' || key === 'notAccepted';
+    const text = failed ? '!' : key === 'wall' ? currencyFor(state.host) : '';
     // A failure names no rule: "cz-alza" means nothing to the user (#11).
-    const via = key === 'failed' ? '' : key === 'choice' ? state.adapter : state.cmp;
+    const via = failed ? '' : key === 'choice' ? state.adapter : state.cmp;
     return { text, color: TONE_COLOR[tone], title: `declutter: ${label}${via ? ` (${via})` : ''}${next ? ` — ${next}` : ''}` };
   }
   // Shorts the backup check caught are already hidden: worth a line, not an alarm.
@@ -264,7 +293,7 @@ export function markFixed(reports, data, now = Date.now()) {
 export const CHIP_REPEAT_MS = 60000;
 export const CHIP_VISIBLE_MS = 2500;
 // The chip speaks only for outcomes (not for answering in progress or left alone), in the STATUS words and tone.
-const CHIP_KEYS = ['done', 'hidden', 'fallback', 'choice', 'acceptedSite', 'accepted', 'wall', 'failed'];
+const CHIP_KEYS = ['done', 'hidden', 'fallback', 'choice', 'acceptedSite', 'accepted', 'wall', 'failed', 'notAccepted'];
 export function chipFor(prev, next, last = {}, now = Date.now(), reloaded = false) {
   // Only a recorded failure: an answer still running (even a slow one) gets no chip.
   const key = next.consent === 'working' ? null : statusKey(next, now);
