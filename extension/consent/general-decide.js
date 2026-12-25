@@ -105,10 +105,14 @@ function leaves(a) {
   } catch { return true; }
 }
 
+// A sentence in quotes is what somebody else wrote, not what this box says ("We use cookies…" in a comment or a draft).
+// Quoted button names are short and stay.
+const QUOTED = /„[^“”„]{30,}[“”]|“[^“”„]{30,}”|«[^«»]{30,}»|(?:^|\s)"\S[^"]{28,}"(?=\s|[.,?!–]|$)/g;
+const COOKIE_NAME = /cookie|kolac|piskot|biscott/i;
 const HEADINGS = 'h1,h2,h3,h4,h5,h6,[role=heading],legend';
 // How surely a box is a cookie banner; -1: it is something else, or a wall.
 export function read(box, { layer = 1, isNamed = named(box), from = null } = {}) {
-  const raw = textOf(box, layer).trim();
+  const raw = textOf(box, layer).replace(QUOTED, ' ').trim();
   const out = { score: 0, why: '', raw };
   if (raw.length < 12) return out;
   const t = norm(raw);
@@ -160,7 +164,11 @@ export function read(box, { layer = 1, isNamed = named(box), from = null } = {})
   if (kinds('reject').some((b) => W.ALL.test(norm(b.label))) && kinds('accept').some((b) => W.ALL.test(norm(b.label)))) out.score += 2;
   // Terms of use that mention cookies: only when the box is named after cookies or offers "only necessary".
   if (out.terms && !isNamed && !kinds('reject').some((b) => W.NECESSARY.test(norm(b.label)))) out.score -= 4;
-  out.about = cookies || tracking || isNamed || inButtons || (layer === 2 && (purposes >= 2 || from === box));
+  // What it says must be about cookies. A box that is only named "consent" can be a form about anything (treatment, a
+  // photo, a study), and one that only mentions cookies, without a use for them, can be about the ones you eat.
+  const forWhat = uses || purposesIn(about, [4, 6]) > 0 || inButtons || kinds('reject').some((b) => W.NECESSARY.test(norm(b.label)));
+  out.about = (cookies && forWhat) || tracking || inButtons || (isNamed && COOKIE_NAME.test(`${box.id} ${box.getAttribute('class') ?? ''}`) && PRIVACY.test(t))
+    || (layer === 2 && (purposes >= 2 || from === box));
   return out;
 }
 

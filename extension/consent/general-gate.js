@@ -15,17 +15,21 @@ export function startGate({ state, ask, held, verify }) {
     observer ??= new MutationObserver(() => { changed = true; observer.disconnect(); });
     observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
   };
-  let i = 0;
-  const start = Date.now();
+  let i = 0, start = Date.now();
   const next = () => {
     if (i >= LOOKS_MS.length) { observer?.disconnect(); return; }
     setTimeout(look, Math.max(0, start + LOOKS_MS[i++] - Date.now()));
   };
   const look = async () => {
+    // A tab opened in the background: nothing is on screen yet. Start over once someone looks at it.
+    if (document.visibilityState === 'hidden') {
+      document.addEventListener('visibilitychange', () => { i = 0; start = Date.now(); next(); }, { once: true });
+      return;
+    }
     // A rule has this page's banner: nothing more to do here.
     if (state().detectedPopups.length) { observer?.disconnect(); return; }
     if (verify && i === 4) { verify = false; if (!worthALook()) held(); }
-    if (changed && document.body && document.visibilityState !== 'hidden') {
+    if (changed && document.body) {
       changed = false;
       if (worthALook() && await ask()) { observer?.disconnect(); return; }
       if (i < LOOKS_MS.length) watch();
