@@ -1,6 +1,6 @@
 // What a button or a sentence means, in the 24 official EU languages. Only words, no page access.
 // The rule that matters: when in doubt a label is "confirm" (the user decides) or "never" (we do not press it).
-import WORDS from '../../data/words.json';
+import WORDS from '../../data/words.json' with { type: 'json' };
 
 export const norm = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim();
@@ -28,7 +28,7 @@ export function meaning(label, lang) {
   const m = {};
   for (const k of ['keep', 'accept', 'decline', 'pause', 'pay', 'resume', 'confirm', 'cont', 'wd', 'del', 'acc', 'obj', 'cancel', 'dismiss']) m[k] = has(k);
   // "cancel" alone may close a dialog; "cancel subscription" does not.
-  m.cancelPlan = m.cancel || (m.dismiss && (m.obj || (m.decline && words.length > 2)));
+  m.cancelPlan = m.cancel || (m.dismiss && (m.obj || m.confirm || (m.decline && words.length > 2)));
   m.bareDismiss = m.dismiss && !m.cancelPlan && words.length <= 2;
   m.deleteAccount = m.del && m.acc;
   return m;
@@ -71,12 +71,16 @@ export function verdict(control, lang) {
 }
 const pathOf = (u) => { try { return new URL(u).pathname + new URL(u).search; } catch { return String(u ?? ''); } };
 
+// Not a fact: "has not been cancelled", "is it cancelled?", "is cancelled once you call us". A "not" in what follows is
+// fine ("... and you will not be charged"); a condition that follows is not.
+const isFact = (t, n, from, to) => !n.endsWith('?') && !t.not.test(n.slice(0, from)) && !t.if.test(n.slice(0, from)) && !t.if.test(n.slice(to));
+
 // Does the page itself say one of these texts, as a statement and not as a question or a condition?
 export function says(text, wants, lang) {
   const t = table(lang);
   for (const s of sentences(text)) {
     const n = norm(s);
-    for (const w of wants) { const at = n.indexOf(norm(w)); if (at >= 0 && !n.endsWith('?') && !t.not.test(n.slice(0, at))) return s; }
+    for (const w of wants) { const at = n.indexOf(norm(w)); if (at >= 0 && isFact(t, n, at, at + norm(w).length)) return s; }
   }
   return null;
 }
@@ -85,17 +89,14 @@ export const sentences = (text) => String(text ?? '').split(/\n+|(?<=[.!?;])\s+(
 
 // The page's own statement that something happened. Sentences with "if", "when", "not" don't count.
 export function statements(text, lang) {
-  const t = table(lang), out = { done: [], fail: [], mail: [], offer: [] };
+  const t = table(lang), out = { done: [], ends: [], fail: [], mail: [], offer: [] };
   for (const s of sentences(text)) {
     if (s.length > 400) continue;
     const n = norm(s);
-    const d = t.done.exec(n);
-    if (d) {
-      // Only what stands around the phrase counts, not the word "not" in a later clause ("...and you will not be charged").
-      const before = n.slice(0, d.index);
-      const after = n.slice(d.index + d[0].length, d.index + d[0].length + 60);
-      if (!t.not.test(before) && !/^[^.,]*\b(if|when|once|wenn|sobald|si|lorsque|jesli|gdy|pokud)\b/.test(after) && !n.endsWith('?')) out.done.push(s);
-    }
+    const d = t.done.exec(n), e = t.ends.exec(n);
+    if (d && isFact(t, n, d.index, d.index + d[0].length)) out.done.push(s);
+    // "ends on 31 January" is also what a page says before the last button. The engine takes it only when no such button is left.
+    else if (e && isFact(t, n, e.index, e.index + e[0].length)) out.ends.push(s);
     if (t.fail.test(n)) out.fail.push(s);
     if (t.mail.test(n)) out.mail.push(s);
     if (t.off.test(n)) out.offer.push(s);

@@ -18,11 +18,12 @@ export async function runFlow({ service, goal, page, ask, note = async () => {},
   const flow = service.flows?.[goal];
   const checked = isVerified(service, goal);
   let pressed = null; // { before: page text, label } of the last press the person confirmed
+  const live = () => pressed && !pressed.passed; // pressed, and the way did not simply go on to the next step
   let signins = 0, lost = 0, aways = 0;
 
   const answer = async (q) => {
     const a = await ask(q);
-    if (a === 'stop') end(pressed ? 'unsure' : 'declined', pressed ? 'you stopped after a button was already pressed; look at the account to see where it stands' : 'you stopped it. nothing was sent or ended');
+    if (a === 'stop') end(live() ? 'unsure' : 'declined', live() ? `you stopped after "${pressed.label}" was pressed; look at the account to see where it stands` : pressed ? `you stopped it before the last press. "${pressed.label}" only led to the next step, as far as the page shows` : 'you stopped it. nothing was sent or ended');
     return a;
   };
 
@@ -66,7 +67,8 @@ export async function runFlow({ service, goal, page, ask, note = async () => {},
     const st = statements(v.text, v.lang);
     const hit = wants && says(v.text, wants, v.lang);
     if (hit && isNew(hit)) return { state: 'confirmed', said: hit };
-    const fail = st.fail.find(isNew), mail = st.mail.find(isNew), done = st.done.find((s) => isNew(s) && about(s, v.lang));
+    const fail = st.fail.find(isNew), mail = st.mail.find(isNew), done = st.done.find((s) => isNew(s) && about(s, v.lang))
+      ?? (goal !== 'delete' && !v.controls.some((c) => rank(c, v, true) >= 60) ? st.ends.find(isNew) : undefined);
     if (mail) return { state: 'requested', said: mail, reason: 'the site wants you to open a link in an e-mail. it is not done until you do' };
     if (fail) return { state: 'failed', said: fail, reason: 'the site reported a problem. treat it as not done' };
     if (done) return { state: 'confirmed', said: done };
@@ -161,9 +163,10 @@ export async function runFlow({ service, goal, page, ask, note = async () => {},
       if (!found) {
         const o = pressed && outcome(v);
         if (o && o.state !== 'confirmed') await finish(o, v);
-        end(pressed ? 'unsure' : 'stopped', `the page does not match step ${i + 1} (${s.do} ${quote(s.target)}). ${pressed ? `"${pressed.label}" was already pressed: look at your account` : 'nothing was pressed that ends anything'}`, { url: v.url, step: i + 1, mismatch: true });
+        end(live() ? 'unsure' : 'stopped', `the page does not match step ${i + 1} (${s.do} ${quote(s.target)}). ${live() ? `"${pressed.label}" was already pressed: look at your account` : 'nothing was pressed that ends anything'}`, { url: v.url, step: i + 1, mismatch: true });
       }
       i = found.j; s = steps[i];
+      if (pressed && ['click', 'decline', 'choose', 'fill', 'find'].includes(s.do)) pressed.passed = true;
       if (['confirm', 'goto', 'signin', 'user', 'read', 'already', 'check'].includes(s.do)) { i--; continue; }
       if (s.do === 'find') { await note({ log: `found ${quote(s.target)}` }); continue; }
       if (s.do === 'fill') {
@@ -203,13 +206,21 @@ export async function runFlow({ service, goal, page, ask, note = async () => {},
   // No file for this service, or one without steps: find the way by the meaning of the words on the buttons.
   async function byMeaning() {
     const tried = new Map();
-    let inside = false;
+    let inside = false, way = null;
     for (let n = 0; n < 25; n++) {
       const v = await ready();
       const o = pressed ? outcome(v) : null;
+      if (o?.state === 'confirmed' && goal === 'cancel' && way) {
+        // The company's word is saved first; then one more look at the page where the way out began.
+        const proof = await page.proof(v, o.said);
+        await note({ log: `confirmed: ${o.said}` });
+        let still = false;
+        try { await page.goto(way.url); const w = await settle(); still = !w.password && w.controls.some((c) => c.print === way.print); } catch {}
+        end('confirmed', still ? `but the page where you started still shows "${way.label}". look at your account again in a day` : '', { said: o.said, url: v.url, proof });
+      }
       if (o) await finish(o, v);
       if (!pressed) {
-        const st = statements(v.text, v.lang).done.find((s) => { const m = meaning(s, v.lang); return goal === 'delete' ? m.del && m.acc : m.obj; });
+        const all = statements(v.text, v.lang), st = [...all.done, ...all.ends].find((s) => { const m = meaning(s, v.lang); return goal === 'delete' ? m.del && m.acc : m.obj; });
         if (st && !v.controls.some((c) => rank(c, v, false) >= 70)) await finish({ state: 'already', said: st, reason: 'the page says so already. leave pressed nothing' }, v);
       }
       const list = v.controls.filter((c) => !c.disabled || inside).map((c) => ({ c, r: rank(c, v, inside) }))
@@ -225,9 +236,10 @@ export async function runFlow({ service, goal, page, ask, note = async () => {},
         continue;
       }
       lost = 0;
+      if (pressed && rank(best, v, inside) >= 45) pressed.passed = true;
       tried.set(best.print + v.url, 1);
       const m = meaning(best.label || best.aria, v.lang);
-      if (goal === 'cancel' ? m.cancelPlan : goal === 'delete' ? m.del : m.wd) inside = true;
+      if (goal === 'cancel' ? m.cancelPlan : goal === 'delete' ? m.del : m.wd) { inside = true; way ??= { url: v.url, print: best.print, label: best.label || best.aria }; }
       const label = best.label || best.aria;
       const c = await page.find({ text: [label] });
       if (c.many) { await answer({ kind: 'many', label, url: v.url }); if (!pressed) pressed = { before: v.text, label, url: v.url, own: true }; continue; }
