@@ -111,7 +111,19 @@ export function controls(box, all = deepAll(box)) {
     c.leaves = el.matches('a[href]') && leaves(el);
     out.push(c);
   }
+  // "Permit" and "do not permit", in words no list has: the one that is the other plus a "not" is the refusal.
+  if (out.length < 9) {
+    for (const yes of out) for (const no of out) {
+      if (yes !== no && !['reject', 'settings', 'save', 'pay'].includes(yes.kind) && no.kind !== 'reject' && negates(norm(yes.label), norm(no.label))) { yes.kind = 'accept'; no.kind = 'reject'; }
+    }
+  }
   return out;
+}
+function negates(yes, no) {
+  if (yes.length < 5 || no.length <= yes.length || no.length > 60) return false;
+  const a = yes.trim(), words = no.trim().split(' ');
+  if (words.filter((w) => !W.NEGATION.test(w)).join(' ') === a && words.some((w) => W.NEGATION.test(w))) return true;
+  return words.length === a.split(' ').length && no.trim().replace(/(^| )(?:nie|ne|не)(?=\p{L}{3})/u, '$1') === a;
 }
 // Does this link open another page? "?reject=1" and "#" on this one do not.
 function leaves(a) {
@@ -187,9 +199,11 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     if (W.ELSEWHERE.test(t.replace(W.NOT_ELSEWHERE, ' '))) out.score -= clear ? 1 : 3;
     if (W.TERMS.test(start) && !cookieNamed && !needed) out.score -= 5;
     // A line on cookies under something else does not make it a cookie banner.
-    const lead = parts.slice(0, Math.max(at, 0)).filter((p) => !W.GREETING.test(p) && !isTopic(p) && !purposesIn(p)).join(' ');
+    const lead = parts.slice(0, Math.max(at, 0)).filter((p) => !W.GREETING.test(p) && !isTopic(p) && !purposesIn(p) && !W.DATA.test(p) && !W.HELPS.test(p)).join(' ');
     if (lead.length > 260) return bad('cookies come last');
     if (lead.length > 24 && !names.panel) out.score -= trio || needed || inButtons ? 3 : 7;
+    // A heading of its own subject, however short ("Vote", "Group photo").
+    else if (lead.length > 2 && !names.panel) out.score -= 4;
   }
   const uses = cookies && (W.USE.test(about) || W.HELPS.test(about));
   const web = W.webWords(about);
@@ -211,7 +225,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   // Short, and every sentence of it on the subject.
   if (cookies && parts.length && parts.length < 5 && parts.every((p) => isTopic(p) || purposesIn(p) || W.GREETING.test(p) || p.length < 16)) out.score += 1;
   // "Your privacy, your choice" over "allow all", "only the basics" and a way to the settings.
-  const choice = privacy && ((needed || both) && (trio || panel) || accepts.some((b) => W.ALL.test(norm(b.label))) && kinds('settings').length > 0) && parts.length > 0 && PRIVACY.test(parts[0]);
+  const choice = (privacy || W.DATA.test(t) && needed && (W.SITE.test(about) || W.DEVICE.test(about))) && ((needed || both) && (trio || panel) || accepts.some((b) => W.ALL.test(norm(b.label))) && kinds('settings').length > 0) && parts.length > 0 && (PRIVACY.test(parts[0]) || W.DATA.test(parts[0]));
   if (choice && !cookies) out.score += 2;
   // The settings of a banner we have already read as one.
   if (from && (from === box || from.contains(box) || box.contains(from))) out.score += 3;
@@ -220,9 +234,12 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (out.closing && accepts.length && kinds('close').length) out.score += 2;
   // What it says must be about the site's cookies. A box that is only named "consent" can be a form about anything
   // (treatment, a photo, a study), and one that only mentions cookies can be about the ones you eat.
-  const forWhat = uses || clear || purposesIn(about, [6]) > 0 || privacy || W.OPTIONAL.test(about) || W.SITE.test(about) || W.TRACK.test(about) || out.closing;
+  const asks = accepts.length > 0 && saysNo.length > 0 && W.ONLY.test(about) && (W.ACCEPT.test(about) || privacy);
+  const forWhat = uses || asks || clear || purposesIn(about, [6]) > 0 || privacy || W.OPTIONAL.test(about) || W.SITE.test(about) || W.TRACK.test(about) || out.closing;
   // Never says "cookie": it has to talk like a consent box about ads, content or tracking, several things at once.
-  const talks = privacy && W.isAdsConsent(about) && (trio || panel || (web >= 2 && accepts.length && kinds('settings').length)) || privacy && W.webCore(about) && (web >= 4 || (web >= 3 && (W.PURPOSES[4].test(about) || clear)));
+  const talks = privacy && W.isAdsConsent(about) && (trio || panel || (web >= 2 && accepts.length && kinds('settings').length)) || privacy && W.webCore(about) && (web >= 4 || (web >= 3 && (W.PURPOSES[4].test(about) || clear || accepts.length && kinds('settings').length)))
+    // "We and 200 partners store information on your device to choose ads."
+    || W.PURPOSES[4].test(about) && W.PURPOSES[1].test(about) && W.DEVICE.test(about) && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0);
   out.about = (cookies && forWhat) || tracking || talks || panel || choice || inButtons || (cookieNamed && (privacy || clear)) || (layer === 2 && !!from);
   if (talks && !cookies) out.score += 3;
   return out;

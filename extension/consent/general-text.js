@@ -28,7 +28,7 @@ export function source(list) {
 export const re = (list) => new RegExp(source(list), 'u');
 
 // The word for a web cookie. Also the only list the cheap check on every page uses (general-gate.js).
-export const COOKIE_WORDS = `~cookie|kuki|~kakor|kakfil|~kaker_|informationskaps|informasjonskaps|~evaste|vafrakok|vafrakak|vefkok|fotspor|kupsis|sikdat|sikfail
+export const COOKIE_WORDS = `~cookie|kuki|~kakor|kakfil|~kaker_|informationskaps|informasjonskaps|~evaste|vafrakok|vafrakak|vefkok|fotspor|~kupsis|sikdat|sikfail
 slapuk|ciastecz|piskotk|kolacic|колачи|бисквитк|куки|кукі|μπισκοτ|suti_|sutik|sutit|sutie|cerez|biskot|fianan|fianain|temoins de connex|traceur|susenk`;
 export const COOKIE = re(COOKIE_WORDS);
 export const PRIVACY = re(`privacy|fridhelgi|gizlilig|~phriobhaid|szemelyi ad|adatkez|privat|priva|consent|gdpr|rgpd|dsgvo|souhlas|suhlas|soukrom|sukrom|datenschutz|einwillig|vie privee|confidential
