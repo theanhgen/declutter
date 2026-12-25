@@ -48,7 +48,7 @@ CookieConsent.run({categories:{necessary:{enabled:true,readOnly:true},analytics:
   },
   klaro: () => ({ real: true, head: `<script>window.klaroConfig={version:1,elementID:'klaro',storageMethod:'cookie',cookieName:'klaro',mustConsent:false,acceptAll:true,hideDeclineAll:false,default:false,
 translations:{en:{consentNotice:{description:'We use cookies and similar services for analytics and marketing.'},purposes:{analytics:{title:'Analytics'},marketing:{title:'Marketing'}}}},lang:'en',
-services:[{name:'google-analytics',purposes:['analytics']},{name:'meta',purposes:['marketing']}],callback:(c,s)=>{const m=klaro.getManager(window.klaroConfig);if(m.confirmed)window.__apply({analytics:!!m.consents['google-analytics'],marketing:!!m.consents.meta})}};</script>
+services:[{name:'google-analytics',purposes:['analytics']},{name:'meta',purposes:['marketing']}],callback:()=>{clearTimeout(window.__k);window.__k=setTimeout(()=>{const m=klaro.getManager(window.klaroConfig);if(m.confirmed)window.__apply({analytics:!!m.consents['google-analytics'],marketing:!!m.consents.meta})},30)}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/klaro/dist/klaro.js"></script>` }),
   osano: (lang = 'en') => ({ real: true, head: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent/build/cookieconsent.min.css"><script src="https://cdn.jsdelivr.net/npm/cookieconsent/build/cookieconsent.min.js"></script>
 <script>addEventListener('load',()=>{const go=(s)=>window.__apply({analytics:s==='allow',marketing:s==='allow'});cookieconsent.initialise({type:'opt-in',content:{message:${JSON.stringify(T[lang].text)},allow:${JSON.stringify(T[lang].yes)},deny:${JSON.stringify(T[lang].no)}},onInitialise:go,onStatusChange:function(s){go(s)}})});</script>` }),

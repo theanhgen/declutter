@@ -185,7 +185,7 @@ export async function audit(browser, url, { timing = browser.rpTest ? 'local' : 
     if (confirmed.length) {
       const findings = confirmed.map(([k, g, s]) => makeFinding(k, g, refuse, s, { phase: 'after-refusal' }));
       const n = findings.length;
-      return done('ignores', 'seen-after-refusal', `After Reject was pressed at ${proof.at.slice(11, 19)} UTC, ${n === 1 ? 'one tracker' : `${n} trackers`} still sent data: ${findings.map((f) => f.product).join(', ')}. Seen again in a second clean browser.`,
+      return done('ignores', 'seen-after-refusal', `After Reject was pressed, ${n === 1 ? 'one tracker' : `${n} trackers`} still sent data: ${findings.map((f) => f.product).join(', ')}. Seen again in a second clean browser.`,
         { findings, beforeChoice, refusal: proof, effect: effect(), unrepeated: suspects.filter(([k]) => !confirmed.some(([c]) => c === k)).map(([k]) => k) });
     }
     return done('unclear', 'seen-once', `${suspects.map(([k]) => k).join(', ')} was seen once after refusing but not again, so we do not report it as a finding.`, { beforeChoice, refusal: proof, effect: effect(), unrepeated: suspects.map(([k]) => k) });
