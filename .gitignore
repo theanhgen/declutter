@@ -61,3 +61,7 @@ AGENTS.md
 supabase/.temp/
 .agent-context/
 europe/out/
+
+# the repair line (repair/)
+repair/out/
+repair/state/

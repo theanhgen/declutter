@@ -1,5 +1,6 @@
 // Reports users sent from the popup ("send to developer"), newest first. The secret key comes from Bitwarden.
 //   node scripts/reports.mjs [days=30]
+//   node scripts/reports.mjs --json [--open] [days=30]   -> the rows as JSON, for repair/line.mjs
 //   node scripts/reports.mjs --open [days=30]   -> only reports nobody has handled yet; exit 1 if there are any
 // A report is handled when its host is in canary/sites.json (added with the fix) and the report is older than the
 // commit that added it there, or when canary/reports-skip.json lists the host with the reason it needs no fix:
@@ -57,6 +58,7 @@ if (open) {
     return new Date(r.at) > addedAt(host);
   });
 }
+if (process.argv.includes('--json')) { console.log(JSON.stringify(rows)); process.exit(0); }
 for (const r of rows) console.log(`${r.at.slice(0, 16).replace('T', ' ')}  ${r.browser.padEnd(7)} ${r.version.padEnd(6)} ${r.consent.padEnd(8)} ${(r.cmp || '-').padEnd(20)} ${r.url}${r.reason ? `  (${r.reason})` : ''}`);
 console.log(`${rows.length} ${open ? 'open ' : ''}report(s) in the last ${days} days`);
 if (open && rows.length) process.exit(1);
