@@ -33,6 +33,8 @@
       method: submits ? (e.getAttribute('formmethod') || form.method || 'get').toLowerCase() : '',
       action: submits ? (e.getAttribute('formaction') ? e.formAction : form.getAttribute('action') ? new URL(form.getAttribute('action'), location.href).href : location.href) : '',
       checked: form ? [...form.elements].filter((x) => x.type === 'checkbox' && x.checked && x.labels?.length).map(optionName) : [],
+      // Text fields left empty though the form would go without them: a message box, for example.
+      blank: submits ? [...form.elements].filter((x) => x.matches('textarea, input:not([type]), input[type=text]') && !x.value && visible(x)).map(fieldName) : [],
       missing: submits && !e.formNoValidate && !form.noValidate ? [...form.elements].filter((x) => x.willValidate && !x.checkValidity()).map(fieldName) : [],
     };
   };

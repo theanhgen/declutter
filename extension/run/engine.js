@@ -257,6 +257,8 @@ export async function runFlow({ service, goal, page, ask, note = async () => {},
     if (goalHit) return 80 + (m.confirm ? 10 : 0) + (inside && c.tag !== 'a' ? 5 : 0);
     if (goal === 'delete' && (m.cancelPlan || m.wd)) return 0;
     if (m.decline && offer) return 75;
+    // "Send" on a form with an empty text box is a message to someone, not a way out.
+    if (c.blank.length) return 0;
     if (inside && m.confirm && !m.del) return 60;
     if (inside && m.cont && !c.href) return 50;
     if (inside && m.cont && !m.acc && !m.obj) return 45;

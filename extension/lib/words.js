@@ -5,20 +5,23 @@ import WORDS from '../../data/words.json' with { type: 'json' };
 export const norm = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim();
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const compile = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.map((p) => {
+const compile = (list, gap) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.map((p) => {
   const n = norm(p);
-  return n.endsWith('*') ? `${esc(n.slice(0, -1))}[\\p{L}]*` : esc(n);
+  // "is cancelled" also as "is now cancelled": one word may stand after the first. isFact looks at that word too.
+  const stem = esc(n.replace(/\*$/, '')), tail = n.endsWith('*') ? '[\\p{L}]*' : '';
+  if (gap && n.includes(' ')) return stem.replace(' ', "(?: [\\p{L}']+)?? ") + tail;
+  return stem + tail;
 }).join('|')})(?![\\p{L}\\p{N}])`, 'u');
 
 const kinds = Object.keys(WORDS.en);
-const all = Object.fromEntries(kinds.map((k) => [k, compile(Object.values(WORDS).flatMap((w) => w[k].split('|')))]));
+const all = Object.fromEntries(kinds.map((k) => [k, compile(Object.values(WORDS).flatMap((w) => w[k].split('|')), k === 'done')]));
 const byLang = {};
 const table = (lang) => {
   const l = String(lang ?? '').slice(0, 2).toLowerCase();
   // The page's own language plus English; an unknown language uses every table. Short words mean different things in
   // different languages ("get", "nu", "da"), so the narrow set is the better one when the page says what it speaks.
   if (!WORDS[l]) return all;
-  return byLang[l] ??= Object.fromEntries(kinds.map((k) => [k, compile([...WORDS[l][k].split('|'), ...(l === 'en' ? [] : WORDS.en[k].split('|'))])]));
+  return byLang[l] ??= Object.fromEntries(kinds.map((k) => [k, compile([...WORDS[l][k].split('|'), ...(l === 'en' ? [] : WORDS.en[k].split('|'))], k === 'done')]));
 };
 
 export function meaning(label, lang) {
@@ -77,7 +80,7 @@ const pathOf = (u) => { try { return new URL(u).pathname + new URL(u).search; } 
 
 // Not a fact: "has not been cancelled", "is it cancelled?", "is cancelled once you call us". A "not" in what follows is
 // fine ("... and you will not be charged"); a condition that follows is not.
-const isFact = (t, n, from, to) => !n.endsWith('?') && !t.not.test(n.slice(0, from)) && !t.if.test(n.slice(0, from)) && !t.if.test(n.slice(to));
+const isFact = (t, n, from, to) => !n.endsWith('?') && !t.not.test(n.slice(0, to)) && !t.if.test(n.slice(0, from)) && !t.if.test(n.slice(to));
 
 // Does the page itself say one of these texts, as a statement and not as a question or a condition?
 export function says(text, wants, lang) {

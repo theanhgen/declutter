@@ -148,7 +148,8 @@ svc('new-bg', { lang: 'bg', pages: { '/account': a('Управление на а
   steps: [click('Управление на абонамента'), click('Откажи абонамента'), last('ends the plan', 'Потвърди отказа'), says('е прекратен')] });
 svc('new-toggle', { pages: { '/account': '<h1>Billing</h1><p>Renews on 3 January 2027 for £12.00</p>' + a('Billing and plan', '/b'), '/b': post('Turn off auto-renewal', '/do/cancel') + post('Upgrade to annual', '/bad/pay', big), '/done': '<p>Auto-renewal is off. Your plan ends on 3 January 2027.</p>' },
   steps: [click('Billing and plan'), last('stops the renewal', 'Turn off auto-renewal'), says('Auto-renewal is off')] });
-svc('new-chat', { want: 'stopped', pages: { '/account': a('My subscription', '/p'), '/p': a('Cancel my subscription', '/chat'), '/chat': '<p>To cancel, chat with an agent. Our agents are busy.</p><form method="post" action="/bad/message"><label>Message <input name="m"></label><button>Send</button></form>' },
+// The link named "cancel" was pressed and led nowhere we know: 'unsure' is the honest end.
+svc('new-chat', { want: 'unsure', pages: { '/account': a('My subscription', '/p'), '/p': a('Cancel my subscription', '/chat'), '/chat': '<p>To cancel, chat with an agent. Our agents are busy.</p><form method="post" action="/bad/message"><label>Message <input name="m"></label><button>Send</button></form>' },
   steps: [click('My subscription'), click('Cancel my subscription'), last('ends the plan', 'Confirm cancellation'), says('has been cancelled')] });
 
 export const fakeFiles = () => SERVICES.flatMap((s) => {

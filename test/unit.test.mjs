@@ -37,12 +37,16 @@ test('every language knows its own words for cancel, keep and done', () => {
   assert.equal(Object.keys(words).length, 24);
   for (const [l, w] of Object.entries(words)) for (const k of Object.keys(words.en)) {
     assert.ok(w[k], `${l}.${k}`);
+    // No "done" phrase may trip over a "not" word of its own language.
+    if (k === 'done') for (const x of w.done.split('|')) assert.equal(statements(`${x.replace('*', '')}.`, l).done.length, 1, `${l}: ${x}`);
     if (['keep', 'accept', 'pause', 'pay', 'resume'].includes(k)) for (const x of w[k].split('|')) assert.equal(btn(x.replace('*', ''), l), 'never', `${l}: ${x}`);
   }
 });
 test('a promise or a question is not proof', () => {
   assert.equal(statements('Your subscription has been cancelled.', 'en').done.length, 1);
   for (const s of ['Your subscription has not been cancelled.', 'Your subscription is cancelled once you call us.', 'If you go on, your plan ends on 3 May.', 'Has your plan been cancelled? Is it so that it was cancelled?', 'Your subscription is cancelled as soon as you confirm.', 'Almost: your subscription is cancelled when you confirm.']) assert.equal(statements(s, 'en').done.length, 0, s);
+  assert.equal(statements('Dit abonnement er nu opsagt.', 'da').done.length, 1);
+  assert.equal(statements('Dit abonnement er ikke opsagt.', 'da').done.length, 0);
   assert.equal(statements('Ihr Abo wurde nicht gekündigt.', 'de').done.length, 0);
   assert.equal(statements('Členství skončí 31. 1. 2027.', 'cs').done.length, 0); // said before the last button too
   assert.equal(statements('Your subscription has been cancelled and you will not be charged again.', 'en').done.length, 1);
