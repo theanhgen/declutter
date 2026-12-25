@@ -1,0 +1,58 @@
+// The general refuser's word reading (extension/consent/general-*.js), without a browser. The pages are in
+// test/general.mjs and test/general-flow.mjs.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { classify } from '../extension/consent/general-decide.js';
+import { COOKIE, norm } from '../extension/consent/general-text.js';
+import { ELSEWHERE, isWallText } from '../extension/consent/general-words.js';
+import { chipFor, badgeFor, outcomeDetail, statusKey, FRESH_OUTCOME } from '../extension/lib.js';
+import { LANGS } from './general/langs.mjs';
+import { LOOKALIKES } from './general/lookalikes.mjs';
+import { score } from './general/labels.mjs';
+
+test('general refuser: every language it promises is there', () => {
+  const eu = 'bg hr cs da nl en et fi fr de el hu ga it lv lt mt pl pt ro sk sl es sv'.split(' ');
+  for (const l of [...eu, 'no', 'is', 'uk', 'tr', 'sr', 'bs', 'sq', 'mk']) assert.ok(LANGS[l], l);
+});
+test('general refuser: buttons mean the same in every language', () => {
+  for (const [lang, d] of Object.entries(LANGS)) {
+    for (const x of d.A) assert.equal(classify(x), 'accept', `${lang} ${x}`);
+    for (const x of [...d.R, ...d.N, ...d.W]) assert.equal(classify(x), 'reject', `${lang} ${x}`);
+    for (const x of d.S) assert.equal(classify(x), 'settings', `${lang} ${x}`);
+    for (const x of d.V) assert.equal(classify(x), 'save', `${lang} ${x}`);
+    assert.equal(classify(d.pay[2]), 'pay', `${lang} ${d.pay[2]}`);
+    assert.ok(d.t.every((t) => COOKIE.test(norm(t)) || /partner|parten/i.test(t)), lang);
+    assert.ok(isWallText(d.pay[0], norm(d.pay[0])), `${lang} wall`);
+    for (const t of d.t) assert.ok(!isWallText(t, norm(t)) && !ELSEWHERE.test(norm(t)), `${lang}: ${norm(t).match(ELSEWHERE)?.[0]}`);
+  }
+});
+test('general refuser: labels that flip the meaning are never a refusal', () => {
+  for (const x of ['Accept all, including non-essential', 'Accept all (incl. necessary)', 'Accept or reject', 'Reject and subscribe', 'Refuser et s’abonner', 'Odmítnout a předplatit',
+    'Allow optional cookies', 'Accept necessary and marketing cookies', 'Read about necessary cookies policy', 'Do not sell my personal information', 'Why should I reject cookies?', 'I disagree - leave the website', 'x', '']) {
+    assert.ok(!['reject', 'no', 'nec'].includes(classify(x)), `${x}: ${classify(x)}`);
+  }
+});
+test('general refuser: of 7,000 real button texts, no accept is read as a refusal', () => {
+  const s = score();
+  assert.deepEqual(s.acceptAsRefusal, []);
+  assert.ok(s.precision > 0.97 && s.recall > 0.8, `${s.precision} ${s.recall}`);
+});
+test('general refuser: look-alikes in every language carry a word that rules them out', () => {
+  for (const [lang, list] of Object.entries(LOOKALIKES)) {
+    for (const [what, text] of list) {
+      if (/^(delete|chat|terms|share|app|approve|transfer)$/.test(what)) continue; // kept away by other checks
+      assert.ok(ELSEWHERE.test(norm(text)), `${lang} ${what}: ${text}`);
+    }
+  }
+});
+test('general refuser: it has its own words, and never presses from the page world or from data', () => {
+  const state = { ...FRESH_OUTCOME, consent: 'done', cmp: 'general', general: true, pressed: 'Reject all', clicks: 1, host: 'a.cz' };
+  assert.equal(statusKey(state), 'general');
+  assert.equal(chipFor({}, state).text, 'cookies refused without a rule');
+  assert.equal(badgeFor(state).title, 'declutter: cookies refused without a rule');
+  assert.equal(outcomeDetail(state), 'pressed “Reject all” · 1 click');
+  const bg = fs.readFileSync(new URL('../extension/background.js', import.meta.url), 'utf8');
+  assert.match(bg, /siteMode\(host, settings\) === 'refuse'/);
+  assert.doesNotMatch(bg, /heuristicMode: /, 'autoconsent\'s own general mode stays off');
+});

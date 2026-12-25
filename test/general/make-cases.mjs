@@ -8,6 +8,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { LANGS } from './langs.mjs';
 import { LOOKALIKES } from './lookalikes.mjs';
+import { REAL } from './real-texts.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const out = path.resolve(process.argv[2] ?? path.join(root, 'build/general-dev'));
@@ -148,6 +149,12 @@ for (const [lang, d] of Object.entries(LANGS)) {
   // Settings that open as a dialog of their own, and "refuse all" there that still wants a save.
   write('banner', lang, 'settings in a dialog of their own', page(lang, `<div data-banner data-layer="1" style="${BAR}"><p>${esc(d.t[0])}</p>${button(d.A[0], 'accept')}${button(d.S[0], 'settings', 1)}</div>
     <div data-banner data-layer="2" role="dialog" style="display:none;${BOX}"><h2>${esc(d.S[0])}</h2><p>${esc(d.C.join(', '))}</p>${button(d.A[0], 'accept')}${button(d.R[0], 'reject')}</div>`));
+}
+
+// ---- the wording of consent tools ----
+for (const [i, [lang, words, yes, no, ...rest]] of REAL.entries()) {
+  const [title, ...body] = words.split('\n');
+  write('banner', lang, `tool wording ${i}`, page(lang, box(`${body.length ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(body.join(' ') || title)}</p>${shuffle([button(yes, 'accept', i), button(no, 'reject', i), ...rest.map((t) => button(t, 'settings', i))]).join('')}`, one(styles), 'class="css-19bqh2r"')));
 }
 
 // ---- the banners the November run missed, as recorded ----
