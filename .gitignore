@@ -60,3 +60,7 @@ canary/results/
 AGENTS.md
 supabase/.temp/
 .agent-context/
+
+# the repair line (repair/)
+repair/out/
+repair/state/
