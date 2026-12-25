@@ -23,6 +23,9 @@ const site = await ctx.newPage(); await site.goto(`http://krant.localhost:${PORT
 const tab = await sw.evaluate(async () => (await chrome.tabs.query({})).find((t) => t.url?.includes('krant')).id);
 await snap(`popup/popup.html?tab=${tab}`, 'popup', 352); await snap('list/list.html', 'list'); await snap('list/list.html#krant', 'exit');
 await snap('list/list.html#krant/late', 'letter-reminder'); await snap('list/list.html#krant/withdraw', 'letter-withdraw'); await snap('settings/settings.html', 'settings'); await snap('list/list.html?report=krant', 'report');
+// The asking window at its real size.
+await p.setViewportSize({ width: 440, height: 720 }); await p.goto(`${base}/run/run.html?exit=krant&goal=cancel&tab=${tab}`); await p.waitForSelector('html[data-ask=start]'); await p.screenshot({ path: 'shots/window-start.png' });
+await p.getByRole('button', { name: /start on/ }).click(); await p.waitForSelector('html[data-ask=signin]'); await p.screenshot({ path: 'shots/window-signin.png' });
 await p.emulateMedia({ colorScheme: 'dark' }); await snap(`popup/popup.html?tab=${tab}`, 'popup-dark', 352);
 // The letter's own path: sent only when the person says so, and the month starts then.
 await p.goto(`${base}/list/list.html#kinobox/withdraw`); await p.reload(); await p.waitForSelector('#mail');

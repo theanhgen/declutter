@@ -26,7 +26,7 @@ async function start(service, goal, tab) {
     $('host').textContent = service.name;
     const goals = Object.keys(GO);
     const ok = goals.filter((g) => isVerified(service, g));
-    main.append(p(ok.length ? `steps checked on the live site on ${day(service.verified.date)}` : Object.keys(service.flows ?? {}).length ? 'the steps for this site were not checked yet. leave asks before every press.' : 'no steps for this site yet. leave looks for the way by the words on the page, and asks before every press.', 'note'));
+    main.append(p(ok.length ? `steps checked on the live site on ${day(service.verified.date)}` : Object.keys(service.flows ?? {}).length ? 'the steps for this site were not checked yet. leave asks before every press that could count.' : 'no steps for this site yet. leave looks for the way by the words on the page, and asks before every press that could count.', 'note'));
     if (service.only) main.append(el('div', { class: 'field' }, p(service.only)));
     main.append(el('section', {}, el('p', { class: 'caption' }, 'leave this service'),
       goals.map((g) => { const s = x?.items[g].state; return row(GO[g], s && s !== 'open' ? (isDone(s) ? 'done' : STATES[s]) : '›', () => start(service, g, tab), 'main'); }),
