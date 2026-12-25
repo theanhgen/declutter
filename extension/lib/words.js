@@ -1,0 +1,102 @@
+// What a button or a sentence means, in the 24 official EU languages. Only words, no page access.
+// The rule that matters: when in doubt a label is "confirm" (the user decides) or "never" (we do not press it).
+import WORDS from '../../data/words.json';
+
+export const norm = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  .replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim();
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const compile = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.map((p) => {
+  const n = norm(p);
+  return n.endsWith('*') ? `${esc(n.slice(0, -1))}[\\p{L}]*` : esc(n);
+}).join('|')})(?![\\p{L}\\p{N}])`, 'u');
+
+const kinds = Object.keys(WORDS.en);
+const all = Object.fromEntries(kinds.map((k) => [k, compile(Object.values(WORDS).flatMap((w) => w[k].split('|')))]));
+const byLang = {};
+const table = (lang) => {
+  const l = String(lang ?? '').slice(0, 2).toLowerCase();
+  // The page's own language plus English; an unknown language uses every table. Short words mean different things in
+  // different languages ("get", "nu", "da"), so the narrow set is the better one when the page says what it speaks.
+  if (!WORDS[l]) return all;
+  return byLang[l] ??= Object.fromEntries(kinds.map((k) => [k, compile([...WORDS[l][k].split('|'), ...(l === 'en' ? [] : WORDS.en[k].split('|'))])]));
+};
+
+export function meaning(label, lang) {
+  const t = table(lang), s = norm(label);
+  const has = (k) => t[k].test(s);
+  const words = s.split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+  const m = {};
+  for (const k of ['keep', 'accept', 'decline', 'pause', 'pay', 'resume', 'confirm', 'cont', 'wd', 'del', 'acc', 'obj', 'cancel', 'dismiss']) m[k] = has(k);
+  // "cancel" alone may close a dialog; "cancel subscription" does not.
+  m.cancelPlan = m.cancel || (m.dismiss && (m.obj || (m.decline && words.length > 2)));
+  m.bareDismiss = m.dismiss && !m.cancelPlan && words.length <= 2;
+  m.deleteAccount = m.del && m.acc;
+  return m;
+}
+
+const ACTION_BAD = /(^|[^a-z])(accept|keep|stay|pause|upgrade|downgrade|checkout|purchase|buy|pay|resume|reactivate|renew|subscribe|claim|redeem)([^a-z]|$)/;
+const ACTION_OK = /(^|[^a-z])(decline|reject|refuse|skip|no|dont|without)([^a-z]|$)/;
+
+// 'never'  : pressing it would keep, pause, pay, buy or accept something. We don't, whatever the data says.
+// 'confirm': it may end, delete or send something. Only the user's own press goes on.
+// 'free'   : opens a page or refuses an offer.
+export function verdict(control, lang) {
+  const labels = [control.label, control.aria, control.title].filter(Boolean);
+  const ms = labels.map((l) => meaning(l, lang));
+  if (!ms.length) return { level: 'never', why: 'the button has no readable label' };
+  for (const [i, m] of ms.entries()) {
+    const label = labels[i];
+    // "No thanks, keep my plan" keeps the plan: keep wins over decline. "No thanks, I don't want to pause" declines.
+    if (m.keep) return { level: 'never', why: `"${label}" would keep the service` };
+    if (!m.decline) {
+      if (m.pay) return { level: 'never', why: `"${label}" would pay or order something` };
+      if (m.resume && !m.cancelPlan) return { level: 'never', why: `"${label}" would start the service again` };
+      if (m.resume) return { level: 'never', why: `"${label}" would undo the cancellation` };
+      if (m.pause) return { level: 'never', why: `"${label}" would pause or change the plan, not end it` };
+      if (m.accept) return { level: 'never', why: `"${label}" would accept an offer` };
+    }
+  }
+  const posts = control.method === 'post' || (!control.href && control.tag !== 'a');
+  const target = [control.method === 'post' ? pathOf(control.action) : '', control.name, control.value].filter(Boolean).join(' ').toLowerCase();
+  if (ACTION_BAD.test(target) && !ACTION_OK.test(target)) {
+    return { level: 'never', why: `the button says "${labels[0]}" but sends "${target.slice(0, 80)}"` };
+  }
+  const bad = (control.checked ?? []).find((c) => { const m = meaning(c, lang); return (m.accept || m.keep || m.pause || m.pay || m.resume) && !m.decline; });
+  if (bad) return { level: 'never', why: `a ticked box on this form says "${bad}"` };
+  const m = ms.reduce((a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k] || b[k]])));
+  const ends = m.cancelPlan || m.del || m.wd || m.confirm || m.dismiss;
+  if (ends) return { level: 'confirm', final: m.confirm || posts };
+  if (posts && !m.decline && !m.cont) return { level: 'confirm', final: true };
+  return { level: 'free' };
+}
+const pathOf = (u) => { try { return new URL(u).pathname + new URL(u).search; } catch { return String(u ?? ''); } };
+
+export const sentences = (text) => String(text ?? '').split(/\n+|(?<=[.!?;])\s+(?=[\p{Lu}\p{N}"„«¿¡])/u).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+
+// The page's own statement that something happened. Sentences with "if", "when", "not" don't count.
+export function statements(text, lang) {
+  const t = table(lang), out = { done: [], fail: [], mail: [], offer: [] };
+  for (const s of sentences(text)) {
+    if (s.length > 400) continue;
+    const n = norm(s);
+    const d = t.done.exec(n);
+    if (d) {
+      // Only what stands around the phrase counts, not the word "not" in a later clause ("...and you will not be charged").
+      const before = n.slice(0, d.index);
+      const after = n.slice(d.index + d[0].length, d.index + d[0].length + 60);
+      if (!t.not.test(before) && !/^[^.,]*\b(if|when|once|wenn|sobald|si|lorsque|jesli|gdy|pokud)\b/.test(after) && !n.endsWith('?')) out.done.push(s);
+    }
+    if (t.fail.test(n)) out.fail.push(s);
+    if (t.mail.test(n)) out.mail.push(s);
+    if (t.off.test(n)) out.offer.push(s);
+  }
+  return out;
+}
+
+const MONEY = /(?:[€$£]|\b(?:eur|usd|gbp|czk|pln|huf|sek|dkk|ron|bgn|chf|kč|zł|ft|kr|lei|лв)\b\.?)\s?\d|\d[\d\s.,]*\s?(?:[€$£]|(?:eur|usd|gbp|czk|pln|huf|sek|dkk|ron|bgn|chf|kč|zł|ft|kr|lei|лв)(?![\p{L}]))/iu;
+const TERMS = /notice period|notice|fee|minimum term|refund|lose|immediately|end of (the|your)|kündigungsfrist|laufzeit|gebühr|frist|frais|préavis|engagement|penale|preavviso|opzegtermijn|kosten|permanencia|penalización|výpovědní|poplatek|okres wypowiedzenia|opłata|\b\d{1,2}[./ ]\s?(\d{1,2}|\p{L}{3,})[./ ]?\s?\d{4}|\d{4}-\d{2}-\d{2}/iu;
+// Sentences on the page about money, dates and conditions, in the page's own words.
+export function costs(text) {
+  const seen = new Set();
+  return sentences(text).filter((s) => s.length < 400 && (MONEY.test(s) || TERMS.test(s)) && !seen.has(s) && seen.add(s)).slice(0, 8);
+}
