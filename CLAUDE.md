@@ -11,7 +11,8 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
   `rules-cz/*.json` (autoconsent rules). Bundled into the extension and fetched remotely (D6).
 - `extension/shorts/`: generated CSS + content script on `www.youtube.com`; redirect + self-check.
 - `extension/consent/`: unmodified autoconsent in every frame; `snippets.js` holds our page-world snippets;
-  `chip.js` is the note on the page saying what was done (text chosen by `chipFor` in `lib.js`).
+  `chip.js` is the note on the page saying what was done (text chosen by `chipFor` in `lib.js`); `accept.js` accepts on
+  sites set to accept and checks that the banner is really gone.
 - `extension/background.js`: settings, data merge, autoconsent `init`/`eval`, per-tab status, badge.
 - `safari/project.yml`: container app + extension; a run-script copies `build/safari` into the appex.
 - `canary/`: daily full run (`sites.json` holds per-site expectations), launchd job on the home Mac.
@@ -22,6 +23,9 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
   rule list GitHub Pages publishes; store builds fetch it)
 - Unit: `npm test` (builds first)
 - E2E smoke (live sites): `npm run test:e2e` · walls: `npm run test:walls` · features: `npm run test:features` · posts: `npm run test:posts` · playables: `npm run test:playables` · mobile dates: `npm run test:dates` · popup states (local page): `npm run test:states` · remote data: `node test/remote-data.mjs`
+- Per-site accept, no network needed: `npm run test:accept` (all 1,145 autoconsent rules with accept steps on made-up pages,
+  about 5-10 minutes; name rules to run only those) · `npm run test:truth` (slow, dead, reloading banners) · size and time per page:
+  `node test/consent-cost.mjs`. On real sites: `node test/accept-live.mjs [--refuse] <sites.txt | host …>`
 - Canary: `npm run canary` (all) · `node canary/run.mjs <host> …` (subset, no alert)
 - Xcode: `safari.sh`/`ios.sh` use 27.2 beta; `scripts/archive.sh` (App Store) uses release Xcode, since beta builds are rejected
 - Safari: `npm run safari` (build, sign, install `~/Applications/Declutter.app`)

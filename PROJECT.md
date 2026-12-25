@@ -57,6 +57,7 @@ from Are.na), findings and ranked recommendations in `research/arena-brand-ux-20
 | D5 | Consent-or-pay walls (Seznam, Mafra, CPEx) are never refused or hidden (refusing is impossible — verified 2026-09-24, see *Walls*). On a wall domain only the `cz-wall-*` rules run, so nothing else on the page is touched | **decided** by user 2026-09-21, refined by D9 | chat |
 | D10 | Per-site choice **refuse / accept / leave** (popup segmented control; settings lists). Plus Consent-O-Matic's **per-category choice** (A/B/D/E/F/X, settings "your choice"): all off = refuse, all on = accept, a mix is applied through the CMP's own API by `consent/categories.js` (Cookiebot, Didomi, OneTrust UI, cookieconsent v2/v3, consentmanager `__cmp`, Usercentrics `UC_UI`); any other CMP falls back to refuse-all and the popup says so | **built** 2026-09-24, user asked for CoM's options | chat |
 | D11 | "Report this site" and counters are **local only** (settings shows them; copy the report list to get rules written). Since 2026-09-29 the popup can also **send** one report ("send to developer"), only when the user presses it after seeing the address; since 2026-11-20 that is one button, "send to developer: not handled right", which saves locally and sends (a save without the send did nothing for anyone): url, consent state, CMP, version, browser, into an insert-only Supabase table (`supabase/`). Nothing else is sent | **decided** 2026-09-24, send added 2026-09-29, one press 2026-11-20 | chat |
+| D12 | **Accepting is checked on the page.** The compact rules every page gets have no accept steps, so on a site set to accept autoconsent only looks for the banner; the background then sends that one rule's steps (`__ACCEPT_STEPS__`, taken from the installed autoconsent at build time, corrected by `data/accept-fixes.json`). "cookies accepted" is said only once the banner is gone from the screen; otherwise "banner not accepted". At most 2 accepts per rule, tab and minute. A rule without accept steps says so and leaves the banner alone | **built** 2026-12-25 | `consent/accept.js`, `test/accept-rules.mjs`, `test/accept-truth.mjs` |
 | D9 | Two wall modes (Settings): **Auto** (default since 2026-09-24, user's call) = click "Souhlasím" on walls only; **Manual** = detect the wall, show a **Kč** badge, accept only when the user presses "Accept this wall" in the popup. Tests and the canary run in manual so monitoring never consents. Loop guard: ≤2 automatic accepts per wall family per tab per minute, then fall back to manual | **decided** by user 2026-09-24 | chat |
 | D6 | Selectors and CZ rules live in data (JSON), fetched at runtime with a bundled fallback, so a fix is a data edit, not a Safari rebuild | **built**; needs a hosting URL (open question below) | chat, autoconsent 16.41.0 source |
 | D7 | Breakage detection = in-extension self-check + a daily canary on own hardware. **No auto-rewriting of selectors** | **built**; canary runs daily on the home Mac via launchd, Telegram not configured yet | chat |
@@ -111,6 +112,7 @@ declutter/
     shorts/shorts.js         # redirect, remote selectors, self-check (css is generated from data/shorts.json)
     shorts/dnr-rules.json    # static /shorts/<id> → /watch redirect for full page loads
     consent/content.js       # AutoConsent in every frame
+    consent/accept.js        # per-site accept: runs the rule's accept steps, then checks that the banner is gone (D12)
     consent/snippets.js      # our named page-world snippets (DECLUTTER_*), D8
     consent/open-shadow.js   # page world, Seznam consent pages + myprivacy.dpgmedia.*: opens Seznam's closed root; marks DPG's host
     options/                 # Settings page (Safari's "Settings" button): switches, wall mode, exceptions
@@ -118,6 +120,7 @@ declutter/
   data/                      # EVERYTHING that changes when a site changes (D6)
     shorts.json              # hide selectors + card containers for the self-check
     consent.json             # wall domains, disabled CMPs
+    accept-fixes.json        # accept steps autoconsent has wrong (build time; not fetched)
     rules-cz/*.json          # 15 refuse rules (13 sites, Liferay generic, Seznam dialog) + 5 cz-wall-* accept rules
   safari/project.yml         # xcodegen: macOS + iOS container apps and extensions; run-script copies build/safari in
   scripts/ios.sh             # build + sign + install on the first paired iPhone
