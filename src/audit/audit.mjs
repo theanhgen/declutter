@@ -51,7 +51,7 @@ function makeFinding(vendor, group, v, second, { phase }) {
   return {
     id: crypto.createHash('sha256').update(`${phase}|${vendor}`).digest('hex').slice(0, 12),
     phase, vendor, product: products[0], category: lead.category,
-    summary: phase === 'after-refusal' ? `${products[0]}: ${lead.reason}, ${PLACE(v, lead)}` : `${products[0]}: ${lead.reason}, before the visitor had chosen anything`,
+    summary: phase === 'left-in-place' ? `${products[0]}: ${[...new Set(sure.map((x) => x.name))].join(', ')} was set before the choice and was left in place after Reject. We saw no full visit report to ${vendor} afterwards` : phase === 'after-refusal' ? `${products[0]}: ${lead.reason}, ${PLACE(v, lead)}` : `${products[0]}: ${lead.reason}, before the visitor had chosen anything`,
     firstSeenAt: iso(Math.min(...group.sure.map((x) => x.t))),
     pages: [...new Set(group.sure.map((x) => x.page))],
     timesSeen: group.sure.length, repeated: Boolean(second),
@@ -145,6 +145,8 @@ export async function audit(browser, url, { timing = browser.rpTest ? 'local' : 
     if (!refuse.banner) return done('unclear', 'banner-came-and-went', 'The consent banner showed in some visits and not in others.');
   }
   if (!refuse.banner) {
+    const hint = raw.map((v) => v.hint).find(Boolean);
+    if (hint) return done('unclear', 'question-not-read', `Something on the page looks like a question about cookies (${hint.buttons.slice(0, 4).map((b) => `"${b}"`).join(', ') || 'no button we could read'}), but we could not answer it, so a refusal could not be tested.`);
     // No question asked. What runs is listed, but there was no refusal it could ignore.
     const items = judgeVisit(refuse); const again = groupByVendor(judgeVisit(nothing).filter((x) => x.class === 'must-not'));
     const beforeChoice = [...groupByVendor(items.filter((x) => x.class === 'must-not'))].filter(([k]) => again.has(k)).map(([vendor, sure]) => makeFinding(vendor, { sure, all: items.filter((x) => x.vendor === vendor) }, refuse, { sure: again.get(vendor) }, { phase: 'before-choice' }));
@@ -170,8 +172,10 @@ export async function audit(browser, url, { timing = browser.rpTest ? 'local' : 
   const effect = () => { const yes = accept.answeredAt ? sentAfter(accept) : null; const no = sentAfter(refuse); return yes && { afterAccept: [...yes], afterRefuse: [...no], stopped: [...yes].filter((k) => !no.has(k)) }; };
 
   const first = afterRefusal(refuse, judgeVisit(refuse));
-  const suspects = [...first].filter(([, g]) => g.sure.length);
-  const doubts = [...first].filter(([, g]) => !g.sure.length);
+  // For each tracker the stronger finding: it sent something, or else its identifier was left in place.
+  const strong = (g) => (g?.sure.length ? { ...g, phase: 'after-refusal' } : g?.left.length ? { ...g, sure: g.left, phase: 'left-in-place' } : null);
+  const suspects = [...first].map(([k, g]) => [k, strong(g)]).filter(([, g]) => g);
+  const doubts = [...first].filter(([, g]) => !strong(g));
   if (suspects.length) {
     // Never report what was seen once: the same tracker must come back in a second clean browser.
     onStep('something was seen after refusing; checking it again in a new clean browser');
@@ -179,18 +183,20 @@ export async function audit(browser, url, { timing = browser.rpTest ? 'local' : 
     for (let i = 0; i < 2; i++) {
       const v = await visit(browser, { ...o, mode: 'refuse', pages: refuse.nextPages, shots: false }); raw.push(v);
       if (refusalProof(v).ok && !v.crashed) runs.push(afterRefusal(v, judgeVisit(v)));
-      if (runs.some((r) => suspects.some(([k]) => r.get(k)?.sure.length))) break;
+      if (runs.some((r) => suspects.some(([k, g]) => strong(r.get(k))?.phase === g.phase))) break;
     }
-    const confirmed = suspects.map(([k, g]) => [k, g, runs.find((r) => r.get(k)?.sure.length)?.get(k)]).filter(([, , s]) => s);
+    const confirmed = suspects.map(([k, g]) => [k, g, runs.map((r) => strong(r.get(k))).find((s) => s?.phase === g.phase)]).filter(([, , s]) => s);
     if (confirmed.length) {
-      const findings = confirmed.map(([k, g, s]) => makeFinding(k, g, refuse, s, { phase: 'after-refusal' }));
-      const n = findings.length;
-      return done('ignores', 'seen-after-refusal', `After Reject was pressed, ${n === 1 ? 'one tracker' : `${n} trackers`} still sent data: ${findings.map((f) => f.product).join(', ')}. Seen again in a second clean browser.`,
+      const findings = confirmed.map(([k, g, s]) => makeFinding(k, g, refuse, s, { phase: g.phase }));
+      const sent = findings.filter((f) => f.phase === 'after-refusal'); const left = findings.filter((f) => f.phase === 'left-in-place');
+      const kept = left.length ? `Identifiers set before the choice were left in place: ${left.map((f) => `${f.product} (${[...new Set(f.evidence.map((e) => e.name))].slice(0, 3).join(', ')})`).join(', ')}.` : '';
+      const n = sent.length;
+      return done('ignores', n ? 'seen-after-refusal' : 'left-in-place', !n ? `After Reject was pressed, no tracker was seen sending data. ${kept} Seen again in a second clean browser.` : `After Reject was pressed, ${n === 1 ? 'one tracker' : `${n} trackers`} still sent data: ${sent.map((f) => f.product).join(', ')}. ${kept ? `${kept} ` : ''}Seen again in a second clean browser.`,
         { findings, beforeChoice, refusal: proof, effect: effect(), unrepeated: suspects.filter(([k]) => !confirmed.some(([c]) => c === k)).map(([k]) => k) });
     }
     return done('unclear', 'seen-once', `${suspects.map(([k]) => k).join(', ')} was seen once after refusing but not again, so we do not report it as a finding.`, { beforeChoice, refusal: proof, effect: effect(), unrepeated: suspects.map(([k]) => k) });
   }
-  if (doubts.length) return done('unclear', 'cannot-tell', `After refusing, ${doubts.map(([k]) => k).join(', ')} was still contacted, but from outside we cannot tell whether visitors are tracked.`, { beforeChoice, refusal: proof, effect: effect() });
+  if (doubts.length) return done('unclear', 'cannot-tell', `After refusing, from outside we cannot tell whether visitors are still tracked. ${doubts.map(([k, g]) => `${k}: ${(g.unsure.find((x) => x.kind === 'request') ?? g.unsure[0]).reason}`).slice(0, 3).join('. ')}.`, { beforeChoice, refusal: proof, effect: effect() });
   const e = effect();
   return done('honours', e?.stopped.length ? 'stops' : 'nothing-seen', e?.stopped.length
     ? `After Reject was pressed, no tracker sent data. After Accept, ${e.stopped.join(', ')} did, so the button makes a difference.`

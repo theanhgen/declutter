@@ -90,6 +90,13 @@ export function fixFor({ lead, group, cause, site, phase }) {
   }
   const cookies = [...new Set(group.filter((x) => x.kind === 'cookie' && x.class === 'must-not').map((x) => x.name))];
   if (cookies.length) steps.push(`On Reject, also delete the cookie${cookies.length > 1 ? 's' : ''} ${cookies.slice(0, 5).join(', ')} for returning visitors.`);
+  if (phase === 'left-in-place') {
+    const names = [...new Set(group.filter((x) => x.kind !== 'request' && x.class === 'must-not').map((x) => x.name))].slice(0, 5);
+    title = `Do not set ${names.join(', ')} before the choice, and delete ${names.length > 1 ? 'them' : 'it'} on Reject`;
+    for (let i = steps.length; i--;) if (/^On Reject, also delete/.test(steps[i])) steps.splice(i, 1);
+    steps.push(`When the visitor presses Reject, delete ${names.join(', ')} from this browser. ${tool ? `${tool} can often do this by itself: look for "delete cookies on refusal" or list the names there.` : 'The code below does it for the site\'s own cookies.'}`);
+    snippet = `// after "Reject"\nfor (const name of ${JSON.stringify(names)}) {\n  localStorage.removeItem(name);\n  for (const domain of ['', '; domain=' + location.hostname, '; domain=.' + location.hostname.split('.').slice(-2).join('.')])\n    document.cookie = name + '=; path=/; max-age=0' + domain;\n}`;
+  }
   return { title, steps, snippet, check: checkSteps(lead, phase) };
 }
 
@@ -97,7 +104,7 @@ function checkSteps(lead, phase) {
   const what = lead.kind === 'request' ? `a request to ${new URL(lead.url).hostname}` : `the cookie "${lead.name}"`;
   return [
     'Open a new private window and its developer tools (F12), tab "Network", with "Preserve log" on.',
-    phase === 'after-refusal' ? 'Open the site, press Reject, then open another page of the site.' : 'Open the site and do not answer the banner.',
+    phase !== 'before-choice' ? 'Open the site, press Reject, then open another page of the site.' : 'Open the site and do not answer the banner.',
     `Look for ${what}${lead.kind === 'cookie' ? ' (tab "Application" > Cookies)' : ''}. After the fix it must not appear.`,
   ];
 }

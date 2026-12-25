@@ -7,7 +7,7 @@ export const html = (s, ...v) => new Safe(s.reduce((a, x, i) => a + x + (i < v.l
 
 export const VERDICT = {
   honours: { word: 'Reject works', mark: '✓', cls: 'ok' },
-  ignores: { word: 'Still sends after Reject', mark: '✕', cls: 'bad' },
+  ignores: { word: 'Still tracks after Reject', mark: '✕', cls: 'bad' },
   unclear: { word: 'Could not tell', mark: '?', cls: 'maybe' },
   'no-banner': { word: 'No banner', mark: '–', cls: 'none' },
   wall: { word: 'Agree or pay', mark: '–', cls: 'none' },
@@ -48,8 +48,8 @@ ${error ? html`<p class="alert" role="alert">${error}</p>` : ''}
 export const messagePage = (agency, title, text) => layout({ title, agency, nav: Boolean(agency), body: html`<h1>${title}</h1><p>${text}</p><p><a href="/">Back to all sites</a></p>` });
 
 const strip = (days, label) => html`<span class="strip" role="img" aria-label="${label}">${days.map((d) => html`<i class="d ${d.verdict ? VERDICT[d.verdict].cls : 'gap'}" title="${date(d.day)}: ${d.verdict ? VERDICT[d.verdict].word : 'not checked'}"></i>`)}</span>`;
-const stripLabel = (days) => { const n = (v) => days.filter((d) => d.verdict === v).length; return `Last ${days.length} days: Reject worked on ${n('honours')}, still sent on ${n('ignores')}, could not tell on ${n('unclear')}, not checked on ${n(null)}`; };
-const legend = html`<p class="legend"><span><i class="d ok"></i>Reject works</span><span><i class="d bad"></i>Still sends</span><span><i class="d maybe"></i>Could not tell</span><span><i class="d none"></i>No banner, or agree or pay</span><span><i class="d gap"></i>Not checked</span></p>`;
+const stripLabel = (days) => { const n = (v) => days.filter((d) => d.verdict === v).length; return `Last ${days.length} days: Reject worked on ${n('honours')}, still tracked on ${n('ignores')}, could not tell on ${n('unclear')}, not checked on ${n(null)}`; };
+const legend = html`<p class="legend"><span><i class="d ok"></i>Reject works</span><span><i class="d bad"></i>Still tracks</span><span><i class="d maybe"></i>Could not tell</span><span><i class="d none"></i>No banner, or agree or pay</span><span><i class="d gap"></i>Not checked</span></p>`;
 const demoNote = (what) => html`<p class="demo"><b>Demo data.</b> ${what}</p>`;
 
 export function overviewPage(agency, sites, { error, value = '' } = {}) {
@@ -58,7 +58,7 @@ export function overviewPage(agency, sites, { error, value = '' } = {}) {
   const list = [...sites].sort((a, b) => (order[a.last?.verdict] ?? 2) - (order[b.last?.verdict] ?? 2) || a.host.localeCompare(b.host));
   return layout({ title: `Sites - ${agency.name}`, agency, here: 'sites', refresh: sites.some((s) => s.job) ? '/api/pulse' : null, body: html`
 ${agency.demo ? demoNote('These sites are made-up shops on this computer. None of them is a customer.') : ''}
-<div class="headline"><h1>${!sites.length ? 'Add your first client site' : bad ? `${bad} of ${sites.length} ${sites.length === 1 ? 'site' : 'sites'} still ${bad === 1 ? 'sends' : 'send'} data after Reject` : ok ? 'No site was seen sending data after Reject' : `${sites.length} ${sites.length === 1 ? 'site' : 'sites'}, nothing confirmed yet`}</h1></div>
+<div class="headline"><h1>${!sites.length ? 'Add your first client site' : bad ? `${bad} of ${sites.length} ${sites.length === 1 ? 'site' : 'sites'} still ${bad === 1 ? 'tracks' : 'track'} visitors after Reject` : ok ? 'No site was seen sending data after Reject' : `${sites.length} ${sites.length === 1 ? 'site' : 'sites'}, nothing confirmed yet`}</h1></div>
 ${sites.length ? html`<table class="sites"><thead><tr><th>Site</th><th>Result</th><th>Last 30 days</th><th>Last check</th></tr></thead><tbody>
 ${list.map((s) => html`<tr><td data-l="Site"><a class="site" href="/sites/${s.id}">${s.host}</a>${s.client ? html`<small>${s.client}</small>` : ''}</td>
 <td data-l="Result">${badge(s.last?.verdict)}${s.last?.verdict === 'ignores' ? html`<small>${s.last.findings} ${s.last.findings === 1 ? 'tracker' : 'trackers'}</small>` : ''}</td>
@@ -98,17 +98,17 @@ ${vendors.map((n) => html`<tr><th scope="row">${n}</th>${cols.map((c) => {
 }
 const evidenceTable = (f) => html`<details><summary>Evidence: ${f.evidence.length}${f.timesSeen > f.evidence.length ? ` of ${f.timesSeen}` : ''} ${f.timesSeen === 1 ? 'entry' : 'entries'}</summary><ul class="evidence">${f.evidence.map((e) => html`<li><time>${exact(e.at)}</time> ${e.kind === 'request' ? html`<code>${e.url}</code>` : html`${e.kind === 'cookie' ? 'Cookie' : 'Stored value'} <code>${e.name}=${e.value}</code> on ${e.domain}${e.days ? `, kept ${e.days} days` : ''}`}<small>${e.reason}</small></li>`)}</ul></details>`;
 const finding = (f, fixes) => html`<article class="finding"><h3>${f.product}</h3>
-<p>${f.evidence[0].kind === 'request' ? 'We saw this request' : 'We saw this cookie'} ${f.phase === 'after-refusal' ? 'after pressing Reject' : 'before any answer was given'}, first at <time>${stamp(f.firstSeenAt)}</time>${f.repeated ? html` and again in a second clean browser at <time>${time(f.repeatedAt)}</time>` : ''}.</p>
+<p>${f.evidence[0].kind === 'request' ? 'We saw this request' : 'We saw this cookie'} ${f.phase === 'after-refusal' ? 'after pressing Reject' : f.phase === 'left-in-place' ? 'before the choice, and it was still there after Reject' : 'before any answer was given'}, first at <time>${stamp(f.firstSeenAt)}</time>${f.repeated ? html` and again in a second clean browser at <time>${time(f.repeatedAt)}</time>` : ''}.</p>
 <p class="muted">${f.summary}.</p>
 ${fixes ? html`<div class="fix"><h4>Likely cause</h4><p>${f.cause.text}${f.cause.signal ? ` ${f.cause.signal.text}` : ''}</p><h4>${f.fix.title}</h4><ol>${f.fix.steps.map((s) => html`<li>${s}</li>`)}</ol>${f.fix.snippet ? html`<pre><code>${f.fix.snippet}</code></pre>` : ''}
 <details><summary>Check it by hand</summary><ol>${f.fix.check.map((s) => html`<li>${s}</li>`)}</ol></details></div>` : ''}${evidenceTable(f)}</article>`;
 
 function result(a, { fixes = true, shots }) {
   const v = VERDICT[a.verdict]; const r = a.refusal;
-  return html`<section class="verdict ${v.cls}"><i aria-hidden="true">${v.mark}</i><div><h2>${v.word}</h2><p>${a.reason}</p>
+  return html`<section class="verdict ${v.cls}"><i aria-hidden="true">${v.mark}</i><div><h2>${a.code === 'left-in-place' ? 'Tracking identifiers left in place' : v.word}</h2><p>${a.reason}</p>
 <p class="muted">Checked ${stamp(a.finishedAt)} with ${a.settings.browser} set to ${a.settings.locale}.</p></div></section>
 ${r?.ok ? html`<p class="proof">Pressed ${r.pressed.map((t, i) => html`${i ? ', then ' : ''}<q>${t}</q>`)} at <time>${exact(r.at)}</time>. The banner closed${r.recorded === true ? ` and ${r.tool} noted a refusal` : ''}.${a.bannerReturned ? ' On the next page the banner asked again, so the site did not remember the answer.' : ''}</p>` : ''}
-${a.findings.length ? html`<section><h2>Sent after Reject</h2>${a.findings.map((f) => finding(f, fixes))}</section>` : ''}
+${a.findings.length ? html`<section><h2>${a.code === 'left-in-place' ? 'Left in place after Reject' : 'Seen after Reject'}</h2>${a.findings.map((f) => finding(f, fixes))}</section>` : ''}
 ${a.beforeChoice.length ? html`<section><h2>${a.verdict === 'no-banner' ? 'Trackers without asking' : 'Sent before any answer'}</h2><p>${a.verdict === 'no-banner' ? 'The site showed no banner. These services were contacted all the same.' : 'Separate from the Reject button: these ran while the banner was still open.'}</p>
 ${a.beforeChoice.filter((f) => !a.findings.some((g) => g.vendor === f.vendor)).map((f) => finding(f, fixes))}
 ${a.beforeChoice.some((f) => a.findings.some((g) => g.vendor === f.vendor)) ? html`<p>Also before the answer: ${a.beforeChoice.filter((f) => a.findings.some((g) => g.vendor === f.vendor)).map((f) => f.product).join(', ')} (see above; the same fix covers both).</p>` : ''}</section>` : ''}

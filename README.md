@@ -1,6 +1,6 @@
 # reject-proof
 
-Opens a website in clean browsers, presses **Reject** on its cookie banner, and records which trackers still send data
+Opens a website in clean browsers, presses **Reject** on its cookie banner, and records which trackers still run
 afterwards. Says how to fix each one, checks again every day, and keeps a dated record that shows later changes. Made
 for web agencies: many client sites on one page, reports under the agency's own name.
 
@@ -64,7 +64,10 @@ network from inside the browser. Run it on a machine or network segment with not
    - **must not happen:** visitor data sent to an ad or measurement service, or its identifier kept
    - **lawful or harmless:** the consent tool, payment and security services, Google and Microsoft consent-mode messages
      that say "denied", counting without cookies, a script that was loaded but sent nothing
-   - **unclear:** everything in between; never reported as a finding
+   - **left in place:** an identifier of a tracking product that the site stored before the choice and that is still there
+     after Reject; its own kind of finding (`phase: left-in-place`), even if nothing more is sent
+   - **unclear:** everything in between, also unreadable messages to unlisted companies and statistics without cookies;
+     never reported as a finding
 4. Trackers that were already running when Reject was pressed do not count on that page, only if they come back later.
 5. Anything found is looked for again in a new clean browser. Seen once only = "could not tell".
 6. For each finding: how the tag got onto the page (Tag Manager container, line in the HTML, plugin, own script, embed,
@@ -74,7 +77,7 @@ network from inside the browser. Run it on a machine or network segment with not
 |---|---|
 | `honours` | refusal confirmed, no tracker sent data after it |
 | `ignores` | refusal confirmed, at least one tracker sent data, seen in two clean browsers |
-| `unclear` | could not tell; `code` says why: `no-refuse-button`, `refusal-not-confirmed`, `blocked`, `seen-once`, `cannot-tell`, `banner-came-and-went`, `error` |
+| `unclear` | could not tell; `code` says why: `no-refuse-button`, `refusal-not-confirmed`, `blocked`, `seen-once`, `cannot-tell`, `banner-came-and-went`, `question-not-read`, `error` |
 | `no-banner` | nothing to refuse. Trackers that ran are in `beforeChoice` |
 | `wall` | agree or pay; never pressed |
 
@@ -109,7 +112,7 @@ Create a key under Settings, send it as `Authorization: Bearer rp_…`.
 ```bash
 npm test                                   # unit tests
 node test/bench.mjs                        # all local test sites, scored
-node test/bench.mjs --set more honest-cc3  # one set, or names containing a word
+node test/bench.mjs --set third t-cross     # one set (first, more, third), or names containing a word
 ```
 
 The test sites are real https servers on their own host names; trackers answer on their real names, but everything stays on

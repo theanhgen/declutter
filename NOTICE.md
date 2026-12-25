@@ -5,7 +5,7 @@ Our own code is not licensed to anyone yet (`UNLICENSED`). It uses, unmodified:
 | Part | Licence | Used for | Commercial use |
 |---|---|---|---|
 | [@duckduckgo/autoconsent](https://github.com/duckduckgo/autoconsent) 18.3.0 | MPL-2.0 | recognising and answering consent tools (inside `vendor/engine.js`) | yes; if we ever change its files **and** hand the result to others, the changed files must be published |
-| [declutter](https://github.com/theanhgen/declutter), commit in `vendor/declutter/COMMIT` | MIT | 131 extra site rules, wall list, page snippets | yes, keep the notice |
+| [declutter](https://github.com/theanhgen/declutter), commit in `vendor/declutter/COMMIT` | MIT | 131 extra site rules, wall list, page snippets; the banner reader in `vendor/declutter/general/` (unmodified) | yes, keep the notice |
 | [EasyPrivacy and EasyList](https://easylist.to/) domain rules | CC BY-SA 3.0+ or GPLv3+ (their choice of two) | which hosts are trackers | yes, with credit; if we hand out a changed list, it must carry the same licence |
 | [third-party-web](https://github.com/patrickhulett/third-party-web) | MIT | company names and kinds of service | yes |
 | [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database) | Apache-2.0 | what a cookie name stands for | yes |

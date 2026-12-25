@@ -1,7 +1,7 @@
 // One visit in one clean profile: load, (refuse | accept | do nothing), look at more pages, reload.
 // Records what happened with time stamps and judges nothing.
 import { cleanProfile, stateJs } from './browser.mjs';
-import { answer, findBanner, isWall } from './banner.mjs';
+import { answer, findBanner, isQuestion, isWall } from './banner.mjs';
 import { engineConfig, isWallRule, rulesFor } from './rules.mjs';
 import { site } from '../classify/lists.mjs';
 
@@ -19,7 +19,7 @@ const BLOCKED = /just a moment|attention required|access denied|verify(ing)? (yo
 
 export async function visit(browser, { url, mode, timing = TIMING.normal, locale, timezone, pages = null, shots = true }) {
   const ctx = await cleanProfile(browser, { locale, timezone });
-  const v = { mode, url, startedAt: Date.now(), requests: [], initiators: [], cookieEvents: [], storageEvents: [], documents: [], pages: [], banner: null, answer: null, answeredAt: null, state: {}, shots: {}, errors: [], clicks: [], wall: false, blocked: null, bannerReturned: null };
+  const v = { mode, url, startedAt: Date.now(), requests: [], initiators: [], cookieEvents: [], storageEvents: [], documents: [], pages: [], banner: null, answer: null, answeredAt: null, answeredPage: 0, hint: null, state: {}, shots: {}, errors: [], clicks: [], wall: false, blocked: null, bannerReturned: null };
   let timer = null;
   let step = 0; // which page view the browser is on
   try {
@@ -82,7 +82,10 @@ export async function visit(browser, { url, mode, timing = TIMING.normal, locale
     const store = new Map();
     const lookStorage = async () => {
       const now = Date.now();
-      const items = await soon(page.evaluate(() => { const o = []; for (const [w, s] of [['local', localStorage], ['session', sessionStorage]]) for (let i = 0; i < Math.min(s.length, 200); i++) o.push([w, s.key(i), String(s.getItem(s.key(i))).slice(0, 200)]); return o; }), 2000, []);
+      const items = await soon(page.evaluate(() => { const o = []; for (const [w, s] of [['local', localStorage], ['session', sessionStorage]]) for (let i = 0; i < Math.min(s.length, 200); i++) o.push([w, s.key(i), String(s.getItem(s.key(i))).slice(0, 200)]); return o; }), 2000, null);
+      if (!items) return;
+      const have = new Set(items.map(([w, k]) => `${w}|${k}`));
+      for (const key of [...store.keys()]) if (!have.has(key)) { store.delete(key); v.storageEvents.push({ t: now, page: step, what: 'removed', where: key.split('|')[0], name: key.slice(key.indexOf('|') + 1), value: '' }); }
       for (const [w, k, val] of items) if (store.get(`${w}|${k}`) !== val) { v.storageEvents.push({ t: now, page: step, what: store.has(`${w}|${k}`) ? 'changed' : 'new', where: w, name: k, value: val }); store.set(`${w}|${k}`, val); }
     };
     timer = setInterval(look, 1000);
@@ -113,8 +116,9 @@ export async function visit(browser, { url, mode, timing = TIMING.normal, locale
     while (Date.now() - t0 < timing.banner) {
       banner = await findBanner(page);
       const popup = engine.popups.findLast((p) => p.page === step);
+      if (banner && !isQuestion(banner) && !popup) { v.hint = { page: 0, text: banner.text.slice(0, 300), buttons: banner.buttons.map((b) => b.text) }; banner = null; }
       if (banner || popup) {
-        await sleep(400); banner = await findBanner(page) ?? banner;
+        await sleep(400); { const b = await findBanner(page); if (isQuestion(b)) banner = b; }
         banner ??= { frame: popup.frame, text: '', buttons: [], id: popup.cmp, score: 0 };
         break;
       }
@@ -137,8 +141,8 @@ export async function visit(browser, { url, mode, timing = TIMING.normal, locale
     if (v.wall) return v;
 
     // ---- the answer ----
-    if (banner && mode !== 'nothing') {
-      const fresh = await findBanner(page) ?? banner;
+    const respond = async (seen) => {
+      const now = await findBanner(page); const fresh = isQuestion(now) ? now : seen;
       const at = Date.now();
       const a = await answer(page, mode, fresh, engine, look);
       v.answer = a;
@@ -147,11 +151,24 @@ export async function visit(browser, { url, mode, timing = TIMING.normal, locale
         const presses = v.clicks.filter((c) => c.at >= at && c.page === step);
         v.answeredAt = presses.at(-1)?.at ?? a.pressed.at(-1)?.at ?? Date.now();
         a.presses = presses.map(({ at: t, text, kind }) => ({ at: t, text, kind }));
+        v.answeredPage = step;
       }
       await wait(timing.settle);
       v.state.after = await soon(page.evaluate(stateJs), 4000);
       await shot('after');
-    } else if (!banner) await wait(timing.settle);
+    };
+    // A banner that takes its time, or shows up only on a later page.
+    const lateLook = async () => {
+      const b = await findBanner(page);
+      if (!b) return;
+      if (!isQuestion(b)) { v.hint ??= { page: step, text: b.text.slice(0, 300), buttons: b.buttons.map((x) => x.text) }; return; }
+      banner = b;
+      v.banner = { t: Date.now(), page: step, late: true, text: b.text, id: b.id, inFrame: b.inFrame, buttons: b.buttons.map(({ text, kind }) => ({ text, kind })), rule: engine.popups.findLast((p) => p.page === step)?.cmp ?? null };
+      v.wall = isWall(b, host, v.banner.rule);
+      if (!v.wall && mode !== 'nothing') await respond(b);
+    };
+    if (banner && mode !== 'nothing') await respond(banner);
+    else if (!banner) { await wait(timing.settle); await lateLook(); if (v.wall) return v; }
 
     // ---- more pages ----
     if (!pages) {
@@ -172,7 +189,7 @@ export async function visit(browser, { url, mode, timing = TIMING.normal, locale
         const r = await page.reload({ waitUntil: 'domcontentloaded', timeout: timing.load }).catch((e) => { v.errors.push(e.message.split('\n')[0]); return null; });
         v.pages.push({ step, url: page.url(), t: Date.now(), status: r?.status() ?? 0, reload: true });
       }
-      if (step === 1 && v.answeredAt) {
+      if (step === v.answeredPage + 1 && v.answeredAt) {
         await sleep(1200);
         const b = await findBanner(page);
         v.bannerReturned = Boolean(b && b.buttons.some((x) => x.kind === 'accept'));
@@ -180,6 +197,7 @@ export async function visit(browser, { url, mode, timing = TIMING.normal, locale
       if (mode !== 'nothing' && (v.answeredAt || !v.banner)) await moves();
       const last = i === Math.max(0, pages.length - 1);
       await wait(last ? (mode === 'nothing' ? timing.page : timing.long) : i === plan.length - 1 ? timing.settle : timing.page);
+      if (!banner && i < plan.length - 1) { await lateLook(); if (v.wall) return v; }
     }
     v.state.end = await soon(page.evaluate(stateJs), 4000);
     await shot('end');

@@ -1,15 +1,16 @@
-// Audits the local test sites and scores the verdicts. node test/bench.mjs [name-part ...] [--workers 2] [--json file] [--set first|more|all]
+// Audits the local test sites and scores the verdicts. node test/bench.mjs [name-part ...] [--workers 2] [--json file] [--set first|more|third|all]
 import fs from 'node:fs';
 import { openBrowser } from '../src/audit/browser.mjs';
 import { audit } from '../src/audit/audit.mjs';
 import { serve } from './sites/server.mjs';
 import { sites as first } from './sites/sites.mjs';
 import { sites as more } from './sites/more.mjs';
+import { sites as third } from './sites/third.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); if (i < 0) return d; return args.splice(i, 2)[1]; };
 const workers = Math.min(2, Number(opt('workers', 2))); const out = opt('json', null);
-const set = opt('set', 'all'); const all = set === 'first' ? first : set === 'more' ? more : [...first, ...more];
+const set = opt('set', 'all'); const all = set === 'first' ? first : set === 'more' ? more : set === 'third' ? third : [...first, ...more, ...third];
 const list = all.filter((s) => !args.length || args.some((a) => s.host.includes(a)));
 const srv = await serve({ sites: all });
 const results = []; const queue = [...list]; const t0 = Date.now();
@@ -23,6 +24,7 @@ await Promise.all(Array.from({ length: workers }, async () => {
     const problems = [];
     if (r.verdict !== s.truth) problems.push(`verdict ${r.verdict}, should be ${s.truth}: ${r.reason}`);
     if (s.vendors && !same(r.findings.map((f) => f.vendor), s.vendors)) problems.push(`found ${r.findings.map((f) => f.vendor)}, should be ${s.vendors}`);
+    if (s.phase && !r.findings.every((f) => f.phase === s.phase)) problems.push(`phase ${r.findings.map((f) => f.phase)}, should be ${s.phase}`);
     if (s.cause && !r.findings.every((f) => f.cause.code === s.cause)) problems.push(`cause ${r.findings.map((f) => `${f.cause.code} (${f.cause.text})`)}, should be ${s.cause}`);
     if (s.signal && !r.findings.every((f) => f.cause.signal?.code === s.signal)) problems.push(`signal ${r.findings.map((f) => f.cause.signal?.code)}, should be ${s.signal}`);
     if (!same((r.beforeChoice ?? []).map((f) => f.vendor), s.before ?? (s.truth === 'ignores' ? r.beforeChoice.map((f) => f.vendor) : []))) problems.push(`before the choice: ${r.beforeChoice.map((f) => f.vendor)}, should be ${s.before ?? 'none'}`);

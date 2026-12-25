@@ -108,7 +108,7 @@ const SIGNATURES = [
   { id: 'mouseflow', vendor: 'Mouseflow', product: 'Mouseflow', category: 'analytics', host: /^[a-z]\d?\.mouseflow\.com$/, judge: withId('session recording data', /^mf_/) },
   { id: 'vwo', vendor: 'VWO', product: 'VWO', category: 'analytics', host: /^dev\.visualwebsiteoptimizer\.com$/, path: /^\/(v|ee|events|l)\.gif|^\/(ee|events)\//, judge: () => verdict('unclear', 'experiment data: testing page variants is allowed without consent in some countries', { weigh: true }) },
   { id: 'comscore', vendor: 'comScore', product: 'comScore', category: 'analytics', host: /^sb\.scorecardresearch\.com$/, path: /^\/(b|p)\d?$/, judge: (p) => (p.get('cs_ucfr') === '1' ? verdict('must-not', 'sent with consent marked as given (cs_ucfr=1)', { signal: 'granted' }) : p.get('cs_ucfr') === '0' ? verdict('ping', 'marked "no consent" (cs_ucfr=0)', { signal: 'denied' }) : verdict('unclear', 'sent without a consent mark', { weigh: true })) },
-  { id: 'matomo', vendor: 'Matomo', product: 'Matomo', category: 'analytics', any: (u, p) => /\/(matomo|piwik|ppms)\.php$/.test(u.pathname) && p.has('idsite'), judge: (p, u, ctx) => (ctx.hasId(/^_pk_id/) ? verdict('unclear', 'Matomo with its visitor cookie: some regulators allow it when set up for plain counting', { weigh: true }) : verdict('ping', 'Matomo counting without a visitor cookie')) },
+  { id: 'matomo', vendor: 'Matomo', product: 'Matomo', category: 'analytics', any: (u, p) => /\/(matomo|piwik|ppms)\.php$/.test(u.pathname) && p.has('idsite'), judge: (p, u, ctx) => (ctx.hasId(/^_pk_id/) ? verdict('unclear', 'Matomo with its visitor cookie: some regulators allow it when set up for plain counting', { weigh: true }) : verdict('unclear', 'Matomo keeps counting the visit, without a visitor cookie; whether that needs consent depends on its settings and the country', { weigh: true })) },
 ];
 
 const pattern = (re, s) => !re || re.test(s);
@@ -121,6 +121,18 @@ export function signatureOf(url) {
 // Addresses that name their purpose.
 const TRACK_PATH = /\/(g\/collect|collect(or)?|track(er|ing)?|pixel|px|beacon|page_?view|impression|__utm|tr)(\.gif|\.png|\.php|\/)?$/i;
 const TRACK_HOST = /(^|[.-])(analytics?|ads?|adserver|adservice|track(er|ing)?|pixels?|metrics?|stats?|telemetry|beacon|retarget\w*|remarketing|marketing|counter)\d*([.-]|$)/i;
+// Plain parameters of ordinary services: versions, keys, languages, sizes.
+const ORDINARY = /^(v|ver|version|rev|build|hash|h|w|cb|_|t|ts|key|api_?key|app_?id|token|access_token|sig|signature|lang|locale|callback|format|q|query|url|src|id|family|size)$/i;
+/** A message to an unlisted company that carries something other than an ordinary question for content. */
+function opaqueCall(r, u, params, carries) {
+  if (carries) return 'an identifier kept in this browser';
+  if (['ping', 'beacon'].includes(r.type)) return 'a background message';
+  if (r.type === 'image') return !/\.(png|jpe?g|webp|svg|avif|ico)$/i.test(u.pathname) && [...params].some(([k, v]) => !ORDINARY.test(k) && looksLikeId(v)) ? 'an identifier-like value' : null;
+  if (r.type === 'websocket') return null;
+  if (r.method === 'POST' && (r.post ?? '').length > 0 && !/graphql|search|query/i.test(u.pathname)) return 'a message with contents we cannot read';
+  const long = [...params].find(([k, v]) => !ORDINARY.test(k) && looksLikeId(v) && v.length >= 12);
+  return long ? `an identifier-like value ("${long[0]}")` : null;
+}
 const SENDS = new Set(['ping', 'xhr', 'fetch', 'beacon', 'eventsource', 'websocket', 'image']);
 /**
  * r: { url, type, method, post }, ctx: { pageSite, hasId(regex): identifier cookie/storage present, ids: known stored identifiers }
@@ -150,7 +162,7 @@ export function judgeRequest(r, ctx) {
   if (who.category === 'consent') return { ...base, class: 'allowed', reason: 'the consent tool itself' };
   if (who.category === 'needed') return { ...base, class: 'allowed', reason: 'payment, login or security service' };
   if (who.category === 'monitoring') return { ...base, class: 'ping', reason: 'error and speed monitoring' };
-  if (who.category === 'cookieless') return { ...base, class: 'ping', reason: 'visit counting that works without cookies' };
+  if (who.category === 'cookieless') return SENDS.has(r.type) ? { ...base, class: 'unclear', weigh: true, category: 'analytics', reason: 'a statistics service that works without cookies keeps counting the visit; whether that needs consent depends on its settings and the country' } : { ...base, class: 'loaded', reason: 'its script was loaded; no visitor data was sent by this request' };
   if (who.category === 'tag-manager') return { ...base, class: 'loaded', reason: 'tag manager: a container that decides which tags run' };
   if (sig) return { ...base, vendor: sig.vendor, product: sig.product, class: 'loaded', reason: 'its script was loaded; no visitor data was sent by this request' };
   if (who.category === 'unknown' && SENDS.has(r.type) && (TRACK_PATH.test(u.pathname) || TRACK_HOST.test(u.hostname))) {
@@ -160,6 +172,8 @@ export function judgeRequest(r, ctx) {
     if (proof) return { ...base, class: 'must-not', category: 'analytics', unlisted: true, reason: `measurement-style request to another company's address; ${proof}` };
     return { ...base, class: 'unclear', weigh: true, category: 'analytics', unlisted: true, reason: 'looks like a measurement request, but the service is on no list and no identifier was seen' };
   }
+  const opaque = who.category === 'unknown' && SENDS.has(r.type) && opaqueCall(r, u, params, carries);
+  if (opaque) return { ...base, class: 'unclear', weigh: true, unlisted: true, reason: `${opaque} is sent to another company that is on no list; we cannot tell what it is for` };
   if (!isTracker(who.category)) {
     return { ...base, class: 'unknown', reason: who.category === 'unknown' ? 'not on any tracker list' : `${who.category} service` };
   }

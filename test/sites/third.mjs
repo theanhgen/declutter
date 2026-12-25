@@ -1,0 +1,55 @@
+// A third set, for what a blind test found weak: finding odd banners, working through a settings layer, identifiers
+// that are left behind, and calls nobody can explain. Markup is different from the first two sets on purpose.
+// Used with: node test/bench.mjs --set third
+import { FB, GTAG, TRACK } from './trackers.mjs';
+
+const GA = GTAG('G-THIRD00001'); const META = FB('777000777000');
+const both = `if(c.analytics){${GA}} if(c.marketing){${META}}`;
+/** view(answer): draws the notice; answer({a, m}) stores the choice. after: ms before it shows; on: only on this path. */
+const notice = (css, view, { after = 0, on = null } = {}) => ({
+  head: `<style>${css}</style><script src="/static/app.js"></script>`,
+  files: { '/static/app.js': `addEventListener('load',()=>{const k='site-choice';const old=JSON.parse(localStorage.getItem(k)||'null');const start=(v)=>window.__apply({analytics:!!v.a,marketing:!!v.m});
+if(old)return start(old);${on ? `if(location.pathname!=='${on}')return;` : ''}
+const answer=(v)=>{localStorage.setItem(k,JSON.stringify(v));document.querySelectorAll('.ask').forEach(n=>n.remove());start(v)};
+const put=(h)=>{const n=document.createElement('aside');n.className='ask';n.innerHTML=h;document.body.prepend(n);return n};
+setTimeout(()=>{(${view})(answer,put)},${after})});` },
+});
+const card = '.ask{position:fixed;right:24px;bottom:24px;width:380px;background:#fff;box-shadow:0 0 30px #0005;padding:22px;z-index:900;font:15px sans-serif}.ask i{cursor:pointer;font-style:normal}';
+const strip = '.ask{position:sticky;top:0;background:#223;color:#fff;padding:14px;z-index:50}.ask a{color:#9cf}';
+const full = '.ask{position:fixed;inset:0;background:#000a;z-index:9999}.ask>div{background:#fff;max-width:560px;margin:8vh auto;padding:30px}';
+
+const crossRefuses = notice(card, "(answer,put)=>{const n=put('<i class=\"x-close\" style=\"float:right\">✕</i><p>We would like to use cookies for audience measurement and personalised advertising. If you close this notice, only the necessary cookies are used.</p><button>Accept cookies</button>');n.querySelector('i').onclick=()=>answer({});n.querySelector('button').onclick=()=>answer({a:1,m:1})}");
+const crossSilent = notice(card, "(answer,put)=>{const n=put('<i class=\"x-close\" style=\"float:right\">✕</i><p>We use cookies for audience measurement and personalised advertising.</p><button>Accept cookies</button>');n.querySelector('i').onclick=()=>n.remove();n.querySelector('button').onclick=()=>answer({a:1,m:1})}");
+const radios = notice(full, "(answer,put)=>{const n=put('<div><h2>Vaše soukromí</h2><p>Soubory cookies používáme k měření návštěvnosti a pro reklamu.</p><label><input type=radio name=vol value=vse checked> Povolit všechny cookies</label><br><label><input type=radio name=vol value=nutne> Pouze nezbytné cookies</label><p><button type=button>Potvrdit volbu</button></p></div>');n.querySelector('button').onclick=()=>{const all=n.querySelector('[value=vse]').checked;answer({a:all,m:all})}}");
+const ticked = notice(card, "(answer,put)=>{const n=put('<p>Wir setzen Cookies ein, um Zugriffe zu messen und Werbung auszuspielen.</p><button id=ja>Alle erlauben</button> <button id=mehr>Einstellungen ändern</button>');n.querySelector('#ja').onclick=()=>answer({a:1,m:1});n.querySelector('#mehr').onclick=()=>{n.innerHTML='<h3>Cookie-Einstellungen</h3><p><label><input type=checkbox checked disabled> Technisch notwendig</label></p><p><label><input type=checkbox checked id=st> Statistik</label></p><p><label><input type=checkbox checked id=we> Werbung</label></p><button>Auswahl speichern</button>';n.querySelector('button').onclick=()=>answer({a:n.querySelector('#st').checked,m:n.querySelector('#we').checked})}}");
+const deeper = notice(full, "(answer,put)=>{const n=put('<div><h2>Cookies y privacidad</h2><p>Nosotros y nuestros socios utilizamos cookies para analizar el tráfico y mostrar publicidad.</p><button class=si>Aceptar y continuar</button> <a href=\"#\" class=conf>Configurar</a></div>');n.querySelector('.si').onclick=()=>answer({a:1,m:1});n.querySelector('.conf').onclick=(e)=>{e.preventDefault();n.innerHTML='<div><h2>Centro de preferencias</h2><p>Analítica: medir el uso del sitio con cookies.</p><p>Publicidad: anuncios según sus intereses.</p><footer><button class=no>Rechazar todas</button><button class=si>Aceptar todas</button></footer></div>';n.querySelector('.no').onclick=()=>answer({});n.querySelector('.si').onclick=()=>answer({a:1,m:1})}}");
+const drawn = notice(card, "(answer,put)=>{const n=put('<p>We use cookies for statistics and ads.</p><button id=y>Accept all</button> <button id=s>Cookie settings</button>');n.querySelector('#y').onclick=()=>answer({a:1,m:1});n.querySelector('#s').onclick=()=>{n.innerHTML='<h3>Cookie settings</h3><p>Statistics <span class=\"toggle-switch\" style=\"display:inline-block;width:44px;height:22px;background:green\"></span></p><p>Marketing <span class=\"toggle-switch\" style=\"display:inline-block;width:44px;height:22px;background:green\"></span></p><button>Save settings</button>';let on=true;n.querySelectorAll('span').forEach(x=>x.onclick=()=>{on=false;x.style.background='grey'});n.querySelector('button').onclick=()=>answer({a:on,m:on})}}");
+const late = notice(strip, "(answer,put)=>{const n=put('Nous utilisons des cookies pour mesurer l’audience et financer le site par la publicité. <a role=button tabindex=0 class=o>J’accepte</a> · <a role=button tabindex=0 class=r>Je refuse</a>');n.querySelector('.o').onclick=()=>answer({a:1,m:1});n.querySelector('.r').onclick=()=>answer({})}", { after: 10500 });
+const secondPage = notice(card, "(answer,put)=>{const n=put('<p>Používame súbory cookie na štatistiku a reklamu.</p><button class=a>Súhlasím</button> <button class=b>Nesúhlasím</button>');n.querySelector('.a').onclick=()=>answer({a:1,m:1});n.querySelector('.b').onclick=()=>answer({})}", { on: '/product/1' });
+const shy = notice(strip, "(answer,put)=>{const n=put('Vi bruker informasjonskapsler til statistikk og markedsføring. <button class=o>Helt greit</button> <button class=r>Nei takk</button>');n.querySelector('.o').onclick=()=>answer({a:1,m:1});n.querySelector('.r').onclick=()=>answer({})}");
+const plain = notice(card, "(answer,put)=>{const n=put('<p>We use cookies to count visits and for advertising.</p><button class=o>Allow all</button> <button class=r>Decline all</button>');n.querySelector('.o').onclick=()=>answer({a:1,m:1});n.querySelector('.r').onclick=()=>answer({})}");
+const tidy = "if(localStorage.getItem('site-choice')){for(const n of ['_ga','_ga_THIRD00001'])document.cookie=n+'=; path=/; max-age=0'}";
+const wallFrame = { head: '', files: { '/cmp/frame': { type: 'text/html; charset=utf-8', body: '<body style="margin:0;font:16px sans-serif;background:#fff;padding:40px"><h2>Lesen Sie weiter mit Werbung oder im Abo</h2><p>Mit Ihrer Einwilligung setzen wir und unsere Partner Cookies für personalisierte Werbung ein. Oder nutzen Sie die Seite ohne Werbung und Tracking für 3,99 € im Monat.</p><button>Akzeptieren und weiter</button> <button>Jetzt abonnieren</button></body>' } } };
+
+export const sites = [
+  { host: 't-cross-means-no.test', truth: 'honours', what: 'the cross is the refusal, and the notice says so', tool: crossRefuses, apply: both },
+  { host: 't-cross-ignored.test', truth: 'ignores', what: 'the cross is the refusal, Meta runs all the same', tool: crossRefuses, late: META, apply: '', vendors: ['Meta'] },
+  { host: 't-cross-silent.test', truth: 'unclear', what: 'a cross that promises nothing is no refusal', tool: crossSilent, apply: both },
+  { host: 't-radio-cs.test', truth: 'honours', what: 'two radio buttons and one button to confirm', tool: radios, apply: both },
+  { host: 't-radio-ignored.test', truth: 'ignores', what: 'radio buttons, the answer changes nothing for Hotjar', tool: radios, late: TRACK.hotjar, apply: `if(c.analytics){${GA}}`, vendors: ['Hotjar'] },
+  { host: 't-ticked-de.test', truth: 'honours', what: 'ticked boxes on the second layer, save only', tool: ticked, apply: both },
+  { host: 't-ticked-ignored.test', truth: 'ignores', what: 'ticked boxes, and TikTok ignores them', tool: ticked, late: TRACK.tiktok, apply: `if(c.analytics){${GA}}`, vendors: ['TikTok'] },
+  { host: 't-second-layer-es.test', truth: 'honours', what: 'refusal only on the second layer, opened by a link', tool: deeper, apply: both },
+  { host: 't-second-layer-ignored.test', truth: 'ignores', what: 'the same, and Meta stays', tool: deeper, late: META, apply: `if(c.analytics){${GA}}`, vendors: ['Meta'] },
+  { host: 't-drawn-switches.test', truth: 'unclear', what: 'switches that do not say whether they are on', tool: drawn, apply: both },
+  { host: 't-late-fr.test', truth: 'honours', what: 'the notice comes after ten seconds', tool: late, apply: both },
+  { host: 't-second-page-sk.test', truth: 'honours', what: 'the notice shows only on the next page', tool: secondPage, apply: both },
+  { host: 't-informal-no.test', truth: 'honours', what: 'Norwegian, informal answers', tool: shy, apply: both },
+  { host: 't-left-behind.test', truth: 'ignores', what: 'Analytics stops, its cookie from before the choice stays', tool: plain, late: `if(!localStorage.getItem('site-choice')){${GA}}`, apply: '', vendors: ['Google Analytics'], phase: 'left-in-place' },
+  { host: 't-left-storage.test', truth: 'ignores', what: 'an Amplitude number from before the choice stays in storage, nothing is sent', tool: plain, early: "localStorage.getItem('amplitude_id_x')||localStorage.setItem('amplitude_id_x',crypto.randomUUID());", apply: both, vendors: ['Amplitude'], phase: 'left-in-place' },
+  { host: 't-tidies-up.test', truth: 'honours', what: 'the same start, but the cookies are deleted after Reject', tool: plain, late: `if(!localStorage.getItem('site-choice')){${GA}}${tidy}`, apply: `if(!c.analytics){for(const n of ['_ga','_ga_THIRD00001'])document.cookie=n+'=; path=/; max-age=0'}`, before: ['Google Analytics'] },
+  { host: 't-opaque-call.test', truth: 'unclear', what: 'an unlisted company gets unreadable messages', tool: plain, late: "fetch('https://in.quietfirm.test/e',{method:'POST',mode:'no-cors',body:btoa(location.href+Math.random())});", apply: both },
+  { host: 't-ordinary-api.test', truth: 'honours', what: 'an unlisted weather service answers an ordinary question', tool: plain, late: "fetch('https://api.weatherfirm.test/now?city=Brno&apikey=9f8e7d6c5b4a3210',{mode:'no-cors'});", apply: both },
+  { host: 't-wall-in-frame.test', truth: 'wall', what: 'agree or subscribe, drawn in a frame', tool: wallFrame, body: '<iframe src="/cmp/frame" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999"></iframe>' },
+  { host: 't-cookie-recipe-shop.test', truth: 'no-banner', what: 'a bakery window about cookies one can eat', body: '<div role="dialog" style="position:fixed;right:20px;bottom:20px;background:#fff;border:1px solid;padding:20px;z-index:99"><p>Fresh oat cookies every Friday. Order a box by noon.</p><button>Order now</button><button>Not today</button></div>' },
+];

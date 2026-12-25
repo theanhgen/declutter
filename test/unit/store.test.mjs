@@ -72,7 +72,7 @@ test('web service: login, separation of agencies, shared report, keys', async ()
     const a = await login('a@a.cz', 'long-password'); const b = await login('b@b.cz', 'long-password');
     const id = store.addSite(agency, { url: 'https://web.cz/', client: '<i>x</i>' }); const au = store.saveAudit(id, result('ignores', ['Meta']));
     const pageA = await (await f(`/sites/${id}`, { headers: { cookie: a } })).text();
-    assert.match(pageA, /Still sends after Reject/); assert.doesNotMatch(pageA, /<i>x<\/i>|\?a=<script>|<script>1/);
+    assert.match(pageA, /Still tracks after Reject/); assert.doesNotMatch(pageA, /<i>x<\/i>|\?a=<script>|<script>1/);
     for (const p of [`/sites/${id}`, `/sites/${id}/proof.json`, `/shots/${id}/${au}/0-refuse-first.jpg`, `/api/sites/${id}`]) assert.equal((await f(p, { headers: { cookie: b } })).status, 404, p);
     assert.equal((await f(`/sites/${id}/remove`, { ...form({ sure: '1' }), headers: { cookie: b } })).status, 404);
     assert.equal((await f(`/sites/${id}/share`, { method: 'POST', headers: { cookie: a, origin: 'https://evil.example' } })).status, 403);

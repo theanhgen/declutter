@@ -25,7 +25,7 @@ test('unlisted services: only with a purpose in the address and a kept identifie
   const id = '9f8e7d6c5b4a3210';
   assert.equal(cls(`https://analytics.smallco.dev/pixel.gif?u=${id}`, 'image', ctx([], [id])), 'must-not');
   assert.equal(cls('https://analytics.smallco.dev/pixel.gif?u=1', 'image'), 'unclear');
-  assert.equal(cls(`https://chat.smallco.dev/events?u=${id}`, 'fetch', ctx([], [id])), 'unknown');
+  assert.equal(cls(`https://chat.smallco.dev/events?u=${id}`, 'fetch', ctx([], [id])), 'unclear');
   assert.equal(cls(`https://shop.cz/collect?u=${id}`, 'fetch', ctx([], [id])), 'unclear');
   assert.equal(cls(`https://shop.cz/api/basket?u=${id}`, 'fetch', ctx([], [id])), 'own');
 });

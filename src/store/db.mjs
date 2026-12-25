@@ -195,7 +195,7 @@ export class Store {
   shotPath(auditId, file) { return /^[0-9a-f-]{36}$/.test(auditId) && /^[a-z0-9-]+\.jpg$/.test(file) ? path.join(this.dir, 'evidence', auditId, file) : null; }
 }
 
-const WORD = { honours: 'Reject works', ignores: 'still sends after Reject', unclear: 'could not tell', 'no-banner': 'no banner', wall: 'agree or pay' };
+const WORD = { honours: 'Reject works', ignores: 'still tracks after Reject', unclear: 'could not tell', 'no-banner': 'no banner', wall: 'agree or pay' };
 /** What is different from the check before. A check that could not look says nothing about fixes. */
 export function describeChanges(prev, cur) {
   if (['blocked', 'error'].includes(cur.code)) return [];
@@ -204,9 +204,10 @@ export function describeChanges(prev, cur) {
   if (a.verdict !== cur.verdict) out.push({ kind: 'verdict', text: `Result changed from "${WORD[a.verdict]}" to "${WORD[cur.verdict]}".` });
   const names = (l) => new Set((l ?? []).map((f) => f.product));
   const was = names(a.findings); const is = names(cur.findings);
-  for (const p of is) if (!was.has(p)) out.push({ kind: 'new', text: `New: ${p} sends data after Reject.` });
+  const left = names((cur.findings ?? []).filter((f) => f.phase === 'left-in-place'));
+  for (const p of is) if (!was.has(p)) out.push({ kind: 'new', text: left.has(p) ? `New: identifiers of ${p} are left in place after Reject.` : `New: ${p} sends data after Reject.` });
   // "Gone" is only said when this check confirmed a refusal and looked properly.
-  if (['honours', 'ignores'].includes(cur.verdict)) for (const p of was) if (!is.has(p)) out.push({ kind: 'fixed', text: `Gone: ${p} no longer sends data after Reject.` });
+  if (['honours', 'ignores'].includes(cur.verdict)) for (const p of was) if (!is.has(p)) out.push({ kind: 'fixed', text: `Gone: ${p} was not seen after Reject any more.` });
   if (a.consentTool && cur.consentTool && a.consentTool !== cur.consentTool) out.push({ kind: 'tool', text: `Consent tool changed from ${a.consentTool} to ${cur.consentTool}.` });
   return out;
 }
