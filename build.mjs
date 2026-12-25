@@ -6,7 +6,7 @@
 //   DECLUTTER_TIP_URL=https://… node build.mjs    -> tip link in settings (not in Safari)
 //   node build.mjs --store    -> store build: walls default to manual (strangers opt in to accepting
 //                                 tracking), declutter's own rule list and an uninstall page on GitHub Pages,
-//                                 plus upload zips in dist/ for chrome (+ Edge) and firefox
+//                                 plus upload zips in dist/ for chrome, edge, opera and firefox
 //   node build.mjs --data-only -> build/data.json only (the Pages workflow publishes it as the rule list)
 import * as esbuild from 'esbuild';
 import crypto from 'node:crypto';
@@ -344,16 +344,20 @@ fs.writeFileSync(path.join(root, 'build/data.json'), JSON.stringify(data, null, 
 if (process.argv.includes('--data-only')) process.exit(0);
 for (const n of names) await buildTarget(n, data);
 
-// Store zips (manifest at the zip root). Chrome's zip also goes to Edge Add-ons unchanged; Safari ships
+// Store zips (manifest at the zip root). Edge and Opera take the same package as Chrome; each gets a zip under its own
+// name so a form is never fed the wrong file (scripts/check-packages.mjs checks what each store refuses). Safari ships
 // through App Store Connect from Xcode, not a zip.
+const PACKED_FOR = { chrome: ['chrome', 'edge', 'opera'], firefox: ['firefox'] };
 if (STORE) {
   const { execFileSync } = await import('node:child_process');
   fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
   for (const n of names.filter((n) => n !== 'safari')) {
-    const zip = path.join(root, 'dist', `declutter-${n}-${pkg.version}.zip`);
-    fs.rmSync(zip, { force: true });
-    execFileSync('zip', ['-qrX', zip, '.', '-x', '.*'], { cwd: path.join(root, 'build', n) });
-    console.log(`packed ${path.relative(root, zip)}`);
+    for (const store of PACKED_FOR[n]) {
+      const zip = path.join(root, 'dist', `declutter-${store}-${pkg.version}.zip`);
+      fs.rmSync(zip, { force: true });
+      execFileSync('zip', ['-qrX', zip, '.', '-x', '.*'], { cwd: path.join(root, 'build', n) });
+      console.log(`packed ${path.relative(root, zip)}`);
+    }
   }
   // AMO asks for source when the upload is bundled: the tracked tree, rebuilt with `npm ci && npm run store`.
   const src = path.join(root, 'dist', `declutter-source-${pkg.version}.zip`);

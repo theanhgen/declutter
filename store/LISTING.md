@@ -3,8 +3,8 @@
 | Store | Browsers it reaches | Upload |
 |---|---|---|
 | Chrome Web Store | 1.3.3 pending review (submitted 2026-12-12, publishes automatically); 1.3.2 live | `dist/declutter-chrome-<v>.zip` |
-| Edge Add-ons (Partner Center) | Edge (desktop) | same chrome zip |
-| Opera add-ons | Opera, Opera GX | same chrome zip |
+| Edge Add-ons (Partner Center) | Edge (desktop) | `dist/declutter-edge-<v>.zip` (Chrome's package) |
+| Opera add-ons | Opera, Opera GX | `dist/declutter-opera-<v>.zip` (Chrome's package) |
 | Naver Whale store | Whale | same chrome zip |
 | Firefox AMO | 1.3.3 approved and listed 2026-12-11 (version id `6841344`, source zip attached; auto-approved); 1.3.2 (`6836018`) before it | `dist/declutter-firefox-<v>.zip` + `dist/declutter-source-<v>.zip` (AMO asks for source of bundled code; build: `npm ci && npm run store`) |
 | App Store | Safari on Mac, iPhone, iPad | Xcode archive (`node build.mjs --store safari` first) |
@@ -21,7 +21,8 @@ them in App Store Connect; `safari/Shared/Declutter.storekit` for local testing)
 show the outside link.
 
 Everything a submission form asks for, in one place. Build the uploads with `npm run store`:
-`dist/declutter-chrome-<v>.zip` (Chrome **and** Edge), `dist/declutter-firefox-<v>.zip` (AMO),
+`dist/declutter-{chrome,edge,opera,firefox}-<v>.zip` (`npm run check:packages -- --zips` checks them offline, Firefox with
+Mozilla's addons-linter),
 `dist/screenshots/*.png` (1280x800). Safari goes through Xcode → Archive → App Store Connect.
 
 Store builds default pay walls to **manual** (personal builds: auto). A stranger should opt in to accepting

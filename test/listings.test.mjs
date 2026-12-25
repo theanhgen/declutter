@@ -33,3 +33,9 @@ test('store listings: say what declutter does not do, and never promise less tra
   for (const f of ['screenshots.mjs', 'appstore-screenshots.mjs']) assert.doesNotMatch(fs.readFileSync(path.join(root, 'store', f), 'utf8'), /no tracking|refuses tracking/i, f);
   for (const lang of LANGS) assert.ok(fs.existsSync(path.join(root, `store/i18n/${lang}.json`)), lang);
 });
+
+test('packages: build/chrome passes what Chrome, Edge and Opera refuse at upload', async () => {
+  const { chromiumProblems } = await import('../scripts/check-packages.mjs');
+  for (const store of ['chrome', 'edge', 'opera']) assert.deepEqual(chromiumProblems(path.join(root, 'build/chrome'), store), [], store);
+  assert.ok(chromiumProblems(path.join(root, 'build/firefox'), 'edge').length >= 3, 'the check does find a package made for another store');
+});
