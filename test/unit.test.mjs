@@ -1313,6 +1313,21 @@ test('accept: a page that reloads on the press is asked whether the banner is go
   assert.equal(tab().consent, undefined);
 });
 
+test('accept: once accepted, a banner the rule still finds on every page is never called "not accepted"', async () => {
+  const url = 'https://www.gov.uk/', cmp = 'gov.uk';
+  const { from, tab } = acceptWorld({ acceptSites: ['gov.uk'] });
+  let last;
+  for (let page = 1; page <= 5; page++) {
+    await from(url, { type: 'init' });
+    last = await from(url, { type: 'popupFound', cmp });
+    if (page > 2) { assert.equal(statusKey(tab()), null, `page ${page}: nothing said`); continue; }
+    await from(url, { type: 'acceptProgress', cmp, clicks: 1, acted: true });
+    await from(url, { type: 'acceptOutcome', cmp, gone: true, clicks: 1, acted: true });
+    assert.equal(statusKey(tab()), 'acceptedSite');
+  }
+  assert.deepEqual(last.find((m) => m.type === 'accept').steps, [], 'and not pressed any more');
+});
+
 test('accept: the popup says when there are no accept steps, in both languages', () => {
   const popup = read('extension/popup/popup.js');
   assert.match(popup, /state\.acceptFailed === 'steps' \? 'popup\.noAcceptSub' : 'popup\.failedSub'/);

@@ -467,9 +467,12 @@ async function startAccept(tabId, frameId, cmp) {
   const state = await setTab(tabId, (tab) => {
     const tries = { ...tab.accept?.tries, [cmp]: (tab.accept?.tries?.[cmp] ?? 0) + 1 };
     const why = steps && !steps.length ? 'steps' : tries[cmp] > ACCEPT_LIMIT ? 'open' : '';
-    return { accept: { ...tab.accept, at: Date.now(), tries, pending: false, watched: [] }, acceptFailed: why, ...(why && { consent: 'failed', cmp }) };
+    // Accepted before, and the rule finds the banner on every page all the same (gov.uk's stays in the page, hidden):
+    // left alone too, but "not accepted" would be untrue, so nothing is said.
+    const silent = why === 'open' && tab.accept?.worked === cmp;
+    return { accept: { ...tab.accept, at: Date.now(), tries, pending: false, watched: [], stopped: !!why }, acceptFailed: silent ? '' : why, ...(why && { consent: silent ? '' : 'failed', cmp }) };
   });
-  if (state.acceptFailed) steps = [];
+  if (state.accept.stopped) steps = [];
   await api.tabs.sendMessage(tabId, { type: 'accept', cmp, steps }, { frameId });
 }
 async function finishAccept(tabId, frameId, msg) {

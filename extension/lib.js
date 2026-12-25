@@ -183,7 +183,9 @@ export const ACCEPT_WINDOW_MS = 60000;
 export function acceptAfterReload(prev = {}, host, now = Date.now()) {
   const { accept } = prev;
   if (!accept || prev.host !== host || now - accept.at > ACCEPT_WINDOW_MS) return {};
-  if (prev.consent !== 'working' || !accept.acted) return { accept: { at: accept.at, tries: accept.tries } };
+  // worked: the rule whose banner was pressed and seen gone on an earlier page. See startAccept in background.js.
+  const worked = prev.consent === 'acceptedSite' && !prev.cosmetic ? prev.cmp : accept.worked;
+  if (prev.consent !== 'working' || !accept.acted) return { accept: { at: accept.at, tries: accept.tries, ...(worked && { worked }) } };
   return { consent: 'working', cmp: prev.cmp, since: now, accept: { ...accept, at: now, pending: true } };
 }
 const presses = (accept) => Object.values(accept?.clicks ?? {}).reduce((a, b) => a + b, 0);
