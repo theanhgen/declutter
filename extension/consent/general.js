@@ -1,0 +1,130 @@
+// The general refuser: refuses a cookie banner no rule knows. Put into a frame by the background only after the cheap
+// check there (general-gate.js) saw a box that mentions cookies. Reads the page (general-decide.js), asks the
+// background for the tab (a rule or a wall always wins), presses the refusal, and checks that the banner went and
+// stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
+import { allOff, classify, controls, decide, labelOf, toggles } from './general-decide.js';
+import { onScreen, shown } from './general-find.js';
+
+const api = globalThis.browser ?? globalThis.chrome;
+const WINDOW_MS = 12000; // looking for a banner ends this long after the reader arrives
+const SETTLE_MS = 1100; // a banner is left to autoconsent's rules this long before we answer it
+const MAX_REFUSALS = 3; // the first one, and two more if the page draws the banner again
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const say = (step, more = {}) => (api.runtime?.id ? api.runtime.sendMessage({ type: 'general', step, ...more }).catch(() => false) : Promise.resolve(false));
+
+let clicks = 0, touched = false;
+// The person is answering the banner themselves: leave it to them.
+const onTouch = (e) => { if (e.isTrusted) touched = e.composedPath(); };
+
+function press(el) {
+  clicks++;
+  el.click();
+}
+// Some buttons listen for the pointer, not the click.
+function pressHard(el) {
+  clicks++;
+  const r = el.getBoundingClientRect();
+  const at = { bubbles: true, cancelable: true, composed: true, view: window, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+  for (const [E, type] of [[PointerEvent, 'pointerdown'], [MouseEvent, 'mousedown'], [PointerEvent, 'pointerup'], [MouseEvent, 'mouseup'], [MouseEvent, 'click']]) el.dispatchEvent(new E(type, at));
+}
+
+// What the site keeps about this visitor, to see whether the answer was stored (session cookies the page cannot read
+// do not show here).
+const kept = () => { try { return `${document.cookie}|${Object.keys(localStorage).map((k) => k + String(localStorage[k]).length).join()}`; } catch { return ''; } };
+// In a frame the page may hide the frame, not the banner.
+const frameGone = () => window !== window.top && (innerWidth < 2 || innerHeight < 2);
+const isGone = (d) => frameGone() || !d.box.isConnected || !onScreen(d.box) || (!d.el.isConnected || !shown(d.el)) && !decide().act && !decide(2).act;
+
+// After a refusal: true once the banner is gone. A layer that only switched everything off is saved.
+async function goes(d) {
+  let saved = false, pressedAgain = false;
+  for (const ms of [150, 250, 400, 500, 700, 1000, 1200]) {
+    await wait(ms);
+    if (isGone(d)) return true;
+    if (!saved && ms >= 400 && d.act === 'reject') {
+      const save = controls(d.box).find((b) => b.kind === 'save' && !b.leaves);
+      const s = toggles(d.box);
+      if (save && !s.unsure && s.count && !s.on) { saved = true; press(save.el); continue; }
+    }
+    if (!pressedAgain && ms >= 700 && d.el.isConnected && shown(d.el) && labelOf(d.el) === d.label) { pressedAgain = true; pressHard(d.el); }
+  }
+  return isGone(d);
+}
+
+// One banner, start to finish. Returns 'gone' | 'stayed' | 'no'.
+async function answer(first) {
+  let d = first;
+  if (d.act === 'settings') {
+    const { box } = d;
+    press(d.el);
+    d = null;
+    for (const ms of [200, 300, 400, 500, 700, 900, 1000]) {
+      await wait(ms);
+      const next = decide(2, box);
+      if (next.act === 'reject' || next.act === 'save') { d = next; break; }
+    }
+    if (!d) return 'stayed';
+    await wait(150); // a panel sliding in
+    d = [decide(2, box)].find((x) => x.act === d.act) ?? d;
+  }
+  if (d.act === 'save' && !allOff(d.box)) return 'stayed';
+  // Last look before the press: still the same button, still a refusal.
+  const kind = classify(labelOf(d.el) || d.label);
+  if (!d.el.isConnected || kind === 'accept' || kind === 'pay') return 'stayed';
+  await say('pressed', { label: d.label.slice(0, 60) });
+  press(d.el);
+  return (await goes(d)) ? 'gone' : 'stayed';
+}
+
+async function run() {
+  const auto = globalThis.__declutterConsent;
+  const end = Date.now() + WINDOW_MS;
+  document.addEventListener('pointerdown', onTouch, { capture: true, passive: true });
+  let seen = null, since = 0, refusals = 0, changed = true, cmpSince = 0, told = false;
+  const before = kept();
+  const observer = new MutationObserver(() => { changed = true; });
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
+  const stop = () => { observer.disconnect(); document.removeEventListener('pointerdown', onTouch, { capture: true }); };
+  for (let pause = 0; Date.now() < end; pause = Math.min(pause + 150, 1200)) {
+    await wait(pause);
+    if (auto?.state.detectedPopups.length) return stop();
+    if (!changed && !seen && (told || Date.now() < end - WINDOW_MS + 4000)) continue;
+    changed = false;
+    const d = decide();
+    if (!d.act) { seen = null; if (!told && Date.now() > end - WINDOW_MS + 4000) { told = true; say('held'); } continue; }
+    if (touched && touched.includes(d.box)) return stop();
+    if (d.el !== seen) { seen = d.el; since = Date.now(); pause = 0; }
+    // Autoconsent found a known tool here and is waiting for its banner: give it its ten tries.
+    if (auto?.state.detectedCmps.length) cmpSince ||= Date.now();
+    const settle = cmpSince ? cmpSince + 6000 : since + SETTLE_MS;
+    if (Date.now() < settle || auto?.state.prehideOn) { pause = 200; continue; }
+    if (!(await say('claim'))) return stop();
+    const result = await answer(d);
+    if (result === 'stayed') { await say('failed', { clicks }); return stop(); }
+    refusals++;
+    // Gone, and it has to stay gone: a page that draws it again gets the same answer again, up to a limit.
+    let back = null;
+    for (const ms of refusals > 1 ? [500, 900, 1600] : [400, 900]) {
+      await wait(ms);
+      back = decide();
+      if (back.act) break;
+    }
+    if (!back?.act) {
+      await say('done', { clicks, how: first(d), saved: kept() !== before });
+      await wait(2500);
+      back = decide();
+      if (!back.act) return stop();
+    }
+    if (refusals >= MAX_REFUSALS) { await say('failed', { clicks }); return stop(); }
+    seen = null;
+    changed = true;
+    pause = 0;
+  }
+  stop();
+}
+const first = (d) => (d.act === 'settings' ? 'settings' : d.act);
+
+if (!globalThis.__declutterGeneral) {
+  globalThis.__declutterGeneral = true;
+  run().catch((e) => console.warn('declutter: general refuser', e));
+}

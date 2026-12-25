@@ -23,6 +23,8 @@ const DEFAULT_SETTINGS = {
   categories: { A: false, B: false, D: false, E: false, F: false, X: false },
   // Display: 'hide' the banner while answering (prehide), or 'show' it.
   display: 'hide',
+  // Banners no rule knows: read the banner and refuse it (consent/general.js).
+  general: true,
   // The chip: a short note on the page when a banner was answered (consent/chip.js).
   chip: true,
   // Global Privacy Control: tell sites "do not sell or share" (header + navigator property). Off by default: few EU
@@ -333,11 +335,16 @@ async function onConsentMessage(msg, sender) {
         // Not after a switch to accept: that reload is meant to change the answer.
         const kept = ['done', 'acceptedSite', 'choice', 'accepted'].includes(prev.consent) && prev.host === tabHost && Date.now() - prev.doneAt < 60000
           ? { consent: prev.consent, cmp: prev.cmp, doneAt: prev.doneAt, cosmetic: prev.cosmetic, adapter: prev.adapter,
-            clicks: prev.clicks, choiceFallback: prev.choiceFallback, kept: true } : {};
+            clicks: prev.clicks, choiceFallback: prev.choiceFallback, general: prev.general, pressed: prev.pressed, kept: true } : {};
+        // Reloaded by the site right after the general refuser pressed "refuse", before it could see the banner go:
+        // the new page decides whether it held (startGate's verify).
+        const pending = mode !== 'accept' && prev.general && prev.consent === 'working' && prev.host === tabHost && Date.now() - prev.pressedAt < 15000
+          ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'working', pressed: prev.pressed, clicks: 1, verify: true, since: Date.now() } : null;
+        if (pending) watchStuck(tabId, pending.since);
         // A Short opened in the normal player is a new page load: keep the tab's count of those on the same site.
         // Read at write time (cur), so a redirect counted while this message was being handled is not lost.
         const next = await setTab(tabId, (cur) => ({ host: tabHost, ...(acceptPending && { acceptUntil: prev.acceptUntil, acceptFamily: prev.acceptFamily }),
-          ...(reopenPending && { reopenUntil: prev.reopenUntil }), ...(excepted ? { consent: 'paused' } : reopenPending ? {} : { ...kept, ...(mode === 'accept' && !wall && settings.consent && acceptAfterReload(cur, tabHost)) }),
+          ...(reopenPending && { reopenUntil: prev.reopenUntil }), ...(excepted ? { consent: 'paused' } : reopenPending ? {} : pending ?? { ...kept, ...(mode === 'accept' && !wall && settings.consent && acceptAfterReload(cur, tabHost)) }),
           ...(cur.host === tabHost && cur.shortsRedirects && { shortsRedirects: cur.shortsRedirects }) }), true);
         if (next.accept?.pending) { recheck = next.cmp; watchStuck(tabId, next.since); }
       } else if (prev.consent === 'working' && prev.accept?.clicks?.[frameId]) recheck = prev.cmp;
@@ -363,7 +370,8 @@ async function onConsentMessage(msg, sender) {
           autoconsent: data.consent.rules.filter((r) => !isWallRule(r.name)),
           compact: filterCompactRules(getCompactRules(), { url: senderUrl, mainFrame: frameId === 0 }),
         };
-      await api.tabs.sendMessage(tabId, { type: 'initResp', rules, config }, { frameId });
+      const general = !wall && config.enabled && settings.general && mode !== 'accept' && { verify: frameId === 0 && !!(await getTab(tabId)).verify };
+      await api.tabs.sendMessage(tabId, { type: 'initResp', rules, config, general }, { frameId });
       if (recheck) api.tabs.sendMessage(tabId, { type: 'recheckAccept', cmp: recheck }, { frameId }).catch(() => { /* page gone */ });
       // Just switched to accept in the popup: ask the CMP's stored answer again, so autoconsent can accept it. Once.
       if (frameId === 0 && reopenPending && accepting && !wall && config.enabled) reopenBanner(tabId);
@@ -481,6 +489,74 @@ async function watchFrame(tabId, frameId, cmp) {
     const there = await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, func: () => true }).then((r) => !!r?.length, () => false);
     missing = there ? 0 : missing + 1;
     if (missing === 2) { await finishAccept(tabId, frameId, { cmp, gone: true }); return; }
+  }
+}
+
+// ---- banners no rule knows (consent/general.js) ----
+// The reader in a frame asks here before each step, so there is one answer per tab and a rule or a wall always wins.
+const GENERAL = 'general';
+const GENERAL_LIMIT = 3; // refusals per tab and site in GENERAL_LIMIT_MS: a banner that keeps coming back is left alone
+const GENERAL_LIMIT_MS = 5 * 60000;
+async function generalAllowed(host) {
+  const [settings, data] = await Promise.all([getSettings(), getData()]);
+  return !!host && settings.consent && settings.general && siteMode(host, settings) === 'refuse' && choiceMode(settings.categories) !== 'accept'
+    && !hostMatches(host, data.consent.walls);
+}
+// Nothing was found here by a rule: no state, an answer from before a reload, or our own.
+const generalFree = (tab) => !tab.consent || tab.kept || (tab.general && tab.consent !== 'failed');
+async function onGeneral(msg, sender) {
+  const tabId = sender.tab.id, frameId = sender.frameId ?? 0;
+  await tabResets.get(tabId);
+  const tab = await getTab(tabId);
+  const patch = async (fn) => { let done = false; await setTab(tabId, (cur) => { const p = fn(cur); done = !!p; return p; }); return done; };
+  switch (msg.step) {
+    case 'load':
+      if (!generalFree(tab) || !(await generalAllowed(tab.host))) return false;
+      await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ['consent/general.js'] });
+      return true;
+    case 'claim': {
+      if (!(await generalAllowed(tab.host))) return false;
+      const key = `${GENERAL}-${tabId}`;
+      const count = await serial(key, async () => {
+        const log = ((await api.storage.session.get(key))[key] ?? []).filter((e) => e.host === tab.host && Date.now() - e.at < GENERAL_LIMIT_MS);
+        await api.storage.session.set({ [key]: [...log, { host: tab.host, at: Date.now() }] });
+        return log.length;
+      });
+      const since = Date.now();
+      const mix = choiceMode((await getSettings()).categories) === 'mix';
+      const ok = await patch((cur) => (generalFree(cur) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, since, counted: !!cur.counted, choiceFallback: mix,
+        consent: count >= GENERAL_LIMIT ? 'failed' : 'working' } : null));
+      if (!ok || count >= GENERAL_LIMIT) return false;
+      watchStuck(tabId, since);
+      return true;
+    }
+    case 'pressed':
+      // The banner's frame usually goes away with it, and its script too: then nobody is left to say so.
+      if (frameId !== 0) setTimeout(() => frameLeft(tabId, frameId).catch(() => { /* tab closed */ }), 2500);
+      return patch((cur) => (cur.general && cur.consent === 'working' ? { pressed: String(msg.label ?? '').slice(0, 60), pressedAt: Date.now() } : null));
+    case 'done':
+    case 'held': // after a reload: no banner came back
+      return generalDone(tabId, (cur) => (msg.step === 'done' ? true : cur.verify), msg);
+    case 'failed':
+      return patch((cur) => (cur.general ? { consent: 'failed', clicks: msg.clicks ?? 0 } : null));
+  }
+  return false;
+}
+async function generalDone(tabId, when, { clicks = 1, saved } = {}) {
+  let first = false;
+  await setTab(tabId, (cur) => {
+    if (!cur.general || cur.consent !== 'working' || !when(cur)) return null;
+    first = !cur.counted;
+    return { consent: 'done', doneAt: Date.now(), clicks, saved: !!saved, counted: true, verify: false };
+  });
+  if (first) await bump({ clicks, refused: 1 }, GENERAL, clicks);
+  return true;
+}
+async function frameLeft(tabId, frameId) {
+  try {
+    await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, func: () => true });
+  } catch {
+    await generalDone(tabId, () => true);
   }
 }
 
@@ -649,6 +725,10 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (!sender.tab) return;
+  if (msg.type === 'general') {
+    onGeneral(msg, sender).then(sendResponse, (e) => { console.warn('declutter: general', msg.step, e); sendResponse(false); });
+    return true;
+  }
   if (msg.type === 'shortsLeak') {
     setTab(sender.tab.id, { shortsLeak: msg.count, leakPath: msg.path });
   } else if (msg.type === 'shortsHidden') {
@@ -669,7 +749,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
-api.tabs.onRemoved.addListener((tabId) => api.storage.session.remove([tabKey(tabId), chipKey(tabId), wallLogKey(tabId)]));
+api.tabs.onRemoved.addListener((tabId) => api.storage.session.remove([tabKey(tabId), chipKey(tabId), wallLogKey(tabId), `general-${tabId}`]));
 
 api.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;

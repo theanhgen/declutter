@@ -22,6 +22,7 @@ const CHOICES = {
   walls: [['auto', t('walls.auto')], ['manual', t('walls.manual')]],
   display: [['hide', t('display.hide')], ['show', t('display.show')]],
   chip: ONOFF,
+  general: ONOFF,
   gpc: ONOFF,
   debug: OFFON,
   debugEvals: OFFON,
@@ -32,7 +33,7 @@ const SITE_MODES = [['refuse', t('site.refuse')], ['accept', t('site.accept')], 
 // A mode in an undo note: English keeps the mode's own word, as before.
 const modeWord = (m) => (LANG === 'en' ? m : t(`site.${m}`));
 const DEFAULTS = {
-  shorts: true, posts: true, playables: true, dates: true, consent: true, walls: __WALLS_DEFAULT__, display: 'hide', chip: true, gpc: false, debug: false, debugEvals: false, clickDelay: false,
+  shorts: true, posts: true, playables: true, dates: true, consent: true, walls: __WALLS_DEFAULT__, display: 'hide', chip: true, general: true, gpc: false, debug: false, debugEvals: false, clickDelay: false,
   // Same default rule list as the background's (the build-time one), so adding or removing a list keeps it.
   exceptions: [], acceptSites: [], refuseSites: [], wallAskSites: [], dataUrls: __DATA_URL__ ? [__DATA_URL__] : [], categories: Object.fromEntries(CATEGORIES.map(([k]) => [k, false])),
 };

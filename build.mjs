@@ -221,6 +221,7 @@ async function buildTarget(name, data) {
     entryPoints: {
       background: 'extension/background.js',
       'consent/content': 'extension/consent/content.js',
+      'consent/general': 'extension/consent/general.js',
       'consent/open-shadow': 'extension/consent/open-shadow.js',
       'shorts/shorts': 'extension/shorts/shorts.js',
       'shorts/dates': 'extension/shorts/dates.js',
@@ -235,6 +236,8 @@ async function buildTarget(name, data) {
     format: 'iife',
     target: t.esbuild,
     legalComments: 'none',
+    // Word lists in every European script (consent/general-words.js): as they are, not as \\u escapes three times the size.
+    charset: 'utf8',
     // Where the extension fetches newer data from (D6). Empty = bundled data only.
     define: {
       __DATA_URL__: JSON.stringify(DATA_URL),

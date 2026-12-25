@@ -13,6 +13,9 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
 - `extension/consent/`: unmodified autoconsent in every frame; `snippets.js` holds our page-world snippets;
   `chip.js` is the note on the page saying what was done (text chosen by `chipFor` in `lib.js`); `accept.js` accepts on
   sites set to accept and checks that the banner is really gone.
+- `extension/consent/general*.js`: the general refuser, for banners no rule and no wall matched. `general-gate.js` (cheap, in
+  every frame, inside `content.js`) asks the background to put `general.js` into the frame; `general-find.js` finds boxes,
+  `general-words.js` has the words, `general-decide.js` decides, `onGeneral` in `background.js` says who may press.
 - `extension/background.js`: settings, data merge, autoconsent `init`/`eval`, per-tab status, badge.
 - `safari/project.yml`: container app + extension; a run-script copies `build/safari` into the appex.
 - `canary/`: daily full run (`sites.json` holds per-site expectations), launchd job on the home Mac.
@@ -26,6 +29,9 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
 - Per-site accept, no network needed: `npm run test:accept` (all 1,145 autoconsent rules with accept steps on made-up pages,
   about 5-10 minutes; name rules to run only those) · `npm run test:truth` (slow, dead, reloading banners) · size and time per page:
   `node test/consent-cost.mjs`. On real sites: `node test/accept-live.mjs [--refuse] <sites.txt | host …>`
+- General refuser: `node test/general.mjs --dir <folder>` scores a folder of cases · `node test/general/make-cases.mjs` writes
+  the development set to `build/general-dev` · `node test/general/fast.mjs` decisions only · `node test/general-flow.mjs` who gets
+  the last word · `node test/general-perf.mjs` cost · `node test/general-live.mjs <sites.txt>` live sites
 - Canary: `npm run canary` (all) · `node canary/run.mjs <host> …` (subset, no alert)
 - Xcode: `safari.sh`/`ios.sh` use 27.2 beta; `scripts/archive.sh` (App Store) uses release Xcode, since beta builds are rejected
 - Safari: `npm run safari` (build, sign, install `~/Applications/Declutter.app`)
@@ -64,6 +70,8 @@ Two copies answer every banner twice and fight over settings.
   nothing reports failure instead of "done".
 - Redirect regexes must use the Safari-safe subset: no `|`, `{n}`, `\d`, `\w` or lookarounds; match the whole URL
   (unit-tested).
+- A word added to `general-words.js` must not raise a click on a look-alike: rerun the development set, and count a click on
+  anything that is not a cookie banner as worse than a banner left alone. When unsure the refuser does nothing.
 - Never add a wall domain's host to a refuse rule's `urlPattern`; wall rules are `cz-wall-*`, accept-only (`optOut: []`) (unit-tested).
 
 ## Key Patterns
