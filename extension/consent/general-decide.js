@@ -329,6 +329,9 @@ function pick(box, r, layer) {
   if (layer === 2) return null;
   const set = of('settings').sort((a, b) => Number(b.el.matches('button')) - Number(a.el.matches('button')))[0];
   if (set && (accepts.length || r.score >= NEED + 2)) return act(set, 'settings');
+  // Nothing says no or "settings": a button (never a link) for more information may open the choices.
+  const look = r.score >= NEED && accepts.length > 0 && of('other').filter((b) => b.el.matches('button,[role=button]:not([href])') && W.LOOK.test(norm(b.label)));
+  if (look && look.length === 1 && !of('no', 'nec', 'reject').length) return act(look[0], 'settings');
   return null;
 }
 // A page drawn inside one fixed element holds its dialogs too: a button in a dialog of its own inside this box counts

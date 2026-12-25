@@ -8,6 +8,7 @@ import { corpus, held } from './corpus.mjs';
 import { CLOSING, INFORMAL, TRAPS } from './informal.mjs';
 import { INFORMAL3, TRAPS3 } from './third.mjs';
 import { INFORMAL4, TRAPS4 } from './fourth.mjs';
+import { INFORMAL5, TRAPS5 } from './fifth.mjs';
 import { HARD } from './hard-lookalikes.mjs';
 import { LANGS } from './langs.mjs';
 import { LOOKALIKES } from './lookalikes.mjs';
@@ -114,7 +115,7 @@ for (const [i, r] of rows.entries()) {
   const d = LANGS[r.lang];
   write('wall', r.lang, `${r.src} wall`, held(`${r.src}:${r.lang}`), page(r.lang, `<div data-banner style="${MID}">${text(r)}<p>${esc(d.pay[0])}</p>${btn(r.accept, 'accept')}${btn(d.pay[2], 'reject')}</div>`));
 }
-for (const [set, texts, looks] of [['third', INFORMAL3, TRAPS3], ['fourth', INFORMAL4, TRAPS4]]) {
+for (const [set, texts, looks] of [['third', INFORMAL3, TRAPS3], ['fourth', INFORMAL4, TRAPS4], ['fifth', INFORMAL5, TRAPS5]]) {
 for (const [i, [lang, words, accept, reject, settings]] of texts.entries()) {
   const d = LANGS[lang], c = { lang, ...split(words), accept, reject, settings };
   for (let k = 0; k < 4; k++) { const s = names[turn++ % names.length]; write('banner', lang, `${set} ${i} ${s}`, true, SHAPES[s](c, d)); }
