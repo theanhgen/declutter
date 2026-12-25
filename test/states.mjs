@@ -16,8 +16,9 @@ await page.goto(url);
 await page.waitForTimeout(800);
 const tabId = await sw.evaluate(async (u) => (await chrome.tabs.query({})).find((t) => t.url === u)?.id, url);
 
-const popup = async (id = tabId) => {
+const popup = async (id = tabId, lang) => {
   const pop = await ctx.newPage();
+  if (lang) await pop.addInitScript((l) => { chrome.i18n.getUILanguage = () => l; }, lang);
   await pop.goto(`chrome-extension://${extId}/popup/popup.html?tab=${id}`);
   await pop.waitForTimeout(600);
   const status = await pop.locator('#status').innerText().catch(() => '');
@@ -50,6 +51,20 @@ await setTabState({ consent: 'failed', cmp: 'x' });
 check('failed: next step, no rule name', status.includes('banner not answered') && status.includes('answer it yourself') && !status.includes('\nx'), status);
 check('failed: report right under the status, with its note', await pop.locator('#status:has(.status.bad) + #report + #sendNote').count() === 1);
 await pop.close();
+
+// A site set to accept: the banner is still open, or its rule has no accept steps.
+for (const [lang, acceptFailed, title, sub] of [
+  ['en', 'open', 'banner not accepted', 'answer it yourself on the page. reporting it helps get it fixed.'],
+  ['en', 'steps', 'banner not accepted', 'declutter knows how to refuse this banner, not how to accept it. answer it yourself on the page.'],
+  ['cs', 'open', 'lišta nepřijata', 'odpovězte na ni sami na stránce. nahlášení pomůže ji opravit.'],
+  ['cs', 'steps', 'lišta nepřijata', 'declutter umí tuhle lištu odmítnout, ne přijmout. odpovězte na ni sami na stránce.'],
+]) {
+  await setTabState({ consent: 'failed', cmp: 'x', acceptFailed });
+  ({ pop, status } = await popup(tabId, lang));
+  check(`accept failed (${acceptFailed}, ${lang}): says so`, status.includes(title) && status.includes(sub) && await pop.locator('#status .status.bad').count() === 1, status);
+  await pop.close();
+}
+await setTabState({ acceptFailed: '' });
 
 // Every state the popup words from the shared map (lib.js STATUS) shows that label (#21).
 for (const [consent, key] of [['done', 'done'], ['choice', 'choice'], ['acceptedSite', 'acceptedSite'], ['accepted', 'accepted'], ['wall', 'wall'], ['accepting', 'accepting'], ['paused', 'paused'], ['working', 'working']]) {

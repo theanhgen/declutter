@@ -1301,3 +1301,144 @@ test('a --store build refuses a dirty tree, so the AMO source zip (git archive H
     // Safari ships through Xcode, not a zip, so archive.sh's store build is not held to it.
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// ---- per-site accept ----
+const engineRules = () => JSON.parse(read('node_modules/@duckduckgo/autoconsent/rules/rules.json')).autoconsent;
+
+// The built background with an in-memory extension API; from(url, msg) is a page's message, sent what went to pages.
+function acceptWorld(settings) {
+  const store = { local: { settings: { chip: false, ...settings } }, session: {} };
+  const area = (s) => ({
+    get: async (k) => Object.fromEntries([k].flat().filter((x) => x in s).map((x) => [x, structuredClone(s[x])])),
+    set: async (o) => { Object.assign(s, structuredClone(o)); },
+    remove: async (k) => { for (const x of [k].flat()) delete s[x]; },
+  });
+  const sent = [];
+  let onMessage;
+  const on = { addListener: () => {} };
+  const chrome = {
+    storage: { local: area(store.local), session: area(store.session), onChanged: on },
+    runtime: { onMessage: { addListener: (f) => { onMessage = f; } }, onInstalled: on, onStartup: on, getURL: (p) => `chrome-extension://x/${p}` },
+    tabs: { onRemoved: on, sendMessage: async (tabId, msg) => { sent.push(structuredClone(msg)); } },
+    action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
+    alarms: { onAlarm: on, create() {}, clear() {} },
+  };
+  vm.runInNewContext(read('build/chrome/background.js'), { chrome, console, URL, setTimeout: (f, ms) => setTimeout(f, ms).unref(), structuredClone });
+  const from = async (url, msg, frameId = 0) => {
+    sent.length = 0;
+    onMessage(msg, { tab: { id: 1, url }, frameId, url }, () => {});
+    await new Promise((r) => setTimeout(r, 20));
+    return [...sent];
+  };
+  return { from, tab: () => store.session['tab-1'], stats: () => store.local.stats ?? {} };
+}
+
+test('accept: every rule with accept steps gets them, whole, when its banner is found; the page message stays the small one', async () => {
+  const rules = engineRules();
+  const fixes = JSON.parse(read('data/accept-fixes.json'));
+  const url = 'https://www.example.cz/';
+  const { from, tab } = acceptWorld({ acceptSites: ['example.cz'] });
+  const refusing = acceptWorld({});
+  const [accepting] = await from(url, { type: 'init' }), [refused] = await refusing.from(url, { type: 'init' });
+  assert.equal(refused.config.autoAction, 'optOut', 'refusing is unchanged');
+  assert.equal(accepting.config.autoAction, null, 'accepting waits for the steps');
+  assert.deepEqual(accepting.rules, refused.rules, 'the same shortened rules either way');
+  let n = 0, biggest = 0;
+  for (const rule of rules.filter((r) => r.optIn?.length)) {
+    await from(url, { type: 'init' });
+    const msg = (await from(url, { type: 'popupFound', cmp: rule.name })).find((m) => m.type === 'accept');
+    const want = fixes[rule.name]?.optIn ?? rule.optIn.map(({ comment, ...s }) => s);
+    assert.deepEqual(msg?.steps, want, rule.name);
+    assert.equal(tab().consent, 'working', rule.name);
+    biggest = Math.max(biggest, JSON.stringify(msg).length);
+    n++;
+  }
+  assert.equal(n, rules.filter((r) => r.optIn?.length).length);
+  assert.ok(n >= 1145, `${n} rules with accept steps`);
+  assert.ok(biggest < 10000, `the largest accept message is ${biggest} bytes`);
+});
+
+test('accept: a rule without accept steps says so and is never reported as accepted', async () => {
+  const url = 'https://www.example.cz/';
+  const { from, tab, stats } = acceptWorld({ acceptSites: ['example.cz'] });
+  const without = engineRules().filter((r) => !r.optIn?.length);
+  assert.ok(without.length > 400);
+  for (const rule of without.slice(0, 40)) {
+    await from(url, { type: 'init' });
+    const msg = (await from(url, { type: 'popupFound', cmp: rule.name })).find((m) => m.type === 'accept');
+    assert.deepEqual(msg.steps, [], rule.name);
+    assert.equal(tab().consent, 'failed', rule.name);
+    assert.equal(statusKey(tab()), 'notAccepted', rule.name);
+  }
+  assert.equal(stats().accepted, undefined);
+});
+
+test('accept: accepted only when the page says the banner is gone, and "accepted" only when something was pressed', async () => {
+  const url = 'https://www.example.cz/', cmp = 'cookieconsent3';
+  const { from, tab, stats } = acceptWorld({ acceptSites: ['example.cz'] });
+  const found = async () => { await from(url, { type: 'init' }); return from(url, { type: 'popupFound', cmp }); };
+  await found();
+  await from(url, { type: 'acceptProgress', cmp, clicks: 1, acted: true });
+  assert.equal(statusKey(tab()), 'working', 'pressed is not accepted yet');
+  await from(url, { type: 'acceptOutcome', cmp, gone: false, clicks: 1, acted: true });
+  assert.equal(statusKey(tab()), 'notAccepted');
+  assert.equal(stats().accepted, undefined);
+  await from(url, { type: 'acceptOutcome', cmp, gone: true, clicks: 1, acted: true });
+  assert.equal(statusKey(tab()), 'acceptedSite');
+  assert.equal(tab().clicks, 1);
+  assert.equal(stats().accepted, 1);
+  // Hidden, nothing pressed.
+  const other = acceptWorld({ acceptSites: ['example.cz'] });
+  await other.from(url, { type: 'init' });
+  await other.from(url, { type: 'popupFound', cmp: 'shouldianswer' });
+  await other.from(url, { type: 'acceptOutcome', cmp: 'shouldianswer', gone: true, clicks: 0, acted: false });
+  assert.equal(statusKey(other.tab()), 'hidden');
+  assert.equal(other.stats().accepted, undefined);
+  // A frame's own view does not undo what the page saw.
+  await from(url, { type: 'acceptOutcome', cmp, gone: false, clicks: 0, acted: false }, 7);
+  assert.equal(statusKey(tab()), 'acceptedSite');
+});
+
+test('accept: a page that reloads on the press is asked whether the banner is gone; one that keeps asking is left alone', async () => {
+  const url = 'https://www.example.cz/', cmp = 'cookieconsent3';
+  const { from, tab } = acceptWorld({ acceptSites: ['example.cz'] });
+  const press = async () => { await from(url, { type: 'popupFound', cmp }); await from(url, { type: 'acceptProgress', cmp, clicks: 1, acted: true }); };
+  await from(url, { type: 'init' });
+  await press();
+  const sent = await from(url, { type: 'init' });
+  assert.deepEqual(sent.map((m) => m.type), ['initResp', 'recheckAccept']);
+  assert.equal(statusKey(tab()), 'working', 'not accepted on the strength of the reload');
+  await press(); // the banner came back
+  await from(url, { type: 'init' });
+  const third = await from(url, { type: 'popupFound', cmp });
+  assert.deepEqual(third.find((m) => m.type === 'accept').steps, [], 'no third press within a minute');
+  assert.equal(statusKey(tab()), 'notAccepted');
+  // Another site in the same tab starts clean.
+  assert.deepEqual((await from('https://jiny.example.cz/', { type: 'init' })).map((m) => m.type), ['initResp']);
+  assert.equal(tab().consent, undefined);
+});
+
+test('accept: the popup says when there are no accept steps, in both languages', () => {
+  const popup = read('extension/popup/popup.js');
+  assert.match(popup, /state\.acceptFailed === 'steps' \? 'popup\.noAcceptSub' : 'popup\.failedSub'/);
+  const state = { consent: 'failed', cmp: 'auto_x', acceptFailed: 'steps' };
+  assert.deepEqual(chipFor({}, state), { text: 'banner not accepted', tone: 'bad', sub: 'see the declutter button' });
+  assert.deepEqual([badgeFor(state).text, badgeFor(state).title], ['!', 'declutter: banner not accepted — answer it on the page']);
+  setLang('cs');
+  try {
+    assert.equal(chipFor({}, state).text, 'lišta nepřijata');
+    assert.equal(badgeFor(state).title, 'declutter: lišta nepřijata — odpovězte na ni na stránce');
+  } finally { setLang('en'); }
+});
+
+const stillWrong = {
+  blocksy: [{'click': '.cookie-notification .ct-cookies-decline-button'}],
+  substack: [{ waitForThenClick: ['.pencraft', "xpath///button[contains(., 'Accept All')] or contains(., 'Accept')]"] }],
+};
+test('data/accept-fixes.json: only for rules that are still wrong in the installed autoconsent', () => {
+  for (const [name, { optIn, why }] of Object.entries(JSON.parse(read('data/accept-fixes.json')))) {
+    assert.ok(why && optIn.length, name);
+    // What upstream has now. When this fails, autoconsent changed the rule: look again and drop the fix.
+    assert.deepEqual(engineRules().find((r) => r.name === name)?.optIn, stillWrong[name], name);
+  }
+});
