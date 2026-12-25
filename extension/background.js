@@ -24,8 +24,8 @@ const DEFAULT_SETTINGS = {
   categories: { A: false, B: false, D: false, E: false, F: false, X: false },
   // Display: 'hide' the banner while answering (prehide), or 'show' it.
   display: 'hide',
-  // Banners no rule knows: read the banner and refuse it (consent/general.js).
-  general: true,
+  // Banners no rule knows: read the banner and refuse it (consent/general.js). Off until it passes its blind test (D13).
+  general: false,
   // The chip: a short note on the page when a banner was answered (consent/chip.js).
   chip: true,
   // Global Privacy Control: tell sites "do not sell or share" (header + navigator property). Off by default: few EU
