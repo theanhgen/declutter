@@ -1,4 +1,4 @@
-// Sixth and last set: scored once, reported as it came out (see PROJECT.md).
+// Sixth set, same rule.
 export const INFORMAL6 = [
   ['en', 'Heads up: we’d like to use a few extra cookies to see what works on this site.', 'Sounds fine', 'Not for me', 'Let me choose'],
   ['en', 'Your choices about privacy\nWith your permission, we and our vendors process browsing data to show relevant ads.', 'Agree', 'Disagree', 'Options'],

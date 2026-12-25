@@ -213,10 +213,14 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   | `fourth.mjs` | 68/183 (37%) | 2/79 |
   | `fifth.mjs` | 152/183 (83%) | 0/67 |
   | `sixth.mjs` | 157/175 (90%) | **12/56** |
+  | `seventh.mjs` | 42/60 (70%) | **17/74** |
+  | `eighth.mjs` | 86/90 (96%) | **7/42** |
 
-  These are decisions only (`fast.mjs`), about 50 texts per set in several layouts, so the cases are not independent.
-  The clicks in the sixth set were browser dialogs of the kind "third-party cookies are blocked in this window" (11) and an order for
-  biscuits (1). They are fixed, but each new set of traps with the word cookie in them has to be expected to find something.
+  These are decisions only (`fast.mjs`), 16 to 57 texts per set in several layouts, so the cases are not independent.
+  The clicks were browser dialogs ("third-party cookies are blocked in this window"), add-ons that want to read the cookies of
+  this website, and "a client asks: remove analytics cookies". They are fixed, but **every new set of traps about cookies still
+  found something**: short dialogs that talk about website cookies without being the site's own question are the weak spot.
+  They live in tools for people who run websites, hardly on ordinary pages.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 
