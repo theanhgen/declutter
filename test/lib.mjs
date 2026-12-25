@@ -13,9 +13,9 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 
 // mobile: pose as iPhone Safari (YouTube then serves m.youtube.com). Chromium engine, real extension.
 // walls: tests and the canary default to 'manual' so monitoring detects walls without consenting to them.
-// uiLang: the browser's own language, which the extension's words follow. accept: the languages sites are asked for.
-export async function launch({ extension = true, mobile = false, walls = 'manual', uiLang = 'en', accept = 'cs-CZ,cs' } = {}) {
-  const ext = path.join(root, 'build/chrome');
+// uiLang: the browser's own language, which the extension's words follow. accept, timezone: what sites see. ext: the
+// unpacked extension to load (europe/compare.mjs loads others).
+export async function launch({ extension = true, mobile = false, walls = 'manual', uiLang = 'en', accept = 'cs-CZ,cs', timezone, ext = path.join(root, 'build/chrome') } = {}) {
   if (extension && !fs.existsSync(path.join(ext, 'manifest.json'))) throw new Error('run npm run build first');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'declutter-'));
   // channel 'chromium' = Playwright's Chromium (Chrome for Testing); branded Chrome ignores --load-extension.
@@ -27,6 +27,7 @@ export async function launch({ extension = true, mobile = false, walls = 'manual
     userAgent: mobile ? IPHONE_UA : UA,
     viewport: mobile ? { width: 393, height: 852 } : { width: 1400, height: 900 },
     ...(mobile && { isMobile: true, hasTouch: true, deviceScaleFactor: 3 }),
+    ...(timezone && { timezoneId: timezone }),
     // Without this navigator.webdriver is true, and some banners (orestbida cookieconsent) never show.
     // A Czech visitor in an English browser: sites get cs-CZ (navigator.language, Accept-Language), so banners behave
     // as for a Czech visitor, while the browser's UI language, which the extension's own words follow (#25), stays
