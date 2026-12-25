@@ -242,10 +242,11 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   out.cookies = cookies;
   out.closing = closingRefuses(raw.split(/[.!?…\n]+(?:\s|$)/).map(norm));
   if (out.closing && accepts.length && kinds('close').length) out.score += 2;
-  // What it says must be about the site's cookies. A box that is only named "consent" can be a form about anything
+  // What it says must be about the site's cookies. "This website" or "browser" next to the word is not enough: an add-on
+  // that asks to read the cookies of this website says that too. A box that is only named "consent" can be a form about anything
   // (treatment, a photo, a study), and one that only mentions cookies can be about the ones you eat.
   const asks = accepts.length > 0 && saysNo.length > 0 && W.ONLY.test(about) && (W.ACCEPT.test(about) || privacy);
-  const forWhat = uses || asks || clear || purposesIn(about, [6]) > 0 || privacy || W.OPTIONAL.test(about) || W.SITE.test(about) || W.TRACK.test(about) || out.closing;
+  const forWhat = uses || asks || clear || purposesIn(about, [6]) > 0 || privacy || W.OPTIONAL.test(about) || out.closing;
   // Never says "cookie": it has to talk like a consent box about ads, content or tracking, several things at once.
   const talks = privacy && W.isAdsConsent(about) && (trio || panel || (web >= 2 && accepts.length && kinds('settings').length)) || privacy && W.webCore(about) && (web >= 4 || (web >= 3 && (W.PURPOSES[4].test(about) || clear || accepts.length && kinds('settings').length)))
     // "… we store information on your device", "… Google Analytics".
