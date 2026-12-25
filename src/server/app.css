@@ -49,6 +49,7 @@ pre{background:#16212b;color:#e9eef2;padding:14px;border-radius:6px;overflow-x:a
 .changes{list-style:none;padding:0;margin:0}.changes li{display:flex;gap:16px;padding:8px 0;border-top:1px solid var(--line)}.changes time{flex:0 0 110px;font:inherit;color:var(--muted);font-size:15px}.changes .fixed span{color:#006c10}.changes .new span{color:var(--bad)}
 .hash{overflow-wrap:anywhere}.plainlist td{padding:6px 14px 6px 0;border-top:1px solid var(--line);font-size:15px}.small{font-size:15px}
 @media (max-width:720px){
+ .sites td>*{min-width:0}.sites .strip{width:100%}.sites .strip .d{flex:1 1 0;min-width:0}
  h1{font-size:24px}.wrap{padding:0 16px}.row{grid-template-columns:1fr}
  .sites,.sites tbody,.sites tr,.sites td{display:block}.sites thead{display:none}.sites tr{border-top:1px solid var(--line);padding:12px 0}.sites tr:first-child{border-top:0}.sites td{border:0;padding:4px 16px;display:grid;grid-template-columns:104px 1fr;align-items:start}.sites td::before{content:attr(data-l);color:var(--muted);font-size:14px;line-height:24px;grid-row:1/4}.sites td>*{grid-column:2}.strip{width:100%}
  .verdict{gap:14px;padding:16px}.verdict>i{width:34px;height:34px;font-size:18px}.verdict h2{font-size:20px;margin-top:2px}.visits th,.visits td{padding:9px 8px;font-size:14px}.shots{grid-template-columns:1fr}.finding{padding:16px}section>.strip{gap:1px}section>.strip .d{min-width:0;border-radius:1px}.changes time{flex-basis:92px}

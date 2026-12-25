@@ -8,7 +8,8 @@ import { getDomain } from 'tldts';
 const dir = path.resolve(import.meta.dirname, '../../data/lists');
 export const listInfo = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
 
-export const site = (host) => getDomain(host, { allowPrivateDomains: true }) ?? host;
+// On a developer's machine every name under .localhost stands for a site of its own.
+export const site = (host) => /([^.]+\.localhost)$/.exec(host)?.[1] ?? getDomain(host, { allowPrivateDomains: true }) ?? host;
 export const hostIn = (host, set) => {
   for (let h = host; h.includes('.'); h = h.slice(h.indexOf('.') + 1)) if (set.has(h)) return h;
   return null;
