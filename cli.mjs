@@ -8,6 +8,8 @@ process.on('warning', (w) => { if (!/SQLite/.test(w.message)) console.error(w.me
 const HELP = `reject-proof - does a website's Reject button work?
 
   node cli.mjs audit <url> [--json] [--out folder] [--locale cs-CZ] [--timezone Europe/Prague] [--headed]
+        A site on this machine works too: http://localhost:3000 or http://shop.localhost:3000.
+        --test-port 8443 sends every host name to a local https server on that port (see test/sites).
   node cli.mjs serve [--port 8080] [--host 127.0.0.1]      dashboard, HTTP interface and daily checks
   node cli.mjs setup --agency "Name" --email you@example.com   first agency and login (password from RP_PASSWORD or typed)
   node cli.mjs due                                          run what is due now, then stop (for cron instead of serve)
@@ -22,7 +24,7 @@ const flags = {}; const words = [];
 for (let i = 0; i < rest.length; i++) { const f = /^--([a-z-]+)(?:=(.*))?$/.exec(rest[i]); if (!f) words.push(rest[i]); else flags[f[1]] = f[2] ?? (['json', 'headed', 'no-shots'].includes(f[1]) || rest[i + 1] === undefined || rest[i + 1].startsWith('--') ? true : rest[++i]); }
 const dataDir = path.resolve(process.env.RP_DATA ?? path.join(import.meta.dirname, 'data/run'));
 const openStore = async () => new (await import('./src/store/db.mjs')).Store(dataDir);
-const testPort = Number(process.env.RP_TEST_PORT) || null; // every name is answered by the local test server
+const testPort = Number(flags['test-port'] ?? process.env.RP_TEST_PORT) || null; // every name is answered by the local test server
 
 const askPassword = async () => {
   if (process.env.RP_PASSWORD) return process.env.RP_PASSWORD;
@@ -36,10 +38,12 @@ const askPassword = async () => {
 const commands = {
   async audit() {
     if (!words[0]) throw new Error('Give an address: node cli.mjs audit example.com --json');
-    const [{ openBrowser }, { audit }, { cleanUrl, checkPublic }] = await Promise.all([import('./src/audit/browser.mjs'), import('./src/audit/audit.mjs'), import('./src/server/target.mjs')]);
-    const url = cleanUrl(words[0]);
-    if (!testPort) await checkPublic(url, { viaProxy: Boolean(process.env.RP_PROXY) });
-    const browser = await openBrowser({ testPort, headed: Boolean(flags.headed) });
+    const [{ openBrowser, isLocal, liveProxy }, { audit }, { cleanUrl, checkPublic }] = await Promise.all([import('./src/audit/browser.mjs'), import('./src/audit/audit.mjs'), import('./src/server/target.mjs')]);
+    const typed = /^https?:\/\//i.test(words[0]) ? words[0] : `https://${words[0]}`;
+    const local = !testPort && URL.canParse(typed) && isLocal(new URL(typed).hostname);
+    const url = local ? new URL(typed).href : cleanUrl(words[0]);
+    if (!testPort && !local) await checkPublic(url, { viaProxy: Boolean(liveProxy()) });
+    const browser = await openBrowser({ testPort, local, headed: Boolean(flags.headed) });
     let r;
     try { r = await audit(browser, url, { locale: flags.locale, timezone: flags.timezone, shots: Boolean(flags.out), onStep: (t) => { if (!flags.json) console.error(`... ${t}`); } }); } finally { await browser.close(); }
     const { raw, ...summary } = r;

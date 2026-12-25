@@ -1,5 +1,6 @@
 // Turns the record of one visit into observations, grouped per tracker. Decides nothing about the site as a whole.
 import { CONSENT_COOKIE, judgeCookie, judgeStorage, looksLikeId } from '../classify/cookies.mjs';
+import { site } from '../classify/lists.mjs';
 import { judgeRequest } from '../classify/requests.mjs';
 
 const tokens = (value) => { let v = value; try { v = decodeURIComponent(value); } catch { /* raw */ } return v.split(/[^A-Za-z0-9_-]+/).filter((t) => t.length >= 10 && looksLikeId(t)); };
@@ -18,6 +19,8 @@ export function judgeVisit(v) {
   const keptTokens = [...new Set([...kept.flatMap((c) => tokens(c.value)), ...v.storageEvents.filter((s) => s.where === 'local' && !CONSENT_COOKIE.test(s.name)).flatMap((s) => (s.value.length < 80 ? tokens(s.value) : []))])];
   const ctx = {
     pageSite: v.site, ids: keptTokens,
+    // A lasting identifier cookie that belongs to this very host (not to the audited site).
+    cookieAt: (host) => { const c = kept.find((x) => { const d = x.domain.replace(/^\./, ''); return (host === d || host.endsWith(`.${d}`)) && site(d) !== v.site && x.expires * 1000 - x.t > 7 * 864e5; }); return c && { name: c.name, days: Math.round((c.expires - c.t / 1000) / 86400) }; },
     hasId: (re) => idCookies.some((c) => re.test(c.name)) || v.storageEvents.some((s) => re.test(s.name) && looksLikeId(s.value)),
   };
   for (const r of v.requests) {

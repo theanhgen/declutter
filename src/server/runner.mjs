@@ -1,6 +1,6 @@
 // Runs queued checks, plans the daily ones and seals finished days.
 import { audit } from '../audit/audit.mjs';
-import { openBrowser } from '../audit/browser.mjs';
+import { liveProxy, openBrowser } from '../audit/browser.mjs';
 import { checkPublic } from './target.mjs';
 
 const LIMIT_MS = 8 * 60000;
@@ -34,7 +34,7 @@ export class Runner {
     const { store } = this; let browser = null; let timer = null;
     const step = (text) => store.run('UPDATE jobs SET step = ? WHERE id = ?', text, job.id);
     try {
-      if (!this.testPort) await checkPublic(job.url, { viaProxy: Boolean(process.env.RP_PROXY) });
+      if (!this.testPort) await checkPublic(job.url, { viaProxy: Boolean(liveProxy()) });
       browser = await openBrowser({ testPort: this.testPort });
       const result = await Promise.race([audit(browser, job.url, { onStep: step }), new Promise((_, no) => { timer = setTimeout(() => no(new Error('the check took too long')), LIMIT_MS); })]);
       // A site that was down or blocked us gets one more try later before the gap goes into the record.

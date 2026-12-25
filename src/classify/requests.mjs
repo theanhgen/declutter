@@ -115,6 +115,9 @@ export function signatureOf(url) {
   return SIGNATURES.find((s) => (s.any ? s.any(u, p) : pattern(s.host, u.hostname) && pattern(s.path, u.pathname))) ?? null;
 }
 
+// Addresses that name their purpose.
+const TRACK_PATH = /\/(g\/collect|collect(or)?|track(er|ing)?|pixel|px|beacon|page_?view|impression|__utm|tr)(\.gif|\.png|\.php|\/)?$/i;
+const TRACK_HOST = /(^|[.-])(analytics?|ads?|adserver|adservice|track(er|ing)?|pixels?|metrics?|stats?|telemetry|beacon|retarget\w*|remarketing|marketing|counter)\d*([.-]|$)/i;
 const SENDS = new Set(['ping', 'xhr', 'fetch', 'beacon', 'eventsource', 'websocket', 'image']);
 /**
  * r: { url, type, method, post }, ctx: { pageSite, hasId(regex): identifier cookie/storage present, ids: known stored identifiers }
@@ -133,7 +136,12 @@ export function judgeRequest(r, ctx) {
     const ref = sig.ref?.(params, u) ?? null;
     return { ...j, vendor: sig.vendor, product: sig.product, category: sig.category, key: sig.id, signature: sig.id, ref, serverSide: sig.serverSide || undefined };
   }
-  if (firstParty) return { class: 'own', reason: 'the site\'s own server' };
+  const carries = ctx.ids?.find((id) => r.url.includes(id) || String(r.post ?? '').includes(id));
+  if (firstParty) {
+    // The shop's own address can pass visits on to others. A tracking-style address with a kept identifier is suspicious, no more.
+    if (carries && SENDS.has(r.type) && TRACK_PATH.test(u.pathname)) return { class: 'unclear', weigh: true, vendor: `${u.hostname} (the site's own address)`, product: `${u.hostname}${u.pathname}`, category: 'analytics', key: `own:${u.hostname}`, reason: 'an identifier kept in this browser is sent to an address that looks like visitor measurement' };
+    return { class: 'own', reason: 'the site\'s own server' };
+  }
   const who = whoIs(u.hostname);
   const base = { vendor: who.vendor, product: who.vendor, category: who.category, key: `host:${site(u.hostname)}`, sources: who.sources };
   if (who.category === 'consent') return { ...base, class: 'allowed', reason: 'the consent tool itself' };
@@ -142,6 +150,13 @@ export function judgeRequest(r, ctx) {
   if (who.category === 'cookieless') return { ...base, class: 'ping', reason: 'visit counting that works without cookies' };
   if (who.category === 'tag-manager') return { ...base, class: 'loaded', reason: 'tag manager: a container that decides which tags run' };
   if (sig) return { ...base, vendor: sig.vendor, product: sig.product, class: 'loaded', reason: 'its script was loaded; no visitor data was sent by this request' };
+  if (who.category === 'unknown' && SENDS.has(r.type) && (TRACK_PATH.test(u.pathname) || TRACK_HOST.test(u.hostname))) {
+    // Not on any list, but it looks and acts like a tracker. Counts only together with an identifier that outlives the visit.
+    const own = ctx.cookieAt?.(u.hostname);
+    const proof = carries ? `carries an identifier kept in this browser (${carries.slice(0, 6)}...)` : own ? `the address keeps its own identifier in this browser (cookie "${own.name}", ${own.days} days)` : null;
+    if (proof) return { ...base, class: 'must-not', category: 'analytics', unlisted: true, reason: `measurement-style request to another company's address; ${proof}` };
+    return { ...base, class: 'unclear', weigh: true, category: 'analytics', unlisted: true, reason: 'looks like a measurement request, but the service is on no list and no identifier was seen' };
+  }
   if (!isTracker(who.category)) {
     return { ...base, class: 'unknown', reason: who.category === 'unknown' ? 'not on any tracker list' : `${who.category} service` };
   }
@@ -149,7 +164,7 @@ export function judgeRequest(r, ctx) {
   if (/\.(png|jpe?g|webp|svg|gif|ico|css|woff2?)$/.test(u.pathname) && u.search.length < 12) return { ...base, class: 'loaded', reason: 'picture or font file' };
   const tc = tcfAware(null)(params);
   if (tc.signal === 'denied') return { ...base, ...tc };
-  const carried = ctx.ids?.find((id) => r.url.includes(id) || String(r.post ?? '').includes(id));
+  const carried = carries;
   if (carried && (who.category === 'ad' || who.category === 'analytics')) return { ...base, class: 'must-not', reason: `carries an identifier kept in this browser (${carried.slice(0, 6)}...)`, idShown: carried.slice(0, 6) };
   // Chat, share buttons and forms live on the same domains as tracking; ad and analytics hosts weigh more.
   return { ...base, class: 'unclear', weigh: who.category === 'ad' || who.category === 'analytics', reason: `request to a listed ${who.category === 'ad' ? 'advertising' : who.category} host, content not recognised` };
