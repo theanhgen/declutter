@@ -18,6 +18,8 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
   `general-words.js` has the words, `general-decide.js` decides, `onGeneral` in `background.js` says who may press.
 - `extension/background.js`: settings, data merge, autoconsent `init`/`eval`, per-tab status, badge.
 - `safari/project.yml`: container app + extension; a run-script copies `build/safari` into the appex.
+- `repair/`: the repair line (D13): `fix.mjs` turns one reported site into a proposed rule with proof, `judge.mjs` decides whether
+  what the site stored is a refusal, `line.mjs` works the queue, `approve.mjs` is the approval page. `reader.js` reuses `general-*.js`.
 - `canary/`: daily full run (`sites.json` holds per-site expectations), launchd job on the home Mac.
 
 ## Commands
@@ -32,6 +34,11 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
 - General refuser: `node test/general.mjs --dir <folder>` scores a folder of cases · `node test/general/make-cases.mjs` writes
   the development set to `build/general-dev` · `node test/general/fast.mjs` decisions only · `node test/general-flow.mjs` who gets
   the last word · `node test/general-perf.mjs` cost · `node test/general-live.mjs <sites.txt>` live sites
+- Repair line: `node repair/fix.mjs <host>` (one site; writes `repair/out/…/report.html` and `change/`) · `node repair/line.mjs run
+  --from <reports.json> [--watch 10]` · `serve` (approve or turn down; approving only commits to the local branch `repair/approved`) ·
+  `check` (alarm) · `list` · `node repair/replay.mjs <reports.json>` replays past reports with their fixes removed
+- Repair line tests: `node repair/test/run.mjs [name …]` (made-up sites, about 25 minutes; "proven but wrong" must be 0) ·
+  `node repair/test/flow.mjs` (queue and replay)
 - Canary: `npm run canary` (all) · `node canary/run.mjs <host> …` (subset, no alert)
 - Xcode: `safari.sh`/`ios.sh` use 27.2 beta; `scripts/archive.sh` (App Store) uses release Xcode, since beta builds are rejected
 - Safari: `npm run safari` (build, sign, install `~/Applications/Declutter.app`)
@@ -72,6 +79,8 @@ Two copies answer every banner twice and fight over settings.
   (unit-tested).
 - A word added to `general-words.js` must not raise a click on a look-alike: rerun the development set, and count a click on
   anything that is not a cookie banner as worse than a banner left alone. When unsure the refuser does nothing.
+- The repair line may say "proven" only when every check in `repair/prove.mjs` holds. When a new way of being fooled turns up, add a
+  site for it to `repair/test/sites.mjs` first. Never loosen `judge.mjs` to get one more site through: unclear goes to a person.
 - Never add a wall domain's host to a refuse rule's `urlPattern`; wall rules are `cz-wall-*`, accept-only (`optOut: []`) (unit-tested).
 
 ## Key Patterns
