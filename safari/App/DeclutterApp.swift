@@ -59,7 +59,8 @@ struct ContentView: View {
         }
     }
 
-    private var status: String {
+    // LocalizedStringKey: looked up in Shared/Localizations.
+    private var status: LocalizedStringKey {
         switch safari {
         case .on where justTurnedOn:
             "declutter is on. last step: Always Allow on Every Website, or cookie banners won't be answered."

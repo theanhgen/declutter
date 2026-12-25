@@ -180,3 +180,27 @@ test('build: _locales per browser; no script carries a language, content scripts
     for (const f of ['consent/content.js', 'shorts/shorts.js', 'shorts/dates.js']) assert.doesNotMatch(read(`build/${target}/${f}`), /getMessage|messages\.json|i18nReady/, `${target} ${f}`);
   }
 });
+
+test('Safari apps: every sentence in the Swift code has its words in all 24 languages, with the same values', () => {
+  const dir = 'safari/Shared/Localizations';
+  const table = (l) => Object.fromEntries([...read(`${dir}/${l}.lproj/Localizable.strings`).matchAll(/^"((?:[^"\\]|\\.)*)" = "((?:[^"\\]|\\.)*)";$/gm)].map((m) => [m[1], m[2]]));
+  const locales = LANGS.map((l) => (l === 'pt' ? 'pt-PT' : l));
+  assert.deepEqual(fs.readdirSync(path.join(root, dir)).map((d) => d.replace('.lproj', '')).sort(), [...locales].sort());
+  const en = table('en');
+  // Swift looks a literal up with its interpolations as %@.
+  const swift = ['safari/App/DeclutterApp.swift', 'safari/iOSApp/DeclutterApp.swift', 'safari/Shared/TipJar.swift'].map(read).join('\n');
+  const literals = [...swift.matchAll(/(?:Text|Button|localized:|accessibilityLabel|case \.\w+:|\n)[( ]*"([^"\n]*[a-z][^"\n]* [^"\n]*)"/g)].map((m) => m[1].replace(/\\\((?:[^()]|\([^()]*\))*\)/g, '%@'));
+  assert.ok(literals.length >= 20, `${literals.length} sentences found`);
+  for (const s of literals) assert.ok(s in en, `not in Localizable.strings: ${s}`);
+  const n = (s) => (s.match(/%(\d\$)?@/g) ?? []).length;
+  for (const l of locales) {
+    const T = table(l);
+    assert.deepEqual(Object.keys(T), Object.keys(en), l);
+    for (const [k, v] of Object.entries(T)) {
+      assert.ok(v.trim(), `${l}: ${k}`);
+      assert.equal(n(v), n(k), `${l}: ${k}`);
+      if (n(v) > 1 && l !== 'en') assert.match(v, /%1\$@[\s\S]*%2\$@|%2\$@[\s\S]*%1\$@/, `${l}: ${k}`);
+    }
+  }
+  assert.equal(read('safari/project.yml').match(/Shared\/Localizations\]/g).length, 2, 'both apps carry them');
+});
