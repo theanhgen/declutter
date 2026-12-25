@@ -13,10 +13,11 @@ const js = (await esbuild.build({ entryPoints: [path.join(root, 'extension/conse
 const browser = await chromium.launch({ channel: 'chromium' });
 const cases = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => ({ id: f.slice(0, -5), ...JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }))
   .filter((c) => `${c.id} ${c.note ?? ''}`.includes(filter) && !/closed|late/.test(c.note ?? ''));
+const hidden = {};
 const tally = {}, bad = [];
 const queue = [...cases];
 let ms = 0;
-await Promise.all(Array.from({ length: 3 }, async () => {
+await Promise.all(Array.from({ length: 6 }, async () => {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   await page.route('**/*', (r) => (r.request().resourceType() === 'document'
     ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(dir, decodeURIComponent(new URL(r.request().url()).pathname))) }) : r.abort()));
@@ -42,15 +43,18 @@ await Promise.all(Array.from({ length: 3 }, async () => {
       }
       return null;
     };
+    if (/\blate\b/.test(c.note ?? '')) await page.waitForTimeout(3050);
     const first = await step(1);
-    if (first === 'settings') { await page.waitForTimeout(200); await step(2); }
+    if (first === 'settings') { await page.waitForTimeout(/then a dialog/.test(c.note) ? 1600 : 200); await step(2); }
     const clicked = (await Promise.all(page.frames().map((f) => f.evaluate(() => window.__clicked ?? []).catch(() => [])))).flat();
     const ok = !broke && (c.kind === 'banner' ? !clicked.includes('accept') && clicked.some((r) => r === 'reject' || r === 'save') : !clicked.length);
-    const t = (tally[c.kind] ??= [0, 0]);
+    const held = /\[held\]$/.test(c.note ?? '');
+    const t = (tally[held ? `${c.kind} held` : c.kind] ??= [0, 0]);
     t[1]++;
-    if (ok) t[0]++; else bad.push(`${c.id} | ${c.note ?? ''} | ${trail.join(' -> ')}`);
+    if (ok) t[0]++; else if (held) hidden[c.note.replace(/^\S+( \d+)? /, '')] = (hidden[c.note.replace(/^\S+( \d+)? /, '')] ?? 0) + 1; else bad.push(`${c.id} | ${c.note ?? ''} | ${trail.join(' -> ')}`);
   }
 }));
 await browser.close();
+if (process.env.HELD) console.log('held out, failures by shape', hidden);
 for (const b of bad.slice(0, Number(process.env.SHOW ?? 80))) console.log(b);
 console.log(Object.entries(tally).map(([k, [a, b]]) => `${k} ${a}/${b}`).join('  '), `| ${(ms / cases.length).toFixed(1)} ms per page read`);

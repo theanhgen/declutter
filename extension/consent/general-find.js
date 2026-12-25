@@ -1,7 +1,7 @@
 // Finding the boxes on a page that could be a cookie banner, without walking the page: a grid of hit tests on what is
 // on top of the viewport, plus elements whose id or class says cookie or consent. The cost does not grow with the
 // page. Used by the cheap check in every frame (general-gate.js) and by the refuser itself (general-decide.js).
-import { COOKIE, PRIVACY, norm } from './general-text.js';
+import { COOKIE, PRIVACY, norm, re } from './general-text.js';
 
 // The hidden part of an element. Closed ones too, where the browser lets a content script see them (Chrome, Firefox).
 export function shadowOf(el) {
@@ -81,8 +81,10 @@ const MAX_TEXT = 9000;
 const isPage = (el, layer) => el.textContent.length > (layer === 2 ? 400000 : 90000) || [...el.querySelectorAll('main,[role=main],article')].some((m) => m.textContent.length > 2500)
   || (el.getBoundingClientRect().height > innerHeight * 3 && layer !== 2);
 
-// Boxes laid over the page (or named after cookies), from the inside out along each branch: { el, floats, named }[][].
-export function branches(layer = 1) {
+const PRESSABLE = 'button,a,input[type=button],input[type=submit],[role=button]';
+// Boxes that could be a banner: laid over the page, named after cookies, or (plain) a small block with buttons in the
+// page itself. { el, edge, named, plain }. A box is a candidate once, inner ones first.
+export function candidates(layer = 1, worth = () => true) {
   if (!document.body || !innerWidth || !innerHeight) return [];
   const starts = hits();
   let n = 0;
@@ -95,27 +97,30 @@ export function branches(layer = 1) {
   const seen = new Set();
   const out = [];
   for (const start of starts) {
-    const branch = [];
-    let el = start;
-    for (; el && el !== document.body && el !== document.documentElement && !seen.has(el); el = parentOf(el)) {
+    let plains = 0;
+    for (let el = start; el && el !== document.body && el !== document.documentElement && !seen.has(el); el = parentOf(el)) {
       seen.add(el);
       const c = getComputedStyle(el);
       const floats = floating(el, c);
       // A bar in the page's flow counts as laid over it only at the very start or end of the page, and small.
       const edge = !floats && el.parentElement === document.body && (el === document.body.firstElementChild || el.getBoundingClientRect().bottom >= innerHeight - 2)
         && el.getBoundingClientRect().height < innerHeight * 0.6;
-      if ((floats || edge || named(el)) && !isPage(el, layer)) branch.push({ el, floats, edge, named: named(el) });
+      const own = named(el);
+      const plain = !floats && !edge && !own && plains < 4 && el.childElementCount > 0 && el.textContent.length < 3000 && el.textContent.trim().length > 12 && !!el.querySelector(PRESSABLE);
+      if (plain) plains++;
+      if ((floats || edge || own || plain) && !isPage(el, layer) && worth(el)) out.push({ el, floats, edge, plain, named: own || !!el.querySelector(NAMED) && el.textContent.length < 4000 });
+      if (out.length >= 60) return out;
     }
-    if (branch.length) out.push(branch);
   }
   // A frame of its own: the whole document can be the banner.
   if (window !== window.top && innerWidth > 100 && innerHeight > 40 && !isPage(document.body, layer)) {
-    out.push([{ el: document.body, floats: true, named: named(document.body) || NAME.test(location.href) }]);
+    out.push({ el: document.body, floats: true, named: named(document.body) || NAME.test(location.href) });
   }
   return out;
 }
 export const textOf = (el, layer = 1) => { const t = deepText(el); return t.length > (layer === 2 ? 60000 : MAX_TEXT) ? '' : t; };
 
-// The cheap check: is there a box that mentions cookies or privacy, or is named after them?
-export const worthALook = () => branches().some((b) => b.some((x) => x.named || (x.el.textContent.length < 90000 && mentions(x.el))));
-function mentions(el) { const t = norm(deepText(el).slice(0, 6000)); return COOKIE.test(t) || PRIVACY.test(t); }
+// The cheap check: is there a box that mentions cookies, privacy, partners or tracking, or is named after them?
+const GATE = re('partner|партн|~track|third part|sledov|personal data|technolog|browsing|daten|donnees|datos|dati_|dados|udaj');
+export const worthALook = () => candidates().some((x) => x.named || mentions(x.el));
+function mentions(el) { const t = norm(deepText(el).slice(0, 6000)); return COOKIE.test(t) || PRIVACY.test(t) || GATE.test(t); }

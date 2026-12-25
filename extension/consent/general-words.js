@@ -58,7 +58,6 @@ reddet|reddedi|reddi_|kabul etm|kabul etmi|izin verme|izin vermi|onay vermi|onay
 refuzo|moho_|nuk prano|mos prano|mos lejo|nuk lejo|nuk pajto|nuk jap|pa pranuar|pa pranim|pa pelqim|hidh poshte|kundersht
 irrifjut|rrifjut|tirrifjut|nirrifjut|ichad|cahad|nichad|cahdet|minghajr (?:ma tacc|ma nacc|accett|kunsens)|ma naccetta|ma taccett|ma naqbilx|taccettax
 diulta|diultaigh|na glac|na ceadaigh|gan glac|gan ghlac|ni ghlac|ni aontaim|gan toil`;
-export const REJECT = new RegExp(source(REJ_VERB), 'gu');
 // "No" and "no, thanks": only a refusal in a box that is plainly about cookies.
 export const NO = new RegExp(`^ (?:(?:no|non|nein|nee|nej|nei|ei|ne|nie|nu|nem|nao|не|ні|ни|οχι|hayir|jo|le|ez|nope)(?: (?:thanks|thank you|merci|danke|danke schon|bedankt|dank je|dank je wel|dank u|liever niet|tack|takk|tak|kiitos|gracias|grazie|obrigad[oa]|gracies|aitah|tanan|paldies|aciu|dziekuj?e?|dekuj[iu]|dakujem|hvala|хвала|благодар[амя]+|дякую|ευχαριστω|multumesc|koszonom|tesekkurler|faleminderit|grazzi|takk fyrir))?|no way|liever niet|ne aciu|jo faleminderit) $`, 'u');
 export const ONLY = re(`only|just_|solely|nur_|ausschliess|lediglich|bloss|seulement|uniquement|que les|juste_|solo_|solament|unicament|sols_|nomes|bakarrik|so_|apenas|somente|soltanto|alleen|enkel_|slechts|uitsluit|kun_|bare_|bara_|endast|enbart|vain_|ainoast|pelkast
@@ -110,8 +109,83 @@ recipe|recept|rezept|recett|receta|receita|ricett|opskr|oppskr|resept|uppskr|ret
 data request|access request|deletion request|erasure|request_ (?:for|to|from)|copy of your data|right to be|zadost o|ziadost o|auskunft|loschantrag|antrag_|demande d acces|demande d effac|anmodning|begaran|begaera|foresporsel|innsynsb|pyynto|pyynno|beidni|taotlus|pieprasij|prasym|wniosek|wniosk|захтев|барање|искане|запит|αιτημ|αιτησ|cerere|cererea|kerelem|kerelm|talep|talebi|kerkes|talba_|iarratas
 (?:know|access|use|share) your location|polohu|ihren standort|votre position_|tu ubicacion|su ubicacion|la tua posizione|je locatie|uw locatie|din placering|din posisjon|din plats_|sijaintiasi|stadsetningu|camera|microphone|mikrofon|kamer
 survey|pruzkum|prieskum|umfrage|sondage|encuesta|inquerito|sondaggi|enquete|undersogelse|undersokelse|undersokning|kysely|konnun|kusitlus|aptauj|apklaus|ankiet|anket|анкет|опитув|ερευνα|sondaj|felmeres|sondazh|stharrig|suirbhe
-workspace|the team_|zum team|teamet_|teamu_|tiimi|l equipe_|a equipa_|squadra|jobangebot|stellenang|pending|prietenie|prieteni_|draugau|draugyst|draudzib|draugu_|kutsun_|on kutsuttu|demande de (?:supp|copie|portab|rectif)|richiesta di (?:canc|acces|amic|elim|copia)|solicitud de (?:supr|acces|amis|elim|rect)|pedido de (?:apag|acess|elim|amiz|reti)|verzoek (?:tot|om)|zahtevek|zahtev_|zahtjev_|zahtjevu|tym_|tymu|arbeitsber|squadra|werkruimte|approval|job offer|offer letter|transfer_|download the app|install the app|wants to (?!use cookies)|technician|techniker|technik_|remote session|fernzugriff|vzdalen|ingredien|icing|eat_|your child|chef_|oven_|zutat|przepis_|skladnik|ingrediens`);
+workspace|the team_|zum team|teamet_|teamu_|tiimi|l equipe_|a equipa_|squadra|jobangebot|stellenang|pending|prietenie|prieteni_|draugau|draugyst|draudzib|draugu_|kutsun_|on kutsuttu|demande de (?:supp|copie|portab|rectif)|richiesta di (?:canc|acces|amic|elim|copia)|solicitud de (?:supr|acces|amis|elim|rect)|pedido de (?:apag|acess|elim|amiz|reti)|verzoek (?:tot|om)|zahtevek|zahtev_|zahtjev_|zahtjevu|tym_|tymu|arbeitsber|squadra|werkruimte|approval|job offer|offer letter|e mail|email|mejl|sahkopost|elektronsk|transfer_|download the app|install the app|wants to (?!use cookies)|technician|techniker|technik_|remote session|fernzugriff|vzdalen|ingredien|icing|eat_|your child|chef_|oven_|zutat|przepis_|skladnik|ingrediens`);
 // "Nous vous invitons à lire…" is not an invitation.
 export const NOT_ELSEWHERE = /(?: vous| les| te| li| la| vi| ti)? (?:invitons a|invite a|invitamos a|invitiamo a|invita a|convidamos|invitam sa)|(?: unter| under) 1[36] (?:jahren?|years?)(?: alt| old| of age)?/gu;
 // Terms-of-service boxes: left alone unless they also say the site uses cookies.
 export const TERMS = re(`terms of|terms and|our terms|terms_ conditions|podmink|podmienk|nutzungsbed|geschaftsbed|agb_|conditions|condiciones|condicoes|termos|termini|condizioni|voorwaarden|vilkar|villkor|kayttoeh|skilmal|tingimus|lietosanas|noteikum|salyg|regulamin|warunk|pogoj|uvjet|uslov|услов|умов|οροι|ορους|termeni|feltetel|aszf|kosul|sartlar|kusht|tearmai`);
+
+// ---- broad vocabulary: short and informal answers ----
+const REJ_MORE = `block|forbid|prohibit|(?:turn|switch|keep|leave|stay)(?: \\p{L}+){0,2} off|no (?:cookies|track\\p{L}*|optional\\p{L}*|extra\\p{L}*)|not (?:accept|agree|allow|consent)|dont (?:track|want)|do not (?:track|want)|withhold|object to|keep(?: \\p{L}+)? (?:private|minimal|basic)|withdraw
+blockier|untersag|ausschalt|abschalt|deaktivier|abwahl|nicht (?:gestatt|verfolg|setzen|nutzen|aktiv)|keine (?:optional|track|zustimm|analy|werbe|zusatz)\\p{L}*(?: cookies)?|aus lassen|ausgeschaltet lass|weglass|verzicht|widerruf
+bloqu|desactiv|sans (?:cookie|trac|les cookies)|pas de (?:cookie|trac)\\p{L}*|pas d accord|decliner|m oppose|opposer|non aux(?: \\p{L}+)?|supprimer tou
+descart|prohib|sin (?:cookies|rastre|segu)|no (?:quiero|usar|activ|consiento)|prefiero no|oponer
+blocca|bloccare|disattiv|vieta|senza (?:cookie|tracc)|nessun cookie|preferisco (?:di )?no|non (?:voglio|attiv|traccia)|cancella tutt
+desativ|proib|sem (?:cookies|rastre)|nao (?:quero|ativ|usar)|prefiro nao
+blokk|blokker|uitschak|uitzett|uitgeschak|verbied|uit laten|liever geen(?: \\p{L}+)?|geen (?:optionele|track|toestem|analyt|extra)\\p{L}*(?: cookies)?|zonder (?:cookies|track)
+forneka|avaktiv|stang(?:a)? av|slå av|sla (?:\\p{L}+ )?(?:av|fra)|bloker|blockera|nekt|forby|deaktiver|hold (?:\\p{L}+ )?(?:fra|av)|behall (?:\\p{L}+ )?av|tillat inga|ingen (?:cook|informa|kak|spor)\\p{L}*|inga (?:cook|kak)\\p{L}*
+esta (?:kaik|evas|val)|poista kaytos|pida (?:\\p{L}+ )?pois|jata pois|torju|ei evast\\p{L}*
+slokkva|banna|engar (?:kok|vafr)\\p{L}*
+keela|blokeeri|lulita(?: \\p{L}+)? valja|jata(?: \\p{L}+)? valja|loobu|ilma kups\\p{L}*
+izslegt|izsledz|blok(?:e|et)|neiesled|bez sikd\\p{L}*
+isjung|blokuo|uzdraus|nejjung|neijung|nenaudo
+zablok|wylacz|zrezygn|nie (?:chce|uzyw|wlacz)|bez (?:ciast|plikow|cookie|sledz)\\p{L}*|zabron
+blokovat|zablok|vypnut|vypnout|nechat vypn|bez (?:cook|susen|sledov|volitel|dals|souborov)\\p{L}*|nedovol|nepouziv|nezapin|neprej|odepr|nedavam|neudel
+bez (?:sledov|volitel)\\p{L}*|nezapin|neprajem|nedavam
+blokiraj|izklop|prepov|brez (?:pisk|sled)\\p{L}*|ne vklop|ne zelim
+blokir|iskljuc|zabran|bez (?:kolac|prac)\\p{L}*|ne ukljuc|ne zelim|uskrat
+блокир|искључи_|искључит|исклучи_|исклучет|забран|без (?:колач|прат|прасл|следен)\\p{L}*|не желим|не сакам|ускрат|оневозмож
+изключи_|изключв|изключет|без (?:бискв|просл)\\p{L}*|не желая|не искам
+вимкн|блокув|заблок|без (?:cook|кук|файл|ві|ви)\\p{L}*|не хочу|не бажаю|не вмик|не давати
+αποκλεισ|απενεργ|μπλοκ|χωρις (?:cook|παρακολ)\\p{L}*|δεν θελω|απαγορ
+blocheaz|blocare|dezactiv|interz|fara (?:cook|urmar)\\p{L}*|nu (?:vreau|doresc|activ)
+kikapcs|blokkol|tiltas|tiltom|nem (?:kerek|szeretn|akar)|sutik nelkul|mellozz
+engelle|devre disi|istemiyor|cerezsiz|kapali kals
+blloko|caktivizo|ndalo|pa (?:cook|gjurm)\\p{L}*|nuk dua
+imblokka|itfi_|minghajr (?:cook|track)\\p{L}*|ma rridx
+cuir bac|blocail|much_|gan (?:fian|rian)\\p{L}*|nil uaim
+gwrthod|ofleggen|ofleen`;
+export const REJECT = new RegExp(source(`${REJ_VERB}\n${REJ_MORE}`), 'gu');
+const NO_WORD = `(?:no|non|nein|nee|nej|nei|ei|ne|nie|nem|nao|nu|не|ні|ни|οχι|hayir|jo|le|ez|nope|nah|ni)`;
+// "No" with anything after it that is not a yes or a way to the settings ("no problem", "no, let me choose").
+export const NO_START = new RegExp(`^ ${NO_WORD} (?!problem|worri|doubt|limit|stress|проблем|πρόβλ|gorm)(?:\\p{L}+ ){1,6}$`, 'u');
+export const NO_SHORT = re(`none|nothing|never_|not (?:today|now|for me|interested|this time|really|on my)|rather not|pass_|skip|maybe later|im good|i m good|leave me|stay private|protect my|no way
+nicht jetzt|heute nicht|jetzt nicht|lieber nicht|bitte nicht|keine_|nichts|gar nicht|niemals|auf keinen|spater|geht auch ohne
+pas (?:maintenant|aujourd|question|pour moi)|plus tard|jamais|aucun_|rien_|surtout pas|sans facon
+ahora no|hoy no|nunca|ninguna|ninguno|mejor no|ni hablar|mas tarde|non ora|non adesso|mai_|nessuno|nessuna|niente|meglio (?:di )?no|piu tardi|anche no|agora nao|hoje nao|nenhum|mais tarde|melhor nao|nem pensar
+niet nu|nu niet|vandaag niet|nooit|geen_|niets|liever niet|hoeft niet|doe maar niet|inte nu|inte idag|aldrig|aldri_|inga_|ingen_|senare|senere|helst i[kn]|ikke (?:nu|na_|i dag)|ellers tak
+ei nyt|ei tanaan|myohemmin|en halua|ei mitaan|ei yhtaan|mieluummin en|en kiitos|ekki nuna|aldrei|engar_|enga_|helst ekki|mitte|hiljem|parem mitte|ei soovi
+ne tagad|nekad|velak|neko_|labak ne|ne dabar|niekad|veliau|nieko|geriau ne|jokiu|nie teraz|nigdy|zadn|pozniej|lepiej nie|wole nie|nic_
+ted ne|dnes ne|nikdy|zadn|pozdeji|radeji ne|radsi ne|ani nahodou|obejdu|diky ne|teraz nie|dnes nie|ziadn|neskor|radsej nie|ne zdaj|nikoli|noben|pozneje|raje ne|ne sada|nikad|nijed|nikakv|kasnije|radije ne|bolje ne|nista
+никад|ниједа|никакв|касније|радије не|боље не|ништа|не сега|никога|по късно|по добре не|нищо|подоцна|подобро не|ништо|не зараз|ніколи|никол|жодн|пізніше|пизнише|краще н|нічого|ничого
+οχι τωρα|ποτε_|κανενα|αργοτερα|καλυτερα οχι|τιποτα|nu acum|niciodata|niciun|mai tarziu|nimic|mai bine nu|most nem|ma nem|soha|semmi|kesobb|inkabb nem|egyik sem|egyiket sem
+simdi degil|bugun degil|asla_|hicbir|daha sonra|istemem|gerek yok|jo tani|kurre|asnje|me vone|me mire jo|mhux issa|qatt|xejn|aktar tard|ahjar le|ni anois|riamh|nios deanai|b fhearr|faic|nil_`);
+// A word for "without" up front, or "only"/"just" plus something that is neither everything nor a purpose.
+export const WITHOUT = /^ (?:\p{L}+ ){0,2}(?:without|ohne|sans|sin|senza|sem|zonder|uden|uten|utan|ilman|bez|brez|без|χωρις|fara|gan|minghajr|ilma|sense) /u;
+export const BASIC = re(`basic|basics|bare_|minim|needed|needful|what you need|what s needed|vital|zaklad|~grund|unverzicht|du minimum|de base|basic|basis|~basis|alap_|alapv|alapok|de baza|основн|базов|βασικ|temel|baze_|bunus|perus|osnovn|podstaw|pamata_|pagrind|pohi|mandatar|requerid|co je treba|co treba|to nejnutn|najnutn|najpotreb|nejnutn`);
+export const YES = re(`sure|fine_|great|cool|yep|yeah|yup|why not|go ahead|go for it|continue|proceed|happy|bring|lets go|let s go|absolutely|turn on|turn (?:them|it) on|switch on|enjoy|im in|i m in|of course|gladly|alright|perfect|no problem|deal_|right_|love_|yes_|good_|dismiss
+klar|gerne|passt|in ordnung|alles klar|weiter_|einschalt|her damit|na_|gut_|super|prima|von mir aus|ca marche|c est bon|bien sur|volontiers|pourquoi pas|continuer|parfait|activer|ca me va|avec plaisir|ouais|vale_|claro|adelante|por supuesto|continuar|activar|perfecto|me parece|seguir|bueno|dale|certo|volentieri|continua|attiva|perfetto|perche no|ci sto|prosegui|tudo bem|ativar|esta bem|pode ser|com certeza|fixe
+oke_|okej|tuurlijk|natuurlijk|goed_|doe maar|graag|inschakel|aanzett|doorgaan|lekker|visst|sjalvklart|garna|fortsatt|sla pa|kor_|bra_|javisst|aktiver|fint_|selvfolg|fortsaet|fortsett|sla til|i orden|greit|helt fint|joda|kylla|joo_|toki_|sopii|jatka_|mielell|ota kaytt|ja_|jaa_|allt i lagi|endilega|halda afram|kveik|gott_|hasti|muidugi|olgu|jatka|sobib|lulita|selge|meelel|labi_|protams|turpinat|iesleg|der_|gerai|zinoma|testi_|ijung|tinka|mielai
+tak_|jasne|dobrze|dobra|oczywis|kontynuuj|wlacz|pewnie|chetnie|moze byc|w porzadku|czemu nie|ano_|jo_|jasn|dobre|klidne|pokrac|zapn|v pohode|urcite|budiz|proc ne|beru|muze byt|sem s|kludne|preco nie|da_|seveda|v redu|nadaljuj|vklopi|z veselj|lahko|velja_|naravno|moze_|nastavi_|ukljuci|u redu|vazi_|svakako|rado_
+да_|наравно|може|настави|укључи|вклучи|у реду|важи_|во ред|секако|добре|разбира се|продълж|включ|става_|с удоволст|чудесно|так_|звичайно|продовж|увімк|увимк|гаразд|звісно|звисно|залюбки|авжеж|ναι_|βεβαι|συνεχ|ενεργοπ|φυσικα|μια χαρα|ευχαριστως|sigur|bine_|activeaza|desigur|cu placere|igen|persze|folytat|bekapcs|johet|szivesen|oke|mehet|jo lesz|evet|peki|elbette|devam|olur|tabii|neden olmasin|po_|mire_|patjeter|vazhdo|aktivizo|sigurisht|iva_|tajjeb|kompli|ixghel|mela_|ta_ |lean_|cinnte|cuir ar siul|ceart go|maith go|es bon|derbyn|unhuelen`);
+export const CHOOSE = re(`pick|decide|let me|let us know|wahle|wahlen|aussuch|choisi|causir|eleg|elij|scelg|scegl|decido|escolh|kies|kiez|bepaal|valj|velg|vaelg|bestem|valitse|valita|paata|velj|vali_|valin|otsusta|izvel|pasirink|rinkt|renku|spres|wybra|wybier|zdecyd|pozwol mi|vybrat|vyberu|zvol|rozhodn|izber|izbir|odloc|odaber|odabr|biram|odluc|одабер|бирам|одлуч|избир|избера|реша|вибер|вибра|обер|обра|виріш|вириш|επιλεγ|επιλεξ|αποφασ|aleg_|alege|decid|valaszt|dontok|secmek|secey|sec_|karar|zgjedh|vendos|naghzel|agħzel|aghzel|roghn|socraigh|personifier|personoi|isikupar|εξατομ|addas|upass|suglainn`);
+export const DONE = re(`done_|finish|update|fertig|hotovo|termin|listo|fatto|gotowe|klaar|faerdig|ferdig|valmis|tilbui|gatav|baigt|koncan|gotovo|готово|ετοιμ|gata_|kesz|bitti|u krye|lest_|anwend|appliqu|aplic|toepass|rakenda|lietot|taikyti|zastosuj|pouzit|primijeni|primeni|примени|приложи|застос|εφαρμ|alkalmaz|uygula|apliko|applika|cuir i bhf|cadw|spaicher|use these|keep these`);
+export const CLOSE = re(`close|closing|schliess|geschloss|ferme|fermant|fermer|cerrar|cierr|tanca|chiud|fechar|fecha|sluit|stang|luk_|lukk|lukker|sulge|sulje|sulke|loka|lokar|aizver|uzdar|zamkn|zamyk|zavre|zavri|zavir|zatvor|zapre|zapri|затвор|закри|κλεισ|κλειν|inchid|bezar|kapat|mbyll|aghl|dhunadh|dun_`);
+
+// ---- what else a box says ----
+const CONTENT = re(`content|inhalt|contenu|contenid|contenut|conteud|inhoud|indhold|innehall|innhold|sisalt|efni_|sisu|satur|turin|tresc|obsah|vsebin|sadrz|садрж|содрж|съдърж|вміст|вмист|контент|περιεχ|continut|tartal|icerik|permbajt|kontenut|abhar`);
+export const TRACK = re(`~track|~browsing|browser|surf|navig|verfolg|sledov|sledz|sledit|sleden|slede|identif|ip addr|ip adr|technolog|просл|відстеж|видстеж|прать|следењ|pracen|~spor|volg_|volgen|pist|rastre|tracc|urmar|kovet|izle|takip|gjurm|rianu|izsek|sekim|jalgi|fylgj|seurant|παρακολ|технолог|τεχνολογ|teknolog|tehnolog|tehnoloog|teicneo|texnol`);
+// Groups of things said by a consent box that never says "cookie".
+export const webWords = (t) => [PURPOSES[1], DEVICE, CONTENT, PURPOSES[0], PURPOSES[3], TRACK, PURPOSES[4]].filter((r) => r.test(t)).length;
+export const webCore = (t) => PURPOSES[1].test(t) || CONTENT.test(t) || TRACK.test(t);
+// Said near the start: a task, a suggestion, a trade, a refund or a clean-up about cookies, not a request to use them.
+export const ABOUT_THEM = re(`task|assign|~aufgabe|zugewies|ukol|priradil|pridelil|tache|vous a assign|tarea|asignad|asignat|attivita|assegnat|zadanie|przydzie|taak_|toegewez|uppgift_|uppgiften|tilldelat|tarefa|atribui|feladat|sarcin|atribuit|завдан|призначив|задача|задачата|възлож|opgave|oppgave|tildelt|tehtava|ulesan|uzdevum|uzduot|naloga|zadatak|задатак|detyr|gorev_|tasc_
+trade|swap_|tausch|vymen|echang|intercambi|scambi|wymian|ruil|byta_|bytte|vaihtok|csere|schimb|обмін|обмин|размян|takas|refund|voucher|erstatt|gutschein|rembours|bon d achat|reembols|cupon|rimbors|buono|zwrot|terugbet|aterbetal|visszater|rambursa|iade_
+suggested|suggestion|vorschlag|navrh|navrhuj|proposition|modification propos|propuesta|sugerencia|proposta di|propozyc|voorstel|forslag|ehdotu|javaslat|пропозиц|предлож|prijedlog|predlog|предлог|draft|preview|entwurf|brouillon|nahled|merge request|pull request|department|grandma|bakery|backerei|pekarn|boulang|panader|pasticc|piekarn|bakker|bageri|leipom|pekseg
+~remov|delete|clears|clearing|reset|loscht|entfern|zuruckset|odstran|smaz|vymaz|obnovit|supprim|efface|reinitial|elimina|borra|restablec|cancella|ripristin|apaga_|usuwa|zresetuj|verwijder|wissen|rensa|slett|nulstil|nollaa|torol|sterge|скин|видалить|изтрив|sign in|signed in|signs you|import|export`);
+export const COOKIE_BANNER = new RegExp(`${CK}\\p{L}* ?(?:banner|bannier|banier|list[auy]_?|baner|банер|sav\\p{L}*|bannern)`, 'u');
+// A greeting or a remark up front is no other subject.
+export const GREETING = re(`hello|hi_|hey|welcome|hallo|willkomm|gruss|moin|servus|bonjour|salut|bienven|coucou|hola|buenas|ciao|benven|buongiorno|ola_|bem vind|hoi_|welkom|hej|hei_|valkom|velkom|moi_|tervet|hae_|saell|tere_|sveik|labas|labdien|czesc|witaj|witam|dzien|ahoj|vitej|vitajte|dobry den|zdravo|pozdrav|dober|dobrodosl|bok_|здраво|добредојд|добродош|здравей|добре дош|привіт|привит|вітаєм|витаем|γεια|καλως|salut|buna|bun venit|szia|udvoz|merhaba|hos geldin|selam|pershendet|miresevini|bongu|merhba|dia dhuit|failte|one more thing|quick question|before you|heads up|your choice|your call|psst|oops|just one|one thing`);
+// The names of cookie categories, as a list of switches carries them.
+export const CATEGORIES = re(`marketing|маркет|μαρκετ|~statisti|~analyt|~analit|статист|аналит|στατιστ`);
+export const SITE = PURPOSES[6];
