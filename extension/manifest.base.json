@@ -1,6 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "declutter",
+  "name": "__MSG_name__",
+  "short_name": "declutter",
   "description": "__MSG_description__",
   "default_locale": "en",
   "permissions": [

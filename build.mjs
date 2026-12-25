@@ -94,14 +94,15 @@ const EXTRA_LANGS = ['ga', 'mt'];
 async function writeLocales(name, out) {
   const { LANGS, messageKey } = await import('./extension/i18n.js');
   for (const lang of LANGS) {
-    const strings = readJson(`extension/i18n/${lang}.json`);
+    // The name in the browser and the store: "declutter" first, then what people search for.
+    const strings = { name: readJson(`store/i18n/${lang}.json`).name, ...readJson(`extension/i18n/${lang}.json`) };
     const extra = EXTRA_LANGS.includes(lang);
     if (extra) {
       fs.mkdirSync(path.join(out, 'i18n'), { recursive: true });
       fs.writeFileSync(path.join(out, 'i18n', `${lang}.json`), JSON.stringify(strings));
       if (name === 'chrome') continue;
     }
-    const words = Object.entries(strings).filter(([k]) => !extra || k === 'description');
+    const words = Object.entries(strings).filter(([k]) => !extra || k === 'name' || k === 'description');
     const dir = path.join(out, '_locales', lang === 'pt' ? 'pt_PT' : lang);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'messages.json'), JSON.stringify(Object.fromEntries(words.map(([k, message]) => [messageKey(k), { message }]))));

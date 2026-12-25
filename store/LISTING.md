@@ -31,7 +31,8 @@ tracking, and reviewers read "clicks agree to tracking by default" as a dark pat
 ## Name
 
 `declutter: shorts & cookies` (the bare name "declutter" is likely taken on at least one store; check
-before submitting. The manifest `name` stays `declutter`.)
+before submitting.) The manifest `name`, which Chrome, Edge and Opera show, is `declutter: YouTube Shorts & cookie
+banners` in each language (`name` in `store/i18n/`), `short_name` stays `declutter`.
 
 ## Languages
 

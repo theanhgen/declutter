@@ -172,7 +172,7 @@ test('build: _locales per browser; no script carries a language, content scripts
       for (const k of Object.keys(messages)) assert.match(k, /^\w+$/);
     }
     assert.equal(JSON.parse(read(`build/${target}/_locales/de/messages.json`)).popup_noBanner.message, T.de['popup.noBanner']);
-    for (const l of ['ga', 'mt']) assert.deepEqual(JSON.parse(read(`build/${target}/i18n/${l}.json`)), T[l]);
+    for (const l of ['ga', 'mt']) assert.deepEqual(JSON.parse(read(`build/${target}/i18n/${l}.json`)), { name: JSON.parse(read(`store/i18n/${l}.json`)).name, ...T[l] });
     for (const f of ['background.js', 'consent/content.js', 'shorts/shorts.js', 'popup/popup.js', 'options/options.js']) {
       const js = read(`build/${target}/${f}`);
       for (const l of ['cs', 'de', 'bg']) assert.ok(!js.includes(T[l]['popup.noBanner']) && !js.includes(JSON.stringify(T[l]['popup.noBanner']).slice(1, -1)), `${target} ${f} ${l}`);
