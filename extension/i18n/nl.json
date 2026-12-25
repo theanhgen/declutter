@@ -69,7 +69,7 @@
   "lists.ok": "({n} {n, plural, one {regel} other {regels}}, gecontroleerd op {at})",
   "lists.unreachable": "(niet bereikbaar ({error}); {rest})",
   "lists.stillUsing": "nog in gebruik: {n} {n, plural, one {regel} other {regels}} van {date}",
-  "lists.noneYet": "er zijn nog geen regels van",
+  "lists.noneYet": "nog geen regels van deze lijst",
   "update.unreachable": "niet bereikbaar ({error})",
   "update.newRules": "{n} nieuwe {n, plural, one {regel} other {regels}}",
   "update.upToDateOn": "up-to-date ({date})",

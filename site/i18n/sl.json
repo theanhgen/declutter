@@ -19,7 +19,7 @@
   "what.coverage": "Deluje na spletnih mestih po vsem svetu prek autoconsenta, odprtokodnega projekta podjetja DuckDuckGo, in z lastnimi pravili za spletna mesta, ki jih autoconsent ne pokriva.",
   "choice.intro": "Privzeto zavrne. Ali pa izberite, kaj dovolite, kategorijo za kategorijo, z istimi kategorijami kot Consent-O-Matic.",
   "choice.preview": "privzete nastavitve · predogled",
-  "choice.mix": "Vaša natančna izbira se uporabi na pasicah Cookiebot, Didomi, OneTrust in cookieconsent. Na drugih pasicah mešana izbira pomeni zavrnitev. Vse na ne zavrne neobvezne namene; vse na da sprejme.",
+  "choice.mix": "Vaša natančna mešanica se uporabi na pasicah Cookiebot, Didomi, OneTrust in cookieconsent. Na drugih pasicah mešana izbira pomeni zavrnitev. Vse na ne zavrne neobvezne namene; vse na da sprejme.",
   "choice.perSite": "Izberite v meniju gumba declutter na tem spletnem mestu ali v nastavitvah. Izberite »pusti pri miru«, kadar želite na pasico odgovoriti sami.",
   "privacy.statement": "Brez računa. Brez analitike. declutter vam ne sledi.",
   "privacy.text": "Nastavitve, števci in seznam prijavljenih spletnih mest ostanejo v shrambi razširitve v vašem brskalniku. Nič ne zapusti vašega brskalnika, razen če pritisnete »pošlji razvijalcu: ni šlo prav«, in tudi takrat samo naslov spletnega mesta (nikoli strani), kaj je declutter tam videl, njegova različica in vrsta vašega brskalnika ter kaj je šlo narobe, če izberete enega od štirih ponujenih odgovorov. declutter ne beleži in ne pošilja vaše zgodovine brskanja.",

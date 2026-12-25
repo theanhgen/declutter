@@ -19,7 +19,7 @@
   "what.coverage": "Toimii sivustoilla kaikkialla maailmassa DuckDuckGon avoimen autoconsent-projektin ansiosta, ja lisäksi omilla säännöillä niille sivustoille, joita autoconsent ei kata.",
   "choice.intro": "Oletuksena kaikki hylätään. Tai valitse luokka kerrallaan, mitä sallit, samoilla luokilla kuin Consent-O-Maticissa.",
   "choice.preview": "oletusasetukset · esikatselu",
-  "choice.mix": "Tarkka valintasi asetetaan Cookiebotin, Didomin, OneTrustin ja cookieconsentin ilmoituksiin. Muissa ilmoituksissa yhdistelmä tarkoittaa hylkäämistä. Kaikki ei hylkää valinnaiset tarkoitukset; kaikki kyllä hyväksyy.",
+  "choice.mix": "Tarkka yhdistelmäsi asetetaan Cookiebotin, Didomin, OneTrustin ja cookieconsentin ilmoituksiin. Muissa ilmoituksissa yhdistelmä tarkoittaa hylkäämistä. Kaikki ei hylkää valinnaiset tarkoitukset; kaikki kyllä hyväksyy.",
   "choice.perSite": "Valitse declutter-painikkeen valikosta sivustolla tai asetuksista. Valitse ”jätä rauhaan”, kun haluat vastata ilmoitukseen itse.",
   "privacy.statement": "Ei tiliä. Ei tilastointia. declutter ei seuraa sinua.",
   "privacy.text": "Asetukset, laskurit ja lista raportoimistasi sivustoista pysyvät laajennuksen tallennustilassa selaimessasi. Mikään ei poistu selaimestasi, ellet paina ”lähetä kehittäjälle: ei toiminut oikein”, ja silloinkin vain sivuston osoite (ei koskaan sivun), mitä declutter näki siellä, sen versio ja selaimesi tyyppi sekä se, mikä meni vikaan, jos valitset yhden neljästä valmiista vastauksesta. declutter ei tallenna eikä lähetä selaushistoriaasi.",

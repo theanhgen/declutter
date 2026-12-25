@@ -96,7 +96,7 @@
   "settings.choiceIntro": "Ce urmărire permiți. Totul pe nu (implicit) refuză tot; totul pe da acceptă. Un mix este aplicat în setările bannerului însuși acolo unde declutter știe cum (Cookiebot, Didomi, OneTrust, cookieconsent, consentmanager, Usercentrics); la alte bannere, cu un mix refuză tot.",
   "settings.consent": "răspunde la bannerele de cookie-uri: {0}",
   "settings.perSite": "pe site:",
-  "settings.perSiteDesc": "aceeași alegere ca în meniul butonului declutter pe acel site: refuză / acceptă / nu interveni. un site își acoperă subdomeniile, dacă un subdomeniu nu are propriul rând.",
+  "settings.perSiteDesc": "aceeași alegere ca în meniul butonului declutter pe acel site: refuză / acceptă / nu interveni. un site își acoperă subdomeniile, cu excepția celor care au propriul rând.",
   "settings.addSite": "adaugă un site: {0} {1}",
   "settings.gpc": "trimite Global Privacy Control: {0}",
   "settings.gpcDesc": "le spune tuturor site-urilor „nu vinde și nu distribui datele mele” (semnalul Sec-GPC), înaintea oricărui banner. unele platforme de consimțământ refuză atunci singure; cele mai multe site-uri din Europa îl ignoră deocamdată. nu se trimite site-urilor pe care le accepți sau la care nu intervii și nici zidurilor de plată. îți face browserul puțin mai ușor de recunoscut, așa că implicit este oprit.",

@@ -112,7 +112,7 @@
   "display.show": "pokaż",
   "settings.displayDesc": "ukryj: baner jest niewidoczny, gdy declutter na niego odpowiada. pokaż: widzisz, jak to się dzieje.",
   "settings.chip": "mów, co zostało zrobione: {0}",
-  "settings.chipDesc": "mała notatka w rogu strony na sekundę lub dwie: pliki cookie odrzucone, zaakceptowane albo mur płatności, o którym decydujesz sam(a).",
+  "settings.chipDesc": "mała notatka w rogu strony na sekundę lub dwie: pliki cookie odrzucone, zaakceptowane albo mur płatności, o którym decydujesz ty.",
   "settings.listsIntro": "Własne reguły declutter są wbudowane. Listy reguł (adres pliku data.json) przynoszą poprawki bez aktualizacji; są sprawdzane co 12 godzin. Wersje ze sklepów zaczynają z listą declutter; usuń ją, żeby używać tylko wbudowanych reguł.",
   "settings.addList": "dodaj listę",
   "settings.listError": "musi zaczynać się od https://",

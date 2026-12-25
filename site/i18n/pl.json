@@ -26,7 +26,7 @@
   "privacy.lists": "Wersje ze sklepów pobierają listę reguł declutter co 12 godzin, żeby poprawki docierały bez aktualizacji; to pobieranie, tak jak każda lista, którą dodasz, nie zdradza o tobie nic poza adresem IP, jak każde pobieranie.",
   "privacy.policy": "przeczytaj politykę prywatności {0}",
   "shots.note": "Samo rozszerzenie (po angielsku). Otwórz obraz, żeby zobaczyć go w większym rozmiarze.",
-  "shots.popupAlt": "Menu przycisku declutter w stackoverflow.com: pliki cookie odrzucone oraz wybór odrzuć, akceptuj i nie ruszaj.",
+  "shots.popupAlt": "Menu przycisku declutter na stackoverflow.com: pliki cookie odrzucone oraz wybór odrzuć, akceptuj i nie ruszaj.",
   "shots.popup": "menu przycisku",
   "shots.popupNote": "wybór dla każdej witryny",
   "shots.choiceAlt": "Strona ustawień „twój wybór”, wszystkie sześć kategorii opcjonalnych na nie.",
