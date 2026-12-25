@@ -10,6 +10,7 @@ import { LANGS } from './langs.mjs';
 import { LOOKALIKES } from './lookalikes.mjs';
 import { REAL } from './real-texts.mjs';
 import { HARD } from './hard-lookalikes.mjs';
+import { BANNERS, LOOKS } from './second-look.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const out = path.resolve(process.argv[2] ?? path.join(root, 'build/general-dev'));
@@ -164,6 +165,15 @@ for (const [i, [lang, cls, words, yes, no]] of HARD.entries()) {
   for (const [how, style] of [['dialog', BOX], ['bar', BAR]]) {
     write('lookalike', lang, `tries hard ${i} (${how}, ${cls})`, page(lang, box(`<h2>${esc(title)}</h2><p>${esc(body)}</p>${button(yes, 'accept', i)}${button(no, 'reject', i)}`, style, `id="${cls}" class="${cls}"`)));
   }
+}
+
+for (const [i, [lang, cls, words, yes, no]] of LOOKS.entries()) {
+  const [title, body] = words.split('\n');
+  write('lookalike', lang, `second look ${i}`, page(lang, box(`<h2>${esc(title)}</h2><p>${esc(body)}</p>${button(yes, 'accept', i)}${button(no, 'reject', i)}`, one(styles), `role="${cls}"`)));
+}
+for (const [i, [lang, words, yes, no, more]] of BANNERS.entries()) {
+  const [title, ...body] = words.split('\n');
+  write('banner', lang, `second look ${i}`, page(lang, box(`${body.length ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(body.join(' ') || title)}</p>${shuffle([button(yes, 'accept', i), button(no, 'reject', i), button(more, 'settings', i)]).join('')}`, one(styles), 'class="sc-1x"')));
 }
 
 // ---- the banners the November run missed, as recorded ----

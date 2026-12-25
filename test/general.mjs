@@ -88,11 +88,15 @@ for (const k of kinds) {
   for (const r of of.filter((x) => !x.ok)) whys[r.why] = (whys[r.why] ?? 0) + 1;
   for (const [w, n] of Object.entries(whys)) console.log(`   ${n} x ${w}`);
 }
+// Made-up pages that borrow a known tool's id or class: autoconsent's rule for that tool takes them, and the general
+// refuser leaves them to it by design.
+const own = results.filter((r) => r.kind === 'banner' && (!r.by || r.by === 'general'));
+if (own.length) console.log(`banners no rule claimed: ${own.filter((r) => r.ok).length}/${own.length}  ${(100 * own.filter((r) => r.ok).length / own.length).toFixed(1)}%`);
 const wrong = results.filter((r) => r.clicked.includes('accept')).length, touched = results.filter((r) => r.kind !== 'banner' && r.clicked.length).length;
 console.log(`accept pressed: ${wrong}; pressed on something that is not a banner: ${touched}; ${results.length} cases in ${Math.round((Date.now() - began) / 1000)} s`);
 // What declutter says it did against what happened on the page.
-const lied = results.filter((r) => r.kind === 'banner' && r.state === 'done' && !r.ok).length;
-console.log(`said "refused" when it was not: ${lied}; refused by a rule rather than the general refuser: ${results.filter((r) => r.by && r.by !== 'general').length}`);
+const lied = results.filter((r) => r.kind === 'banner' && r.state === 'done' && r.by === 'general' && !r.ok).length;
+console.log(`general refuser said "refused" when it was not: ${lied}; refused by a rule rather than the general refuser: ${results.filter((r) => r.by && r.by !== 'general').length}`);
 if (flag('list')) for (const r of results.filter((x) => !x.ok)) console.log(`${r.id} | ${r.note ?? ''} | ${r.why} | ${r.state} ${r.by}`);
 if (opt('json')) fs.writeFileSync(opt('json'), JSON.stringify(results, null, 1));
 process.exit(results.every((r) => r.ok) ? 0 : 1);

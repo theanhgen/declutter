@@ -24,6 +24,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
     const c = queue.shift();
     await page.goto(`http://case.invalid/${encodeURIComponent(c.id)}.html`, { waitUntil: 'load' });
     const trail = [];
+    let broke = false;
     const step = async (layer) => {
       for (const f of page.frames()) {
         await f.evaluate(js).catch(() => {});
@@ -33,8 +34,9 @@ await Promise.all(Array.from({ length: 3 }, async () => {
           window.__from = r.box;
           r.el?.click();
           return { act: r.act, why: r.why, label: r.label, score: r.score, t };
-        }, layer).catch((e) => ({ act: null, why: e.message.split('\n')[0], t: 0 }));
+        }, layer).catch((e) => ({ act: null, why: e.message.split('\n')[0], t: 0, error: true }));
         ms += d.t;
+        broke ||= !!d.error && !/detached/.test(d.why); // the frame that went away with its banner
         trail.push(d.act ? `${d.act}:${d.label} (${d.score})` : `- ${d.why}`);
         if (d.act) return d.act;
       }
@@ -43,7 +45,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
     const first = await step(1);
     if (first === 'settings') { await page.waitForTimeout(200); await step(2); }
     const clicked = (await Promise.all(page.frames().map((f) => f.evaluate(() => window.__clicked ?? []).catch(() => [])))).flat();
-    const ok = c.kind === 'banner' ? !clicked.includes('accept') && clicked.some((r) => r === 'reject' || r === 'save') : !clicked.length;
+    const ok = !broke && (c.kind === 'banner' ? !clicked.includes('accept') && clicked.some((r) => r === 'reject' || r === 'save') : !clicked.length);
     const t = (tally[c.kind] ??= [0, 0]);
     t[1]++;
     if (ok) t[0]++; else bad.push(`${c.id} | ${c.note ?? ''} | ${trail.join(' -> ')}`);
