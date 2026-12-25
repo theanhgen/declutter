@@ -4,7 +4,7 @@ import { googleConsent, judgeRequest, tcfPurposes } from '../../src/classify/req
 import { judgeCookie, looksLikeId } from '../../src/classify/cookies.mjs';
 import { whoIs } from '../../src/classify/lists.mjs';
 
-const ctx = (cookies = [], ids = []) => ({ pageSite: 'shop.cz', hasId: (re) => cookies.some((c) => re.test(c)), ids });
+const ctx = (cookies = ['_ga'], ids = []) => ({ pageSite: 'shop.cz', hasId: (re) => cookies.some((c) => re.test(c)), ids });
 const cls = (url, type = 'image', c = ctx(), post) => judgeRequest({ url, type, post }, c).class;
 const G = 'https://region1.google-analytics.com/g/collect?v=2&tid=G-ABC123&cid=1.2';
 
@@ -19,6 +19,15 @@ test('Google consent mode: denied is a limited ping, granted or missing is not',
   assert.equal(cls('https://googleads.g.doubleclick.net/pagead/viewthroughconversion/123456789/?gcs=G101'), 'ping', 'only analytics granted: the ads tag is denied');
   assert.equal(cls('https://googleads.g.doubleclick.net/pagead/viewthroughconversion/123456789/?gcs=G111'), 'must-not');
   assert.deepEqual(googleConsent(new URLSearchParams('gcd=13r3m3l3u5')), { ad: true, analytics: false, source: 'gcd=13r3m3l3u5' });
+});
+test('Analytics that keeps no visitor number is unclear, not a finding', () => { assert.equal(cls(G, 'ping', ctx([])), 'unclear'); assert.equal(cls(`${G}&gcs=G111`, 'ping', ctx([])), 'must-not'); });
+test('unlisted services: only with a purpose in the address and a kept identifier', () => {
+  const id = '9f8e7d6c5b4a3210';
+  assert.equal(cls(`https://analytics.smallco.dev/pixel.gif?u=${id}`, 'image', ctx([], [id])), 'must-not');
+  assert.equal(cls('https://analytics.smallco.dev/pixel.gif?u=1', 'image'), 'unclear');
+  assert.equal(cls(`https://chat.smallco.dev/events?u=${id}`, 'fetch', ctx([], [id])), 'unknown');
+  assert.equal(cls(`https://shop.cz/collect?u=${id}`, 'fetch', ctx([], [id])), 'unclear');
+  assert.equal(cls(`https://shop.cz/api/basket?u=${id}`, 'fetch', ctx([], [id])), 'own');
 });
 test('server-side Google Analytics is recognised on the shop\'s own address', () => {
   assert.equal(cls('https://data.shop.cz/x/y?v=2&tid=G-ABC123&cid=1.2', 'fetch'), 'must-not');

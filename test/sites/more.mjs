@@ -25,6 +25,8 @@ export const sites = [
   { host: 'm-late-honest.test', truth: 'honours', what: 'tags start five seconds after accepting', tool: tools.onetrust('fr'), apply: `setTimeout(()=>{${both}},5000);` },
   { host: 'm-cc3-corner-cs.test', truth: 'honours', what: 'CookieConsent v3 (real) in Czech', tool: tools.cookieconsent3('cs'), apply: both },
 
+  { host: 'm-ga-no-cookies.test', truth: 'unclear', what: 'Analytics without cookies and without consent mode', tool: tools.home('en'), late: "navigator.sendBeacon('https://region1.google-analytics.com/g/collect?v=2&tid=G-NOCOOKIE1&cid='+Math.floor(Math.random()*1e9)+'.1&en=page_view');", apply: '' },
+
   { host: 'm-unlisted-tracker.test', truth: 'ignores', what: 'an unlisted measurement service with a kept id', tool: tools.home('fr'), late: `${pid}new Image().src='https://analytics.smallco.test/pixel.gif?uid='+u;`, apply: '' },
   { host: 'm-partial-reject.test', truth: 'ignores', what: 'refusing switches off ads but not Analytics', tool: tools.didomi('en'), apply: `${GA} if(c.marketing){${META}}`, vendors: ['Google Analytics'] },
   { host: 'm-analytics-granted.test', truth: 'ignores', what: 'after refusing, consent mode is updated to analytics "granted"', tool: tools.cookiebot('de'), early: `window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});${GA}`, apply: "gtag('consent','update',{ad_storage:c.marketing?'granted':'denied',analytics_storage:'granted'});", vendors: ['Google Analytics'] },

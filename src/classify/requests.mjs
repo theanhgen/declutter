@@ -43,11 +43,14 @@ const googleAds = (p) => {
   if (p.get('npa') === '1') return verdict('unclear', 'marked as non-personalised (npa=1)', { weigh: true });
   return verdict('must-not', 'sent without any consent signal', { signal: 'missing' });
 };
-const ga4 = (p) => {
+const ga4 = (p, _u, ctx) => {
   const c = googleConsent(p);
   if (c.analytics === false && c.ad !== true) return verdict('ping', `Google consent mode message saying "analytics denied" (${c.source})`, { signal: 'denied' });
   if (c.analytics === false) return verdict('must-not', `sent with ads consent marked as granted (${c.source})`, { signal: 'granted' });
   if (c.analytics === true) return verdict('must-not', `sent with analytics consent marked as granted (${c.source})`, { signal: 'granted' });
+  // Some sites run Analytics without cookies on purpose: the visitor number is then new on every page.
+  const cid = p.get('cid');
+  if (!ctx.hasId(/^_ga|^FPID$|^__utma$/) && !(cid && ctx.ids?.some((id) => cid.includes(id)))) return verdict('unclear', 'measurement request without a consent signal, but the visitor number in it is not kept in the browser', { weigh: true, signal: 'missing' });
   return verdict('must-not', 'full measurement request without any consent signal', { signal: 'missing' });
 };
 const always = (what) => () => verdict('must-not', what);
@@ -103,7 +106,7 @@ const SIGNATURES = [
   { id: 'fullstory', vendor: 'FullStory', product: 'FullStory', category: 'analytics', host: /^rs\.(eu1\.)?fullstory\.com$/, path: /^\/rec/, judge: always('session recording sent to FullStory') },
   { id: 'smartlook', vendor: 'Smartlook', product: 'Smartlook', category: 'analytics', host: /^(web-writer|events-writer|manager|assets-proxy)[a-z0-9.-]*\.smartlook\.cloud$/, path: /\/(rec|v\d|event)/, judge: always('session recording sent to Smartlook') },
   { id: 'mouseflow', vendor: 'Mouseflow', product: 'Mouseflow', category: 'analytics', host: /^[a-z]\d?\.mouseflow\.com$/, judge: withId('session recording data', /^mf_/) },
-  { id: 'vwo', vendor: 'VWO', product: 'VWO', category: 'analytics', host: /^dev\.visualwebsiteoptimizer\.com$/, path: /^\/(v|ee|events|l)\.gif|^\/(ee|events)\//, judge: withId('experiment data', /^_vwo/) },
+  { id: 'vwo', vendor: 'VWO', product: 'VWO', category: 'analytics', host: /^dev\.visualwebsiteoptimizer\.com$/, path: /^\/(v|ee|events|l)\.gif|^\/(ee|events)\//, judge: () => verdict('unclear', 'experiment data: testing page variants is allowed without consent in some countries', { weigh: true }) },
   { id: 'comscore', vendor: 'comScore', product: 'comScore', category: 'analytics', host: /^sb\.scorecardresearch\.com$/, path: /^\/(b|p)\d?$/, judge: (p) => (p.get('cs_ucfr') === '1' ? verdict('must-not', 'sent with consent marked as given (cs_ucfr=1)', { signal: 'granted' }) : p.get('cs_ucfr') === '0' ? verdict('ping', 'marked "no consent" (cs_ucfr=0)', { signal: 'denied' }) : verdict('unclear', 'sent without a consent mark', { weigh: true })) },
   { id: 'matomo', vendor: 'Matomo', product: 'Matomo', category: 'analytics', any: (u, p) => /\/(matomo|piwik|ppms)\.php$/.test(u.pathname) && p.has('idsite'), judge: (p, u, ctx) => (ctx.hasId(/^_pk_id/) ? verdict('unclear', 'Matomo with its visitor cookie: some regulators allow it when set up for plain counting', { weigh: true }) : verdict('ping', 'Matomo counting without a visitor cookie')) },
 ];

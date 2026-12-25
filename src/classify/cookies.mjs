@@ -14,14 +14,14 @@ const STRONG = [
   [/^_ym_(uid|d|isad|visorc)/, 'Yandex Metrica', 'Yandex Metrica', 'analytics'], [/^__hstc$|^hubspotutk$|^__hss(c|rc)$/, 'HubSpot', 'HubSpot tracking', 'marketing'],
   [/^_mkto_trk$/, 'Marketo', 'Marketo Munchkin', 'marketing'], [/^__kla_id$/, 'Klaviyo', 'Klaviyo', 'marketing'], [/^(AMP_|amplitude_id)/, 'Amplitude', 'Amplitude', 'analytics'],
   [/^mp_.+_mixpanel$/, 'Mixpanel', 'Mixpanel', 'analytics'], [/^ajs_(anonymous|user)_id$/, 'Segment', 'Segment', 'analytics'], [/^_cs_(id|s|c)$/, 'Contentsquare', 'Contentsquare', 'analytics'],
-  [/^_vwo_uuid/, 'VWO', 'VWO', 'analytics'], [/^_sz_(id|sid)|^sznaiid$/, 'Seznam Sklik', 'Seznam', 'ad'], [/^cto_(bundle|bidid|idcpy|tld_test)$/, 'Criteo', 'Criteo', 'ad'],
+  [/^_sz_(id|sid)|^sznaiid$/, 'Seznam Sklik', 'Seznam', 'ad'], [/^cto_(bundle|bidid|idcpy|tld_test)$/, 'Criteo', 'Criteo', 'ad'],
   [/^_twclid$|^_twpid$/, 'X Ads', 'X Pixel', 'ad'], [/^AMCV_/, 'Adobe', 'Adobe Experience Cloud', 'analytics'], [/^_hp2_id/, 'Heap', 'Heap', 'analytics'],
   [/^fs_(uid|lua)$/, 'FullStory', 'FullStory', 'analytics'], [/^mf_[0-9a-f-]{20,}/, 'Mouseflow', 'Mouseflow', 'analytics'], [/^_lc2_fpi$|^_li_dcdm_c$/, 'LiveIntent', 'LiveIntent', 'ad'],
   [/^SL_C_[0-9a-f]+_(VID|KEY|SID)/, 'Smartlook', 'Smartlook', 'analytics'], [/^__gads$|^__gpi$/, 'Google Ads', 'Google advertising', 'ad'], [/^_cb$|^_chartbeat2$/, 'Chartbeat', 'Chartbeat', 'analytics'],
   [/^__utm[abz]$/, 'Google Analytics', 'Google Analytics (old)', 'analytics'], [/^ph_phc_.+_posthog$/, 'PostHog', 'PostHog', 'analytics'], [/^_shg_user_id$|^_attn_$/, 'Attentive', 'Attentive', 'marketing'],
 ];
 // Allowed under the French regulator's audience-measurement exemption when set up for it: cannot tell from outside.
-const EXEMPTABLE = [[/^_pk_(id|ses)/, 'Matomo'], [/^(atuserid|atidvisitor|_pcid|_pctx|pa_privacy)$/, 'Piano Analytics'], [/^(etuix|eulerian)/, 'Eulerian'], [/^_wt3?_eid|^wt3_/, 'Mapp Intelligence'],
+const EXEMPTABLE = [[/^_pk_(id|ses)/, 'Matomo'], [/^(atuserid|atidvisitor|_pcid|_pctx|pa_privacy)$/, 'Piano Analytics'], [/^_vwo_uuid/, 'VWO'], [/^ABTasty$/, 'AB Tasty'], [/^kameleoonVisitorCode$/, 'Kameleoon'], [/^optimizelyEndUserId$/, 'Optimizely'], [/^(etuix|eulerian)/, 'Eulerian'], [/^_wt3?_eid|^wt3_/, 'Mapp Intelligence'],
   [/^_shopify_[sy]$|^_(s|y)$|^_shopify_essential_?$|^_shopify_analytics$|^_shopify_marketing$/, 'Shopify']];
 export const CONSENT_COOKIE = /consent|optanon|cookielaw|cookie.?(law|control|notice|banner|policy|prefer|setting|accept|choice|script|hub|first|yes|info|bar|status|approv|agree|seen|dismiss|allow|manag)|cc_cookie|cmplz_|didomi|euconsent|usprivacy|^cky|^klaro$|tarteaucitron|^cmapi|notice_(gdpr|pref|behavior)|truste|^borlabs|axeptio|_iub_cs|iubenda|^osano|^CookieConsent|gdpr|dsgvo|rgpd|privacy|souhlas|^cookies?(_|-|$)|^sncmp|^__cmp|_tracking_consent|^eupubconsent|^gravito|termly|complianz|ketch|orejime|^cb-enabled|^addtl_consent|^uc_|^cc-|^FCCDCF|^FCNEC|^GPP/i;
 const SECURITY = /^(__cf_bm|cf_clearance|__cfruid|_cfuvid|_abck|bm_(sz|sv|mi|s|so|ss|lso)|ak_bmsc|datadome|_px\w*|incap_ses|visid_incap|nlbi_|reese84|AWSALB|AWSALBCORS|AWSALBTG|ARRAffinity|TS[0-9a-f]{8}|__stripe_[ms]id|_GRECAPTCHA|csrf|xsrf|PHPSESSID|JSESSIONID|ASP\.NET|laravel_session|connect\.sid|NSC_|BIGip|test_cookie|opt.?out|receive-cookie-deprecation|hu8935j4i9fq3hpuj9q39)/i;

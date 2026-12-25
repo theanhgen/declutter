@@ -1,6 +1,6 @@
 // Turns the record of one visit into observations, grouped per tracker. Decides nothing about the site as a whole.
 import { CONSENT_COOKIE, judgeCookie, judgeStorage, looksLikeId } from '../classify/cookies.mjs';
-import { site } from '../classify/lists.mjs';
+import { site, whoIs } from '../classify/lists.mjs';
 import { judgeRequest } from '../classify/requests.mjs';
 
 const tokens = (value) => { let v = value; try { v = decodeURIComponent(value); } catch { /* raw */ } return v.split(/[^A-Za-z0-9_-]+/).filter((t) => t.length >= 10 && looksLikeId(t)); };
@@ -40,8 +40,14 @@ export function judgeVisit(v) {
     if (j.class !== 'must-not') continue;
     out.push({ ...j, kind: 'storage', t: s.t, page: s.page, when: whenOf(v, s.t, s.page), name: s.name, domain: v.site, value: s.value.slice(0, 12), what: s.what });
   }
+  // A video player brings its maker's ad services along. That is a question about the embed, not about Reject.
+  for (const [, list] of groupByVendor(out)) {
+    const reqs = list.filter((x) => x.kind === 'request');
+    if (reqs.length && reqs.every((x) => fromPlayer(x.frame))) for (const x of list) if (['must-not', 'unclear'].includes(x.class)) Object.assign(x, { class: 'unclear', weigh: false, reason: `${x.reason}; it comes from an embedded video player` });
+  }
   return out.sort((a, b) => a.t - b.t);
 }
+const fromPlayer = (frame) => { try { return whoIs(new URL(frame).hostname).category === 'embed'; } catch { return false; } };
 
 export function groupByVendor(items) {
   const m = new Map();
