@@ -31,7 +31,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
 const { ctx, sw, close } = await launch({ mobile: flag('mobile') });
-await setSettings(sw, { chip: false });
+await setSettings(sw, { chip: false, general: true });
 await ctx.route((u) => u.origin !== origin && /^http/.test(u.protocol), (r) => r.abort());
 const clickedIn = async (page) => (await Promise.all(page.frames().map((f) => f.evaluate(() => {
   const w = window;

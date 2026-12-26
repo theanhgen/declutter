@@ -59,7 +59,8 @@ from Are.na), findings and ranked recommendations in `research/arena-brand-ux-20
 | D11 | "Report this site" and counters are **local only** (settings shows them; copy the report list to get rules written). Since 2026-09-29 the popup can also **send** one report ("send to developer"), only when the user presses it after seeing the address; since 2026-11-20 that is one button, "send to developer: not handled right", which saves locally and sends (a save without the send did nothing for anyone): url, consent state, CMP, version, browser, into an insert-only Supabase table (`supabase/`). Nothing else is sent | **decided** 2026-09-24, send added 2026-09-29, one press 2026-11-20 | chat |
 | D12 | **Accepting is checked on the page.** The compact rules every page gets have no accept steps, so on a site set to accept autoconsent only looks for the banner; the background then sends that one rule's steps (`__ACCEPT_STEPS__`, taken from the installed autoconsent at build time, corrected by `data/accept-fixes.json`). "cookies accepted" is said only once the banner is gone from the screen; otherwise "banner not accepted". At most 2 accepts per rule, tab and minute. A rule without accept steps says so and leaves the banner alone | **built** 2026-12-25 | `consent/accept.js`, `test/accept-rules.mjs`, `test/accept-truth.mjs` |
 | D9 | Two wall modes (Settings): **Auto** (default since 2026-09-24, user's call) = click "Souhlasím" on walls only; **Manual** = detect the wall, show a **Kč** badge, accept only when the user presses "Accept this wall" in the popup. Tests and the canary run in manual so monitoring never consents. Loop guard: ≤2 automatic accepts per wall family per tab per minute, then fall back to manual | **decided** by user 2026-09-24 | chat |
-| D13 | **General refuser** for banners no rule and no wall matched (`extension/consent/general*.js`): reads the banner's words in the 24 EU languages and 8 more, presses the refusal, checks that the banner went and stayed gone. Never presses accept; unsure = does nothing; a rule or a wall always wins. Reopens the 2026-10-03 rejection of a "generic banner detector", see *General refuser* | **built** 2026-12-25 on `claude/general-refuser`; whether it ships on or off is the user's call | big-bets brief 03 |
+| D13 | **General refuser** for banners no rule and no wall matched (`extension/consent/general*.js`): reads the banner's words in the 24 EU languages and 8 more, presses the refusal, checks that the banner went and stayed gone. Never presses accept; unsure = does nothing; a rule or a wall always wins. Reopens the 2026-10-03 rejection of a "generic banner detector", see *General refuser* | **built** 2026-12-25 on `claude/general-refuser`; **off by default**: on 600 pages it had never seen it refused 104 of 300 banners and pressed wrongly on 11 pages; whether it is ever on is the user's call | big-bets brief 03 |
+| D14 | **Repair line** (`repair/`): a user report becomes a proposed rule with proof that the refusal is stored; **a person approves each one** (D7 stands: nothing is merged or published by itself). Every report ends as proven, nothing to refuse (with evidence) or needs a person (with the reason) | **built** 2026-12-25 on `claude/repair-line`, not yet run on live sites | `repair/`, *Repair line* |
 | D6 | Selectors and CZ rules live in data (JSON), fetched at runtime with a bundled fallback, so a fix is a data edit, not a Safari rebuild | **built**; needs a hosting URL (open question below) | chat, autoconsent 16.41.0 source |
 | D7 | Breakage detection = in-extension self-check + a daily canary on own hardware. **No auto-rewriting of selectors** | **built**; canary runs daily on the home Mac via launchd, Telegram not configured yet | chat |
 | D8 | Page-world code (snippets for rules, the open-shadow patch) lives in the extension, never in `data/`. Remote data can reference a named snippet but cannot add code | **decided** 2026-09-24 | this build |
@@ -205,14 +206,49 @@ Left alone on purpose: pay-or-consent and any box with a price, notices with onl
 accept or leave, "allow every category", and a page where a rule matched, even if that rule then failed.
 
 The three objections of `research/notebooklm-2026-10-03.md`:
-- *Misclicks*: 0 clicks on 1,428 made-up pages without a refusable banner (945 of them look-alikes), 0 accepts on 1,265
-  banners. All of these pages are ours, so that shows the known traps are covered, no more. The first version clicked 30 of
-  92 look-alikes written to fool it; after the fix, a second such set of 30, scored before any change, still got **3 clicks**.
-  All 122 are in the development set now and pass, which means there is no unseen set of ours left.
+- *Misclicks*: a blind set of 300 pages by someone else gave the first version 0 wrong clicks but only 68 of 150 banners
+  refused. The reader was then rebuilt to weigh evidence. Every new set of ours was scored once before anything was changed
+  because of it, and is in the development set since:
+
+  | Set (`test/general/`) | Banners refused, first look | Look-alikes clicked, first look |
+  |---|---|---|
+  | texts of consent tools from npm + `informal.mjs`, held half | 319/419 (76%), some rounds in | 0/312 |
+  | `third.mjs` | 101/213 (47%) | 37/70 |
+  | `fourth.mjs` | 68/183 (37%) | 2/79 |
+  | `fifth.mjs` | 152/183 (83%) | 0/67 |
+  | `sixth.mjs` | 157/175 (90%) | **12/56** |
+  | `seventh.mjs` | 42/60 (70%) | **17/74** |
+  | `eighth.mjs` | 86/90 (96%) | **7/42** |
+
+  These are decisions only (`fast.mjs`), 16 to 57 texts per set in several layouts, so the cases are not independent.
+  The clicks were browser dialogs ("third-party cookies are blocked in this window"), add-ons that want to read the cookies of
+  this website, and "a client asks: remove analytics cookies". They are fixed, but **every new set of traps about cookies still
+  found something**: short dialogs that talk about website cookies without being the site's own question are the weak spot.
+  They live in tools for people who run websites, hardly on ordinary pages.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 
 Not measured: live sites. `node test/general-live.mjs <sites.txt>` is ready for that and keeps before/after screenshots.
+
+## Repair line (D14)
+
+`node repair/fix.mjs <host>` visits the site in separate new profiles: one visitor answers nothing, one accepts, one has the
+extension with the proposed rule. "Proven" needs all of these: the banner comes back without an answer (so it is not one that shows
+once), our rule pressed the refusal and nothing else, the banner stays gone after a reload and on a second page in a new tab
+**with the extension switched off** (so hiding does not count), and what the site stored is a refusal that differs from what an
+accept stores, with no tracking started. Anything unclear goes to a person. It presses "accept" once per site, in a throwaway
+profile, to know what a yes looks like there.
+
+Limits:
+- **Safari is never checked**, and every result says so. WebKitGTK cannot load the extension, so it would show neither
+  Safari's site permission nor its background page stopping. "Works in Chromium" on a report from Safari goes to a person.
+- Closed shadow roots, frames without an address, sites that store something nobody can read, or that only remember a
+  refusal within one tab: a person.
+- The line and the canary watch each other (`repair/alarm.mjs`). If the machine is off, both are silent.
+
+Needs from the owner: `DECLUTTER_REPORTS_KEY` in the environment, an always-on machine with open network access and a Czech address,
+the Telegram token and chat (else alarms only reach the log), and `node repair/line.mjs serve` where the owner can open it (it listens
+on that computer only).
 
 ## Keeping it working
 
