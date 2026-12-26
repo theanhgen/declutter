@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { setSettings, tabState } from '../test/lib.mjs';
 import { copyRepo } from './copy.mjs';
 import { judge } from './judge.mjs';
-import { address, ask, bannerSeen, open, pause, stored, top, visit, waitBanner } from './page.mjs';
+import { address, ask, bannerSeen, open, pause, stored, top, unseen, visit, waitBanner } from './page.mjs';
 import { writeFiles } from './rule.mjs';
 
 // The built Chrome extension of the repo at root with some files changed. Works in a folder of its own, so build/ is
@@ -45,13 +45,14 @@ export async function visitNone(host, opts, dir) {
     const url = address(host, opts);
     let load = await visit(run, page, url);
     if (load.error) { await pause(2000); load = await visit(run, page, url); }
-    const out = { status: load.status, url: page.url() };
+    const out = { url: page.url() };
     if (load.error && page.url() === 'about:blank' || /^chrome-error/.test(page.url())) return early(out, 'not loaded', { detail: load.error });
     const hit = await waitBanner(page, 13000 * opts.pace);
     await shot(page, path.join(dir, 'before.png'));
     if (!hit) {
       const views = (await ask(page, 'look')).map((r) => r.value);
-      return early(out, 'no refusable banner', { blocked: await top(page, 'blocked') ?? '', views });
+      const facts = await top(page, 'pageFacts');
+      return early(out, 'no refusable banner', { unseen: unseen({ ...load, sent: run.sent }, facts), login: !!facts?.password && facts.text < 1500 && facts.links < 15, landed: page.url(), views });
     }
     const found = { ...hit.value, main: hit.frame === page.mainFrame(), frameUrl: hit.frame.url() };
     Object.assign(out, { found, ms: hit.ms, health: await top(page, 'health'), second: await secondPage(page) });
@@ -61,28 +62,37 @@ export async function visitNone(host, opts, dir) {
     const tab = await run.ctx.newPage();
     await visit(run, tab, out.second ?? url);
     out.onSecond = await bannerSeen(tab, sig(found), out.settle);
-    return { ...out, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab) };
+    return { ...out, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab), known: await known(tab) };
   } finally { await run.close().catch(() => {}); }
 }
+// What a consent tool's own cookie allows (consent/outcome.js), in any frame.
+const known = async (page) => (await ask(page, 'known')).map((r) => r.value).find(Boolean) ?? '';
 const sig = (found) => ({ text: found.text, label: found.refuse.label });
 
-// Opens the banner's settings to read the second layer.
+// Opens the banner's settings to read the second layer. { stop } when there is no refusal in it to go on with:
+// 'none' (they opened, were read, and offer none) or 'unread'.
 export async function visitSettings(host, opts, none, dir) {
   const run = await open({ opts });
   try {
     const page = await run.ctx.newPage();
     await visit(run, page, address(host, opts));
-    if (!await waitBanner(page, none.ms + 13000 * opts.pace)) return null;
+    if (!await waitBanner(page, none.ms + 13000 * opts.pace, 1, unsure(none))) return { stop: 'unread' };
     const settings = await firstMatch(page, none.found, none.found.refuse);
-    if (!settings) return null;
+    if (!settings) return { stop: 'unread' };
+    const was = await inFrame(page, none.found, 'opened'), url = page.url();
     await inFrame(page, none.found, 'press', settings);
     await pause(400);
     const hit = await waitBanner(page, 7000, 2);
     await shot(page, path.join(dir, 'settings.png'));
-    if (!hit || !['reject', 'save'].includes(hit.value.act)) return null;
-    return { settings, ...hit.value, frameUrl: hit.frame.url(), main: hit.frame === page.mainFrame() };
+    // Its own refusal, or one only guessed at: the proof decides either way.
+    const got = hit?.value.act === 'guess' ? hit.value.tries.find((t) => t.act === 'reject') : hit?.value;
+    if (got && ['reject', 'save'].includes(got.act)) return { settings, ...got, frameUrl: hit.frame.url(), main: hit.frame === page.mainFrame() };
+    const now = await inFrame(page, none.found, 'opened');
+    const read = was && now && page.url() === url && now.text !== was.text && now.text.length > 40 && now.roles.length > 0 && !now.switches && now.roles.every((r) => ['yes', 'close', 'leaves'].includes(r));
+    return { stop: read ? 'none' : 'unread', buttons: now?.buttons ?? [] };
   } finally { await run.close().catch(() => {}); }
 }
+const unsure = (none) => none.found.act === 'guess' || !!none.found.unsure;
 // The first selector that finds the same button again in a new profile: ids made up per visit drop out here.
 async function firstMatch(page, found, button) {
   for (const s of button.selectors) if (await inFrame(page, found, 'matches', s, button.label)) return s;
@@ -95,8 +105,8 @@ export async function visitAccept(host, opts, none, dir) {
   try {
     const page = await run.ctx.newPage();
     const url = address(host, opts);
-    await visit(run, page, url);
-    if (!await waitBanner(page, none.ms + 13000 * opts.pace)) return { stop: 'the banner did not show again in a new profile' };
+    const load = await visit(run, page, url);
+    if (!await waitBanner(page, none.ms + 13000 * opts.pace, 1, unsure(none))) return { stop: 'the banner did not show again in a new profile', unseen: unseen({ ...load, sent: run.sent }, await top(page, 'pageFacts')) };
     const { found } = none;
     const refuse = await firstMatch(page, found, found.refuse);
     const accept = found.accept && await firstMatch(page, found, found.accept);
@@ -117,7 +127,7 @@ export async function visitAccept(host, opts, none, dir) {
     const tab = await run.ctx.newPage();
     await visit(run, tab, none.second ?? url);
     await pause(3000);
-    return { refuse, accept, gone, back, health, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab) };
+    return { refuse, accept, gone, back, health, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab), known: await known(tab) };
   } finally { await run.close().catch(() => {}); }
 }
 
@@ -161,6 +171,7 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     out.backOnSecond = await bannerSeen(tab, sig(none.found), none.settle, deep);
     await shot(tab, dir && path.join(dir, 'second-page.png'));
     out.stored = await stored(run, tab);
+    out.known = await known(tab);
     // Switched on again: the rule must find nothing left to do.
     await setSettings(run.sw, { consent: true });
     const before = run.clicks.length;
@@ -192,7 +203,8 @@ export function checks({ none, accept, run, labels, toggles = false, name }) {
   const h = run.health, usable = h && !(h.locked && !(accept.health?.locked)) && !(h.covered && !accept.health?.covered) && h.host === none.health.host && h.path === none.health.path && h.text > 0.5 * (accept.health?.text ?? none.health.text) - 200;
   check('the page still works as it does after an accept', usable, usable ? '' : JSON.stringify(h ?? null));
   const canCompare = accept.stored && accept.gone && !accept.back;
-  const choice = canCompare && run.stored ? judge({ none, refused: run, accepted: accept }) : { verdict: 'unclear', why: accept.accept ? 'accepting did not store anything to compare with' : 'the accept button was not found, so there is nothing to compare with', evidence: [], against: [], table: [] };
+  const choice = canCompare && run.stored ? judge({ none, refused: run, accepted: accept }) : { verdict: 'unclear', sends: [], why: accept.accept ? 'accepting did not store anything to compare with' : 'the accept button was not found, so there is nothing to compare with', evidence: [], against: [], table: [] };
   check('the stored choice is a refusal, and not what an accept stores', choice.verdict === 'refused', choice.why);
-  return { list, choice, ok: list.every((c) => c.ok), failed: list.filter((c) => !c.ok) };
+  // sends: every check holds, but the site tracks a visitor who refused. Its own doing, and never called proven.
+  return { list, choice, ok: list.every((c) => c.ok), sends: choice.sends ?? [], failed: list.filter((c) => !c.ok) };
 }

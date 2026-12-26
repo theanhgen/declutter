@@ -13,7 +13,7 @@ import { checkRule, filesOf, read, rulesOf, writeFiles } from './rule.mjs';
 
 export const BRANCH = 'repair/approved';
 export function approve({ repo, result }) {
-  if (!['proven', 'nothing'].includes(result.outcome) || !result.change) throw new Error('there is no change to approve');
+  if (!['proven', 'sends', 'nothing'].includes(result.outcome) || !result.change) throw new Error('there is no change to approve');
   const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const has = (...a) => { try { git(repo, ...a); return true; } catch { return false; } };
   // Earlier approvals that are not merged yet stay on the branch; once merged, it starts from the present again.
@@ -31,7 +31,7 @@ export function approve({ repo, result }) {
     writeFiles(dir, filesOf(dir, change));
     git(dir, 'add', '-A', 'data', 'canary');
     if (!git(dir, 'status', '--porcelain')) throw new Error('nothing would change');
-    git(dir, 'commit', '-q', '-m', change.rule ? `Rule for ${result.host} (user report), proven by the repair line\n\n${result.why}. ${result.choice.why}.\nNot checked: Safari, iPhone.` : `Close the report of ${result.host}: nothing to refuse\n\n${change.skip.reason}`);
+    git(dir, 'commit', '-q', '-m', change.rule ? `Rule for ${result.host} (user report)${result.outcome === 'sends' ? ': refused; the site still sends data' : ', proven by the repair line'}\n\n${result.why}. ${result.choice.why}.\nNot checked: Safari, iPhone.` : `Close the report of ${result.host}: nothing to refuse\n\n${change.skip.reason}`);
     const commit = git(dir, 'rev-parse', 'HEAD');
     git(repo, 'update-ref', `refs/heads/${BRANCH}`, commit);
     return { branch: BRANCH, commit };
@@ -76,7 +76,7 @@ export function serve({ state, repo, port = 0 }) {
     const result = job.folder && readJson(path.join(job.folder, 'result.json'));
     const b = (what, label, cls) => `<button class="${cls}" name="what" value="${what}">${label}</button>`;
     const buttons = decisions[id] ? `<p><b>${esc(decisions[id].what)}</b> ${decisions[id].branch ? `on the branch ${esc(decisions[id].branch)}, not merged` : ''}</p>` : job.status !== 'ended' ? '<p>Still in work.</p>'
-      : `<form method="post"><input type="hidden" name="token" value="${token}">${result?.change ? b('approved', result.outcome === 'proven' ? 'Approve' : 'Approve closing it', 'yes') : ''}${b('turned down', result?.change ? 'Turn down' : 'Mark as seen', 'no-b')}</form>`;
+      : `<form method="post"><input type="hidden" name="token" value="${token}">${result?.change ? b('approved', ['proven', 'sends'].includes(result.outcome) ? 'Approve' : 'Approve closing it', 'yes') : ''}${b('turned down', result?.change ? 'Turn down' : 'Mark as seen', 'no-b')}</form>`;
     return send(200, page(job.host, `<p><a href="/">All reports</a></p>${buttons}${result ? reportBody(result, `/${id}/`) : `<h1>${esc(job.host)}</h1><p>${esc(job.reason ?? '')}</p>`}`));
   });
   return new Promise((r) => { server.listen(port, '127.0.0.1', () => r({ url: `http://127.0.0.1:${server.address().port}/`, token, close: () => { server.closeAllConnections(); server.close(); } })); });

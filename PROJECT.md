@@ -60,7 +60,7 @@ from Are.na), findings and ranked recommendations in `research/arena-brand-ux-20
 | D12 | **Accepting is checked on the page.** The compact rules every page gets have no accept steps, so on a site set to accept autoconsent only looks for the banner; the background then sends that one rule's steps (`__ACCEPT_STEPS__`, taken from the installed autoconsent at build time, corrected by `data/accept-fixes.json`). "cookies accepted" is said only once the banner is gone from the screen; otherwise "banner not accepted". At most 2 accepts per rule, tab and minute. A rule without accept steps says so and leaves the banner alone | **built** 2026-12-25 | `consent/accept.js`, `test/accept-rules.mjs`, `test/accept-truth.mjs` |
 | D9 | Two wall modes (Settings): **Auto** (default since 2026-09-24, user's call) = click "Souhlasím" on walls only; **Manual** = detect the wall, show a **Kč** badge, accept only when the user presses "Accept this wall" in the popup. Tests and the canary run in manual so monitoring never consents. Loop guard: ≤2 automatic accepts per wall family per tab per minute, then fall back to manual. Walls no `cz-wall-*` rule knows, met by an ordinary refuse rule, are caught by the *pay guard* (2026-12-26): always manual | **decided** by user 2026-09-24 | chat |
 | D13 | **General refuser** for banners no rule and no wall matched (`extension/consent/general*.js`): reads the banner's words in the 24 EU languages and 8 more, presses the refusal, checks that the banner went and stayed gone. Never presses accept; unsure = does nothing; a rule or a wall always wins. Reopens the 2026-10-03 rejection of a "generic banner detector", see *General refuser* | **built** 2026-12-25 on `claude/general-refuser`; **off by default**: on 600 pages it had never seen it refused 104 of 300 banners and pressed wrongly on 11 pages; whether it is ever on is the user's call | big-bets brief 03 |
-| D14 | **Repair line** (`repair/`): a user report becomes a proposed rule with proof that the refusal is stored; **a person approves each one** (D7 stands: nothing is merged or published by itself). Every report ends as proven, nothing to refuse (with evidence) or needs a person (with the reason) | **built** 2026-12-25 on `claude/repair-line`, not yet run on live sites | `repair/`, *Repair line* |
+| D14 | **Repair line** (`repair/`): a user report becomes a proposed rule with proof that the refusal is stored; **a person approves each one** (D7 stands: nothing is merged or published by itself). Every report ends as proven, refused though the site still sends data, nothing to refuse (with evidence), could not see the site, or needs a person (with the reason) | **built** 2026-12-25 on `claude/repair-line`, not yet run on live sites | `repair/`, *Repair line* |
 | D6 | Selectors and CZ rules live in data (JSON), fetched at runtime with a bundled fallback, so a fix is a data edit, not a Safari rebuild | **built**; needs a hosting URL (open question below) | chat, autoconsent 16.41.0 source |
 | D7 | Breakage detection = in-extension self-check + a daily canary on own hardware. **No auto-rewriting of selectors** | **built**; canary runs daily on the home Mac via launchd, Telegram not configured yet | chat |
 | D8 | Page-world code (snippets for rules, the open-shadow patch) lives in the extension, never in `data/`. Remote data can reference a named snippet but cannot add code | **decided** 2026-09-24 | this build |
@@ -286,6 +286,15 @@ once), our rule pressed the refusal and nothing else, the banner stays gone afte
 **with the extension switched off** (so hiding does not count), and what the site stored is a refusal that differs from what an
 accept stores, with no tracking started. Anything unclear goes to a person. It presses "accept" once per site, in a throwaway
 profile, to know what a yes looks like there.
+
+Outcomes beside "proven":
+- **Refused; the site still sends data**: the same proof holds, but the site tracks a visitor who refused. Only when the stored
+  refusal can be shown. It is never called proven, and it waits for approval like every change.
+- **Could not see the site**: a bot check, an error, an almost empty page, or no banner although the reporter's extension met one.
+- **Nothing to refuse** needs the banner's settings opened and read, if it has any, and every button accounted for.
+
+When the general refuser is not certain, the line may try up to three likely buttons, because the proof decides afterwards. Never in
+a box that has anything to do with paying, signing in or a form.
 
 Limits:
 - **Safari is never checked**, and every result says so. WebKitGTK cannot load the extension, so it would show neither
