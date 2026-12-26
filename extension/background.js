@@ -2,6 +2,7 @@
 import { evalSnippets, filterCompactRules } from '@duckduckgo/autoconsent';
 import compactRulesText from '@duckduckgo/autoconsent/rules/compact-rules.json' with { type: 'text' };
 import { applyCategories } from './consent/categories.js';
+import { leadsToPay } from './consent/pay-words.js';
 import { declutterSnippets } from './consent/snippets.js';
 import { i18nReady, lang } from './i18n.js';
 import { ACCEPT_LIMIT, acceptAfterReload, acceptOutcome, badgeFor, chipFor, choiceMode, STUCK_AFTER_MS, GPC_RULE_ID, gpcExcludeMatches, gpcRule, hostMatches, keepRemoteLists, mergeData, reportUrl, siteMode, validData, FRESH_OUTCOME, afterSend, expireSends, sendsDue, fetchRuleList, ruleListStatus, wallMode, REASON_WORD, reasonWord, markFixed, siteRules, bannerSuspected } from './lib.js';
@@ -302,6 +303,10 @@ async function applyShortsRedirect() {
 // Frame 0's init per tab while it runs (set by the listener below). It records the tab's new host; a sub-frame
 // message waits for it, or during a navigation it would read the previous site's host and get that site's choice.
 const tabResets = new Map();
+// A pay wall the guard found (pay-guard.js) stands until the user decides: a second rule, such as the one for the page
+// around the wall's frame, or a popupFound that arrives late, has nothing to say.
+const guardedWall = (tab) => tab.consent === 'wall' && !isWallRule(tab.cmp ?? '');
+const unlessGuarded = (patch) => (tab) => (guardedWall(tab) ? null : patch);
 async function onConsentMessage(msg, sender) {
   const tabId = sender.tab.id;
   const frameId = sender.frameId ?? 0;
@@ -409,7 +414,8 @@ async function onConsentMessage(msg, sender) {
       } else {
         const since = Date.now();
         // A new banner: nothing of the previous answer (its time, clicks, adapter, kept mark) carries over.
-        await setTab(tabId, { ...FRESH_OUTCOME, consent: 'working', cmp: msg.cmp, since });
+        const now = await setTab(tabId, unlessGuarded({ ...FRESH_OUTCOME, consent: 'working', cmp: msg.cmp, since }));
+        if (guardedWall(now)) break;
         watchStuck(tabId, since);
         const settings = await getSettings();
         const mode = siteMode(tabHost, settings) === 'accept' ? 'accept' : choiceMode(settings.categories);
@@ -419,14 +425,15 @@ async function onConsentMessage(msg, sender) {
       break;
     case 'optOutResult':
     case 'optInResult':
-      if (!msg.result) await setTab(tabId, { consent: 'failed', cmp: msg.cmp });
+      if (!msg.result) await setTab(tabId, unlessGuarded({ consent: 'failed', cmp: msg.cmp }));
       break;
     case 'autoconsentDone': {
       // A pay wall agreed to, or a banner refused; for a cosmetic rule, only hidden. Accepting reports acceptOutcome.
       const clicks = msg.totalClicks ?? 0;
-      await setTab(tabId, isWallRule(msg.cmp)
+      const now = await setTab(tabId, unlessGuarded(isWallRule(msg.cmp)
         ? { consent: 'accepted', cmp: msg.cmp, acceptUntil: 0, doneAt: Date.now(), clicks }
-        : { consent: 'done', cmp: msg.cmp, doneAt: Date.now(), clicks, cosmetic: !!msg.isCosmetic });
+        : { consent: 'done', cmp: msg.cmp, doneAt: Date.now(), clicks, cosmetic: !!msg.isCosmetic }));
+      if (guardedWall(now)) break;
       await bump({ clicks, ...(isWallRule(msg.cmp) ? { walls: 1 } : { refused: 1 }) }, msg.cmp, clicks);
       break;
     }
@@ -603,6 +610,14 @@ async function applyChoice(tabId, frameId, cmp, categories) {
 async function acceptWall(tabId) {
   const state = await getTab(tabId);
   if (state.consent !== 'wall') return false;
+  // Found by the guard on a refuse rule, not by a wall rule: accepted like a site set to accept.
+  if (!isWallRule(state.cmp)) {
+    const since = Date.now();
+    await setTab(tabId, { consent: 'working', since });
+    watchStuck(tabId, since);
+    await startAccept(tabId, state.wallFrame ?? 0, state.cmp);
+    return true;
+  }
   // A bottom-bar rule only opens the consent page; let that page accept too (and nothing else later: same family only).
   await setTab(tabId, { consent: 'accepting',
     ...(state.cmp.endsWith('-teaser') && { acceptUntil: Date.now() + 30000, acceptFamily: wallFamily(state.cmp) }) });
@@ -731,6 +746,17 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (!sender.tab) return;
+  if (msg.type === 'payWall') { // a rule is about to press its refusal (consent/pay-guard.js)
+    const wall = leadsToPay(msg);
+    if (wall) {
+      setTab(sender.tab.id, { ...FRESH_OUTCOME, consent: 'wall', cmp: msg.cmp, wallFrame: sender.frameId ?? 0 });
+      // A wall in a frame: the page around it may still hide that frame.
+      api.tabs.sendMessage(sender.tab.id, { type: 'showBanner' }).catch(() => { /* tab closed */ });
+    }
+    const buttons = [msg.label, ...msg.others];
+    sendResponse({ wall, safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
+    return;
+  }
   if (msg.type === 'general') {
     onGeneral(msg, sender).then(sendResponse, (e) => { console.warn('declutter: general', msg.step, e); sendResponse(false); });
     return true;

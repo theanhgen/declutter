@@ -58,7 +58,7 @@ from Are.na), findings and ranked recommendations in `research/arena-brand-ux-20
 | D10 | Per-site choice **refuse / accept / leave** (popup segmented control; settings lists). Plus Consent-O-Matic's **per-category choice** (A/B/D/E/F/X, settings "your choice"): all off = refuse, all on = accept, a mix is applied through the CMP's own API by `consent/categories.js` (Cookiebot, Didomi, OneTrust UI, cookieconsent v2/v3, consentmanager `__cmp`, Usercentrics `UC_UI`); any other CMP falls back to refuse-all and the popup says so | **built** 2026-09-24, user asked for CoM's options | chat |
 | D11 | "Report this site" and counters are **local only** (settings shows them; copy the report list to get rules written). Since 2026-09-29 the popup can also **send** one report ("send to developer"), only when the user presses it after seeing the address; since 2026-11-20 that is one button, "send to developer: not handled right", which saves locally and sends (a save without the send did nothing for anyone): url, consent state, CMP, version, browser, into an insert-only Supabase table (`supabase/`). Nothing else is sent | **decided** 2026-09-24, send added 2026-09-29, one press 2026-11-20 | chat |
 | D12 | **Accepting is checked on the page.** The compact rules every page gets have no accept steps, so on a site set to accept autoconsent only looks for the banner; the background then sends that one rule's steps (`__ACCEPT_STEPS__`, taken from the installed autoconsent at build time, corrected by `data/accept-fixes.json`). "cookies accepted" is said only once the banner is gone from the screen; otherwise "banner not accepted". At most 2 accepts per rule, tab and minute. A rule without accept steps says so and leaves the banner alone | **built** 2026-12-25 | `consent/accept.js`, `test/accept-rules.mjs`, `test/accept-truth.mjs` |
-| D9 | Two wall modes (Settings): **Auto** (default since 2026-09-24, user's call) = click "Souhlasím" on walls only; **Manual** = detect the wall, show a **Kč** badge, accept only when the user presses "Accept this wall" in the popup. Tests and the canary run in manual so monitoring never consents. Loop guard: ≤2 automatic accepts per wall family per tab per minute, then fall back to manual | **decided** by user 2026-09-24 | chat |
+| D9 | Two wall modes (Settings): **Auto** (default since 2026-09-24, user's call) = click "Souhlasím" on walls only; **Manual** = detect the wall, show a **Kč** badge, accept only when the user presses "Accept this wall" in the popup. Tests and the canary run in manual so monitoring never consents. Loop guard: ≤2 automatic accepts per wall family per tab per minute, then fall back to manual. Walls no `cz-wall-*` rule knows, met by an ordinary refuse rule, are caught by the *pay guard* (2026-12-26): always manual | **decided** by user 2026-09-24 | chat |
 | D13 | **General refuser** for banners no rule and no wall matched (`extension/consent/general*.js`): reads the banner's words in the 24 EU languages and 8 more, presses the refusal, checks that the banner went and stayed gone. Never presses accept; unsure = does nothing; a rule or a wall always wins. Reopens the 2026-10-03 rejection of a "generic banner detector", see *General refuser* | **built** 2026-12-25 on `claude/general-refuser`; **off by default**: on 600 pages it had never seen it refused 104 of 300 banners and pressed wrongly on 11 pages; whether it is ever on is the user's call | big-bets brief 03 |
 | D14 | **Repair line** (`repair/`): a user report becomes a proposed rule with proof that the refusal is stored; **a person approves each one** (D7 stands: nothing is merged or published by itself). Every report ends as proven, nothing to refuse (with evidence) or needs a person (with the reason) | **built** 2026-12-25 on `claude/repair-line`, not yet run on live sites | `repair/`, *Repair line* |
 | D6 | Selectors and CZ rules live in data (JSON), fetched at runtime with a bundled fallback, so a fix is a data edit, not a Safari rebuild | **built**; needs a hosting URL (open question below) | chat, autoconsent 16.41.0 source |
@@ -101,6 +101,22 @@ that row records consent to all 11 IAB purposes and 58 of 74 vendors. So a wall 
 
 In manual mode, "Accept" on a Seznam/Mafra bar sets a 30 s hand-off so the consent page it opens accepts too.
 Tests: `npm run test:walls` (both modes × 3 families, 12 checks).
+
+**Pay guard** (2026-12-26, all rules; `consent/pay-guard.js`, `pay-words.js`). Upstream rules press by selector and do not
+read: Didomi's pressed "Rechazar y pagar" on ideal.es. Before a rule's refuse press (or its call to a refuse function of
+the page, as for Cookiebot) the content script sends the button, the banner's other buttons and its text to the background,
+which has the word lists. No press when the button means paying or subscribing, when the banner's only choices are accept
+and pay, or when the press has no words and "subscribe" is the only other way. Then the status is `wall`, the banner is
+shown again (also a Sourcepoint frame, which `sourcepoint-top` hides), and "agree" in the popup runs that rule's accept
+steps. It never agrees by itself, also not in Auto mode. Accept, refuse *and* subscribe side by side is no wall: the
+refusal is pressed. Newsletter offers and prices outside the banner do not count. One question answers for all buttons of a banner. If the background gives no answer the
+rule goes on as before. `content.js` grew by 5 KB (of 222).
+Not covered: rules that press inside a function of the page on a banner whose text is not in the page's own frame; opening
+the settings of a wall and refusing there; and walls where upstream's Sourcepoint rule itself stops (`sp_choice_type_9`)
+while `sourcepoint-top` still hides the frame.
+Tests: `node test/pay-guard.mjs` (made-up walls in 10 languages behind Didomi, OneTrust, Cookiebot and Sourcepoint, with
+ordinary banners beside them), `test/pay-words.test.mjs`. Measured against the build before it: of 268 real boxes only the two
+Didomi walls changed; of 1,145 rules refusing on made-up pages none lost its refusal (`REFUSE=1 COMPARE=` in `accept-rules.mjs`).
 
 ## Architecture (as built)
 
@@ -224,8 +240,8 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   banners score 8 to 23, real other boxes at most 3. The bar costs short made-up banners (about half are now left alone) and
   that is the price we want. Traps: 0 presses on 1,957 made-up look-alikes and on 114 mixed from real dialogs and real cookie
   sentences (`real-mixed.mjs`); without the word lists against traps the bar alone lets 11 of 1,012 through.
-  Not the general refuser, but seen here: rules press wrongly on 5 boxes (`eu-cookie-law-popup` closes a terms notice on two
-  school sites, Didomi's rule presses "refuse and pay" on two walls, `cookiehub` a settings link on terveyskyla.fi).
+  Not the general refuser, but seen here: rules press wrongly on 3 boxes (`eu-cookie-law-popup` closes a terms notice on two
+  school sites, `cookiehub` a settings link on terveyskyla.fi). Two more, Didomi's "refuse and pay", stopped with the pay guard.
   Limits: collected from the United States, so banners shown only in the EU are missing; the copies have no scripts, so whether
   a real site keeps the refusal is not shown here.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.

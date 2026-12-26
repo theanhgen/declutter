@@ -4,6 +4,7 @@ import AutoConsent, { evalSnippets } from '@duckduckgo/autoconsent';
 import { createAccept } from './accept.js';
 import { showChip } from './chip.js';
 import { startGate } from './general-gate.js';
+import { guardPay } from './pay-guard.js';
 import { declutterSnippets } from './snippets.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -27,11 +28,13 @@ const send = (msg, retries = msg.type === 'init' ? 2 : 0) => {
 let accept;
 const consent = new AutoConsent((msg) => (accept?.owns(msg) ? Promise.resolve() : send(msg)));
 accept = createAccept(consent, send);
+const guard = guardPay(consent, send);
 // The general refuser (general.js), if it comes, runs in this same script world and reads autoconsent's state here.
 globalThis.__declutterConsent = consent;
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // The popup asks whether this page has a live content script (tabs opened before an install or update do not).
   if (msg.type === 'ping') { sendResponse(true); return; }
+  if (msg.type === 'showBanner') { guard.show(); return; } // a pay wall in another frame (pay-guard.js)
   if (msg.type === 'chip') return showChip(msg);
   if (msg.type === 'accept') { accept.accept(msg); return; }
   if (msg.type === 'recheckAccept') { accept.recheck(msg); return; }

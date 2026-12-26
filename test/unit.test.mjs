@@ -302,7 +302,7 @@ test('when and how the choice was made: popup line and fallback chip', () => {
   const wall = { ...first, ...FRESH_OUTCOME, consent: 'accepting', cmp: 'cz-wall-seznam' };
   assert.equal(outcomeDetail(wall, time), 'cz-wall-seznam');
   const bg = read('extension/background.js');
-  assert.equal(bg.match(/\.\.\.FRESH_OUTCOME, consent: '(working|accepting|wall)'/g)?.length, 3, 'every popupFound resets the outcome');
+  assert.equal(bg.match(/\.\.\.FRESH_OUTCOME, consent: '(working|accepting|wall)'/g)?.length, 4, 'every popupFound, and a pay wall the guard found, resets the outcome');
   assert.match(bg, /\['done', 'acceptedSite', 'choice', 'accepted'\]\.includes\(prev\.consent\)/, 'a pay-wall accept is kept over a reload');
   assert.equal(statusKey({ consent: 'done', cosmetic: true, choiceFallback: true }), 'hidden', 'a hidden banner is not called refused');
 });
