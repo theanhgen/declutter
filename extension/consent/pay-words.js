@@ -1,8 +1,8 @@
 // Does this press lead to paying? Asked by pay-guard.js before a rule's refuse press; runs in the background, so that
 // the word lists (general-words.js) are not in every frame.
-import { classify } from './general-decide.js';
+import { classify, freeRefusal, saysFree } from './general-decide.js';
 import { norm, re } from './general-text.js';
-import { hasPrice, isWallText, PAY } from './general-words.js';
+import { hasPrice, isWallText, PAY, SUBSCRIBE } from './general-words.js';
 
 const NEWSLETTER = re(`~newsletter|~nieuwsbrief|~nyhedsbrev|~nyhetsbrev|uutiskirj|frettabref|uudiskirj|jaunumu|naujienlaisk|zpravodaj|spravodaj|hirlevel|infolettre|lettre d info|boletin|bulten|buletin|bilten|бюлетин|билтен|розсилк|ενημερωτικ|nuachtlitir|podcast|push`);
 // "Already a subscriber? Log in": no choice for someone who is not one.
@@ -10,23 +10,23 @@ const MEMBER = re(`log in|login|sign in|already|einlogg|anmeld|bereits|connect|d
 // "Continue without subscribing", "refuse for free": the opposite of paying.
 const FREE = re(`without (?:pay|subscri|a subscri|purchas)|ohne (?:abo|zahl|bezahl|kauf|kost)|sans (?:abonn|m abonn|s abonn|pay|achet)|sin (?:suscri|pagar)|senza (?:abbon|pagar)|sem (?:assin|subscr|pagar)|zonder (?:abon|betal|te betal)|uden (?:abon|at betal|betal)|uten (?:abon|a betal|betal)|utan (?:abon|att betal|prenum|betal)|ilman tila|bez (?:predplat|plac|plat|zaplac|subskr|abonam|pretplat)|без (?:абон|оплат|підпис|претпл|плащ)|fara (?:abon|plat)`);
 const GRATIS = re(`for free|free of charge|kostenlos|kostenfrei|gratis|gratuit|zdarma|zadarmo|za darmo|bezplat|besplat|безкоштовн|безплатн|бесплат|ingyen|ilmaiseks|ucretsiz|δωρεαν`);
-// Forms the general lists leave out.
-const SUBSCRIBE = re(`assine_|assina_|assinante|wykup|subscreva`);
-const isPay = (label) => { const t = norm(label); return t.length < 120 && (PAY.test(t) || SUBSCRIBE.test(t)) && !FREE.test(t) && !NEWSLETTER.test(t); };
+// Also a button with a price on it ("without ad tracking for 3.99 € / month").
+const isPay = (label) => { const t = norm(label); return t.length < 120 && (PAY.test(t) || SUBSCRIBE.test(t) || hasPrice(label)) && !FREE.test(t) && !NEWSLETTER.test(t); };
 // Offers for a newsletter are no wall, whatever they cost.
 const withoutNews = (text) => text.split(/(?<=[.!?])\s|\n/).filter((s) => !NEWSLETTER.test(norm(s))).join('\n');
 
 const refuses = (kind) => kind === 'reject' || kind === 'no' || kind === 'nec';
 
 // byFunction: the rule refuses without a button; that is what the banner's own refuse button would do.
-export function leadsToPay({ label = '', others = [], text = '', byFunction }) {
+// links: links inside the banner's sentences.
+export function leadsToPay({ label = '', others = [], links = [], text = '', byFunction }) {
   const kinds = others.map((o) => {
     if (isPay(o)) return MEMBER.test(norm(o)) ? 'member' : 'pay';
     const k = classify(o);
     return k === 'pay' ? 'other' : k; // "subscribe to our newsletter"
   });
   // Accept and pay, and at most the settings: refusing in there leads back here (D5).
-  const wall = kinds.includes('pay') && kinds.includes('accept') && !kinds.some(refuses);
+  const wall = kinds.includes('pay') && kinds.includes('accept') && !kinds.some(refuses) && !links.some(saysFree);
   if (byFunction) {
     label = others.find((o, i) => refuses(kinds[i]));
     if (label === undefined) return wall;
@@ -37,6 +37,8 @@ export function leadsToPay({ label = '', others = [], text = '', byFunction }) {
   if (FREE.test(norm(label)) || GRATIS.test(norm(label))) return false;
   // Accept, refuse and pay are three choices: this one is the free one.
   if (refuses(kind) && kinds.includes('pay')) return false;
+  // Free by its own meaning, whatever the text offers besides.
+  if (freeRefusal(label, withoutNews(text))) return false;
   if (refuses(kind)) { const t = withoutNews(text); return isWallText(t, norm(t)) || SUBSCRIBE.test(norm(t)) && hasPrice(t); }
   // A press without words (a cross, an empty link) next to "accept" and "subscribe", with nothing that refuses for free.
   return wall;

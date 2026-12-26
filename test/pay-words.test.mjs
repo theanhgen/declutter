@@ -19,6 +19,21 @@ test('a price or a newsletter in the banner is no wall by itself', () => {
   assert.equal(says('Accept cookies, or read without ads with a subscription for €3 per month.', ['Subscribe']), false); // three choices
   assert.equal(says('Accept cookies, or read without ads with a subscription for €3 per month.', ['Already subscribed? Log in']), true);
 });
+test('a free refusal on offer: no wall, whatever the text says about subscriptions', () => {
+  const tied = 'Accept cookies, or read without ads with a subscription for €3 per month.', aside = 'We use cookies to show ads. You can also take out an ad-free subscription for €3 per month.';
+  for (const label of ['Continue without accepting', 'Continuer sans accepter', 'Weiter ohne Einwilligung', 'Only necessary cookies']) for (const text of [tied, aside]) assert.equal(leadsToPay({ label, others, text }), false, label);
+  assert.equal(leadsToPay({ label: 'Reject all', others, text: aside }), false);
+  assert.equal(leadsToPay({ label: 'Reject all', others, text: tied }), true);
+  assert.equal(leadsToPay({ label: 'Reject all', others, text: 'Accept cookies and read for free.\nOr subscribe for €3 per month.' }), true);
+  assert.equal(leadsToPay({ label: 'Reject and subscribe', others: [...others, 'Continue without accepting'], text: aside }), true);
+  // The free one is a link inside the sentence.
+  assert.equal(leadsToPay({ label: 'Settings', others: ['Accept all', 'Subscribe'], links: ['Continue without accepting'], text: aside }), false);
+  assert.equal(leadsToPay({ label: 'Settings', others: ['Accept all', 'Subscribe'], links: ['reject'], text: aside }), true);
+});
+test('a button with a price is the paid side', () => {
+  assert.equal(leadsToPay({ others: ['Allen zustimmen', 'Ohne Werbetracking für 3.99 € / Monat', 'Login'], text: '', byFunction: true }), true);
+  assert.equal(leadsToPay({ others: ['Allen zustimmen', 'Ablehnen', 'Ohne Werbetracking für 3.99 € / Monat'], text: '', byFunction: true }), false);
+});
 test('the settings of a pay wall are no way to refuse; those of an ordinary banner are', () => {
   const press = (o) => leadsToPay({ label: 'Settings', text: 'We use cookies.', others: o });
   assert.equal(press(['Accept all', 'Subscribe']), true);

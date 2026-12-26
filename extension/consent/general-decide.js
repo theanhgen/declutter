@@ -11,6 +11,27 @@ const CATEGORY = [0, 1]; // analytics, ads: never part of "necessary"
 // "No problem", "do not show again".
 const NOT_NO = /problem|probleem|проблем|bezwa|objec|einwand|pokaz|affich|anzeig|verberg|benachricht|zobraz|show|mostr|visa_|naytt|vis_|sluit|clos|schlie|zavr|ferm|chiud|cerr/;
 
+// "Necessary, statistics and marketing": says yes to more than what is needed. The items are told apart by their commas and
+// "and"s; whatever is left of one after the words for accepting, saving, only and cookies is something more, also when no
+// list knows the word. 'more': a kind of cookie nobody needs; 'unknown'; or ''.
+const PLAIN = [W.ACCEPT, W.SAVE_VERB, W.ONLY, W.ALL, W.YES, W.CLOSE, W.USE, W.NECESSARY, W.SELECTED, W.SITE, W.DONE, W.BASIC, COOKIE];
+const COMMON = /^(?:\p{L}{1,3}|with|weiter|mit|avec|nadale|dalej|dale|further|page|seite|thanks|thank|please|bitte|banner|strictly|strict|unbedingt|absolut|zwingend|strikt|strengt|teknisk|technicky|the|those|dem|den|these|cookies|dalsi|only|verder|surfen|browsing|gaan|navig\p{L}*|devam|continu\p{L}*|prosegu\p{L}*|pokrac\p{L}*|kontynu\p{L}*|fortf\p{L}*|fortsa\p{L}*|fortse\p{L}*|jatka|tovabb)$/u;
+const extra = (text) => norm(text).trim().split(' ').filter((w) => w && !COMMON.test(w) && !PLAIN.some((l) => l.test(` ${w} `)));
+export function namesMore(raw) {
+  const t = norm(raw), items = String(raw).split(W.JOINER).filter((x) => /\p{L}/u.test(x));
+  if (!has(W.NECESSARY, t) && !has(W.BASIC, t)) return '';
+  if (has(W.OPTIONAL_KIND, t) || CATEGORY.some((i) => W.PURPOSES[i].test(t))) return 'more';
+  if (items.length < 2) return '';
+  let found = '';
+  for (const item of items) {
+    const left = extra(item);
+    if (W.NO.test(norm(item)) || !left.length || has(W.NECESSARY, norm(item))) continue;
+    if (left.some((w) => W.PURPOSES.slice(0, 5).some((p) => p.test(` ${w} `)) || W.FUNCTIONAL.test(` ${w} `) || W.SETTINGS.test(` ${w} `) && /^(?:prefer|praefer|prafer|preval)/.test(w))) return 'more';
+    found = 'unknown';
+  }
+  return found;
+}
+
 // What pressing a button with this text does: reject | nec (a bare "necessary") | no | accept | settings | save | pay | other.
 export function classify(raw) {
   const t = norm(raw);
@@ -36,6 +57,8 @@ export function classify(raw) {
     if (!necessary && has(W.SETTINGS, rest)) return 'settings'; // "set or reject cookies"
     return 'reject';
   }
+  const more = !optional && namesMore(raw);
+  if (more && !(only && has(W.FUNCTIONAL, t) && !category && !has(W.OPTIONAL_KIND, t))) return more === 'more' && !only && !W.WITHOUT.test(t) && !W.NO_START.test(t) && !has(W.NO_SHORT, t) ? 'accept' : 'other';
   if (has(W.PURPOSE_NAME, t) && (has(W.SAVE_VERB, t) || has(W.USE, t))) return 'other';
   if (only && !category && !optional && has(W.FUNCTIONAL, t)) return 'reject'; // "only functional": the Dutch and German word for necessary
   if (necessary && !optional && !category) {
@@ -64,6 +87,17 @@ export function classify(raw) {
   if (all && (has(COOKIE, t) || words === 1)) return 'accept';
   return 'other';
 }
+
+// Is this button a refusal that costs nothing, in a box that also talks about subscribing? "Continue without accepting" and
+// "only necessary" say so themselves. A plain "reject" does unless a sentence of the box sets paying against accepting or
+// refusing ("accept, or subscribe").
+export function freeRefusal(label, text) {
+  const t = norm(label);
+  if (classify(label) !== 'reject' || W.isPaid(label, t)) return false;
+  if (saysFree(label) || W.NECESSARY.test(t) || W.BASIC.test(t)) return true;
+  return !text.split(/(?<=[.!?])\s|\n/).some((s) => { const x = norm(s); return W.isPaid(s, x) && (x.replace(W.REJECT, '') !== x || W.ACCEPT.test(x) || W.OR.test(x)); });
+}
+export const saysFree = (label) => { const t = norm(label); return classify(label) === 'reject' && !W.isPaid(label, t) && t.replace(W.WITHOUT_CONSENT, '') !== t; };
 
 const REAL = 'button,a,input[type=button],input[type=submit],[role=button],[role=link]';
 const NAMED_BUTTON = /(^|[-_ ])(btn|button|reject|decline|deny|refuse|accept|agree|allow|save|settings)/i;
@@ -120,6 +154,10 @@ export function controls(box, all = deepAll(box)) {
     c.leaves = el.matches('a[href]') && leaves(el);
     out.push(c);
   }
+  // Two buttons about what is needed: the one without "only" next to one with it, or the one that says more, is no refusal.
+  const needed = out.filter((b) => ['reject', 'nec', 'no'].includes(b.kind) && W.NECESSARY.test(norm(b.label)) && norm(b.label).replace(W.REJECT, '') === norm(b.label));
+  const least = Math.min(...needed.map((b) => extra(b.label).length)), only = needed.some((b) => W.ONLY.test(norm(b.label)));
+  for (const b of needed) if (extra(b.label).length > least || only && !W.ONLY.test(norm(b.label))) b.kind = 'other';
   // "Permit" and "do not permit", in words no list has: the one that is the other plus a "not" is the refusal.
   if (out.length < 9) {
     for (const yes of out) for (const no of out) {
@@ -170,10 +208,13 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   out.buttons = buttons;
   out.all = all;
   const bad = (why) => { out.score = -1; out.why = why; return out; };
-  if (W.isWallText(raw, t) || buttons.some((b) => b.kind === 'pay')) return bad('wall');
+  if (W.isWallText(raw, t) || buttons.some((b) => b.kind === 'pay')) {
+    if (!buttons.some((b) => !b.leaves && freeRefusal(b.label, raw))) return bad('wall');
+    out.free = true;
+  }
   // A price in a box about cookies: some way to pay instead, even if the word for it is not one we know.
   if (W.OPT_OUT_FORM.test(t.slice(0, 400))) return bad('US opt-out form');
-  if (W.hasPrice(raw)) return bad(`price:${raw.match(W.PRICE)?.[0]}`);
+  if (W.hasPrice(raw) && !out.free) return bad(`price:${raw.match(W.PRICE)?.[0]}`);
   const kinds = (k) => buttons.filter((b) => b.kind === k);
   const saysNo = [...kinds('reject'), ...kinds('nec'), ...kinds('no')];
   const about = t.replace(W.COOKIE_POLICY, ' ');
@@ -337,7 +378,10 @@ function pick(box, r, layer) {
   const of = (...k) => usable.filter((b) => k.includes(b.kind));
   const accepts = r.buttons.filter((b) => b.kind === 'accept');
   const others = (b) => usable.some((o) => o !== b && ['accept', 'settings', 'save'].includes(o.kind));
-  const rank = (b) => { const t = norm(b.label); return (W.NECESSARY.test(t) ? 2 : 0) + (W.ALL.test(t) ? 3 : 0) + (b.el.matches('a') ? 0 : 1); };
+  // A link inside a sentence, or one about refusing ("learn how to refuse"), only when no button refuses.
+  const inline = (b) => b.el.matches('a:not([role=button])') && (deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10);
+  const about = (b) => W.LOOK.test(norm(b.label)) || W.DOCUMENT.test(norm(b.label));
+  const rank = (b) => { const t = norm(b.label); return (W.NECESSARY.test(t) ? 2 : 0) + (W.ALL.test(t) ? 3 : 0) + (b.el.matches('a') ? 0 : 1) - (inline(b) ? 10 : 0) - (about(b) ? 20 : 0); };
   const refusals = of('reject').sort((a, b) => rank(b) - rank(a));
   const act = (b, does) => ({ act: does, el: b.el, label: b.label, box, score: r.score });
   for (const b of refusals) {
@@ -355,6 +399,8 @@ function pick(box, r, layer) {
   if (r.closing && of('close')[0] && r.score >= NEED) return act(of('close')[0], 'reject');
   if (layer === 2) return null;
   const set = of('settings').sort((a, b) => Number(b.el.matches('button')) - Number(a.el.matches('button')))[0];
+  // "More information" as a link, beside a button we cannot read or a "no" we are not sure of: that may be the refusal.
+  if (set && set.el.matches('a') && about(set) && (!accepts.length || of('no').length || usable.some((b) => b.kind === 'other' && b.el.matches('button,input,[role=button]') && b.label && accepts.some((a) => siblings(a.el, b.el))))) return null;
   if (set && (accepts.length || r.score >= NEED + 2)) return act(set, 'settings');
   // Nothing says no or "settings": a button (never a link) for more information may open the choices.
   const look = r.score >= NEED && accepts.length > 0 && of('other').filter((b) => b.el.matches('button,[role=button]:not([href])') && W.LOOK.test(norm(b.label)));
@@ -392,8 +438,12 @@ export function decide(layer = 1, from = null) {
   };
   const list = found.filter((c) => (isTopic(norm(c.el.textContent.slice(0, 20000))) || isTopic(norm(deepText(c.el).slice(0, 20000))) || layer === 2) && !holder(c));
   for (const c of list) reads.set(c.el, { ...c, r: read(c.el, { layer, from, plain: c.plain, isNamed: c.named }) });
-  // A wall anywhere on the page: nothing on it is pressed.
-  for (const { r } of reads.values()) if (r.why === 'wall' && isTopic(norm(r.raw))) return { act: null, why: 'wall' };
+  // A wall anywhere on the page: nothing on it is pressed. Not one: the part of a banner that only holds its words, with
+  // the free refusal further out.
+  const free = [...reads.values()].filter(({ r }) => r.free);
+  const walls = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && isTopic(norm(r.raw)) && !free.some((f) => f.el.contains(el)));
+  // sure: there to be seen, with its "accept": said to the person as a pay wall.
+  if (walls.length) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
   for (const { el, edge, plain, r } of reads.values()) {
     if (r.score < 0) { why = r.why || why; continue; }
     if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}${onScreen(el) ? '' : ' off screen'}`; continue; }

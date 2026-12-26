@@ -84,7 +84,7 @@ async function main() {
     rows.push(statusRow('wall', STATUS.wall.label, state.looping
       ? t('popup.wallLooping')
       : t('popup.wallNoRefuse')));
-    $('acceptWall').hidden = false;
+    $('acceptWall').hidden = !!state.general; // no rule knows how to agree here: the person does, on the page
     $('acceptWall').querySelector('.label').replaceChildren(t('popup.agreeOn', { host: host.replace(/^www\./, '') }),
       Object.assign(document.createElement('span'), { className: 'sub', textContent: t('popup.agreeUndo') }));
     $('acceptWall').onclick = async () => {

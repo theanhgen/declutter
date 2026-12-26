@@ -1,6 +1,7 @@
 // The general refuser in the built extension, on made-up pages: who gets the last word (settings, sites, walls, rules),
 // reloads, frames, banners that come back or do not go, and what the popup and chip say.
-//   node build.mjs chrome && node test/general-flow.mjs
+//   node build.mjs chrome && node test/general-flow.mjs [only the reader pages with this name]
+import { LISTS } from './general/lists.mjs';
 import { launch, reporter, setSettings, tabState } from './lib.mjs';
 import { STATUS } from '../extension/lib.js';
 
@@ -51,6 +52,41 @@ const READER = {
     if(r==='settings'){document.getElementById('l1').hidden=true;document.getElementById('b2').hidden=false;}
     if(r==='save'){__clicked.push('on:'+document.querySelectorAll('[role=switch]:checked').length);document.getElementById('b1').remove();}});</script>`), 'settings,save,on:0'],
 };
+// "Necessary, statistics and marketing" beside "only necessary", and beside "accept" with no refusal at all; in 34 languages.
+for (const [lang, [and, need, stats, ads, odd, only]] of Object.entries(LISTS)) {
+  const lists = [`${need}, ${stats} ${and} ${ads}`, `${ads} & ${need}`, `${need} + ${odd}`];
+  READER[`list-${lang}`] = [box(`<p>${TEXT}</p>${lists.map((x) => b('list', x)).join('')}${b('reject', only)}`, GO), 'reject'];
+  READER[`list-alone-${lang}`] = [box(`<p>${TEXT}</p>${lists.map((x) => b('list', x)).join('')}${b('accept', 'Accept all')}`, GO), ''];
+}
+// A newsletter popup over the whole page, the banner under it; ways to answer inside the sentence.
+READER.under = [page(`<div style="position:fixed;bottom:0;left:0;right:0;z-index:99;background:#fff;padding:20px" id="b1"><p>${TEXT}</p>${b('accept', 'Accept all')}${b('reject', 'Reject all')}</div><div style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999"><div style="margin:100px auto;width:500px;background:#fff;padding:30px"><h2>Join our newsletter</h2><p>10% off your first order.</p><input type="email">${b('news', 'Subscribe')}${b('news', 'No thanks')}</div></div>${GO}`), 'reject'];
+READER['link-in-text'] = [box(`<p>${TEXT} You may <a href="#" data-role="reject">continue without accepting</a> or read more.</p>${b('accept', 'Accept')}`, GO), 'reject'];
+// A subscription on offer beside a free refusal; an information link beside a refusal.
+const OFFER = 'You can also take out an ad-free subscription for €3 per month.', TIED = 'Accept, or read without ads with a subscription for €3 per month.';
+READER['free-offer'] = [box(`<p>${TEXT} ${OFFER}</p>${b('accept', 'Accept all')}${b('settings', 'Settings')}${b('reject', 'Reject all')}`, GO), 'reject'];
+READER['free-without'] = [box(`<div><p>${TEXT}</p><p>${TIED}</p></div><div>${b('reject', 'Continue without accepting')}${b('accept', 'Accept all')}${b('pay', 'Subscribe')}</div>`, GO), 'reject'];
+READER['info-link'] = [box(`<p>${TEXT} <a href="#" data-role="info">Learn how to reject all cookies</a> <a href="#" data-role="info">More information and options</a></p>${b('accept', 'Accept')}${b('reject', 'Decline')}`, GO), 'reject'];
+READER['info-link-unknown'] = [box(`<p>${TEXT} <a href="#" data-role="info">More information and options</a></p>${b('accept', 'Accept')}${b('reject', 'Xyzzy')}`, GO), ''];
+PAGES['/wall'] = box(`<p>${TEXT} ${TIED}</p>${b('accept', 'Accept all')}${b('pay', 'Subscribe')}`, GO);
+// consentmanager.net's rule finds no button of its own here and hides the banner: it stays, as a wall.
+PAGES['/hidden-wall'] = page(`<div id="cmpbox" role="dialog" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1"><p>${TEXT}</p><a class="cmpmore" href="#">Privacy center</a>${b('accept', 'Accept all')}${b('pay', 'Without ad tracking for 3.99 € / month')}</div></div>`);
+PAGES['/to-wall'] = box(`<p>${TEXT}</p>${b('accept', 'Accept all')}${b('reject', 'Continue without accepting')}`, `<script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]'))document.getElementById('b1').innerHTML=${JSON.stringify(`<p>${TEXT} ${TIED}</p>${b('accept', 'Accept all')}${b('pay', 'Subscribe')}`)};});</script>`);
+// The page stores a yes whatever is pressed: never "refused".
+const STORES = {
+  onetrust: "document.cookie='OptanonConsent='+encodeURIComponent('groups=C0001:1,C0002:1,C0003:1,C0004:1')+';path=/'", cookiebot: "document.cookie='CookieConsent='+encodeURIComponent('{necessary:true,preferences:true,statistics:true,marketing:true}')+';path=/'",
+  storage: "localStorage.setItem('site_consent',JSON.stringify({necessary:true,analytics:true,marketing:true}))", late: "setTimeout(()=>localStorage.setItem('site_consent',JSON.stringify({necessary:true,marketing:true})),2500)",
+  consentmode: "setTimeout(()=>{new Image().src='http://ads.general.test/g/collect?v=2&gcs=G111'},1500)",
+};
+for (const [name, js] of Object.entries(STORES)) PAGES[`/stores-${name}`] = page(`${banner()}<script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]')){${js};document.getElementById('b1').remove();}});</script>`);
+PAGES['/stores-no'] = page(`${banner()}<script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]')){document.cookie='OptanonConsent='+encodeURIComponent('groups=C0001:1,C0002:0,C0003:0,C0004:0')+';path=/';localStorage.setItem('site_consent',JSON.stringify({necessary:true,analytics:false}));document.getElementById('b1').remove();}});</script>`);
+// Rules that know the tool and give up. Didomi's asks the page's own function, which is not there; OneTrust's has no refusal
+// to press on this banner; on the last ones the rule only opened the settings, did press, or it is a pay wall.
+const didomi = (buttons, text = TEXT) => page(`<div id="didomi-host"><div id="b1"><div id="didomi-notice" class="didomi-notice-banner" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${text}</p>${buttons}</div></div></div>${GO}`);
+PAGES['/gaveup'] = didomi(`${b('accept', 'Accept all')}${b('reject', 'Reject all')}`);
+PAGES['/gaveup-wall'] = didomi(`${b('accept', 'Accept all')}${b('pay', 'Subscribe for €3 per month')}`);
+PAGES['/rulepressed'] = page(`<div id="cookieConsentWidgetDiv"><div class="cookie-banner" id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}<button data-role="reject" id="banner-cookie-consent-reject-all">Reject all</button></div></div>`);
+PAGES['/rule-yes'] = page(`<div id="cookieConsentWidgetDiv"><div class="cookie-banner" id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}<button data-role="reject" id="banner-cookie-consent-reject-all">Reject all</button></div></div><script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]')){${STORES.onetrust};document.getElementById('b1').remove();}});</script>`);
+PAGES['/pressed'] = page(`<div id="b1"><div id="CookieBanner"><div id="onetrust-banner-sdk" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}<button data-role="settings" id="onetrust-pc-btn-handler">Settings</button>${b('reject', 'Reject all')}</div></div></div>${GO}`);
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -58,15 +94,15 @@ await ctx.route((u) => /^https?:$/.test(u.protocol), (r) => {
   const body = PAGES[new URL(r.request().url()).pathname];
   return body ? r.fulfill({ contentType: 'text/html; charset=utf-8', body }) : r.fulfill({ status: 404, body: '' });
 });
-async function visit(path, { host = 'www.general.test', wait = 5000, until } = {}) {
+async function visit(path, { host = 'www.general.test', wait = 5000, until, general } = {}) {
   const p = await ctx.newPage();
   const url = `http://${host}${path}`;
   await p.goto(url);
   const end = Date.now() + wait;
   let state;
-  do { await p.waitForTimeout(300); state = await tabState(sw, url); } while (Date.now() < end && !(until && state?.consent === until));
+  do { await p.waitForTimeout(300); state = await tabState(sw, url); } while (Date.now() < end && !(until && state?.consent === until && (!general || state.general)));
   const clicked = (await Promise.all(p.frames().map((f) => f.evaluate(() => window.__clicked ?? []).catch(() => [])))).flat();
-  return { p, url, state: state ?? {}, clicked, there: await p.evaluate(() => { const b = document.getElementById('b1'); return !!b && b.getBoundingClientRect().top < innerHeight; }) };
+  return { p, url, state: state ?? {}, clicked, there: await p.evaluate(() => { const b = document.getElementById('b1'); const r = b?.getBoundingClientRect(); return !!b && r.height > 0 && r.top < innerHeight; }) };
 }
 
 let v = await visit('/plain', { until: 'done', wait: 15000 });
@@ -125,11 +161,39 @@ v = await visit('/frame', { until: 'done', wait: 20000 });
 check('a banner in a frame from another site, removed with its frame', v.state.consent === 'done' && !v.there, JSON.stringify(v.state)); await v.p.close();
 
 await sw.evaluate(() => chrome.storage.session.clear());
-for (const [name, [, want]] of Object.entries(READER)) {
-  v = await visit(`/reader-${name}`, { host: `${name}.general.test`, until: 'done', wait: want ? 15000 : 5000 });
-  await v.p.waitForTimeout(300);
-  check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, v.clicked.join() === want, `${v.clicked} ${v.state.consent}`); await v.p.close();
+const pages = Object.entries(READER).filter(([name]) => name.includes(process.argv[2] ?? ''));
+await Promise.all([1, 2, 3, 4].map(async () => {
+  for (let x; (x = pages.shift());) {
+    const [name, [, want]] = x, r = await visit(`/reader-${name}`, { host: `${name}.general.test`, until: 'done', wait: want ? 15000 : 5000 });
+    await r.p.waitForTimeout(300);
+    check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, r.clicked.join() === want, `${r.clicked} ${r.state.consent}`); await r.p.close();
+  }
+}));
+for (const name of [...Object.keys(STORES), 'no']) {
+  v = await visit(`/stores-${name}`, { host: `${name}.stores.test`, until: name === 'no' ? 'done' : 'failed', wait: 12000 });
+  check(`the page stored ${name === 'no' ? 'a no' : `a yes (${name})`}: ${name === 'no' ? 'refused' : 'never "refused"'}`, v.clicked.join() === 'reject' && v.state.consent === (name === 'no' ? 'done' : 'failed'), `${v.clicked} ${v.state.consent} ${v.state.storedYes}`); await v.p.close();
 }
+v = await visit('/gaveup', { until: 'done', wait: 20000 });
+check('a rule gave up without a press: the reader takes over', v.clicked.join() === 'reject' && v.state.consent === 'done' && v.state.general, `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
+v = await visit('/gaveup-wall', { wait: 9000 });
+check('… not on a pay wall', !v.clicked.length && v.state.consent !== 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
+v = await visit('/pressed', { until: 'done', general: true, wait: 30000 });
+check('… also after it only opened the settings', v.clicked.join() === 'settings,reject' && v.state.consent === 'done' && v.state.general, `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
+await setSettings(sw, { general: false });
+v = await visit('/pressed', { until: 'failed', wait: 30000 });
+check('… and without the reader: opened but not answered is no "refused"', v.clicked.join() === 'settings' && v.state.consent === 'failed', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
+await setSettings(sw, { general: true });
+v = await visit('/wall', { until: 'wall', wait: 12000 });
+check('a pay wall no rule knows: said so, nothing pressed', !v.clicked.length && v.there && v.state.consent === 'wall', `${v.clicked} ${v.state.consent}`); await v.p.close();
+v = await visit('/hidden-wall', { wait: 9000 });
+check('a rule that would hide a pay wall and say "refused": a wall, to be seen', !v.clicked.length && v.there && v.state.consent === 'wall' && v.state.cmp === 'consentmanager.net', `${v.clicked} ${v.state.consent} ${v.state.cmp} ${v.there}`); await v.p.close();
+v = await visit('/to-wall', { until: 'wall', wait: 15000 });
+check('a refusal that leads to a pay wall: a wall, not "refused"', v.clicked.join() === 'reject' && v.state.consent === 'wall', `${v.clicked} ${v.state.consent}`); await v.p.close();
+v = await visit('/rule-yes', { until: 'failed', wait: 20000 });
+check('a rule pressed the refusal and the page stored a yes: not "refused"', v.clicked.join() === 'reject' && v.state.consent === 'failed' && v.state.cmp === 'gear4music' && !!v.state.storedYes, `${v.clicked} ${v.state.consent} ${v.state.cmp} ${v.state.storedYes}`); await v.p.close();
+v = await visit('/rulepressed', { until: 'failed', wait: 30000 });
+await v.p.waitForTimeout(6000);
+check('… never after a press that may have worked', (await v.p.evaluate(() => window.__clicked)).join() === 'reject' && v.state.cmp === 'gear4music', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 
 await close();
 const failed = results.filter((r) => !r.ok).length;

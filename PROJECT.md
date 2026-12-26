@@ -110,12 +110,16 @@ and pay, or when the press has no words and "subscribe" is the only other way. T
 shown again (also a Sourcepoint frame, which `sourcepoint-top` hides), and "agree" in the popup runs that rule's accept
 steps. It never agrees by itself, also not in Auto mode. Accept, refuse *and* subscribe side by side is no wall: the
 refusal is pressed. Newsletter offers and prices outside the banner do not count. One question answers for all buttons of a banner. If the background gives no answer the
-rule goes on as before. `content.js` grew by 6 KB (of 222).
+rule goes on as before. `content.js` grew by 6 KB (of 222); handing over to the refuser added 2 more.
 The settings of a wall (accept, pay, settings, no refusal) are not opened: refusing in there leads back to the wall. At its
 first press a rule's banner is read as a whole too, so a refusal in an already open settings layer is held to the same.
 Sourcepoint's own pay button (`sp_choice_type_9`) makes its frame rule stop while `sourcepoint-top` hides the frame; the
 guard reports that as a wall and shows the frame. With a refusal beside it, it is left as upstream has it (hidden).
 Not covered: banners whose text the rule's own frame does not hold.
+A free refusal means no wall (`freeRefusal` in `general-decide.js`): "continue without accepting" and "only necessary" always,
+a plain "reject" unless a sentence sets paying against accepting or refusing ("accept, or subscribe for …"). A button with a
+price on it counts as paying. A rule that says it is done although it pressed no answer is not believed: with the banner still
+there, or only its settings opened, the status is `failed`, or `wall`; hiding a pay wall is undone.
 Tests: `node test/pay-guard.mjs` (made-up walls in 10 languages behind Didomi, OneTrust, Cookiebot and Sourcepoint, with
 ordinary banners beside them), `test/pay-words.test.mjs`. Measured against the build before it: of 268 real boxes only the two
 Didomi walls changed; of 1,145 rules refusing on made-up pages none lost its refusal (`REFUSE=1 COMPARE=` in `accept-rules.mjs`).
@@ -250,6 +254,25 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   edge ("neka", not "nekategorizirane"); sentences ("you can … at any time"), category names, states ("switched off"), lines of
   the industry's purpose list and heads of rows that fold out are no buttons; "continue without consent" is a refusal in every
   language covered, also where "without" comes last or is an ending. Pages for each: `general-flow.mjs`.
+- *Lists of categories* (2026-12-26): a button that names a category besides the necessary one ("necessary, statistics and
+  marketing") is an accept; with a word no list knows it is nothing we press. Next to a button that says "only necessary", one
+  that names more is never the refusal. Tested in 34 languages, both orders, with commas, "and", "&", "+" and "/".
+- *What the page stored* (`consent/outcome.js`): looked at before "refused" is said and 3 seconds later, for rules too. Read are
+  cookies, local storage (OneTrust, Cookiebot, TCF strings, other consent entries written since the press) and the consent mode
+  in the addresses of Google's requests. A stored yes means "failed". Not readable without page-world code (D8), so not
+  checked: `dataLayer`, `__tcfapi` and other functions of the page. Not looked at either: cookies closed to scripts, IndexedDB.
+  No sign of a yes is no proof of a no.
+- *Taking over from a rule*: when a rule ended (failed, or said "done") and pressed nothing that could have been its answer,
+  the reader gets a turn in that frame. A switch or a way to the settings does not count as an answer; a page function that
+  returned true, a hidden banner and any other press do. Never while the rule runs, after a pay wall, or once the person touched the page.
+- *Under another popup*: a banner below a newsletter popup is found and refused. A link inside a sentence or for more
+  information is pressed only when no button could be the refusal.
+- *Pay walls*: one the refuser reads (accept or pay, no free refusal) gets the status `wall`, also when our own "continue
+  without accepting" led there. No rule can agree on these, so the popup has no "agree" button for them. A rule that finds a
+  banner later takes the tab over.
+- *Dev boxes after this* (`dev.jsonl`, tuned on): no rule 78 of 80 right, known to a rule 95 of 109 (73 before), no wrong press by
+  the refuser, 3 by rules. 12 of the 14 left are CookieYes boxes whose recording lost the attributes its rule presses by.
+  Of 10 recorded pay walls 9 get the status `wall`; the tenth was recorded without its pay button.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

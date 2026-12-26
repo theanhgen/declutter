@@ -3,7 +3,7 @@
 import AutoConsent, { evalSnippets } from '@duckduckgo/autoconsent';
 import { createAccept } from './accept.js';
 import { showChip } from './chip.js';
-import { startGate } from './general-gate.js';
+import { startGate, takeOver } from './general-gate.js';
 import { guardPay } from './pay-guard.js';
 import { declutterSnippets } from './snippets.js';
 
@@ -26,7 +26,21 @@ const send = (msg, retries = msg.type === 'init' ? 2 : 0) => {
   }
 };
 let accept;
-const consent = new AutoConsent((msg) => (accept?.owns(msg) ? Promise.resolve() : send(msg)));
+let general = false; // the refuser is on for this page
+const consent = new AutoConsent((msg) => {
+  if (accept?.owns(msg)) return Promise.resolve();
+  const sent = send(msg);
+  // Failed, or says it is done, without a single press that could have been the answer.
+  if (msg.type === 'optOutResult' && !guard.pressed()) {
+    guard.unanswered(msg).then((wall) => {
+      if (wall || !general || guard.pressed()) return;
+      globalThis.__declutterTakeOver = msg.cmp;
+      globalThis.__declutterOpened = guard.opened();
+      takeOver({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load', takeOver: msg.cmp }) });
+    }).catch((e) => console.warn('declutter:', e));
+  }
+  return sent;
+});
 accept = createAccept(consent, send);
 const guard = guardPay(consent, send);
 // The general refuser (general.js), if it comes, runs in this same script world and reads autoconsent's state here.
@@ -40,6 +54,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'recheckAccept') { accept.recheck(msg); return; }
   consent.receiveMessageCallback(msg);
   if (msg.type === 'initResp' && msg.general) {
+    general = true;
     const start = () => startGate({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load' }), held: () => send({ type: 'general', step: 'held' }),
       verify: msg.general.verify });
     if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();

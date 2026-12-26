@@ -38,3 +38,15 @@ export function startGate({ state, ask, held, verify }) {
   };
   next();
 }
+
+// A rule knew the banner and ended without pressing an answer: the reader gets its turn, if the banner is still there.
+export const RULE_ENDED = ['optOutFailed', 'done'];
+export async function takeOver({ state, ask }) {
+  let touched = false; // the person is answering it
+  document.addEventListener('pointerdown', (e) => { touched ||= e.isTrusted; }, { capture: true, passive: true });
+  for (const ms of [200, 1200, 2000]) {
+    await new Promise((r) => setTimeout(r, ms));
+    if (touched || !RULE_ENDED.includes(state().lifecycle)) return;
+    if (document.body && worthALook() && await ask()) return;
+  }
+}

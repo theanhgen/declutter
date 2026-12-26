@@ -80,6 +80,8 @@ function hits() {
       if (el) found.add(el);
     }
   }
+  // Another popup may lie over the banner: what floats further down in the pile.
+  for (const y of [0.12, 0.5, 0.86, 0.98]) for (const x of [0.12, 0.5, 0.88]) for (const el of document.elementsFromPoint(innerWidth * x, innerHeight * y)) if (!found.has(el) && floating(el) && onScreen(el)) found.add(el);
   return found;
 }
 

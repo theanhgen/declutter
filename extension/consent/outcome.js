@@ -1,0 +1,50 @@
+// After a refusal: did the page store a yes all the same? Put into the page's frame by the background (scripting, our own
+// script world), before the press and before "refused" is said. It reads only what a content script can: cookies, local
+// storage and the addresses of requests already made. What the page keeps in its own variables (dataLayer, a consent
+// tool's functions) and cookies hidden from scripts are out of reach without page-world code (D8).
+// Self-contained: it is sent to the page as text. snapshot: only remember how things are. Returns '' or what says yes.
+export function optionalGranted(snapshot = false) {
+  const decode = (v) => { let s = String(v); for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(s); i++) try { s = decodeURIComponent(s); } catch { break; } return s; };
+  const store = new Map();
+  try { for (const c of document.cookie.split('; ')) { const i = c.indexOf('='); if (i > 0) store.set(c.slice(0, i), decode(c.slice(i + 1)).slice(0, 20000)); } } catch { /* a frame without storage */ }
+  try { for (const k of Object.keys(localStorage).slice(0, 300)) store.set(`ls:${k}`, decode(localStorage.getItem(k)).slice(0, 20000)); } catch { /* the same */ }
+  if (snapshot) { globalThis.__declutterBefore = { store, at: performance.now() }; return ''; }
+  const before = globalThis.__declutterBefore;
+
+  // IAB TCF: version (6 bits), then at bit 152 one bit for each purpose. 2 to 10 are the ads, content and measuring ones.
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const tcf = (s) => {
+    const bit = (n) => (LETTERS.indexOf(s[Math.floor(n / 6)]) >> (5 - n % 6)) & 1;
+    let made = 0;
+    for (let n = 6; n < 42; n++) made = made * 2 + bit(n);
+    if (made < 1.5e10 || made > 2.5e10) return false; // tenths of a second: 2017 to 2049
+    for (let p = 2; p <= 10; p++) if (bit(151 + p)) return true;
+    return false;
+  };
+  const OPTIONAL = 'statisti\\w*|analy\\w*|marketing|advert\\w*|ads?|targeting|performance|personali[sz]ation|social\\w*|tracking|ad_storage|analytics_storage|ad_user_data|ad_personalization';
+  const YES = 'true|yes|1|allow|allowed|granted|accept|accepted|on';
+  const pair = new RegExp(`(?:^|[^a-z])(${OPTIONAL})["']?\\s*[:=]\\s*["']?(${YES})(?![\\w.])`, 'i');
+  for (const [key, value] of store) {
+    const name = key.replace(/^ls:/, '');
+    if (name === 'OptanonConsent') {
+      const groups = [...(value.match(/groups=([^&]*)/)?.[1] ?? '').matchAll(/([^,:]+):([01])/g)].filter(([, id]) => /^C?0*[2345]$/.test(id));
+      if (groups.some(([, id, on]) => /4$/.test(id) && on === '1') || groups.filter(([, , on]) => on === '1').length > 1) return 'OptanonConsent';
+    } else if (name === 'CookieConsent' && /necessary:/.test(value)) {
+      if (/(?:statistics|marketing):true/.test(value)) return 'Cookiebot';
+    }
+    // A consent string, in a cookie or inside a stored object. Its first part has the purposes.
+    for (const [, s] of value.matchAll(/(?:^|[^\w-])(C[\w-]{38,})(?=$|[^\w-])/g)) if (/tc|consent|cmp|iab|fccdcf|privacy/i.test(name) && tcf(s)) return `consent string (${name.slice(0, 40)})`;
+    // Everybody else's own form counts only when it was written since, and in something named after consent.
+    if (!before || before.store.get(key) === value || !/cookie|consent|cmp|gdpr|privacy|cmplz|klaro|iub/i.test(name)) continue;
+    if (/^cmplz_(?:marketing|statistics)$/.test(name) && value === 'allow') return name;
+    const list = value.match(/"(?:accepted_?)?(?:categories|level|purposes)"\s*:\s*"?\[([^\]]*)\]/i)?.[1] ?? '';
+    if (pair.test(value) || new RegExp(`"\\\\?(?:${OPTIONAL})\\\\?"`, 'i').test(list) || /"action"\s*:\s*"accept(?:_?all)?"/i.test(value)) return name.slice(0, 40);
+  }
+  // Google's consent mode writes its state into its requests: gcs=G1, then ads and statistics, 1 is yes.
+  if (before) {
+    let gcs = '';
+    for (const e of performance.getEntriesByType('resource')) if (e.startTime > before.at + 1000) gcs = e.name.match(/[?&]gcs=(G1[01-]{2})/)?.[1] ?? gcs;
+    if (gcs === 'G111' || gcs === 'G110') return 'consent mode';
+  }
+  return '';
+}

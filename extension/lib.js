@@ -289,7 +289,7 @@ export function chipFor(prev, next, last = {}, now = Date.now(), reloaded = fals
   if (!CHIP_KEYS.includes(key)) return null;
   const s = statusOf(key);
   // The label, and where to act on a second line (sub) when there is something to do (#11).
-  const chip = { text: s.label, tone: s.tone, ...(s.chip && { sub: s.chip }) };
+  const chip = { text: s.label, tone: s.tone, ...(s.chip && !(key === 'wall' && next.general) && { sub: s.chip }) };
   const same = last.host === next.host && last.consent === next.consent;
   if (reloaded && same && now - last.at < CHIP_VISIBLE_MS) return chip;
   if (prev.consent === next.consent) return null;
@@ -328,7 +328,7 @@ export function reasonWord(reason, leakPath = '') {
 }
 
 export const FRESH_OUTCOME = { kept: false, choiceFallback: false, clicks: 0, doneAt: 0, adapter: '', cosmetic: false,
-  general: false, pressed: '', verify: false };
+  general: false, pressed: '', verify: false, storedYes: '' };
 
 // The popup's line under an answered banner: which banner (and adapter, for your choice), the local time it was
 // answered and how many clicks it took ("Cookiebot · 14:02 · 3 clicks"). kept: the state carried over a reload the

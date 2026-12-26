@@ -3,9 +3,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { optionalGranted } from '../extension/consent/outcome.js';
+import { LISTS, listLabels } from './general/lists.mjs';
 import { classify } from '../extension/consent/general-decide.js';
 import { COOKIE, norm } from '../extension/consent/general-text.js';
-import { ELSEWHERE, isWallText } from '../extension/consent/general-words.js';
+import { ABOUT_THEM, ELSEWHERE, isWallText } from '../extension/consent/general-words.js';
 import { chipFor, badgeFor, outcomeDetail, statusKey, FRESH_OUTCOME } from '../extension/lib.js';
 import { useTable } from '../extension/i18n.js';
 import { LANGS } from './general/langs.mjs';
@@ -63,6 +65,45 @@ test('general refuser: it has its own words, and never presses from the page wor
   const bg = fs.readFileSync(new URL('../extension/background.js', import.meta.url), 'utf8');
   assert.match(bg, /siteMode\(host, settings\) === 'refuse'/);
   assert.doesNotMatch(bg, /heuristicMode: /, 'autoconsent\'s own general mode stays off');
+});
+test('general refuser: a list that names more than the necessary ones is never a refusal, in any language, order or spelling', () => {
+  for (const lang of Object.keys(LISTS)) {
+    assert.equal(classify(LISTS[lang][5]), 'reject', LISTS[lang][5]);
+    for (const { known, text } of listLabels(lang)) {
+      for (const x of [text, text.toUpperCase()]) {
+        const k = classify(x);
+        assert.ok(known ? k === 'accept' || k === 'other' && text !== x : ['accept', 'other'].includes(k), `${lang} ${x}: ${k}`);
+      }
+    }
+  }
+  for (const x of ['No thanks, only necessary cookies', 'Allow essential only and close cookies banner', 'Accept necessary and continue', 'Nur notwendige akzeptieren und schließen']) assert.equal(classify(x), 'reject', x);
+});
+test('general refuser: ordinary words are not taken for another subject', () => {
+  for (const x of ['Votre choix est important', 'Estatistikak eta marketina']) assert.ok(!ELSEWHERE.test(norm(x)) && !ABOUT_THEM.test(norm(x)), x);
+  for (const x of ["Conferma la tua età", 'Verifica dell’età', 'Import your bookmarks']) assert.ok(ELSEWHERE.test(norm(x)) || ABOUT_THEM.test(norm(x)), x);
+});
+test('general refuser: what counts as a stored yes', () => {
+  const read = (cookie, before) => {
+    const was = { document: globalThis.document, localStorage: globalThis.localStorage };
+    Object.assign(globalThis, { document: { cookie: before ?? '' }, localStorage: {} });
+    delete globalThis.__declutterBefore;
+    if (before !== undefined) optionalGranted(true);
+    globalThis.document = { cookie };
+    try { return optionalGranted(); } finally { Object.assign(globalThis, was); delete globalThis.__declutterBefore; }
+  };
+  // version 2, made in 2024, purposes as given
+  const tcf = (...on) => {
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', made = (17e9).toString(2).padStart(36, '0');
+    const bits = '000010' + made + made + '0'.repeat(74) + Array.from({ length: 24 }, (_, i) => (on.includes(i + 1) ? 1 : 0)).join('') + '0'.repeat(64);
+    return bits.match(/.{6}/g).map((b) => A[parseInt(b, 2)]).join('');
+  };
+  const yes = [`euconsent-v2=${tcf(1, 2, 3, 4)}`, `OptanonConsent=${encodeURIComponent('isGpcEnabled=0&groups=C0001:1,C0002:1,C0003:1,C0004:1&x=1')}`, `CookieConsent=${encodeURIComponent('{stamp:-1,necessary:true,preferences:false,statistics:true,marketing:true,ver:1}')}`];
+  const no = [`euconsent-v2=${tcf()}`, `euconsent-v2=${tcf(1)}`, `OptanonConsent=${encodeURIComponent('groups=C0001:1,C0002:0,C0003:0,C0004:0')}`, `OptanonConsent=${encodeURIComponent('groups=1:1,2:0,3:0,4:0')}`, `CookieConsent=${encodeURIComponent('{necessary:true,preferences:false,statistics:false,marketing:false}')}`, 'a=b', 'cookieconsent_x=marketing:true'];
+  for (const c of yes) assert.ok(read(c), c);
+  for (const c of no) assert.equal(read(c), '', c);
+  // Everybody else's own form: only when written since the press.
+  for (const c of ['cookieyes-consent=action:yes,necessary:yes,analytics:yes,advertisement:yes', 'cc_cookie={"categories":["necessary","analytics"]}', 'cmplz_marketing=allow', 'CookieScriptConsent={"action":"acceptall"}']) assert.ok(read(c, ''), c);
+  for (const c of ['cookieyes-consent=action:yes,necessary:yes,analytics:no,advertisement:no', 'cc_cookie={"categories":["necessary"]}', 'cmplz_marketing=deny', 'CookieScriptConsent={"action":"reject","categories":"[]"}', 'cart={"ads":1}']) assert.equal(read(c, ''), '', c);
 });
 test('general refuser: sentences, categories, purposes and states are no buttons; "without consent" is a refusal in every language', () => {
   const none = ['Nekategorizirane', 'Nekategorizováno', 'Uncategorised', 'Nicht kategorisierte Cookies', 'Nekatere nastavitve', 'Některé cookies', 'Vypnuto', 'Išjungtos', 'Wyłącznie analityczne',

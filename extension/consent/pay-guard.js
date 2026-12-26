@@ -29,9 +29,9 @@ const isChoice = (el) => el.tagName !== 'A' || el.getAttribute('role') === 'butt
 
 function read(button) {
   const box = bannerOf(button);
-  const others = box ? [...rootOf(box).querySelectorAll(BUTTONS)].slice(0, 60)
-    .filter((el) => !el.contains(button) && !button.contains(el) && el.getClientRects().length && isChoice(el)).map(labelOf).filter(Boolean) : [];
-  return { label: labelOf(button), others, text: box ? wordsOf(box).slice(0, MAX) : '' };
+  const more = box ? [...rootOf(box).querySelectorAll(BUTTONS)].slice(0, 60).filter((el) => !el.contains(button) && !button.contains(el) && el.getClientRects().length) : [];
+  const others = more.filter(isChoice).map(labelOf).filter(Boolean), links = more.filter((el) => !isChoice(el)).map(labelOf).filter(Boolean);
+  return { label: labelOf(button), others, links, text: box ? wordsOf(box).slice(0, MAX) : '' };
 }
 
 // Some rules refuse through a function of the page (Cookiebot): there is no button, so the banner is found by the rule.
@@ -40,8 +40,8 @@ function readAll(cmp) {
     for (const el of document.querySelectorAll(sel)) {
       const first = [...rootOf(el).querySelectorAll(BUTTONS)].find((b) => b.getClientRects().length);
       if (!first) continue;
-      const { label, others, text } = read(first);
-      return { label: '', others: [label, ...others], text, byFunction: true };
+      const { label, others, links, text } = read(first);
+      return { label: '', others: [label, ...others], links, text, byFunction: true };
     }
   }
   return null;
@@ -52,7 +52,7 @@ export function guardPay(consent, send) {
   const refusing = () => consent.state.lifecycle === 'runningOptOut';
   // One question answers for every button of that banner: a rule that presses two in a row must not lose the second one
   // to the wait, with the banner closing meanwhile.
-  let cleared = { text: null, labels: [] };
+  let cleared = { text: null, labels: [], opens: [] };
   function reading(read) {
     let seen = null;
     try { seen = read(); } catch (e) { console.warn('declutter: pay guard', e); }
@@ -61,7 +61,7 @@ export function guardPay(consent, send) {
   async function pays(seen) {
     const answer = await send({ type: 'payWall', cmp: consent.foundCmp?.name, ...seen }); // or its own type
     if (!answer?.wall) {
-      if (answer && !seen.byFunction) cleared = { text: seen.text, labels: answer.safe };
+      if (answer && !seen.byFunction) cleared = { text: seen.text, labels: answer.safe, opens: answer.opens };
       return false;
     }
     // Nothing answers by itself from here: the popup's "agree" (accept.js) needs autoconsent waiting.
@@ -69,6 +69,14 @@ export function guardPay(consent, send) {
     show();
     return true;
   }
+  // Did this rule do anything that may have been its answer (a press, a function of the page, hiding the banner)? A switch
+  // or a way to the settings is none.
+  let pressed = false, opened = false;
+  const opening = new WeakSet();
+  window.addEventListener('click', (e) => { // rules that press by themselves are heard here too
+    if (e.isTrusted || !refusing() || e.target.matches?.(SWITCH)) return;
+    if (e.composedPath().some((x) => opening.has(x))) opened = true; else pressed = true;
+  }, true);
   // Shows the banner again. Sourcepoint's banner is in a frame, and a rule of the page around it (sourcepoint-top) hides
   // that frame whatever it says: its styles go, and stay away.
   let wall = false;
@@ -77,9 +85,17 @@ export function guardPay(consent, send) {
     consent.undoPrehide();
     document.getElementById('autoconsent-css-rules')?.remove();
   }
-  for (const name of ['hide', 'stylesheet']) {
+  for (const name of ['hide', 'stylesheet', 'setStyle', 'addStyle', 'removeClass']) {
     const style = domActions[name];
-    domActions[name] = (...args) => (wall && refusing() ? true : style.apply(domActions, args));
+    domActions[name] = (...args) => {
+      if (!refusing()) return style.apply(domActions, args);
+      if (wall) return true;
+      // Found no button and hides the banner instead (consentmanager.net): a pay wall is not to vanish as "refused".
+      const seen = name === 'hide' && !pressed && !consent.foundCmp?.isCosmetic && reading(() => readAll(consent.foundCmp));
+      pressed = true;
+      if (seen) pays(seen);
+      return style.apply(domActions, args);
+    };
   }
   let asked;
   const ask = (known) => {
@@ -96,6 +112,9 @@ export function guardPay(consent, send) {
       // A button of the settings layer does not say what the banner in front of it does: the banner is read as well, once.
       if (seen && await (asked ??= ask(seen.text))) return never();
       // Gone while the background answered: the press still counts, as it did when it came at once.
+      if (button && !button.matches(SWITCH)) {
+        if (cleared.opens.includes(labelOf(button))) opening.add(button); else pressed = true;
+      }
       if (seen && name === 'click' && !domActions.elementSelector(target).length) { button.click(); return true; }
       return press.call(domActions, target, ...rest);
     };
@@ -106,7 +125,13 @@ export function guardPay(consent, send) {
     const cmp = consent.foundCmp;
     if (cmp) {
       const { mainWorldEval } = Object.getPrototypeOf(cmp);
-      cmp.mainWorldEval = async (...args) => (refusing() && await (asked ??= ask()) ? never() : mainWorldEval.apply(cmp, args));
+      cmp.mainWorldEval = async (...args) => {
+        if (refusing() && await (asked ??= ask())) return never();
+        const did = await mainWorldEval.apply(cmp, args);
+        // Only a plain false says that nothing was done.
+        if (refusing() && did !== false) pressed = true;
+        return did;
+      };
     }
     return refuse.call(consent);
   };
@@ -126,5 +151,15 @@ export function guardPay(consent, send) {
       return open;
     };
   }
-  return { show };
+  // A rule ended without a press that could have been the answer, whatever it says itself. Is the banner still there? Then
+  // it is a wall or simply not answered. Resolves true when it was a wall.
+  async function unanswered(msg) {
+    const { foundCmp } = consent;
+    await new Promise((r) => setTimeout(r, 600));
+    if (!opened && !(await foundCmp?.detectPopup?.().catch(() => false))) return false;
+    if (wall || await ask()) return true;
+    if (msg.result) await send({ type: 'notAnswered', cmp: msg.cmp });
+    return false;
+  }
+  return { show, pressed: () => pressed, opened: () => opened, unanswered };
 }

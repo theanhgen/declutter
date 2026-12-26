@@ -2,6 +2,8 @@
 import { evalSnippets, filterCompactRules } from '@duckduckgo/autoconsent';
 import compactRulesText from '@duckduckgo/autoconsent/rules/compact-rules.json' with { type: 'text' };
 import { applyCategories } from './consent/categories.js';
+import { optionalGranted } from './consent/outcome.js';
+import { classify } from './consent/general-decide.js';
 import { leadsToPay } from './consent/pay-words.js';
 import { declutterSnippets } from './consent/snippets.js';
 import { i18nReady, lang } from './i18n.js';
@@ -305,7 +307,7 @@ async function applyShortsRedirect() {
 const tabResets = new Map();
 // A pay wall the guard found (pay-guard.js) stands until the user decides: a second rule, such as the one for the page
 // around the wall's frame, or a popupFound that arrives late, has nothing to say.
-const guardedWall = (tab) => tab.consent === 'wall' && !isWallRule(tab.cmp ?? '');
+const guardedWall = (tab) => tab.consent === 'wall' && !isWallRule(tab.cmp ?? '') && !tab.general; // one the refuser read gives way to a rule
 function showWall(sender, cmp) {
   setTab(sender.tab.id, { ...FRESH_OUTCOME, consent: 'wall', cmp, wallFrame: sender.frameId ?? 0 });
   // A wall in a frame: the page around it may still hide that frame.
@@ -432,6 +434,12 @@ async function onConsentMessage(msg, sender) {
     case 'optInResult':
       if (!msg.result) await setTab(tabId, unlessGuarded({ consent: 'failed', cmp: msg.cmp }));
       break;
+    case 'notAnswered': { // the rule says it is done, but pressed no answer and the banner stands
+      let was = false;
+      await setTab(tabId, (cur) => { was = cur.consent === 'done' && cur.cmp === msg.cmp && !cur.general; return was ? { consent: 'failed' } : null; });
+      if (was) await bump({ refused: -1 });
+      break;
+    }
     case 'autoconsentDone': {
       // A pay wall agreed to, or a banner refused; for a cosmetic rule, only hidden. Accepting reports acceptOutcome.
       const clicks = msg.totalClicks ?? 0;
@@ -440,6 +448,7 @@ async function onConsentMessage(msg, sender) {
         : { consent: 'done', cmp: msg.cmp, doneAt: Date.now(), clicks, cosmetic: !!msg.isCosmetic }));
       if (guardedWall(now)) break;
       await bump({ clicks, ...(isWallRule(msg.cmp) ? { walls: 1 } : { refused: 1 }) }, msg.cmp, clicks);
+      if (!isWallRule(msg.cmp) && !msg.isCosmetic) setTimeout(() => recheckStored(tabId, frameId, now.doneAt), STORED_AFTER_MS);
       break;
     }
     case 'acceptProgress': {
@@ -521,7 +530,27 @@ async function generalAllowed(host) {
     && !hostMatches(host, data.consent.walls);
 }
 // Nothing was found here by a rule: no state, an answer from before a reload, or our own.
-const generalFree = (tab) => !tab.consent || tab.kept || (tab.general && tab.consent !== 'failed');
+// takeOver: a rule found the banner in this same frame and ended without pressing an answer (content.js says so).
+const ruleGaveUp = (tab, msg) => !!msg.takeOver && (tab.consent === 'failed' || tab.consent === 'done' && !tab.cosmetic) && !tab.general && tab.cmp === msg.takeOver;
+// What the page stored, read in the banner's frame and in the page around it (consent/outcome.js): a stored yes is never
+// reported as a refusal.
+async function saidYes(tabId, frameId, snapshot = false) {
+  const found = await Promise.all([...new Set([0, frameId])].map((id) => api.scripting.executeScript({ target: { tabId, frameIds: [id] }, func: optionalGranted, args: [snapshot] })
+    .then((r) => r?.[0]?.result ?? '', () => '')));
+  return found.find(Boolean) ?? '';
+}
+// The same a while after "refused" was said, a rule's too: some tools store the answer late.
+const STORED_AFTER_MS = 3000;
+async function recheckStored(tabId, frameId, doneAt) {
+  const yes = await saidYes(tabId, frameId);
+  if (!yes) return false;
+  console.warn('declutter: stored as accepted', yes);
+  let was = false;
+  await setTab(tabId, (cur) => { was = cur.consent === 'done' && cur.doneAt === doneAt; return was ? { consent: 'failed', storedYes: yes } : null; });
+  if (was) await bump({ refused: -1 });
+  return true;
+}
+const generalFree = (tab) => !tab.consent || tab.kept || (tab.general && !['failed', 'wall'].includes(tab.consent));
 async function onGeneral(msg, sender) {
   const tabId = sender.tab.id, frameId = sender.frameId ?? 0;
   await tabResets.get(tabId);
@@ -529,7 +558,7 @@ async function onGeneral(msg, sender) {
   const patch = async (fn) => { let done = false; await setTab(tabId, (cur) => { const p = fn(cur); done = !!p; return p; }); return done; };
   switch (msg.step) {
     case 'load':
-      if (!generalFree(tab) || !(await generalAllowed(tab.host))) return false;
+      if (!(generalFree(tab) || ruleGaveUp(tab, msg)) || !(await generalAllowed(tab.host))) return false;
       await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ['consent/general.js'] });
       return true;
     case 'claim': {
@@ -542,10 +571,11 @@ async function onGeneral(msg, sender) {
       });
       const since = Date.now();
       const mix = choiceMode((await getSettings()).categories) === 'mix';
-      const ok = await patch((cur) => (generalFree(cur) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, since, counted: !!cur.counted, choiceFallback: mix,
+      const ok = await patch((cur) => (generalFree(cur) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, since, counted: !!cur.counted || cur.consent === 'done', choiceFallback: mix,
         consent: count >= GENERAL_LIMIT ? 'failed' : 'working' } : null));
       if (!ok || count >= GENERAL_LIMIT) return false;
       watchStuck(tabId, since);
+      await saidYes(tabId, frameId, true);
       return true;
     }
     case 'pressed':
@@ -554,14 +584,24 @@ async function onGeneral(msg, sender) {
       return patch((cur) => (cur.general && cur.consent === 'working' ? { pressed: String(msg.label ?? '').slice(0, 60), pressedAt: Date.now() } : null));
     case 'done':
     case 'held': // after a reload: no banner came back
-      return generalDone(tabId, (cur) => (msg.step === 'done' ? true : cur.verify), msg);
+      return generalDone(tabId, (cur) => (msg.step === 'done' ? true : cur.verify), msg, frameId);
+    case 'wall': // accept or pay: nothing was pressed, or our refusal led there
+      return (await generalAllowed(tab.host)) && patch((cur) => (generalFree(cur) && !cur.kept || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null));
+    case 'check':
+      return !tab.general || !(await recheckStored(tabId, frameId, tab.doneAt));
     case 'failed':
       return patch((cur) => (cur.general ? { consent: 'failed', clicks: msg.clicks ?? 0 } : null));
   }
   return false;
 }
-async function generalDone(tabId, when, { clicks = 1, saved } = {}) {
+async function generalDone(tabId, when, { clicks = 1, saved } = {}, frameId = 0) {
   let first = false;
+  const yes = await saidYes(tabId, frameId);
+  if (yes) {
+    console.warn('declutter: stored as accepted', yes);
+    await setTab(tabId, (cur) => (cur.general && cur.consent === 'working' && when(cur) ? { consent: 'failed', clicks, storedYes: yes, verify: false } : null));
+    return false;
+  }
   await setTab(tabId, (cur) => {
     if (!cur.general || cur.consent !== 'working' || !when(cur)) return null;
     first = !cur.counted;
@@ -614,7 +654,7 @@ async function applyChoice(tabId, frameId, cmp, categories) {
 // Popup: "Accept this wall" in manual mode. autoconsent in that frame is waiting for exactly this.
 async function acceptWall(tabId) {
   const state = await getTab(tabId);
-  if (state.consent !== 'wall') return false;
+  if (state.consent !== 'wall' || state.general) return false; // no rule that could agree
   // Found by the guard on a refuse rule, not by a wall rule: accepted like a site set to accept.
   if (!isWallRule(state.cmp)) {
     const since = Date.now();
@@ -755,7 +795,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const wall = leadsToPay(msg);
     if (wall) showWall(sender, msg.cmp);
     const buttons = [msg.label, ...msg.others];
-    sendResponse({ wall, safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
+    sendResponse({ wall, opens: buttons.filter((label) => classify(label) === 'settings'), safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
     return;
   }
   if (msg.type === 'payButton') { // the CMP's own pay button: its rule stops by itself. A site set to accept stays that.

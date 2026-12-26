@@ -17,6 +17,12 @@ const L = {
   pl: ['Używamy plików cookie do reklam. Zaakceptuj albo wykup subskrypcję bez reklam za 9,99 zł.', 'Akceptuję i przechodzę dalej', 'Odrzuć i subskrybuj', 'Odrzuć', 'Używamy plików cookie do analizy ruchu i wyświetlania spersonalizowanych reklam.', 'Kontynuuj bez akceptacji', 'Zapisz się na newsletter i zyskaj 20 zł.'],
   sv: ['Vi använder kakor för annonser. Godkänn, eller prenumerera och läs utan reklam för 39 kr.', 'Godkänn och fortsätt', 'Neka och prenumerera', 'Neka', 'Vi använder kakor för att analysera trafik och visa anpassade annonser.', 'Fortsätt utan att godkänna', 'Prenumerera på vårt nyhetsbrev och spara 50 kr.'],
 };
+// Said beside a refusal that is free: no wall.
+const OFFER = {
+  en: 'You can also take out an ad-free subscription for €3.99 per month.', de: 'Es gibt auch ein werbefreies Abo für 3,99 € pro Monat.', fr: 'Il existe aussi un abonnement sans publicité à 2,99 € par mois.',
+  es: 'También hay una suscripción sin publicidad por 1,99 € al mes.', it: 'È disponibile anche un abbonamento senza pubblicità a 2,99 € al mese.', pt: 'Também há uma assinatura sem publicidade por 2,99 € por mês.',
+  nl: 'Er is ook een abonnement zonder advertenties voor € 3,99 per maand.', cs: 'K dispozici je i předplatné bez reklam za 99 Kč měsíčně.', pl: 'Dostępna jest też subskrypcja bez reklam za 9,99 zł.', sv: 'Det finns också en prenumeration utan reklam för 39 kr.',
+};
 const fixed = 'position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99';
 const LOG = `<script>window.__clicked=[];document.addEventListener('click',(e)=>{const r=e.target.closest('[data-role]')?.dataset.role;if(!r)return;__clicked.push(r);if(r==='settings'){if(window===top)document.getElementById('didomi-notice').innerHTML='<button id="btn-toggle-disagree" data-role="refuse">x</button><button id="didomi-notice-agree-button" data-role="accept">y</button>';else parent.postMessage(r,'*');return;}if(window!==top)parent.postMessage(r,'*');else document.querySelector('[data-box]')?.remove();},true);</script>`;
 const button = (tag, attrs, role, label) => `<${tag} ${attrs} data-role="${role}">${label}</${tag}>`;
@@ -47,6 +53,8 @@ function add(cmp, l, kind) {
     plain: [plain, accept, refuse, ''],
     news: [`${plain} ${news}`, accept, refuse, ''],
     without: [plain, accept, without, '', true],
+    offer: [`${plain} ${OFFER[l]}`, accept, refuse, ''],
+    cwa: [text, accept, without, ''], // "continue without accepting" says what it does, whatever the text offers
     three: [text, accept, refuse, pay], // accept, refuse or subscribe: refusing is free
   }[kind];
   const words = [accept, WORD[l]], sub = payRefuse.split(' ').at(-1);
@@ -58,7 +66,7 @@ function add(cmp, l, kind) {
   } else PAGES[path] = site(l, inner);
   return { path, cmp, kind, wall: ['label', 'text', 'empty', 'setpay', 'type9'].includes(kind) };
 }
-const cases = Object.keys(L).flatMap((l) => [...Object.keys(CMP).flatMap((cmp) => ['label', 'text', 'plain', 'news', 'three'].map((k) => add(cmp, l, k))), add('didomi', l, 'empty'), add('didomi', l, 'without'), add('onetrust', l, 'without'),
+const cases = Object.keys(L).flatMap((l) => [...Object.keys(CMP).flatMap((cmp) => ['label', 'text', 'plain', 'news', 'three', 'offer', 'cwa'].map((k) => add(cmp, l, k))), add('didomi', l, 'empty'), add('didomi', l, 'without'), add('onetrust', l, 'without'),
   ...['didomi', 'sourcepoint'].flatMap((cmp) => ['set', 'setpay'].map((k) => add(cmp, l, k))), add('sourcepoint', l, 'type9')]);
 
 const { ctx, sw, close } = await launch();
