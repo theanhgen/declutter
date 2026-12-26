@@ -33,7 +33,9 @@ export async function openBrowser({ testPort = null, local = false, proxy = live
   return browser;
 }
 
-const initScript = [read('vendor/declutter/open-shadow.js'), read('src/engine/finder.js').replace('__RP_WORDS__', () => JSON.stringify(WORDS)), read('vendor/reader.js'), read('vendor/engine.js')].map((s) => `try{${s}\n}catch(e){}`).join('\n');
+// Banners in closed shadow roots would be invisible to us; in an audited page every root is opened.
+const openAll = "const at=Element.prototype.attachShadow;Element.prototype.attachShadow=function attachShadow(i){return at.call(this,i&&i.mode==='closed'?{...i,mode:'open'}:i)};";
+const initScript = [openAll, read('vendor/declutter/open-shadow.js'), read('src/engine/finder.js').replace('__RP_WORDS__', () => JSON.stringify(WORDS)), read('vendor/reader.js'), read('vendor/engine.js')].map((s) => `try{(()=>{${s}\n})()}catch(e){}`).join('\n');
 export const stateJs = `(${read('src/engine/state.js').replace(/^(\/\/.*\n)+/, '').trim().replace(/;$/, '')})()`;
 
 /** A clean profile: own cookies, storage and cache, nothing carried over. */

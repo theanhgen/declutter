@@ -680,11 +680,21 @@ ${deepText(c)}`;
     const topic = (t) => COOKIE.test(t) || PRIVACY.test(t) && (DEVICE.test(t) || TRACK.test(t) || PURPOSES[0].test(t) || PURPOSES[1].test(t));
     const name = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`;
     const about = (r) => r.why === "wall" || r.why === "price" || r.score >= 0;
+    const over = (el) => {
+      for (let x = el; x && x !== document.body; x = parentOf(x)) if (floating(x)) return true;
+      return false;
+    };
+    const CONTENT2 = "article,[role=article],main,[role=main],figure,pre,code,blockquote,footer,section[class*=content i]";
+    const inside = (el) => {
+      for (let x = el; x; x = parentOf(x)) if (x.matches?.(CONTENT2)) return true;
+      return false;
+    };
+    const notice = (el) => window !== top || over(el) || !inside(el);
     let from = null;
     const asking = () => {
       const out = [];
       for (const c of candidates()) {
-        if (/^(footer|nav|header|main|article)$/i.test(c.el.tagName) || c.el.closest("footer,article")) continue;
+        if (/^(nav|header)$/i.test(c.el.tagName) || !notice(c.el)) continue;
         const t = norm(textOf(c.el));
         if (!topic(t)) continue;
         const r = read(c.el, { isNamed: c.named, plain: c.plain });
@@ -730,12 +740,12 @@ ${deepText(c)}`;
       box: null,
       look({ layer = 1 } = {}) {
         const d = decide(layer, layer === 2 ? from ?? window.__rpFind?.box ?? document.body : null);
-        if (d.act) {
+        if (d.act && (layer === 2 || notice(d.box))) {
           const banner = { ...describe(d.box, d, layer), score: 10 + d.score, act: d.act };
           if (layer === 1) from = d.box;
           return { act: d.act, banner };
         }
-        if (layer === 2) return { act: null, why: d.why };
+        if (layer === 2 || d.act && !notice(d.box) && !asking().length) return { act: null, why: d.act ? "page content" : d.why };
         const seen = asking().sort((a, b) => b.r.score - a.r.score);
         const x = d.why === "wall" ? null : seen.map(cross).find(Boolean);
         if (x) {
@@ -752,7 +762,7 @@ ${deepText(c)}`;
       check(texts) {
         const box = window.__rpFind?.box;
         const r = box ? read(box) : null;
-        return { kinds: texts.map((t) => classify(t)), other: r && r.score < 0 && !["wall", "price", "form", "cookies come last"].includes(r.why) ? r.why : null, wall: r && ["wall", "price"].includes(r.why) ? r.why : null };
+        return { kinds: texts.map((t) => classify(t)), other: box && !notice(box) ? "page content" : r && r.score < 0 && !["wall", "price", "form", "cookies come last"].includes(r.why) ? r.why : null, wall: r && ["wall", "price"].includes(r.why) ? r.why : null };
       },
       /** Second layer: every optional switch off. 'off' | 'unsure' */
       off: () => {

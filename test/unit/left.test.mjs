@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { afterRefusal, judgeVisit } from '../../src/audit/judge.mjs';
 import { judgeRequest } from '../../src/classify/requests.mjs';
-import { merge } from '../../src/audit/banner.mjs';
+import { isWall, merge } from '../../src/audit/banner.mjs';
 
 const T = 1.8e12; const year = T / 1000 + 3e7;
 const visit = (more) => ({ site: 'shop.cz', answeredAt: T + 5000, answeredPage: 0, requests: [], cookieEvents: [], storageEvents: [], cookies: [], ...more });
@@ -35,4 +35,13 @@ test('two opinions on a refusal: when they differ, the button is not pressed', (
   assert.deepEqual(merge({ f: structuredClone(f), r: { banner: null }, check: { kinds: ['accept', 'reject'], other: 'elsewhere:invit' } }).buttons.map((x) => x.kind), ['accept', 'maybe']);
   assert.deepEqual(merge({ f: structuredClone(f), r: { banner: null }, check: { kinds: ['accept', 'other'], other: null } }).buttons.map((x) => x.kind), ['accept', 'maybe']);
   assert.deepEqual(merge({ f: structuredClone(f), r: { banner: null }, check: { kinds: ['accept', 'reject'], other: null } }).buttons.map((x) => x.kind), ['accept', 'reject']);
+});
+
+test('subscribing is never a refusal, and an example in an article is no banner', () => {
+  const b = (text, kind) => ({ i: 0, text, kind, area: 1 });
+  for (const no of ['Reject and subscribe', 'Refuser et souscrire', 'Ablehnen und abonnieren', 'Refuse with a Pass', 'Odmítnout a předplatit']) {
+    const m = merge({ f: { score: 9, price: false, text: `We use cookies for ads. Or subscribe without ads. Accept ${no}`, buttons: [b('Accept', 'accept'), b(no, 'reject')] }, r: { banner: null }, check: { kinds: ['accept', 'reject'], other: null } });
+    assert.equal(m.buttons[1].kind, 'pay', no); assert.equal(isWall(m, 'news.test', null), true, no);
+  }
+  assert.equal(merge({ f: { score: 9, text: 'x', buttons: [b('Reject all', 'reject')] }, r: { banner: null }, check: { kinds: ['reject'], other: 'page content' } }), null);
 });

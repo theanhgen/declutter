@@ -20,14 +20,19 @@ export function merge({ f, r, check }) {
     f.buttons = f.buttons.map((b, i) => ({ ...b, from: 'finder', kind: b.kind === 'reject' && (check.other || !['reject', 'no', 'nec'].includes(check.kinds[i])) ? 'maybe' : b.kind }));
     f.wall = check.wall;
   }
-  if (!r?.banner) return f;
+  // An example in an article is no question to the visitor.
+  if (check?.other === 'page content') f = null;
+  if (!r?.banner) return f ? unpaid(f) : null;
   const more = (f?.buttons ?? []).filter((b) => !r.banner.buttons.some((x) => x.text === b.text));
   // The reader found the banner but no safe refusal: a refusal only the finder is sure of may be pressed.
   const said = (b) => (f?.buttons ?? []).find((x) => x.text === b.text && x.kind === 'reject');
   const buttons = r.banner.buttons.map((b) => (!r.act && b.kind === 'maybe' && said(b) ? { ...b, kind: 'reject' } : b));
   // A refusal in a box the reader does not call a banner stays unpressed when the reader has its own answer.
-  return { ...r.banner, overlay: r.banner.overlay || f?.overlay, price: Boolean(f?.price), wall: r.wall ?? f?.wall ?? null, buttons: [...buttons, ...more.map((b) => (r.act && b.kind === 'reject' ? { ...b, kind: 'maybe' } : b))] };
+  return unpaid({ ...r.banner, overlay: r.banner.overlay || f?.overlay, price: Boolean(f?.price), wall: r.wall ?? f?.wall ?? null, buttons: [...buttons, ...more.map((b) => (r.act && b.kind === 'reject' ? { ...b, kind: 'maybe' } : b))] });
 }
+const SUBSCRIBE = /subscri|souscri|suscri|abonn|abonel|\babos?\b|\bpass\b|\bpay\b|\bpur\b|bezahl|zahlen|\bpayer\b|\bpagar?\b|abbona|assina|predplat|zaplat|prenumer|prenumerat|subskry|elofizet|tilaa|tilaus|tegn abo/;
+/** "Reject and subscribe" is a purchase, whatever else the words say. */
+const unpaid = (b) => ({ ...b, buttons: b.buttons.map((x) => (['reject', 'save', 'settings', 'maybe'].includes(x.kind) && SUBSCRIBE.test(fold(x.text)) ? { ...x, kind: 'pay' } : x)) });
 /** Does the box ask something we can read, or only look as if it might? */
 export const isQuestion = (b) => Boolean(b?.buttons.some((x) => REAL.has(x.kind)));
 
@@ -54,6 +59,8 @@ export function isWall(banner, host, cmp) {
   if (!banner) return false;
   const has = (k) => banner.buttons.some((b) => b.kind === k);
   const text = fold(banner.text);
+  // Subscribing named in the box, with a price or a button for it, or with no plain refusal beside it.
+  if (has('accept') && SUBSCRIBE.test(text) && (banner.price || has('pay') || (!has('reject') && !has('settings') && FREE_OF_ADS.test(text)))) return true;
   if (banner.wall && !has('reject') && (has('accept') || has('pay')) && (banner.wall === 'wall' || !has('settings'))) return true;
   if (has('pay') && !has('reject') && has('accept') && (banner.price || FREE_OF_ADS.test(text))) return true;
   // "Reject and subscribe" is a payment, not a refusal; finder.js already files it under pay.
@@ -87,7 +94,7 @@ const pick = (banner, kind) => banner.buttons.filter((b) => b.kind === kind && (
 async function secondLayer(page) {
   const all = await Promise.all(page.frames().map(async (frame) => {
     const r = await soon(frame.evaluate(() => window.__rpRead?.look({ layer: 2 }) ?? null), 3000);
-    const button = r?.act && ['reject', 'save'].includes(r.act) && r.banner.buttons.find((b) => b.chosen);
+    const button = r?.act && ['reject', 'save'].includes(r.act) && unpaid(r.banner).buttons.find((b) => b.chosen && b.kind !== 'pay');
     return button ? { frame, act: r.act, button, score: (r.act === 'reject' ? 100 : 0) + r.banner.score } : null;
   }));
   return all.filter(Boolean).sort((a, b) => b.score - a.score)[0] ?? null;
