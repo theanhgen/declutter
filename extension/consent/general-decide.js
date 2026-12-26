@@ -187,7 +187,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   // Says at length, in the words of the law, what the site does with cookies, and has the buttons for it. Words that point
   // elsewhere (contract, survey, task) are only looked for in texts that do not.
   const cookieParts = parts.flatMap((p, i) => (COOKIE.test(p.replace(W.COOKIE_POLICY, ' ')) && (W.USE.test(p) || W.DEVICE.test(p)) ? [i] : []));
-  const sure = layer === 1 && !plain && cookies && raw.length > 260 && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
+  const sure = layer === 1 && !plain && cookies && raw.length > 260 && accepts.some((b) => W.ACCEPT.test(norm(b.label)) || W.ALL.test(norm(b.label))) && (kinds('reject').length + kinds('nec').length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
     && (purposes > 0 || tracking || PRIVACY.test(about)) && (cookieParts.length > 1 || cookieParts[0] < Math.max(2, parts.length / 2));
   if (sure) out.score += 3;
   if (layer === 1 && !parts.length) {
@@ -341,7 +341,8 @@ function pick(box, r, layer) {
   const bare = of('nec').find((b) => accepts.some((a) => siblings(a.el, b.el)) && !b.el.matches('[aria-expanded],[aria-controls],[role=tab],[data-toggle],summary') && !toggles(box, r.all).count);
   if (bare) return act(bare, 'reject');
   const no = of('no').filter((b) => b.el.matches(REAL) && !b.el.matches('[aria-expanded],[role=tab]')).sort((a, b) => Number(W.NO_START.test(norm(b.label)) || W.NO.test(norm(b.label))) - Number(W.NO_START.test(norm(a.label)) || W.NO.test(norm(a.label))))[0];
-  if (no && r.score >= NEED && usable.length <= 6 && (accepts.some((a) => siblings(a.el, no.el)) || of('settings').length || r.score >= NEED + 2)) return act(no, 'reject');
+  // "No, thanks" fits any dialog: that takes more than a button that says what it refuses.
+  if (no && r.score >= BAR + 2 && usable.length <= 6 && (accepts.some((a) => siblings(a.el, no.el)) || of('settings').length || r.score >= NEED + 2)) return act(no, 'reject');
   const save = of('save')[0];
   const s = save && toggles(box, r.all);
   if (save && !s.unsure && s.count && (layer === 2 || [...s.list, ...s.choose].some((e) => shown(e) || (e.labels?.[0] && shown(e.labels[0]))))) return act(save, 'save');

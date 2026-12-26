@@ -90,7 +90,7 @@ export const PRICE = /\d\s?(?:€|eur\b|kč|czk|zł|pln|£|\$|kr\b|kr\.|ft\b|huf
 export const hasPrice = (raw) => PRICE.test(raw);
 export const isWallText = (raw, t) => PAY_TEXT.test(t) && (PRICE.test(raw) || AD_FREE.test(t));
 // Buttons no refusal carries: leaving the site, selling data (US notices), deleting, legal notices.
-export const OTHER = re(`exit|leave (?:the_|this|site|page|web)|verlassen|quitter|sell_|share_|opustit|log in|login|sign in|delete|remove_|smazat|vymazat|loschen|supprimer|eliminar|borrar|verwijder|slett|slet_|radera|ta bort|poista|usun|izbris|obrisi|изтри|избриш|обриш|видалит|διαγραφ|sterge|torles|fshi_|always active|immer aktiv|toujours act|siempre act|vzdy akt|vendors|partners`);
+export const OTHER = re(`language|sprache|langue_|idioma|lingua_|taal_|sprak_|sprog_|kieli_|nyelv|jezik|jazyk|jezyk|limba_|език|јазик|језик|мову|мова|γλωσσ|kalba_|kalbą|valodu|valoda|keel_|lugha|gjuha_|teanga|exit|leave (?:the_|this|site|page|web)|verlassen|quitter|sell_|share_|opustit|log in|login|sign in|delete|remove_|smazat|vymazat|loschen|supprimer|eliminar|borrar|verwijder|slett|slet_|radera|ta bort|poista|usun|izbris|obrisi|изтри|избриш|обриш|видалит|διαγραφ|sterge|torles|fshi_|always active|immer aktiv|toujours act|siempre act|vzdy akt|vendors|partners`);
 // A settings label that names a document or a list, not the settings.
 export const DOCUMENT = re(`polic|zasady|richtlin|beleid|policy|imprint|impressum|legal|mentions|learn more|read more|erklarung|verklaring|statement|privacyverkl`);
 
