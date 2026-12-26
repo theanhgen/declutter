@@ -80,9 +80,9 @@ if (flag('fast')) {
       for (const f of page.frames()) {
         await f.evaluate(js).catch(() => {});
         if (process.env.WHY) await f.evaluate(() => { window.WHY = 1; });
-        const d = await f.evaluate((l) => {
+        const d = await f.evaluate(async (l) => {
           const r = G.decide(l, window.__from);
-          if (r.act === 'save' && !G.allOff(r.box)) return { act: null, why: 'switches' };
+          if (r.act === 'save' && !(await G.allOff(r.box))) return { act: null, why: 'switches' };
           window.__from = r.box;
           r.el?.click();
           const seen = window.WHY && G.candidates(l).map((c) => { const x = G.read(c.el, { layer: l, plain: c.plain, isNamed: c.named, from: window.__from }); return `${c.el.tagName}.${c.el.className} ${x.score}${x.about ? '' : ' not about'} ${x.why} [${(x.buttons ?? []).map((b) => `${b.label.slice(0, 30)}=${b.kind}`).join(', ')}]`; }).join('\n    ');

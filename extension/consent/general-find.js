@@ -63,7 +63,7 @@ export function onScreen(el) {
 const XS = [0.03, 0.12, 0.24, 0.37, 0.5, 0.63, 0.76, 0.88, 0.97];
 const YS = [0.03, 0.12, 0.25, 0.4, 0.5, 0.62, 0.75, 0.86, 0.93, 0.98];
 const NAMED = ['cookie', 'consent', 'gdpr', 'dsgvo', 'rgpd'].flatMap((w) => [`[id*="${w}" i]`, `[class*="${w}" i]`]).join(',');
-const DIALOG = 'dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]';
+export const DIALOG = 'dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]';
 const NAME = /cookie|consent|gdpr|dsgvo|rgpd|(^|[^a-z])(cmp|ccm|cc)([^a-z]|$)|privacy|souhlas|datenschutz/i;
 export const named = (el) => NAME.test(`${el.id} ${el.getAttribute('class') ?? ''} ${el.tagName}`);
 

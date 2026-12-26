@@ -2,7 +2,7 @@
 // check there (general-gate.js) saw a box that mentions cookies. Reads the page (general-decide.js), asks the
 // background for the tab (a rule or a wall always wins), presses the refusal, and checks that the banner went and
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
-import { allOff, classify, controls, decide, labelOf, toggles } from './general-decide.js';
+import { allOff, classify, controls, decide, explain, labelOf, toggles } from './general-decide.js';
 import { RULE_ENDED } from './general-gate.js';
 import { isScriptLink, pressLink } from './press.js';
 import { onScreen, shown } from './general-find.js';
@@ -14,6 +14,8 @@ const MAX_REFUSALS = 3; // the first one, and two more if the page draws the ban
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const say = (step, more = {}) => (api.runtime?.id ? api.runtime.sendMessage({ type: 'general', step, ...more }).catch(() => false) : Promise.resolve(false));
 
+// The debug switch (settings: "log each rule step to the page console"): each decision, in this page's console only.
+const debug = (...what) => globalThis.__declutterDebug?.('reader:', ...what);
 let clicks = 0, touched = false;
 // The person is answering the banner themselves: leave it to them.
 const onTouch = (e) => { if (e.isTrusted) touched = e.composedPath(); };
@@ -62,16 +64,17 @@ async function answer(first) {
     const { box } = d;
     await press(d.el);
     d = null;
-    for (const ms of [200, 300, 400, 500, 700, 900, 1000]) {
+    for (const ms of [200, 300, 400, 500, 700, 900, 1000, 1500, 1500]) {
       await wait(ms);
       const next = decide(2, box);
       if (next.act === 'reject' || next.act === 'save') { d = next; break; }
     }
+    if (globalThis.__declutterDebug) debug(d ? `the settings show “${d.label}” (${d.act})` : `nothing to press in the settings: ${decide(2, box).why}`, ...explain(2, box));
     if (!d) return 'stayed';
     await wait(150); // a panel sliding in
     d = { ...([decide(2, box)].find((x) => x.act === d.act) ?? d), inside: true };
   }
-  if (d.act === 'save' && !allOff(d.box)) return 'stayed';
+  if (d.act === 'save' && !(await allOff(d.box))) return 'stayed';
   // Last look before the press: still the same button, still a refusal.
   const kind = classify(labelOf(d.el) || d.label);
   if (!d.el.isConnected || kind === 'accept' || kind === 'pay') return 'stayed';
@@ -87,7 +90,7 @@ async function run() {
   const ruleBusy = () => !!auto?.state.detectedPopups.length && !(takeOver && RULE_ENDED.includes(auto.state.lifecycle));
   const end = Date.now() + WINDOW_MS;
   document.addEventListener('pointerdown', onTouch, { capture: true, passive: true });
-  let seen = null, since = 0, refusals = 0, changed = true, cmpSince = 0, told = false, wallSince = 0, opener = '';
+  let seen = null, since = 0, refusals = 0, changed = true, cmpSince = 0, told = false, wallSince = 0, opener = '', logged = null;
   // Accept or pay, still there after the rules had their time: nothing to press, and said so.
   const before = kept();
   const observer = new MutationObserver(() => { changed = true; });
@@ -95,29 +98,31 @@ async function run() {
   const stop = () => { observer.disconnect(); document.removeEventListener('pointerdown', onTouch, { capture: true }); };
   for (let pause = 0; Date.now() < end; pause = Math.min(pause + 150, 1200)) {
     await wait(pause);
-    if (ruleBusy()) return stop();
+    if (ruleBusy()) { debug('a rule has the banner', auto?.state.lifecycle); return stop(); }
     if (!changed && !seen && !wallSince && (told || Date.now() < end - WINDOW_MS + 4000)) continue;
     changed = false;
     // The rule may have left the settings open.
     const inside = takeOver && globalThis.__declutterOpened ? decide(2) : null;
     const d = ['reject', 'save'].includes(inside?.act) ? inside : decide();
+    if (globalThis.__declutterDebug) { const now = d.act ? `${d.act} “${d.label}”` : d.why; if (now !== logged) { logged = now; debug(now, ...explain()); } }
     if (d.sure) {
       wallSince ||= Date.now();
       if (Date.now() - wallSince > (auto?.state.detectedCmps.length && !takeOver ? 6000 : SETTLE_MS) && !auto?.state.prehideOn) { await say('wall', { takeOver }); return stop(); }
     } else wallSince = 0;
     if (!d.act) { seen = null; if (!told && Date.now() > end - WINDOW_MS + 4000) { told = true; say('held'); } continue; }
-    if (touched && touched.includes(d.box)) return stop();
+    if (touched && touched.includes(d.box)) { debug('the person touched the banner'); return stop(); }
     if (d.el !== seen) { seen = d.el; since = Date.now(); pause = 0; }
     // Autoconsent found a known tool here and is waiting for its banner: give it its ten tries.
     if (auto?.state.detectedCmps.length && !takeOver) cmpSince ||= Date.now();
     const settle = cmpSince ? cmpSince + 6000 : since + SETTLE_MS;
-    if (Date.now() < settle || auto?.state.prehideOn) { pause = 200; continue; }
-    if (!(await say('claim', { takeOver }))) return stop();
+    if (Date.now() < settle || auto?.state.prehideOn) { if (auto?.state.prehideOn) debug('waits: a rule still keeps the banner hidden'); pause = 200; continue; }
+    if (!(await say('claim', { takeOver }))) { debug('the background said no to the press'); return stop(); }
     if (ruleBusy()) { await say('failed', { clicks }); return stop(); }
     // After a refusal: the same banner drawn again gets the same answer. Anything else there now ("more information") is left.
     if (refusals && d.act !== 'reject' && d.act !== 'save' && d.label !== opener) { await say('failed', { clicks }); return stop(); }
     if (d.act === 'settings') opener = d.label;
     const result = await answer(d);
+    debug(`pressed, the banner is ${result === 'gone' ? 'gone' : 'still there'}`, clicks);
     if (result === 'stayed') { await say('failed', { clicks }); return stop(); }
     refusals++;
     // Gone, and it has to stay gone: a page that draws it again gets the same answer again, up to a limit.
@@ -146,6 +151,7 @@ const first = (d) => (d.act === 'settings' ? 'settings' : d.act);
 
 // A second time only to take over from a rule that gave up: the first run ended when the rule found the banner.
 const turn = globalThis.__declutterTakeOver ? 2 : 1;
+debug('loaded', globalThis.__declutterTakeOver ? `to take over from ${globalThis.__declutterTakeOver}` : '', `turn ${globalThis.__declutterGeneral ?? 0} → ${turn}`);
 if ((globalThis.__declutterGeneral ?? 0) < turn) {
   globalThis.__declutterGeneral = turn;
   run().catch((e) => console.warn('declutter: general refuser', e));

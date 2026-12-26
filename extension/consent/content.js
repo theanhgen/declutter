@@ -27,16 +27,20 @@ const send = (msg, retries = msg.type === 'init' ? 2 : 0) => {
 };
 let accept;
 let general = false; // the refuser is on for this page
+// The settings' "log each rule step to the page console": the refuser's decisions too. Console of this page only, sent nowhere.
+const debug = (...what) => globalThis.__declutterDebug?.(...what);
 const consent = new AutoConsent((msg) => {
   if (accept?.owns(msg)) return Promise.resolve();
   const sent = send(msg);
   // Failed, or says it is done, without a single press that could have been the answer.
+  if (msg.type === 'optOutResult' && guard.pressed()) debug(`rule ${msg.cmp} ended, result ${msg.result}: pressed or hid something (${guard.how()})`);
   if (msg.type === 'optOutResult' && !guard.pressed()) {
     guard.unanswered(msg).then((wall) => {
+      debug(`rule ${msg.cmp} ended, result ${msg.result}:`, wall ? 'a pay wall' : guard.pressed() ? `pressed or hid something (${guard.how()})` : general ? 'pressed no answer, the reader is asked' : 'the refuser is off here');
       if (wall || !general || guard.pressed()) return;
       globalThis.__declutterTakeOver = msg.cmp;
       globalThis.__declutterOpened = guard.opened();
-      takeOver({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load', takeOver: msg.cmp }) });
+      takeOver({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load', takeOver: msg.cmp }), log: debug });
     }).catch((e) => console.warn('declutter:', e));
   }
   return sent;
@@ -52,11 +56,13 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'chip') return showChip(msg);
   if (msg.type === 'accept') { accept.accept(msg); return; }
   if (msg.type === 'recheckAccept') { accept.recheck(msg); return; }
+  if (msg.type === 'generalLog') { debug('background:', msg.why); return; }
   consent.receiveMessageCallback(msg);
   if (msg.type === 'initResp' && msg.general) {
     general = true;
+    if (msg.general.debug) globalThis.__declutterDebug = (...what) => console.log('declutter refuser:', `${Math.round(performance.now())} ms`, ...what);
     const start = () => startGate({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load' }), held: () => send({ type: 'general', step: 'held' }),
-      verify: msg.general.verify });
+      verify: msg.general.verify, log: debug });
     if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();
   }
 });

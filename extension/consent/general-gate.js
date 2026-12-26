@@ -9,7 +9,7 @@ export const LOOKS_MS = [600, 1300, 2200, 3500, 5000, 7000, 9500, 12000];
 
 // state(): autoconsent's own state in this frame. ask(): resolves true once the reader has taken over.
 // verify: this page was reloaded by the site right after our refusal; without a banner now, it held.
-export function startGate({ state, ask, held, verify }) {
+export function startGate({ state, ask, held, verify, log = () => {} }) {
   let changed = true, observer;
   const watch = () => {
     observer ??= new MutationObserver(() => { changed = true; observer.disconnect(); });
@@ -27,11 +27,14 @@ export function startGate({ state, ask, held, verify }) {
       return;
     }
     // A rule has this page's banner: nothing more to do here.
-    if (state().detectedPopups.length) { observer?.disconnect(); return; }
+    if (state().detectedPopups.length) { log('gate: a rule has the banner', ...state().detectedPopups); observer?.disconnect(); return; }
     if (verify && i === 4) { verify = false; if (!worthALook()) held(); }
     if (changed && document.body) {
       changed = false;
-      if (worthALook() && await ask()) { observer?.disconnect(); return; }
+      const worth = worthALook();
+      const taken = worth && await ask();
+      log(`gate: look ${i}`, worth ? taken ? 'a box about cookies, reader on its way' : 'a box about cookies, the background said no' : 'no box about cookies');
+      if (taken) { observer?.disconnect(); return; }
       if (i < LOOKS_MS.length) watch();
     }
     next();
@@ -41,12 +44,14 @@ export function startGate({ state, ask, held, verify }) {
 
 // A rule knew the banner and ended without pressing an answer: the reader gets its turn, if the banner is still there.
 export const RULE_ENDED = ['optOutFailed', 'done'];
-export async function takeOver({ state, ask }) {
+export async function takeOver({ state, ask, log = () => {} }) {
   let touched = false; // the person is answering it
   document.addEventListener('pointerdown', (e) => { touched ||= e.isTrusted; }, { capture: true, passive: true });
-  for (const ms of [200, 1200, 2000]) {
+  for (const ms of [200, 1200, 2000, 3000, 4000]) {
     await new Promise((r) => setTimeout(r, ms));
-    if (touched || !RULE_ENDED.includes(state().lifecycle)) return;
-    if (document.body && worthALook() && await ask()) return;
+    if (touched || !RULE_ENDED.includes(state().lifecycle)) { log('take over: no,', touched ? 'the person touched the page' : `the rule is at ${state().lifecycle}`); return; }
+    const worth = !!document.body && worthALook(), taken = worth && await ask();
+    log('take over:', worth ? taken ? 'reader on its way' : 'the background said no' : 'no box about cookies on screen');
+    if (taken) return;
   }
 }

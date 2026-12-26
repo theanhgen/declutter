@@ -6,6 +6,7 @@ import test from 'node:test';
 import { optionalGranted } from '../extension/consent/outcome.js';
 import { LISTS, listLabels } from './general/lists.mjs';
 import { classify, freeRefusal } from '../extension/consent/general-decide.js';
+import { DISAGREE, forms } from './general/disagree.mjs';
 import { noticeRules, quietNotices } from '../extension/consent/notices.js';
 import { COOKIE, norm } from '../extension/consent/general-text.js';
 import { ABOUT_THEM, ELSEWHERE, isWallText } from '../extension/consent/general-words.js';
@@ -107,6 +108,16 @@ test('upstream rules for notices with nothing to refuse only hide them, or press
     assert.equal(r[2], 1, r[1]);
     if (notices[r[1]] !== 'close') assert.ok(r[8].length && r[8].every((s) => typeof (s.hide ?? compact.s[s.h]) === 'string' && Object.keys(s).length === 1), r[1]);
   }
+});
+test('general refuser: "I do not agree" is never an accept, and its twin without the "not" never a refusal, in 30 languages', () => {
+  assert.ok(Object.keys(DISAGREE).length >= 29);
+  for (const [lang, [no, yes]] of Object.entries(DISAGREE)) {
+    for (const x of no) for (const f of forms(x)) assert.ok(['reject', 'no'].includes(classify(f)), `${lang} ${f}: ${classify(f)}`);
+    for (const x of yes) for (const f of forms(x)) assert.ok(!['reject', 'no', 'nec'].includes(classify(f)), `${lang} ${f}: ${classify(f)}`);
+  }
+  for (const x of ['Accepter ikke-nødvendige', 'Tillat ikke nødvendige informasjonskapsler', 'Godkänn icke nödvändiga kakor', 'Accepteer niet-noodzakelijke cookies', 'Akzeptiere nicht notwendige Cookies']) assert.equal(classify(x), 'accept', x);
+  for (const x of ['Weiger niet-noodzakelijke cookies', 'Nicht notwendige Cookies ablehnen', 'Afvis ikke-nødvendige']) assert.equal(classify(x), 'reject', x);
+  for (const x of ['No, I agree', 'Ne, souhlasím', 'Accepter ikke-nødvendige cookies', 'I do not agree or accept', 'Discord']) assert.notEqual(classify(x), 'reject', x);
 });
 test('general refuser: what counts as a stored yes', () => {
   const read = (cookie, before) => {

@@ -2,7 +2,7 @@
 // plainly a cookie banner with a plain refusal, the answer is null.
 import { COOKIE, PRIVACY, norm } from './general-text.js';
 import * as W from './general-words.js';
-import { candidates, deepAll, deepText, floating, named, onScreen, parentOf, shadowOf, shown, textOf } from './general-find.js';
+import { DIALOG, candidates, deepAll, deepText, floating, named, onScreen, parentOf, shadowOf, shown, textOf } from './general-find.js';
 
 const has = (list, t) => list.test(t);
 const purposesIn = (t, skip = []) => W.PURPOSES.filter((p, i) => !skip.includes(i) && p.test(t)).length;
@@ -42,6 +42,7 @@ export const namesOne = (label) => {
   const t = norm(label), known = (m) => m.replace(/[^ ]/g, '#'); // a word the lists know the beginning of is known
   return VENDOR.test(t) || t.replace(W.WITHOUT_CONSENT, known).replace(W.REJECT, known).trim().split(' ').some((w) => w.length > 2 && !w.includes('#') && !COMMON.test(w) && !REFUSAL_WORDS.some((l) => l.test(` ${w} `)));
 };
+const NOT_NEEDED = / \p{L}+ (?:ikke|ikkje|inte|icke|ej|niet|nicht|ekki) (?:(?:strengt|strikt|unbedingt|absolut|teknisk|technisch) )?(?:nodvend|nodvand|noodzak|notwend|erforder|essen|esent|necess|funk|paakrev|pakrev|pakrav|naudsyn|kraevd|kravd)\p{L}*/u;
 const ACCOUNT = / (?:creer un compte|creat\p{L}* (?:an )?account|sign up|register|registrier\p{L}*|registrar\p{L}*|registrat\p{L}*|registrer\p{L}*|registreer|inscri\p{L}*|iscriv\p{L}*|konto\p{L}*|soutenir|support us|unterstutzen)(?= )/u;
 
 // What pressing a button with this text does: reject | nec (a bare "necessary") | no | accept | settings | save | pay | other.
@@ -55,6 +56,16 @@ export function classify(raw) {
   if (has(W.PAY, t)) return 'pay';
   if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
   if (W.NO.test(t)) return 'no';
+  // "No, I agree": nothing we understand.
+  if (/^\s*\p{L}{2,5}\s*[,:–—-]\s/u.test(String(raw)) && W.NO_START.test(t) && classify(String(raw).replace(/^\s*\p{L}+\s*[,:–—-]\s*/u, '')) === 'accept') return 'other';
+  // "Accepter ikke-nødvendige": accepts what is not necessary.
+  const extras = t.replace(NOT_NEEDED, ' ');
+  if (extras !== t && has(W.ACCEPT, t.replace(/ (?:ikke|ikkje|inte|icke|ej|niet|nicht|ekki) .*/, ' ')) && extras.replace(W.REJECT, '') === extras) return 'accept';
+  const not = t.replace(W.DISAGREE, ' ');
+  if (not !== t && words < 8 && !W.isPaid(String(raw), t) && !VENDOR.test(t) && !ACCOUNT.test(t)) {
+    const left = not.replace(W.CONSENT_NOUN, ' ').replace(new RegExp(W.OPTIONAL.source, 'gu'), ' ');
+    if (!has(W.ACCEPT, left) && !has(W.SETTINGS, left) && !has(W.CHANGE, left) && !has(W.CHOOSE, left) && !has(W.LOOK, left) && !NOT_NO.test(left)) return 'reject';
+  }
   if (words > 3 && has(W.SENTENCE, t) || W.STATE.test(t)) return 'other';
   if (has(new RegExp(W.CATEGORY_WORD.source, 'u'), t) && t.replace(W.CATEGORY_WORD, '').replace(W.REJECT, '') === t.replace(W.CATEGORY_WORD, '') && t.replace(W.REJECT, '') !== t) return 'other';
   let rest = t.replace(W.WITHOUT_CONSENT, ' ').replace(W.REJECT, ' ');
@@ -312,6 +323,9 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (both) out.score += 1;
   if (all.some((e) => e.matches('a[href]') && /cookie|privacy|datenschutz|gdpr|osobni/i.test(e.getAttribute('href')))) out.score += 1;
   if (panel) out.score += 3;
+  // An element the page itself calls "cookie-…", with "no", settings and "allow all", and little else: what it says may be a joke.
+  out.byName = byName(box, buttons, cookieNamed, trio && whole);
+  if (out.byName) out.score = Math.max(out.score + 3, BAR + 2);
   // Short, and every sentence of it on the subject.
   if (cookies && parts.length && parts.length < 5 && parts.every((p) => isTopic(p) || purposesIn(p) || W.GREETING.test(p) || p.length < 16)) out.score += 1;
   // "Your privacy, your choice" over "allow all", "only the basics" and a way to the settings.
@@ -334,9 +348,22 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     || W.TOOL.test(about) && (accepts.length > 0 && saysNo.length > 0 || trio)
     // "We and 200 partners store information on your device to choose ads."
     || W.PURPOSES[4].test(about) && W.PURPOSES[1].test(about) && W.DEVICE.test(about) && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0);
-  out.about = (cookies && forWhat) || tracking || talks || panel || choice || inButtons || (cookieNamed && (privacy || clear)) || (layer === 2 && !!from);
+  out.about = (cookies && forWhat) || tracking || talks || panel || choice || inButtons || (cookieNamed && (privacy || clear)) || out.byName || (layer === 2 && !!from);
   if (talks && !cookies) out.score += 3;
   return out;
+}
+
+const byName = (box, buttons, isNamed, choices) => {
+  const real = buttons.filter((b) => !(b.kind === 'other' && b.el.matches('a')));
+  return !!isNamed && choices && real.length <= 4 && real.every((b) => b.kind !== 'other') && textOf(box).length < 600;
+};
+// For the debug switch: how each box on the page was read. Only ever written to the page's own console.
+export function explain(layer = 1, from = null) {
+  return candidates(layer).slice(0, 12).map((c) => {
+    const r = read(c.el, { layer, from, plain: c.plain, isNamed: c.named }), s = toggles(c.el);
+    return `\n    <${c.el.tagName.toLowerCase()}${c.el.id ? `#${c.el.id}` : ''} class="${(c.el.getAttribute('class') ?? '').slice(0, 60)}"> ${['floats', 'edge', 'plain', 'named'].filter((k) => c[k]).join(' ')} · score ${r.score}${r.why ? ` (${r.why})` : ''}${r.about ? '' : ' not about cookies'} · `
+      + `${(r.buttons ?? []).filter((b) => b.kind !== 'other' || b.el.matches('button,[role=button]')).slice(0, 12).map((b) => `“${b.label.slice(0, 40)}” ${b.kind}${b.leaves ? ' leaves the page' : ''}${belongs(b.el, c.el, layer) ? '' : ' in a box of its own'}`).join(', ')} · switches ${s.count}, on ${s.on}${s.unsure ? ', unsure' : ''}`;
+  });
 }
 
 // ---- switches of a second layer ----
@@ -377,15 +404,16 @@ export function toggles(box, all = deepAll(box)) {
   }
   return { list, choose, unsure, count: list.length + choose.length, on: list.filter(stateOf).length + choose.filter((r) => !r.checked).length };
 }
-// Switches everything optional off; true only when every switch then reads off.
-export function allOff(box) {
-  for (let i = 0; i < 3; i++) {
+// Switches everything optional off; true only when every switch then reads off. Some pages draw a switch anew a moment after
+// the click: a second click before that would switch it on again.
+export async function allOff(box) {
+  for (const ms of [120, 300, 600]) {
     const s = toggles(box);
     if (s.unsure || !s.count) return false;
     if (!s.on) return true;
-    for (const el of s.list) if (el.isConnected && stateOf(el)) el.click();
-    for (const el of s.list) if (el.isConnected && stateOf(el)) el.labels?.[0]?.click();
+    for (const el of s.list) if (el.isConnected && stateOf(el)) { if (ms === 300 && el.labels?.length) el.labels[0].click(); else el.click(); }
     for (const el of s.choose) if (!el.checked) el.click();
+    await new Promise((r) => setTimeout(r, ms));
   }
   const s = toggles(box);
   return !s.unsure && s.count > 0 && !s.on;
@@ -424,17 +452,16 @@ function pick(box, r, layer) {
   const set = of('settings').sort((a, b) => Number(b.el.matches('button')) - Number(a.el.matches('button')))[0];
   // "More information" as a link, beside a button we cannot read or a "no" we are not sure of: that may be the refusal.
   if (set && set.el.matches('a') && about(set) && (!accepts.length || of('no').length || usable.some((b) => b.kind === 'other' && b.el.matches('button,input,[role=button]') && b.label && accepts.some((a) => siblings(a.el, b.el))))) return null;
+  // Nothing says no or "settings", only "more information": nothing to refuse here.
   if (set && (accepts.length || r.score >= NEED + 2)) return act(set, 'settings');
-  // Nothing says no or "settings": a button (never a link) for more information may open the choices.
-  const look = r.score >= NEED && accepts.length > 0 && of('other').filter((b) => b.el.matches('button,[role=button]:not([href])') && W.LOOK.test(norm(b.label)));
-  if (look && look.length === 1 && !of('no', 'nec', 'reject').length) return act(look[0], 'settings');
   return null;
 }
 // A page drawn inside one fixed element holds its dialogs too: a button in a dialog of its own inside this box counts
 // only if that dialog is about cookies as well (or is just a row of buttons).
 function belongs(el, box, layer) {
   for (let up = parentOf(el); up && up !== box; up = parentOf(up)) {
-    if (up.nodeType !== 1 || !floating(up)) continue;
+    // A header or footer that sticks to the box's own edge is part of the box (Real Cookie Banner's buttons).
+    if (up.nodeType !== 1 || !floating(up) || getComputedStyle(up).position === 'sticky' && !up.matches(DIALOG)) continue;
     const t = norm(deepText(up));
     if (t.length > 160 && !isTopic(t) && !(layer === 2 && purposesIn(t) >= 2)) return false;
     if (read(up, { layer }).score < 0) return false;
@@ -459,7 +486,7 @@ export function decide(layer = 1, from = null) {
     const own = inner.filter((x) => !inner.some((y) => y !== x && y.el.contains(x.el)));
     return own.length > 0 && c.el.textContent.trim().length - own.reduce((sum, x) => sum + x.el.textContent.trim().length, 0) < 60;
   };
-  const list = found.filter((c) => (isTopic(norm(c.el.textContent.slice(0, 20000))) || isTopic(norm(deepText(c.el).slice(0, 20000))) || layer === 2) && !holder(c));
+  const list = found.filter((c) => (isTopic(norm(c.el.textContent.slice(0, 20000))) || isTopic(norm(deepText(c.el).slice(0, 20000))) || layer === 2 || c.named && COOKIE_NAME.test(`${c.el.id} ${c.el.getAttribute('class') ?? ''}`)) && !holder(c));
   for (const c of list) reads.set(c.el, { ...c, r: read(c.el, { layer, from, plain: c.plain, isNamed: c.named }) });
   // A wall anywhere on the page: nothing on it is pressed. Not one: the part of a banner that only holds its words, with
   // the free refusal further out.

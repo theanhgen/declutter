@@ -29,9 +29,9 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     const step = async (layer) => {
       for (const f of page.frames()) {
         await f.evaluate(js).catch(() => {});
-        const d = await f.evaluate((l) => {
+        const d = await f.evaluate(async (l) => {
           const t0 = performance.now(), r = G.decide(l, window.__from),  t = performance.now() - t0;
-          if (r.act === 'save' && !G.allOff(r.box)) return { act: null, why: 'switches', t };
+          if (r.act === 'save' && !(await G.allOff(r.box))) return { act: null, why: 'switches', t };
           window.__from = r.box;
           r.el?.click();
           return { act: r.act, why: r.why, label: r.label, score: r.score, t };

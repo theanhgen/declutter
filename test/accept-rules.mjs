@@ -18,6 +18,8 @@ import { statusKey } from '../extension/lib.js';
 const WORKERS = Number(process.env.WORKERS ?? 2), TABS = Number(process.env.TABS ?? 3);
 const EXT = process.env.DECLUTTER_EXT || path.join(root, 'build/chrome');
 const REFUSE = !!process.env.REFUSE;
+// NOTICE=1: the decoy says "Read more", so the banner offers no refusal and a rule that only hides must hide it.
+const words = (html) => (process.env.NOTICE ? html.replaceAll('Reject everything', 'Read more') : html);
 const only = process.argv.slice(2);
 const data = JSON.parse(fs.readFileSync(path.join(root, 'build/data.json'), 'utf8')).consent;
 const walls = (u) => data.walls.some((w) => u.hostname === w || u.hostname.endsWith(`.${w}`));
@@ -31,8 +33,8 @@ const cases = acceptRules().map((rule, i) => {
 }).filter((c) => !only.length || only.includes(c.name));
 
 const inline = (s) => s.replace(/<\/(script)/gi, '<\\/$1');
-const bannerHtml = (c) => `<!doctype html><link rel=icon href="data:,"><title>${c.name.replace(/[<&]/g, '')}</title><script>${inline(builder)}</script><body><p>page</p><script>
-if (!/(^|; )choice=accept/.test(document.cookie)) { const p = buildBanner(${inline(JSON.stringify(c.spec))}); for (const x of p) record({ problem: x }); ${APIS[c.name] ?? ''} }</script>`;
+const bannerHtml = (c) => words(`<!doctype html><link rel=icon href="data:,"><title>${c.name.replace(/[<&]/g, '')}</title><script>${inline(builder)}</script><body><p>page</p><script>
+if (!/(^|; )choice=accept/.test(document.cookie)) { const p = buildBanner(${inline(JSON.stringify(c.spec))}); for (const x of p) record({ problem: x }); ${APIS[c.name] ?? ''} }</script>`);
 const topHtml = (c) => `<!doctype html><link rel=icon href="data:,"><title>top</title><body><p>page</p><script>
 if (!/(^|; )choice=accept/.test(document.cookie)) {
   document.body.insertAdjacentHTML('beforeend', '<div id="wrap" style="position:fixed;left:0;bottom:0"><iframe id="f" width="600" height="200" src="${c.frameUrl}"></iframe></div>');

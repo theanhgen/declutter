@@ -308,6 +308,29 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     in the page by the background (`consent/press.js`), for the refuser and for rules.
   - **TrustArc**: its rule does not wait for its own press, so a real refusal was shown as failed while the banner
     faded. The check now waits for the press.
+- *After the second exam* (150 new sites, `docs/live/7-exam.md`):
+  - **A rule that only hides** a box, or presses its cross, no longer does so when a button in it refuses ("only necessary"): the
+    rule fails and the reader answers. With the reader off the box stays and "not refused" is said. Checked on the page, for every
+    cosmetic upstream rule and every rule of `consent/notices.js` (`pay-guard.js`).
+    A refusal the rule itself presses in another step does not count. `NOTICE=1 REFUSE=1 node test/accept-rules.mjs` shows that
+    notices without a refusal are still hidden (without `NOTICE` its decoy "Reject everything" makes about 240 of them fail, rightly).
+  - **After hiding**, a pop-up's empty grey layer over the whole page is taken away and scrolling unlocked (`consent/leftovers.js`),
+    not while something else is open in the middle of the page.
+  - **Real Cookie Banner**: its buttons sit in a footer that sticks to the box and names the plugin; the reader took that footer for a
+    box about something else, so it never took over. A sticky part now belongs to its box. Reproduced with such a page; for Amasty's
+    banner on Magento (dilios.bg) the cause is not known.
+  - **"More information"**, link or button, never opens the settings: accept plus information is nothing to refuse.
+  - **Switches that change a moment after the click** were switched on again by the second click. Now there is a wait in between.
+  - **An element called "cookie-…"** with "no", settings and "allow all" is a banner even when its text is a joke.
+  - **"I do not agree"** in 30 languages (`test/general/disagree.mjs`), with and without accents, in capitals: never an accept.
+    "Accept non-necessary" where the "not" follows the verb (Danish, Dutch, German …) is an accept, never a refusal.
+  - **Left alone**: settings whose only button is a plain "accept" (konzolkiraly.hu looks like that): that it would save the switches is
+    not certain, and we never press accept.
+  - **orestbida's cookie** (`vanilla-cookieconsent`): up to 2.8.0 only `level` exists; the later 2.x read `categories` and write `level` as
+    a copy; 3.x has only `categories`. So `categories` with "analytics" in it is a stored yes, and "failed" is honest.
+  - **Debug switch**: settings, "log each rule step to the page console". The page's console then has lines starting with
+    `declutter refuser:` for every look, taking over, what each box was read as, and why the background said no. Off by default,
+    sent nowhere.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

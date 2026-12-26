@@ -386,7 +386,7 @@ async function onConsentMessage(msg, sender) {
           autoconsent: data.consent.rules.filter((r) => !isWallRule(r.name)),
           compact: filterCompactRules(getCompactRules(), { url: senderUrl, mainFrame: frameId === 0 }),
         };
-      const general = !wall && config.enabled && settings.general && mode !== 'accept' && { verify: frameId === 0 && !!(await getTab(tabId)).verify };
+      const general = !wall && config.enabled && settings.general && mode !== 'accept' && { verify: frameId === 0 && !!(await getTab(tabId)).verify, debug: !!settings.debug };
       await api.tabs.sendMessage(tabId, { type: 'initResp', rules, config, general }, { frameId });
       if (recheck) api.tabs.sendMessage(tabId, { type: 'recheckAccept', cmp: recheck }, { frameId }).catch(() => { /* page gone */ });
       // Just switched to accept in the popup: ask the CMP's stored answer again, so autoconsent can accept it. Once.
@@ -572,13 +572,21 @@ async function onGeneral(msg, sender) {
   await tabResets.get(tabId);
   const tab = await getTab(tabId);
   const patch = async (fn) => { let done = false; await setTab(tabId, (cur) => { const p = fn(cur); done = !!p; return p; }); return done; };
+  // The debug switch: why it said no, for the page's console.
+  const no = async (where) => {
+    if ((await getSettings()).debug) {
+      const allowed = await generalAllowed(tab.host), cur = await getTab(tabId);
+      api.tabs.sendMessage(tabId, { type: 'generalLog', why: `${where}: no. ${allowed ? '' : 'Switched off for this site. '}state ${cur.consent ?? 'none'}, by ${cur.cmp ?? '-'}${cur.general ? ' (refuser)' : ''}${cur.cosmetic ? ', hidden' : ''}${msg.takeOver ? `; asked to take over from ${msg.takeOver}` : ''}` }, { frameId }).catch(() => { /* page gone */ });
+    }
+    return false;
+  };
   switch (msg.step) {
     case 'load':
-      if (!(generalFree(tab) || ruleGaveUp(tab, msg)) || !(await generalAllowed(tab.host))) return false;
+      if (!(generalFree(tab) || ruleGaveUp(tab, msg)) || !(await generalAllowed(tab.host))) return no('load');
       await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ['consent/general.js'] });
       return true;
     case 'claim': {
-      if (!(await generalAllowed(tab.host))) return false;
+      if (!(await generalAllowed(tab.host))) return no('claim');
       const key = `${GENERAL}-${tabId}`;
       const count = await serial(key, async () => {
         const log = ((await api.storage.session.get(key))[key] ?? []).filter((e) => e.host === tab.host && Date.now() - e.at < GENERAL_LIMIT_MS);
@@ -589,7 +597,7 @@ async function onGeneral(msg, sender) {
       const mix = choiceMode((await getSettings()).categories) === 'mix';
       const ok = await patch((cur) => (generalFree(cur) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, since, counted: !!cur.counted || cur.consent === 'done', choiceFallback: mix,
         consent: count >= GENERAL_LIMIT ? 'failed' : 'working' } : null));
-      if (!ok || count >= GENERAL_LIMIT) return false;
+      if (!ok || count >= GENERAL_LIMIT) return no(count >= GENERAL_LIMIT ? 'claim, asked too often on this site' : 'claim');
       watchStuck(tabId, since);
       await saidYes(tabId, frameId, true);
       return true;
@@ -812,6 +820,11 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (wall) showWall(sender, msg.cmp);
     const buttons = [msg.label, ...msg.others];
     sendResponse({ wall, opens: buttons.filter((label) => classify(label) === 'settings'), safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
+    return;
+  }
+  if (msg.type === 'offersRefusal') { // may a rule hide this box? Not when it has a button that refuses
+    const kinds = msg.labels.map((l) => classify(l));
+    sendResponse(kinds.some((k) => k === 'reject' || k === 'nec' && kinds.includes('accept')) || kinds.includes('no') && kinds.includes('accept'));
     return;
   }
   if (msg.type === 'pressInPage') { // a "javascript:" link: the browser refuses it to our own script world

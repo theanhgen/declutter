@@ -2,6 +2,7 @@
 // subscribe" (D5, D9). Before a rule's refuse press this collects the button, its banner's words and the other buttons,
 // and asks the background, which has the word lists (pay-words.js). A pay wall: nothing is pressed, the rule's run ends
 // there, and the banner is shown again for the user to decide.
+import { clearLeftovers } from './leftovers.js';
 import { isScriptLink, pressLink } from './press.js';
 
 const BUTTONS = 'button, a, [role=button], input[type=button], input[type=submit]';
@@ -74,15 +75,26 @@ export function guardPay(consent, send, hurry = () => false) {
   }
   // Did this rule do anything that may have been its answer (a press, a function of the page, hiding the banner)? A switch
   // or a way to the settings is none.
-  let pressed = false, opened = false, waiting = 0;
+  let pressed = false, opened = false, waiting = 0, how = ''; // how: for the debug switch
   const opening = new WeakSet();
   window.addEventListener('click', (e) => { // rules that press by themselves are heard here too
     if (e.isTrusted || !refusing() || e.target.matches?.(SWITCH)) return;
-    if (e.composedPath().some((x) => opening.has(x))) opened = true; else pressed = true;
+    if (e.composedPath().some((x) => opening.has(x))) opened = true; else { pressed = true; how ||= `a click on ${e.target.tagName}#${e.target.id}`; }
   }, true);
   // Shows the banner again. Sourcepoint's banner is in a frame, and a rule of the page around it (sourcepoint-top) hides
   // that frame whatever it says: its styles go, and stay away.
   let wall = false;
+  let offers = null, tidied = false, kept = false; // kept: a rule was stopped from hiding a box that offers a refusal
+  // The rule's own refusal, pressed in another of its steps (shopquarters), is no reason to stop it.
+  const itsOwn = (el, steps = consent.foundCmp?.rule?.optOut) => [].concat(steps ?? []).some((s) => [s.click, s.waitForThenClick].flat().some((sel) => { try { return typeof sel === 'string' && el.matches(sel); } catch { return false; } }) || ['then', 'else', 'any'].some((k) => s[k] && itsOwn(el, s[k])));
+  const refusable = async (target) => {
+    const labels = [];
+    try {
+      for (const box of target.nodeType ? [target] : domActions.elementSelector(target)) for (const el of [box, ...rootOf(box).querySelectorAll(BUTTONS)]) if (el.matches(BUTTONS) && el.getClientRects().length && getComputedStyle(el).visibility === 'visible' && isChoice(el) && !itsOwn(el)) labels.push(labelOf(el));
+    } catch (e) { console.warn('declutter: pay guard', e); }
+    return labels.length > 0 && !!(await send({ type: 'offersRefusal', labels: labels.filter(Boolean).slice(0, 40) }));
+  };
+  const tidy = () => { if (!tidied) { tidied = true; clearLeftovers().catch(() => {}); } };
   function show() {
     wall = true;
     consent.undoPrehide();
@@ -93,9 +105,20 @@ export function guardPay(consent, send, hurry = () => false) {
     domActions[name] = (...args) => {
       if (!refusing()) return style.apply(domActions, args);
       if (wall) return true;
+      // A rule for notices with nothing to refuse, on a box that offers a refusal all the same: not hidden, the rule fails.
+      if (consent.foundCmp?.isCosmetic && (name === 'hide' || name === 'setStyle' && /display:\s*none/.test(args[1] ?? ''))) {
+        return (offers ??= refusable(args[0])).then((yes) => {
+          if (yes) return !(kept = true);
+          pressed = true;
+          how ||= name;
+          tidy();
+          return style.apply(domActions, args);
+        });
+      }
       // Found no button and hides the banner instead (consentmanager.net): a pay wall is not to vanish as "refused".
       const seen = name === 'hide' && !pressed && !consent.foundCmp?.isCosmetic && reading(() => readAll(consent.foundCmp));
       pressed = true;
+      how ||= name;
       if (seen) pays(seen);
       return style.apply(domActions, args);
     };
@@ -114,6 +137,13 @@ export function guardPay(consent, send, hurry = () => false) {
     domActions[name] = async (target, ...rest) => {
       const button = refusing() && (name === 'click' ? domActions.elementSelector(target)[0] : target);
       const seen = button && !button.matches(SWITCH) && reading(() => read(button));
+      // The same for the ones that press their cross or "OK" (notices.js) where a button beside it refuses.
+      if (button && consent.foundCmp?.isCosmetic && !/deny|declin|reject|refus/i.test(String(target?.className ?? target))) {
+        const box = bannerOf(button);
+        const own = await send({ type: 'offersRefusal', labels: [labelOf(button)] });
+        if (box && !own && await (offers ??= refusable(box))) return !(kept = true);
+        tidy();
+      }
       waiting++; // some rules do not wait for their press (TrustArc's)
       // Its refuse button came after the rule was chosen: this press is the whole answer, no window of its settings follows.
       if (button?.id === 'truste-consent-required' && consent.foundCmp?.name === 'TrustArc-top') consent.foundCmp._optOutDone = true;
@@ -122,7 +152,7 @@ export function guardPay(consent, send, hurry = () => false) {
       if (seen && await (asked ??= ask(seen.text))) { waiting--; return never(); }
       // Gone while the background answered: the press still counts, as it did when it came at once.
       if (button && !button.matches(SWITCH)) {
-        if (cleared.opens.includes(labelOf(button))) opening.add(button); else pressed = true;
+        if (cleared.opens.includes(labelOf(button))) opening.add(button); else { pressed = true; how ||= `the rule's click on “${labelOf(button).slice(0, 40)}”`; }
       }
       waiting--;
       if (button && !rest[0] && isScriptLink(button)) { await pressLink(button); return true; }
@@ -133,14 +163,19 @@ export function guardPay(consent, send, hurry = () => false) {
   const refuse = consent.doOptOut;
   consent.doOptOut = () => {
     asked = undefined;
+    offers = null;
+    kept = false;
     const cmp = consent.foundCmp;
     if (cmp) {
+      // Its steps may be optional: the box stays all the same, so it has not refused.
+      const { optOut } = Object.getPrototypeOf(cmp);
+      cmp.optOut = async (...args) => { const did = await optOut.apply(cmp, args); return kept ? false : did; };
       const { mainWorldEval } = Object.getPrototypeOf(cmp);
       cmp.mainWorldEval = async (...args) => {
         if (refusing() && await (asked ??= ask())) return never();
         const did = await mainWorldEval.apply(cmp, args);
         // Only a plain false says that nothing was done.
-        if (refusing() && did !== false) pressed = true;
+        if (refusing() && did !== false) { pressed = true; how ||= 'a function of the page'; }
         return did;
       };
     }
@@ -174,5 +209,5 @@ export function guardPay(consent, send, hurry = () => false) {
     if (msg.result) await send({ type: 'notAnswered', cmp: msg.cmp });
     return false;
   }
-  return { show, pressed: () => pressed, opened: () => opened, unanswered };
+  return { show, how: () => how, pressed: () => pressed, opened: () => opened, unanswered };
 }
