@@ -181,6 +181,8 @@ export function controls(box, all = deepAll(box)) {
     const inner = shadowOf(el)?.querySelector('button,a,[role=button]');
     if (inner) c.el = inner;
     c.leaves = el.matches('a[href]') && leaves(el);
+    // A button that shows the cookies opens the choices (Amasty); a link that goes to a page about them does not.
+    if (c.kind === 'other' && staysHere(el) && W.viewsCookies(norm(c.label), COOKIE)) { c.kind = 'settings'; c.view = true; }
     out.push(c);
   }
   // A link inside a sentence that refuses something by name.
@@ -202,6 +204,13 @@ function negates(yes, no) {
   const a = yes.trim(), words = no.trim().split(' ');
   if (words.filter((w) => !W.NEGATION.test(w)).join(' ') === a && words.some((w) => W.NEGATION.test(w))) return true;
   return words.length === a.split(' ').length && no.trim().replace(/(^| )(?:nie|ne|не)(?=\p{L}{3})/u, '$1') === a;
+}
+// A real button, or a link to nowhere, with nothing on it that names a page to go to.
+function staysHere(el) {
+  if (el.matches('a[href]') ? !/^\s*(?:#|javascript:|$)/i.test(el.getAttribute('href')) : !el.matches('button,input,a,[role=button]')) return false;
+  if (/location|\.open\(|navigate/i.test(el.getAttribute('onclick') ?? '') || el.closest('a[href]') !== null && el.closest('a[href]') !== el) return false;
+  if ([...el.attributes].some((a) => /href|url|link|action/i.test(a.name) && a.name !== 'href' && /[/.]/.test(a.value))) return false;
+  return !(el.form?.hasAttribute('action') && el.type === 'submit' && !/^(?:#.*)?$/.test(el.form.getAttribute('action').trim()));
 }
 // Does this link open another page? "?reject=1" and "#" on this one do not.
 function leaves(a) {
@@ -449,9 +458,9 @@ function pick(box, r, layer) {
   if (save && !s.unsure && s.count && (layer === 2 || [...s.list, ...s.choose].some((e) => shown(e) || (e.labels?.[0] && shown(e.labels[0]))))) return act(save, 'save');
   if (r.closing && of('close')[0] && r.score >= NEED) return act(of('close')[0], 'reject');
   if (layer === 2) return null;
-  const set = of('settings').sort((a, b) => Number(b.el.matches('button')) - Number(a.el.matches('button')))[0];
+  const set = of('settings').sort((a, b) => Number(!!a.view) - Number(!!b.view) || Number(b.el.matches('button')) - Number(a.el.matches('button')))[0];
   // "More information" as a link, beside a button we cannot read or a "no" we are not sure of: that may be the refusal.
-  if (set && set.el.matches('a') && about(set) && (!accepts.length || of('no').length || usable.some((b) => b.kind === 'other' && b.el.matches('button,input,[role=button]') && b.label && accepts.some((a) => siblings(a.el, b.el))))) return null;
+  if (set && set.el.matches('a') && (about(set) || set.view) && (!accepts.length || of('no').length || usable.some((b) => b.kind === 'other' && b.el.matches('button,input,[role=button]') && b.label && accepts.some((a) => siblings(a.el, b.el))))) return null;
   // Nothing says no or "settings", only "more information": nothing to refuse here.
   if (set && (accepts.length || r.score >= NEED + 2)) return act(set, 'settings');
   return null;

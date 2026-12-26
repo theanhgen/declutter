@@ -5,7 +5,7 @@
 import { allOff, classify, controls, decide, explain, labelOf, toggles } from './general-decide.js';
 import { RULE_ENDED } from './general-gate.js';
 import { isScriptLink, pressLink } from './press.js';
-import { onScreen, shown } from './general-find.js';
+import { candidates, onScreen, shown } from './general-find.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const WINDOW_MS = 12000; // looking for a banner ends this long after the reader arrives
@@ -24,12 +24,14 @@ async function press(el) {
   clicks++;
   if (isScriptLink(el)) await pressLink(el); else el.click();
 }
-// Some buttons listen for the pointer, not the click.
+// Some buttons listen for the pointer, not the click. On what lies at the button's centre, as a real press would (its inner
+// span may be the one that listens), as long as that is part of the button.
 function pressHard(el) {
   clicks++;
   const r = el.getBoundingClientRect();
-  const at = { bubbles: true, cancelable: true, composed: true, view: window, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
-  for (const [E, type] of [[PointerEvent, 'pointerdown'], [MouseEvent, 'mousedown'], [PointerEvent, 'pointerup'], [MouseEvent, 'mouseup'], [MouseEvent, 'click']]) el.dispatchEvent(new E(type, at));
+  const at = { bubbles: true, cancelable: true, composed: true, view: window, button: 0, detail: 1, pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+  const hit = el.getRootNode().elementFromPoint?.(at.clientX, at.clientY), on = hit && el.contains(hit) ? hit : el;
+  for (const [E, type] of [[PointerEvent, 'pointerdown'], [MouseEvent, 'mousedown'], [PointerEvent, 'pointerup'], [MouseEvent, 'mouseup'], [MouseEvent, 'click']]) on.dispatchEvent(new E(type, at));
 }
 
 // What the site keeps about this visitor, to see whether the answer was stored (session cookies the page cannot read
@@ -57,17 +59,31 @@ async function goes(d) {
   return isGone(d);
 }
 
+// What the page shows around a settings button, to see whether a press did anything.
+const look = (box, el) => JSON.stringify([location.href, box.isConnected && onScreen(box), box.getBoundingClientRect().height | 0, box.innerText?.length, el.getAttribute('aria-expanded'), el.getAttribute('class'),
+  candidates(2).map((c) => [c.el.id, c.el.tagName, c.el.innerText?.length]), [...document.querySelectorAll('input[type=checkbox],[role=switch],[role=dialog],dialog,iframe')].filter(shown).length]);
+
 // One banner, start to finish. Returns 'gone' | 'stayed' | 'no'.
 async function answer(first) {
   let d = first;
   if (d.act === 'settings') {
     const { box } = d;
-    await press(d.el);
+    const { el, label } = d, before = look(box, el);
+    await press(el);
     d = null;
+    let waited = 0, hard = false;
     for (const ms of [200, 300, 400, 500, 700, 900, 1000, 1500, 1500]) {
       await wait(ms);
+      waited += ms;
       const next = decide(2, box);
       if (next.act === 'reject' || next.act === 'save') { d = next; break; }
+      // Nothing at all happened: the button may listen for the pointer. Not when something did, as that would close it again.
+      if (!hard && waited >= 900) {
+        hard = true;
+        const same = el.isConnected && shown(el) && labelOf(el) === label && look(box, el) === before;
+        debug(same ? 'the settings did not open, pressed once more like a mouse' : 'the settings button did something');
+        if (same && !isScriptLink(el) && classify(label) !== 'accept') pressHard(el);
+      }
     }
     if (globalThis.__declutterDebug) debug(d ? `the settings show “${d.label}” (${d.act})` : `nothing to press in the settings: ${decide(2, box).why}`, ...explain(2, box));
     if (!d) return 'stayed';
@@ -115,7 +131,7 @@ async function run() {
     // Autoconsent found a known tool here and is waiting for its banner: give it its ten tries.
     if (auto?.state.detectedCmps.length && !takeOver) cmpSince ||= Date.now();
     const settle = cmpSince ? cmpSince + 6000 : since + SETTLE_MS;
-    if (Date.now() < settle || auto?.state.prehideOn) { if (auto?.state.prehideOn) debug('waits: a rule still keeps the banner hidden'); pause = 200; continue; }
+    if (Date.now() < settle || auto?.state.prehideOn) { if (auto?.state.prehideOn) debug(`waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at ${auto.state.lifecycle}`); pause = 200; continue; }
     if (!(await say('claim', { takeOver }))) { debug('the background said no to the press'); return stop(); }
     if (ruleBusy()) { await say('failed', { clicks }); return stop(); }
     // After a refusal: the same banner drawn again gets the same answer. Anything else there now ("more information") is left.

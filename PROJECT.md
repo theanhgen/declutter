@@ -331,6 +331,14 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **Debug switch**: settings, "log each rule step to the page console". The page's console then has lines starting with
     `declutter refuser:` for every look, taking over, what each box was read as, and why the background said no. Off by default,
     sent nowhere.
+- *After the debug run* (26 December 2026, evening):
+  - **"View the cookies"** on a button ("Преглед на бисквитките", Amasty) is the way to the choices: a verb of showing, the cookies, and
+    nothing else. Not on a link to a page, a button that names a page, or with "policy", "more" or "about" in it.
+  - **A settings button that did nothing** within about a second is pressed once more with the pointer and mouse events of a real
+    press (`pressHard`). Not when anything changed on the page, as that would close it again. Seen live on
+    ibiblioteka.lt: a plain click does nothing there, these events open the panel.
+  - **"A rule still keeps the banner hidden"** (gen-i.si) was no rule for that site: autoconsent hides every banner it knows for the first
+    2 seconds of every page (`prehideTimeout`), and the reader waits for that. It is not why the settings there show nothing.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

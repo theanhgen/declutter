@@ -248,6 +248,19 @@ export const TOOL = re(`google analytics|google tag|matomo|hotjar|facebook pixel
 // Buttons that name what they answer, and it is not cookies.
 export const ANSWERS_OTHER = re(`request|invit|einlad|anfrag|demande|solicitud|richiest|zadost|ziadost|prosb|verzoek|zahtev|zahtjev|запит|искане|pedido|kerelm|cerere|talebi|begaran|anmodning|foresporsel|pyynto|changes|anderung|modificat|zmeny|transfer_|permission|member|mitglied|join_|order_|photo|foto|offer|angebot|nabidk|oferta|offre|contract|vertrag|smlouv|friend|freund|meeting|termin_|deal_|trade`);
 // "More information", "View": on a real button (not a link to a policy) this often opens the choices.
+// "View the cookies", "Преглед на бисквитките": the verb (or its noun), the cookies and nothing else but small words. "More information
+// about cookies" and "view the cookie policy" are not this.
+const VIEW = `view|see|show|display|review|ansehen|anzeigen|zeigen|anschauen|einsehen|sehen|voir|afficher|visualiser|ver|mostrar|visualizar|exibir|amosar|vedi|vedere|mostra|visualizza|veure|vezi|vedeti|arata|afiseaza|afisare|vizualizeaza|vizualizare|vizualizati
+bekijk|bekijken|toon|tonen|weergeven|zien|inzien|vis|vise|se|visa|syna|skoda|sja|nayta|katso|vaata|naita|kuva|skatit|apskatit|paradit|perziureti|perziura|rodyti|ziureti|zobacz|pokaz|wyswietl|przejrzyj|przegladaj|przeglad
+zobrazit|ukazat|prohlednout|prehled|pozriet|prezriet|prehlad|prikazi|prikaz|pogledaj|poglej|oglej|ogled|preglej|pregledaj|pregled|pokazi|vidi|прикажи|приказ|погледаj|погледни|прегледаj|преглед|прегледаи|прегледаите|прегледани|виж|вижте|види|покажи|покажете|разгледаи|разгледаите
+показать|посмотреть|просмотреть|просмотр|смотреть|показати|переглянути|перегляд|подивитися|δειτε|δες|προβολη|εμφανιση|δειξε|megtekintes|megtekintese|megtekint|megnez|megnezem|mutat|mutasd|megjelenites|megjelenitese|goster|goruntule|gor|incele|shiko|shfaq|ara|uri|feach|taispean|ikusi|erakutsi`.replace(/\n/g, '|');
+const ARTICLES = 'the|our|all|used|these|die|der|den|unsere|alle|verwendete|verwendeten|les|nos|tous|las|los|nuestras|todas|i|gli|nostri|tutti|os|as|nossos|todos|els|totes|les|de|la|onze|gebruikte|vores|vare|vara|alla|toate|visus|visas|musu|vse|sve|wszystkie|nasze|vsechny|nase|vsetky|на|всички|нашите|все|наши|всі|наші|τα|ολα|a|az|osszes|tum|na|si|pliki|subory|soubory|фаили|фаилы|fitxers|ficheiros|urile|l|ar';
+const VIEWS = new RegExp(`(?: (?:${VIEW}))(?= )`, 'u'), SMALLS = new RegExp(` (?:${ARTICLES})(?= )`, 'gu');
+export const viewsCookies = (t, cookie) => {
+  if (t.length > 60 || !VIEWS.test(t)) return false;
+  const left = t.replace(VIEWS, '').replace(SMALLS, '').trim().split(' ').filter(Boolean);
+  return left.length > 0 && left.length < 3 && left.every((w) => cookie.test(` ${w} `));
+};
 export const LOOK = re(`more info|learn more|more detail|details_|view_|show_|mehr info|mehr erfahr|ansehen|anzeigen|en savoir|voir_|plus d info|mas info|saber mas|ver_|maggiori|piu info|vedi_|scopri|saber mais|mais info|meer info|bekijk|wiecej|zobacz|vice info|zobraz|viac info|prikaz|vise info|pogledaj|погледај|види_|повече|виж|детальн|переглян|visa_|mer info|vis_|se dem|laes mere|les mer|nayta|lisatiet|skoda|vaata|lisainfo|skatit|vairak|perziur|daugiau|megnez|tovabbi info|vezi|mai multe|προβολη|περισσοτερ|goruntul|daha fazla|shiko|me shume|ara_|aktar|feach|tuilleadh`);
 // A browser or an add-on speaking about cookies it blocks. A site asks; it does not report cookies as blocked.
 export const BLOCKED = re(`blocked|blockiert|bloque[ae]d|bloquead|bloques_|bloquees|bloccat|geblokk|zablokow|blokovan|blockerad|blokeret|blokkert|blokiran|blocat|letiltv|estetty|блокиран|заблокован|αποκλεισμεν|αποκλειστ|engellen|bllokuar|uzbloket|uzblokuot|blokeerit|in this window|in diesem fenster|cette fenetre|esta ventana|questa finestra|tym oknie|tomto okne`);

@@ -9,7 +9,7 @@ import { classify, freeRefusal } from '../extension/consent/general-decide.js';
 import { DISAGREE, forms } from './general/disagree.mjs';
 import { noticeRules, quietNotices } from '../extension/consent/notices.js';
 import { COOKIE, norm } from '../extension/consent/general-text.js';
-import { ABOUT_THEM, ELSEWHERE, isWallText } from '../extension/consent/general-words.js';
+import { ABOUT_THEM, ELSEWHERE, isWallText, viewsCookies } from '../extension/consent/general-words.js';
 import { chipFor, badgeFor, outcomeDetail, statusKey, FRESH_OUTCOME } from '../extension/lib.js';
 import { useTable } from '../extension/i18n.js';
 import { LANGS } from './general/langs.mjs';
@@ -118,6 +118,14 @@ test('general refuser: "I do not agree" is never an accept, and its twin without
   for (const x of ['Accepter ikke-nødvendige', 'Tillat ikke nødvendige informasjonskapsler', 'Godkänn icke nödvändiga kakor', 'Accepteer niet-noodzakelijke cookies', 'Akzeptiere nicht notwendige Cookies']) assert.equal(classify(x), 'accept', x);
   for (const x of ['Weiger niet-noodzakelijke cookies', 'Nicht notwendige Cookies ablehnen', 'Afvis ikke-nødvendige']) assert.equal(classify(x), 'reject', x);
   for (const x of ['No, I agree', 'Ne, souhlasím', 'Accepter ikke-nødvendige cookies', 'I do not agree or accept', 'Discord']) assert.notEqual(classify(x), 'reject', x);
+});
+test('general refuser: "view the cookies" is a way to the choices, "more about cookies" is not', () => {
+  const views = (x) => viewsCookies(norm(x), COOKIE);
+  for (const x of ['View cookies', 'See our cookies', 'Show cookies', 'Cookies anzeigen', 'Cookies ansehen', 'Voir les cookies', 'Afficher les cookies', 'Ver cookies', 'Mostrar las cookies', 'Vedi i cookie', 'Mostra cookie', 'Ver os cookies', 'Veure les cookies', 'Vezi cookie-urile', 'Bekijk cookies',
+    'Cookies tonen', 'Vis cookies', 'Se cookies', 'Visa kakor', 'Skoða vafrakökur', 'Näytä evästeet', 'Vaata küpsiseid', 'Skatīt sīkdatnes', 'Peržiūrėti slapukus', 'Zobacz pliki cookie', 'Pokaż ciasteczka', 'Zobrazit cookies', 'Zobraziť súbory cookie', 'Prikaži piškotke', 'Pregled piškotkov', 'Prikaži kolačiće',
+    'Прикажи колачиће', 'Преглед на бисквитките', 'Преглед на бисквитки', 'Виж бисквитките', 'Переглянути файли cookie', 'Показать файлы cookie', 'Προβολή cookies', 'Δείτε τα cookies', 'Sütik megtekintése', 'Çerezleri göster', 'Shiko cookies', 'Ara l-cookies', 'Féach ar na fianáin']) assert.ok(views(x), x);
+  for (const x of ['View cookie policy', 'More information about cookies', 'Read more about cookies', 'Cookies', 'What are cookies', 'View', 'Mehr über Cookies', 'Cookie-Richtlinie anzeigen', 'Voir la politique de cookies', 'En savoir plus sur les cookies', 'Zobacz politykę cookies', 'Повече за бисквитките', 'Политика за бисквитки', 'View cookie recipes', 'See all products', 'Accept cookies', 'Vis alle']) assert.ok(!views(x), x);
+  assert.equal(classify('Запази избора'), 'save');
 });
 test('general refuser: what counts as a stored yes', () => {
   const read = (cookie, before) => {
