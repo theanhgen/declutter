@@ -1314,7 +1314,7 @@ test('accept: a page that reloads on the press is asked whether the banner is go
 });
 
 test('accept: once accepted, a banner the rule still finds on every page is never called "not accepted"', async () => {
-  const url = 'https://www.gov.uk/', cmp = 'gov.uk';
+  const url = 'https://www.gov.uk/', cmp = 'dt-gov.uk';
   const { from, tab } = acceptWorld({ acceptSites: ['gov.uk'] });
   let last;
   for (let page = 1; page <= 5; page++) {
@@ -1346,7 +1346,6 @@ const stillWrong = {
   blocksy: [{'click': '.cookie-notification .ct-cookies-decline-button'}],
   substack: [{ waitForThenClick: ['.pencraft', "xpath///button[contains(., 'Accept All')] or contains(., 'Accept')]"] }],
   'tarteaucitron deny': [{ click: '#tarteaucitronPersonalize2' }],
-  'gov.uk': [{ click: ['.govuk-cookie-banner__message', "xpath///button[contains(., 'Accept')] | //a[contains(., 'Accept')]"] }],
 };
 test('data/accept-fixes.json: only for rules that are still wrong in the installed autoconsent', () => {
   for (const [name, { optIn, why }] of Object.entries(JSON.parse(read('data/accept-fixes.json')))) {

@@ -33,7 +33,8 @@ export function probe(words) {
     const text = clean(b.innerText || b.value);
     return text && text.length < 60 && !/["']/.test(text) ? `xpath///${b.tagName.toLowerCase()}[normalize-space(.)="${text}"]` : null;
   };
-  const kind = (t) => (re.refuse.test(t) ? 'refuse' : re.settings.test(t) ? 'settings' : re.pay.test(t) ? 'pay' : re.accept.test(t) || /^ok(ay)?[.!]?$/i.test(t) ? 'accept' : 'other');
+  // "Reject and pay" is the way to the till, not a refusal.
+  const kind = (t) => (re.refuse.test(t) && re.pay.test(t) ? 'pay' : re.refuse.test(t) ? 'refuse' : re.settings.test(t) ? 'settings' : re.pay.test(t) ? 'pay' : re.accept.test(t) || /^ok(ay)?[.!]?$/i.test(t) ? 'accept' : 'other');
   const buttons = [];
   if (box) {
     const inner = []; const deep = (r) => { for (const e of r.querySelectorAll('*')) { inner.push(e); if (e.shadowRoot) deep(e.shadowRoot); } }; deep(box);

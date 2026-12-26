@@ -1250,6 +1250,10 @@
    "host": "samfirstrecords.com",
    "expect": "done",
    "note": "Blocksy theme, shown to visitors from every country"
+  },
+  {
+   "host": "www.gov.uk",
+   "expect": "done"
   }
  ]
 }
