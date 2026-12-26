@@ -30,14 +30,14 @@ const boxes = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).
   .filter((b) => { if (!labels[b.id]) console.error(`no label: ${b.id} ${b.host}`); return labels[b.id]; })
   .filter((b) => !opt('part') || part(b.host) === opt('part'))
   .filter((b) => `${b.id} ${b.host}`.includes(opt('only', '')));
-// The copies end after 7,000 characters: buttons that were cut off cannot be asked for, and a second layer without any of
-// its answers counts as not recorded.
+// The copies end after 7,000 characters: buttons that were cut off cannot be asked for. A second layer without any of
+// its answers is still shown, so a wrong press in it counts, but finding no refusal there is no failure.
 const plainText = (h) => `${h.replace(/<[^>]+>/g, '')} ${[...h.matchAll(/(?:aria-label|title|value)="([^"]*)"/g)].map((m) => m[1]).join(' ')}`.replace(/&amp;/g, '&').replace(/&[a-z]+;/g, '').replace(/[^\p{L}\p{N}×]+/gu, '').toLowerCase();
 for (const b of boxes) {
   const l = labels[b.id], kept = (h, list) => { const t = plainText(h); return (list ?? []).filter((x) => t.includes(plainText(x))); };
   if (!l.banner) continue;
   if (b.html.length >= 7000) for (const k of ['refuse', 'choices', 'save']) l[k] = kept(b.html, l[k]);
-  if (b.second?.html?.length >= 7000 && !kept(b.second.html, l.second?.refuse).length) b.second.html = '';
+  if (b.second?.html?.length >= 7000 && !kept(b.second.html, [...(l.second?.refuse ?? []), ...(l.second?.save ?? [])]).length) b.cut = true;
 }
 const byId = new Map(boxes.map((b) => [b.id, b]));
 const server = http.createServer((req, res) => {
@@ -59,7 +59,7 @@ function judge(b, log, there, more = {}) {
   const refused = !wrong && kinds.some((k) => k === 'refuse' || k === 'save') && !there;
   const got = wrong ? 'WRONG' : refused ? 'refused' : !kinds.length ? 'alone'
     // Nothing on the first layer refuses and nobody recorded what the button opens: this is as far as it can get.
-    : l.banner && !l.refuse?.length && !l.save?.length && !b.second?.html ? 'opened, end of the recording' : 'opened';
+    : l.banner && !l.refuse?.length && !l.save?.length && (!b.second?.html || b.cut) ? 'opened, end of the recording' : 'opened';
   const group = !l.banner ? 'not a cookie banner' : `${canRefuse(l) ? 'banner' : 'banner, no refusal possible'}, ${b.rule ? 'known to a rule' : 'no rule'}`;
   results.push({ id: b.id, host: b.host, lang: b.lang, group, got, log, ...more });
 }

@@ -206,25 +206,26 @@ Left alone on purpose: pay-or-consent and any box with a price, notices with onl
 accept or leave, "allow every category", and a page where a rule matched, even if that rule then failed.
 
 The three objections of `research/notebooklm-2026-10-03.md`:
-- *Misclicks*: a blind set of 300 pages by someone else gave the first version 0 wrong clicks but only 68 of 150 banners
-  refused. The reader was then rebuilt to weigh evidence. Every new set of ours was scored once before anything was changed
-  because of it, and is in the development set since:
+- *Misclicks*: made-up pages turned out to be the wrong teacher. Sets written by us or by another agent gave 35% to 96% refused and
+  up to 31 wrong clicks, and said little about real pages: rounds 1 and 2 differ a lot on them and score the same on real
+  banners. Since 26 Dec 2026 the measure is `test/general/real` (268 boxes from real front pages, labelled by hand in
+  `dev.labels.json`), with the built extension: `node test/general/real.mjs <file.jsonl> <labels.json>`.
 
-  | Set (`test/general/`) | Banners refused, first look | Look-alikes clicked, first look |
-  |---|---|---|
-  | texts of consent tools from npm + `informal.mjs`, held half | 319/419 (76%), some rounds in | 0/312 |
-  | `third.mjs` | 101/213 (47%) | 37/70 |
-  | `fourth.mjs` | 68/183 (37%) | 2/79 |
-  | `fifth.mjs` | 152/183 (83%) | 0/67 |
-  | `sixth.mjs` | 157/175 (90%) | **12/56** |
-  | `seventh.mjs` | 42/60 (70%) | **17/74** |
-  | `eighth.mjs` | 86/90 (96%) | **7/42** |
+  | Version | Banners no rule knows, answered rightly (80) | Of these held out (16) | Wrong presses by the general refuser |
+  |---|---|---|---|
+  | round 1 (`0514626`) | @R1 | @H1 | @W1 |
+  | round 2 | @R2 | @H2 | @W2 |
+  | round 3 | @R3 | @H3 | @W3 |
 
-  These are decisions only (`fast.mjs`), 16 to 57 texts per set in several layouts, so the cases are not independent.
-  The clicks were browser dialogs ("third-party cookies are blocked in this window"), add-ons that want to read the cookies of
-  this website, and "a client asks: remove analytics cookies". They are fixed, but **every new set of traps about cookies still
-  found something**: short dialogs that talk about website cookies without being the site's own question are the weak spot.
-  They live in tools for people who run websites, hardly on ordinary pages.
+  "Rightly" includes opening the choices where the recording ends there. The other 187 boxes: banners without a refusal, walls,
+  banners known to a rule, and 57 boxes that are no cookie banner.
+  What made the difference: a long text about the site's own cookies outweighs stray words (contract, survey, task), Cookiebot's
+  switches are read, numbered rows are no buttons, and nothing is pressed under a clear bar (`BAR` in `general-decide.js`): real
+  banners score 8 to 23, real other boxes at most 4. The bar costs short made-up banners (about half are now left alone) and
+  that is the price we want. Traps: 0 presses on 1,957 made-up look-alikes and on 114 mixed from real dialogs and real cookie
+  sentences (`real-mixed.mjs`); without the word lists against traps the bar alone lets 11 of 1,012 through.
+  Limits: collected from the United States, so banners shown only in the EU are missing; the copies have no scripts, so whether
+  a real site keeps the refusal is not shown here.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

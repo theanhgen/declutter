@@ -31,7 +31,9 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
 - Per-site accept, no network needed: `npm run test:accept` (all 1,145 autoconsent rules with accept steps on made-up pages,
   about 5-10 minutes; name rules to run only those) · `npm run test:truth` (slow, dead, reloading banners) · size and time per page:
   `node test/consent-cost.mjs`. On real sites: `node test/accept-live.mjs [--refuse] <sites.txt | host …>`
-- General refuser: `node test/general.mjs --dir <folder>` scores a folder of cases · `node test/general/make-cases.mjs` writes
+- General refuser on **real** boxes (the score that counts): `node test/general/real.mjs test/general/real/dev.jsonl
+  test/general/real/dev.labels.json --list`, `--fast` for decisions only · traps from real parts: `node test/general/real-mixed.mjs`
+- General refuser, made-up pages (for traps, not for tuning banners): `node test/general.mjs --dir <folder>` scores a folder of cases · `node test/general/make-cases.mjs` writes
   the development set to `build/general-dev`, `corpus.mjs` (npm downloads) then `make-varied.mjs` the varied one to
   `build/general-varied` · `node test/general/fast.mjs` decisions only · `node test/general-flow.mjs` who gets
   the last word · `node test/general-perf.mjs` cost · `node test/general-live.mjs <sites.txt>` live sites
