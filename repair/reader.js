@@ -1,8 +1,11 @@
 // Bundled by page.mjs and put into every frame of a visited page (never into the extension). It reads the banner with
 // the general refuser's own reader and writes down how a rule would find its buttons. It presses nothing.
 import { classify, controls, decide, toggles } from '../extension/consent/general-decide.js';
-import { branches, deepAll, deepText, floating, onScreen, parentOf, shadowOf, shown } from '../extension/consent/general-find.js';
+import { candidates, deepAll, deepText, floating, onScreen, parentOf, shadowOf, shown } from '../extension/consent/general-find.js';
 import { COOKIE, PRIVACY, norm } from '../extension/consent/general-text.js';
+
+// Boxes laid over the page or named after cookies, the inner ones first (not the plain blocks in the page's own text).
+const boxes = () => candidates().filter((c) => !c.plain).map((c) => c.el);
 
 const esc = (s) => CSS.escape(s);
 const str = (s) => JSON.stringify(String(s));
@@ -83,12 +86,11 @@ const button = (el, kind) => ({ label: label(el), kind, selectors: selectorsFor(
 
 // Any box laid over the page (or in its flow) that speaks of cookies: the loose look, so "no banner" is not said lightly.
 function traces() {
-  const out = [];
-  for (const branch of branches()) {
-    for (const { el } of branch) {
-      const t = deepText(el).replace(/\s+/g, ' ').trim();
-      if (t.length > 20 && t.length < 6000 && (COOKIE.test(norm(t)) || PRIVACY.test(norm(t)))) { out.push(t.slice(0, 200)); break; }
-    }
+  const out = [], told = [];
+  for (const el of boxes()) {
+    if (told.some((x) => el.contains(x) || shadowOf(el)?.contains(x))) continue; // around one that is already told
+    const t = deepText(el).replace(/\s+/g, ' ').trim();
+    if (t.length > 20 && t.length < 6000 && (COOKIE.test(norm(t)) || PRIVACY.test(norm(t)))) { out.push(t.slice(0, 200)); told.push(el); }
   }
   for (const el of document.querySelectorAll('body *')) {
     if (out.length > 4) break;
@@ -106,7 +108,7 @@ export function look(layer = 1) {
   if (!d.act) return { ...out, controls: loose() };
   if (layer === 1) globalThis.__dlBox = d.box;
   const buttons = controls(d.box);
-  const others = buttons.filter((b) => b.el !== d.el && b.kind !== 'reject' && b.kind !== 'settings' && b.kind !== 'no' && !b.leaves);
+  const others = buttons.filter((b) => b.el !== d.el && !['reject', 'nec', 'no', 'settings'].includes(b.kind) && !b.leaves);
   // The other answer, for the comparison: the button that says "accept", or the only other one there is.
   const yes = others.filter((b) => b.kind === 'accept');
   const all = yes.filter((b) => /\p{L}/u.test(b.label)).sort((a, b) => Number(/all|vse|alle|tout|tutt|tod|wszystk|vsetk/i.test(norm(b.label))) - Number(/all|vse|alle|tout|tutt|tod|wszystk|vsetk/i.test(norm(a.label))))[0]
@@ -118,12 +120,10 @@ export function look(layer = 1) {
 }
 // The buttons of a banner that offers no refusal: evidence for "nothing to refuse".
 function loose() {
-  for (const branch of branches()) {
-    for (const { el } of branch) {
-      if (!COOKIE.test(norm(deepText(el)))) continue;
-      const b = controls(el);
-      if (b.some((x) => x.kind === 'accept')) return { text: deepText(el).replace(/\s+/g, ' ').trim().slice(0, 1500), kinds: b.map((x) => x.kind), buttons: b.map((x) => `${x.label} [${x.kind}]`).slice(0, 12) };
-    }
+  for (const el of boxes()) {
+    if (!COOKIE.test(norm(deepText(el)))) continue;
+    const b = controls(el);
+    if (b.some((x) => x.kind === 'accept')) return { text: deepText(el).replace(/\s+/g, ' ').trim().slice(0, 1500), kinds: b.map((x) => x.kind), buttons: b.map((x) => `${x.label} [${x.kind}]`).slice(0, 12) };
   }
   return null;
 }
@@ -131,7 +131,7 @@ function loose() {
 export function seen(sig, deep = false) {
   if (decide().act || decide().why === 'wall' || (deep && decide(2).act)) return true;
   const start = norm(sig.text).slice(0, 60);
-  for (const branch of branches()) for (const { el } of branch) if (start.trim().length > 15 && norm(deepText(el)).slice(0, 20000).includes(start)) return true;
+  for (const el of boxes()) if (start.trim().length > 15 && norm(deepText(el)).slice(0, 20000).includes(start)) return true;
   return deepAll(document).some((el) => el.childElementCount < 3 && el.textContent.length < 90 && el.localName !== 'script' && label(el) === sig.label && shown(el) && onScreen(el) && !!sig.label
     && (() => { for (let up = parentOf(el), i = 0; up && i < 6; up = parentOf(up), i++) if (norm(deepText(up)).includes(start) && start.trim().length > 15) return true; return false; })());
 }

@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const PARTS = ['extension', 'data', 'build.mjs', 'package.json', 'LICENSE', 'store/i18n', 'canary/sites.json', 'canary/reports-skip.json'];
-export function copyRepo(root) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'repair-repo-'));
+export function copyRepo(root, name = 'repair-repo-') {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), name));
   for (const p of PARTS) { fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true }); fs.cpSync(path.join(root, p), path.join(dir, p), { recursive: true }); }
   fs.symlinkSync(fs.realpathSync(path.join(root, 'node_modules')), path.join(dir, 'node_modules'));
   return { dir, drop: () => fs.rmSync(dir, { recursive: true, force: true }) };

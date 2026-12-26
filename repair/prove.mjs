@@ -1,11 +1,10 @@
 // The visits that prove (or do not prove) a rule: a visitor who answers nothing, one who accepts, and one with the
 // built extension. Each has a new profile and does the same: open, reload, a second page in a tab of its own.
 import { execFile } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { setSettings, tabState } from '../test/lib.mjs';
+import { copyRepo } from './copy.mjs';
 import { judge } from './judge.mjs';
 import { address, ask, bannerSeen, open, pause, stored, top, visit, waitBanner } from './page.mjs';
 import { writeFiles } from './rule.mjs';
@@ -13,12 +12,10 @@ import { writeFiles } from './rule.mjs';
 // The built Chrome extension of the repo at root with some files changed. Works in a folder of its own, so build/ is
 // not touched. Remote rule lists are off: only the rules in this build run.
 export async function build(root, files = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'repair-build-'));
-  for (const p of ['extension', 'data', 'build.mjs', 'package.json', 'LICENSE']) fs.cpSync(path.join(root, p), path.join(dir, p), { recursive: true });
-  fs.symlinkSync(fs.realpathSync(path.join(root, 'node_modules')), path.join(dir, 'node_modules'));
+  const { dir, drop } = copyRepo(root, 'repair-build-');
   writeFiles(dir, files);
   await promisify(execFile)(process.execPath, ['build.mjs', 'chrome'], { cwd: dir, env: { ...process.env, DECLUTTER_DATA_URL: '' } });
-  return { ext: path.join(dir, 'build/chrome'), drop: () => fs.rmSync(dir, { recursive: true, force: true }) };
+  return { ext: path.join(dir, 'build/chrome'), drop };
 }
 
 const LEAVE = /log[-_]?(in|out)|sign|prihla|odhla|regist|cart|kosik|checkout|account|\.(pdf|zip|docx?|xlsx?|jpe?g|png|mp4|exe|dmg|xml)$|mailto|cookie|privacy|consent|gdpr/i;
