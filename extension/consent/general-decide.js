@@ -29,7 +29,8 @@ export function classify(raw) {
   const category = CATEGORY.some((i) => W.PURPOSES[i].test(t));
   if (refuses) {
     rest = rest.replace(new RegExp(W.OPTIONAL.source, 'gu'), ' ').replace(W.CONSENT_NOUN, ' ').replace(/ personali\p{L}* (?=\p{L})/u, ' ');
-    if (!necessary && (has(W.SETTINGS, rest) || has(W.ACCEPT, rest))) return 'other'; // "accept or reject", "reject and manage"
+    if (!necessary && has(W.ACCEPT, rest)) return 'other'; // "accept or reject"
+    if (!necessary && has(W.SETTINGS, rest)) return 'settings'; // "set or reject cookies"
     return 'reject';
   }
   if (only && !category && !optional && has(W.FUNCTIONAL, t)) return 'reject'; // "only functional": the Dutch and German word for necessary
