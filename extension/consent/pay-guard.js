@@ -88,6 +88,7 @@ export function guardPay(consent, send, hurry = () => false) {
   // The rule's own refusal, pressed in another of its steps (shopquarters), is no reason to stop it.
   const itsOwn = (el, steps = consent.foundCmp?.rule?.optOut) => [].concat(steps ?? []).some((s) => [s.click, s.waitForThenClick].flat().some((sel) => { try { return typeof sel === 'string' && el.matches(sel); } catch { return false; } }) || ['then', 'else', 'any'].some((k) => s[k] && itsOwn(el, s[k])));
   const refusable = async (target) => {
+    if (!hurry()) return false; // nobody would answer it: hidden, as ever
     const labels = [];
     try {
       for (const box of target.nodeType ? [target] : domActions.elementSelector(target)) for (const el of [box, ...rootOf(box).querySelectorAll(BUTTONS)]) if (el.matches(BUTTONS) && el.getClientRects().length && getComputedStyle(el).visibility === 'visible' && isChoice(el) && !itsOwn(el)) labels.push(labelOf(el));

@@ -244,8 +244,8 @@ const leftover = (p) => p.evaluate(() => ({ layer: !!document.querySelector('.mo
 v = await visit('/cosmetic-refusal', { until: 'done', general: true, wait: 15000 }); await v.p.waitForTimeout(500);
 { const l = await leftover(v.p); check('a rule that only hides leaves a box with "only necessary" to the reader', v.clicked.join() === 'reject' && v.state.consent === 'done' && v.state.cmp === 'general' && !v.state.cosmetic && !l.layer && !l.locked, `${v.clicked} ${v.state.consent} ${v.state.cmp} ${JSON.stringify(l)}`); } await v.p.close();
 await setSettings(sw, { general: false });
-v = await visit('/cosmetic-refusal', { until: 'failed', wait: 9000 });
-check('… and without the reader the box stays, and "not refused" is said', !v.clicked.length && v.there && v.state.consent === 'failed', `${v.clicked} ${v.there} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
+v = await visit('/cosmetic-refusal', { until: 'done', wait: 9000 }); await v.p.waitForTimeout(2500);
+{ const l = await leftover(v.p); check('… and without the reader it is hidden as before, not called refused, with no grey layer or locked page', !v.clicked.length && !v.there && v.state.consent === 'done' && v.state.cosmetic && !l.layer && !l.locked, `${v.clicked} ${v.there} ${v.state.consent} ${JSON.stringify(l)}`); } await v.p.close();
 await setSettings(sw, { general: true });
 v = await visit('/cosmetic-layer', { until: 'done', wait: 9000 }); await v.p.waitForTimeout(2500);
 { const l = await leftover(v.p); check('a hidden notice leaves no grey layer and no locked page', !v.clicked.length && !v.there && v.state.cosmetic && !l.layer && !l.locked, `${v.clicked} ${v.there} ${v.state.consent} ${JSON.stringify(l)}`); } await v.p.close();

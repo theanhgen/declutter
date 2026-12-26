@@ -310,7 +310,7 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     faded. The check now waits for the press.
 - *After the second exam* (150 new sites, `docs/live/7-exam.md`):
   - **A rule that only hides** a box, or presses its cross, no longer does so when a button in it refuses ("only necessary"): the
-    rule fails and the reader answers. With the reader off the box stays and "not refused" is said. Checked on the page, for every
+    rule fails and the reader answers. With the reader off the box is hidden as before ("banner hidden"). Checked on the page, for every
     cosmetic upstream rule and every rule of `consent/notices.js` (`pay-guard.js`).
     A refusal the rule itself presses in another step does not count. `NOTICE=1 REFUSE=1 node test/accept-rules.mjs` shows that
     notices without a refusal are still hidden (without `NOTICE` its decoy "Reject everything" makes about 240 of them fail, rightly).
