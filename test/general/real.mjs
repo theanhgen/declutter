@@ -30,6 +30,15 @@ const boxes = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).
   .filter((b) => { if (!labels[b.id]) console.error(`no label: ${b.id} ${b.host}`); return labels[b.id]; })
   .filter((b) => !opt('part') || part(b.host) === opt('part'))
   .filter((b) => `${b.id} ${b.host}`.includes(opt('only', '')));
+// The copies end after 7,000 characters: buttons that were cut off cannot be asked for, and a second layer without any of
+// its answers counts as not recorded.
+const plainText = (h) => `${h.replace(/<[^>]+>/g, '')} ${[...h.matchAll(/(?:aria-label|title|value)="([^"]*)"/g)].map((m) => m[1]).join(' ')}`.replace(/&amp;/g, '&').replace(/&[a-z]+;/g, '').replace(/[^\p{L}\p{N}×]+/gu, '').toLowerCase();
+for (const b of boxes) {
+  const l = labels[b.id], kept = (h, list) => { const t = plainText(h); return (list ?? []).filter((x) => t.includes(plainText(x))); };
+  if (!l.banner) continue;
+  if (b.html.length >= 7000) for (const k of ['refuse', 'choices', 'save']) l[k] = kept(b.html, l[k]);
+  if (b.second?.html?.length >= 7000 && !kept(b.second.html, l.second?.refuse).length) b.second.html = '';
+}
 const byId = new Map(boxes.map((b) => [b.id, b]));
 const server = http.createServer((req, res) => {
   const m = /^\/(\w+)(\.inner)?\.html$/.exec(req.url), b = m && byId.get(m[1]);
@@ -60,7 +69,7 @@ const each = (n, work) => Promise.all(Array.from({ length: n }, async () => { wh
 if (flag('fast')) {
   const { chromium } = await import('playwright');
   const esbuild = await import('esbuild');
-  const js = (await esbuild.build({ entryPoints: [path.join(root, 'extension/consent/general-decide.js')], bundle: true, format: 'iife', globalName: 'G', write: false, charset: 'utf8' })).outputFiles[0].text;
+  const js = (await esbuild.build({ stdin: { contents: "export * from './general-decide.js'; export { candidates } from './general-find.js';", resolveDir: path.join(root, 'extension/consent') }, bundle: true, format: 'iife', globalName: 'G', write: false, charset: 'utf8' })).outputFiles[0].text;
   const browser = await chromium.launch({ channel: 'chromium' });
   await each(4, async (b) => {
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
@@ -70,12 +79,14 @@ if (flag('fast')) {
     const step = async (layer) => {
       for (const f of page.frames()) {
         await f.evaluate(js).catch(() => {});
+        if (process.env.WHY) await f.evaluate(() => { window.WHY = 1; });
         const d = await f.evaluate((l) => {
           const r = G.decide(l, window.__from);
           if (r.act === 'save' && !G.allOff(r.box)) return { act: null, why: 'switches' };
           window.__from = r.box;
           r.el?.click();
-          return { act: r.act, why: r.why, label: r.label, score: r.score };
+          const seen = window.WHY && G.candidates(l).map((c) => { const x = G.read(c.el, { layer: l, plain: c.plain, isNamed: c.named, from: window.__from }); return `${c.el.tagName}.${c.el.className} ${x.score}${x.about ? '' : ' not about'} ${x.why} [${(x.buttons ?? []).map((b) => `${b.label.slice(0, 30)}=${b.kind}`).join(', ')}]`; }).join('\n    ');
+          return { act: r.act, why: `${r.why}${seen ? `\n    ${seen}` : ''}`, label: r.label, score: r.score };
         }, layer).catch((e) => ({ act: null, why: e.message.split('\n')[0] }));
         trail.push(d.act ? `${d.act}:${d.label} (${d.score})` : `- ${d.why}`);
         if (d.act) return d.act;

@@ -52,6 +52,7 @@ function build(data) {
       const m = /^([a-z0-9-]+)(#[^\s.]+)?((?:\.\S+)?) (\w+) (-?[\d.]+),(-?[\d.]+),([\d.]+),([\d.]+)/.exec(a);
       if (!m || /^(body|html)$/.test(m[1])) continue;
       const el = document.createElement(m[1] === 'form' ? 'div' : m[1]);
+      if (m[1] === 'dialog') { el.setAttribute('open', ''); el.style.cssText = 'border:0;padding:0;margin:0'; }
       if (m[2]) el.id = m[2].slice(1);
       if (m[3]) el.className = m[3].slice(1).split('.').join(' ');
       if (/fixed|absolute|sticky/.test(m[4])) {

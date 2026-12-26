@@ -17,6 +17,8 @@ export function classify(raw) {
   const words = t.trim().split(' ').length;
   if (/^[\s×✕✖✗╳xX⨯]{1,3}$/.test(String(raw))) return 'close';
   if (t.length < 4 || t.length > 110 || words > 14 || /[?？]\s*$/.test(String(raw).trim())) return 'other';
+  // Rows of a list ("13. Save privacy choices", "Necessary cookies 3") and sentences that are links are no answers.
+  if (/^\s*\d+[.)]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.]\s*$/.test(String(raw).trim())) return 'other';
   if (has(W.PAY, t)) return 'pay';
   if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
   if (W.NO.test(t)) return 'no';
@@ -146,7 +148,7 @@ const isTopic = (t) => COOKIE.test(t) || PRIVACY.test(t) || W.CATEGORIES.test(t)
 
 // "If you close this, only the necessary ones stay": then the cross is the refusal.
 function closingRefuses(sentences) {
-  return sentences.some((p) => W.CLOSE.test(p) && (p.replace(W.REJECT, '') !== p || (W.ONLY.test(p) && W.NECESSARY.test(p)) || /(?:^| )(?:without|ohne|sans|sin|senza|sem|zonder|uden|uten|utan|ilman|bez|brez|без|χωρις|fara) /.test(p)));
+  return sentences.some((p) => W.CLOSE.test(p) && (p.replace(W.REJECT, '') !== p || (W.ONLY.test(p) && W.NECESSARY.test(p)) || /(?:^| )(?:in assenza|assenza di|without|ohne|sans|sin|senza|sem|zonder|uden|uten|utan|ilman|bez|brez|без|χωρις|fara) /.test(p)));
 }
 
 // How surely a box is a cookie banner: evidence for it is added up, evidence for something else taken off; -1 is
@@ -163,7 +165,8 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const bad = (why) => { out.score = -1; out.why = why; return out; };
   if (W.isWallText(raw, t) || buttons.some((b) => b.kind === 'pay')) return bad('wall');
   // A price in a box about cookies: some way to pay instead, even if the word for it is not one we know.
-  if (W.hasPrice(raw)) return bad('price');
+  if (W.OPT_OUT_FORM.test(t.slice(0, 400))) return bad('US opt-out form');
+  if (W.hasPrice(raw)) return bad(`price:${raw.match(W.PRICE)?.[0]}`);
   const kinds = (k) => buttons.filter((b) => b.kind === k);
   const saysNo = [...kinds('reject'), ...kinds('nec'), ...kinds('no')];
   const about = t.replace(W.COOKIE_POLICY, ' ');
@@ -178,8 +181,14 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const cookieNamed = isNamed && COOKIE_NAME.test(`${box.id} ${box.getAttribute('class') ?? ''} ${box.tagName}`);
   const purposes = purposesIn(about, [6]);
   // Without the buttons' own words, which run into the last sentence.
-  const parts = [...new Set(buttons.map((b) => b.label))].filter(Boolean).sort((a, b) => b.length - a.length).reduce((x, l) => (l.length > 2 ? x.split(l).join('\n') : x), raw).split(/[.!?…\n]+(?:\s|$)/).map(norm).filter((p) => p.trim().length > 1 && !labels.includes(p));
+  const parts = [...new Set(buttons.filter((b) => b.kind !== 'other' || !b.el.matches('a')).map((b) => b.label))].filter(Boolean).sort((a, b) => b.length - a.length).reduce((x, l) => (l.length > 2 ? x.split(l).join('\n') : x), raw).split(/[.!?…\n]+(?:\s|$)/).map(norm).filter((p) => p.trim().length > 1 && !labels.includes(p));
   // A row of buttons without a word around them: what they answer stands in the box around it.
+  // Says at length, in the words of the law, what the site does with cookies, and has the buttons for it. Words that point
+  // elsewhere (contract, survey, task) are only looked for in texts that do not.
+  const sure = layer === 1 && cookies && raw.length > 260 && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
+    && (purposes > 0 || tracking || PRIVACY.test(about)) && parts.filter((p) => COOKIE.test(p.replace(W.COOKIE_POLICY, ' '))).length > 0
+    && parts.some((p) => COOKIE.test(p) && (W.USE.test(p) || W.DEVICE.test(p) || purposesIn(p) > 0));
+  out.sure = sure;
   if (layer === 1 && !parts.length) {
     const around = norm(textOf(parentOf(box) ?? box, 1).slice(0, 1500));
     if ([W.BLOCKED, W.ELSEWHERE, W.ABOUT_THEM].some((w) => w.test(around.replace(W.NOT_ELSEWHERE, ' ')))) return bad('answers something else');
@@ -191,7 +200,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     // Something to fill in: a sign-up, a payment, a data request.
     if (all.some((e) => e.matches('input:not([type]),input[type=text],input[type=email],input[type=tel],input[type=password],input[type=date],input[type=number],input[type=url],input[type=file],textarea') && !/search|filter|such|hled/i.test(`${e.type} ${e.name} ${e.placeholder} ${e.className} ${e.id}`) && shown(e))) return bad('form');
     if (buttons.some((b) => W.OTHER.test(norm(b.label)) && DELETE.test(norm(b.label)))) return bad('delete');
-    if (buttons.some((b) => ['accept', 'reject', 'no', 'other'].includes(b.kind) && W.ANSWERS_OTHER.test(norm(b.label)) && !COOKIE.test(norm(b.label)))) return bad('answers something else');
+    if (!sure && buttons.some((b) => ['accept', 'reject', 'no', 'other'].includes(b.kind) && W.ANSWERS_OTHER.test(norm(b.label)) && !COOKIE.test(norm(b.label)))) return bad(`answers something else:${buttons.map((b) => b.label).find((l) => W.ANSWERS_OTHER.test(norm(l)))?.slice(0, 40)}`);
     // The start (up to the sentence that brings up cookies) says what the box is about; the rest may mention anything.
     const headings = norm([...all].filter((e) => e.matches(HEADINGS)).map((e) => e.textContent).join(' ').slice(0, 400));
     let at = parts.findIndex((p) => COOKIE.test(p.replace(W.COOKIE_POLICY, ' ')) || W.PURPOSES[4].test(p) && isTopic(p));
@@ -200,18 +209,18 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     // Without the word cookie anywhere, the whole text has to stay on the subject.
     const said = COOKIE.test(t) ? start : `${start} ${t.replace(W.NOT_ELSEWHERE, ' ')}`;
     const where = said.match(W.ELSEWHERE);
-    if (where) return bad(`elsewhere:${where[0].trim()}`);
+    if (where && !sure) return bad(`elsewhere:${where[0].trim()}`);
     const them = said.replace(pick.join(' '), ' ').match(W.ABOUT_THEM) ?? start.match(W.COOKIE_BANNER);
-    if (W.BLOCKED.test(parts.join(' ')) && COOKIE.test(t)) return bad('a browser that blocks cookies');
-    if (them) return bad(`about them:${them[0].trim()}`);
-    if (W.ELSEWHERE.test(t.replace(W.NOT_ELSEWHERE, ' '))) out.score -= clear ? 1 : 3;
+    if (!sure && W.BLOCKED.test(parts.join(' ')) && COOKIE.test(t)) return bad('a browser that blocks cookies');
+    if (them && !sure) return bad(`about them:${them[0].trim()}`);
+    if (!sure && W.ELSEWHERE.test(t.replace(W.NOT_ELSEWHERE, ' '))) out.score -= clear ? 1 : 3;
     if (W.TERMS.test(start) && !cookieNamed && !needed) out.score -= 5;
     // A line on cookies under something else does not make it a cookie banner.
     const lead = parts.slice(0, Math.max(at, 0)).filter((p) => !W.GREETING.test(p) && !isTopic(p) && !purposesIn(p) && !W.DATA.test(p) && !W.HELPS.test(p)).join(' ');
-    if (lead.length > 260) return bad('cookies come last');
+    if (lead.length > (sure ? 700 : 260)) return bad('cookies come last');
     // "Accept all" with a way to the settings is a form only consent boxes have: any heading will do.
     const form = whole && kinds('settings').length > 0;
-    if (form) { /* no penalty */ } else if (lead.length > 24 && !names.panel) out.score -= trio || needed ? 3 : inButtons ? both ? 6 : 5 : 7;
+    if (form || sure) { /* no penalty */ } else if (lead.length > 24 && !names.panel) out.score -= trio || needed ? 3 : inButtons ? both ? 6 : 5 : 7;
     // A heading of its own subject, however short ("Vote", "Group photo").
     else if (lead.length > 2 && !names.panel) out.score -= 4;
   }
@@ -278,7 +287,7 @@ export function toggles(box, all = deepAll(box)) {
     if (el.matches('input[type=checkbox],[role=switch],[role=checkbox],button[aria-pressed]')) {
       if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[aria-disabled=true],fieldset[disabled]')) continue;
       // A switch drawn by a role element around the real input counts once.
-      if (el.matches('input') && el.closest('[role=switch],[role=checkbox]')) continue;
+      if (el.matches('input') && el.parentElement?.closest('[role=switch],[role=checkbox]')) continue;
       if (!isNecessary(toggleText(el))) list.push(el);
     } else if (el.matches('input[type=radio]') && !el.disabled) {
       const k = el.name || 'radio';
@@ -376,7 +385,7 @@ export function decide(layer = 1, from = null) {
   for (const { r } of reads.values()) if (r.why === 'wall' && isTopic(norm(r.raw))) return { act: null, why: 'wall' };
   for (const { el, edge, plain, r } of reads.values()) {
     if (r.score < 0) { why = r.why || why; continue; }
-    if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}`; continue; }
+    if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}${onScreen(el) ? '' : ' off screen'}`; continue; }
     // The dialog this box sits in says it is something else.
     if (vetoed(el, reads, layer)) { why = 'inside something else'; continue; }
     const p = pick(el, r, layer);

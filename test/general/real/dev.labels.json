@@ -2442,8 +2442,7 @@
 "host": "chat.hu",
 "banner": true,
 "refuse": [],
-"choices": [
-"Részletek"
-]
+"choices": [],
+"none": true
 }
 }
