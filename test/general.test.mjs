@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { optionalGranted } from '../extension/consent/outcome.js';
 import { LISTS, listLabels } from './general/lists.mjs';
-import { classify } from '../extension/consent/general-decide.js';
+import { classify, freeRefusal } from '../extension/consent/general-decide.js';
+import { noticeRules, quietNotices } from '../extension/consent/notices.js';
 import { COOKIE, norm } from '../extension/consent/general-text.js';
 import { ABOUT_THEM, ELSEWHERE, isWallText } from '../extension/consent/general-words.js';
 import { chipFor, badgeFor, outcomeDetail, statusKey, FRESH_OUTCOME } from '../extension/lib.js';
@@ -81,6 +82,31 @@ test('general refuser: a list that names more than the necessary ones is never a
 test('general refuser: ordinary words are not taken for another subject', () => {
   for (const x of ['Votre choix est important', 'Estatistikak eta marketina']) assert.ok(!ELSEWHERE.test(norm(x)) && !ABOUT_THEM.test(norm(x)), x);
   for (const x of ["Conferma la tua età", 'Verifica dell’età', 'Import your bookmarks']) assert.ok(ELSEWHERE.test(norm(x)) || ABOUT_THEM.test(norm(x)), x);
+});
+test('general refuser: refusing one partner is not refusing the banner, in any language', () => {
+  for (const [l, x] of Object.entries(LANGS)) for (const r of [...x.R, ...x.W, ...x.N]) {
+    const pay = 'Reject and pay 0.50€';
+    if (l !== 'et' || !/nõustumata/.test(r)) assert.ok(freeRefusal(r, x.t[1]), `${l} ${r}`);
+    for (const v of ['Utiq', 'Zyntrax']) for (const y of [`${r} ${v}`, `${r} (${v})`]) assert.equal(freeRefusal(y, x.t[1], [pay]), false, `${l} ${y}`);
+    assert.notEqual(classify(`${r} Utiq`), 'reject', `${l} ${r} Utiq`);
+  }
+  assert.equal(freeRefusal('Rechazar', 'Usamos cookies.', ['Rechazar y pagar', 'Aceptar']), false);
+  assert.equal(freeRefusal('Continuar sin aceptar', 'Usamos cookies.', ['Rechazar y pagar', 'Aceptar']), true);
+  for (const y of ['Refuser et sabonner', 'Disagree and create account', 'Refuser les cookies et soutenir (1 €)', 'Rechazar y registrarse']) assert.notEqual(classify(y), 'reject', y);
+});
+test('upstream rules for notices with nothing to refuse only hide them, or press their cross, and say so', () => {
+  const rules = JSON.parse(fs.readFileSync(new URL('../node_modules/@duckduckgo/autoconsent/rules/rules.json', import.meta.url))).autoconsent;
+  const compact = JSON.parse(fs.readFileSync(new URL('../node_modules/@duckduckgo/autoconsent/rules/compact-rules.json', import.meta.url)));
+  const notices = noticeRules(rules), names = Object.keys(notices);
+  assert.ok(names.length > 100 && names.length < 150, String(names.length)); // very different after an update: look at them
+  for (const n of ['blogger-cookie-notice', 'worldbank', 'thomsonlocal.com', 'aceodds.com']) assert.equal(notices[n], 'hide', n);
+  for (const n of ['blocksy', 'didomi', 'Onetrust', 'cookiecode', 'hu-manity']) assert.ok(!(n in notices), n);
+  const before = new Map(compact.r.map((r) => [r[1], JSON.stringify(r)]));
+  for (const r of quietNotices(compact, notices).r) {
+    if (!(r[1] in notices)) { assert.equal(JSON.stringify(r), before.get(r[1])); continue; }
+    assert.equal(r[2], 1, r[1]);
+    if (notices[r[1]] !== 'close') assert.ok(r[8].length && r[8].every((s) => typeof (s.hide ?? compact.s[s.h]) === 'string' && Object.keys(s).length === 1), r[1]);
+  }
 });
 test('general refuser: what counts as a stored yes', () => {
   const read = (cookie, before) => {

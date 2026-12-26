@@ -2,6 +2,8 @@
 // subscribe" (D5, D9). Before a rule's refuse press this collects the button, its banner's words and the other buttons,
 // and asks the background, which has the word lists (pay-words.js). A pay wall: nothing is pressed, the rule's run ends
 // there, and the banner is shown again for the user to decide.
+import { isScriptLink, pressLink } from './press.js';
+
 const BUTTONS = 'button, a, [role=button], input[type=button], input[type=submit]';
 const SWITCH = 'input:not([type=button], [type=submit], [type=image]), select, option, [role=switch], [role=checkbox]';
 const MAX = 6000; // characters of the banner that are read; longer ones are lists of partners
@@ -47,7 +49,8 @@ function readAll(cmp) {
   return null;
 }
 
-export function guardPay(consent, send) {
+// hurry(): is there somebody to take over from a rule that finds nothing to press?
+export function guardPay(consent, send, hurry = () => false) {
   const { domActions } = consent;
   const refusing = () => consent.state.lifecycle === 'runningOptOut';
   // One question answers for every button of that banner: a rule that presses two in a row must not lose the second one
@@ -71,7 +74,7 @@ export function guardPay(consent, send) {
   }
   // Did this rule do anything that may have been its answer (a press, a function of the page, hiding the banner)? A switch
   // or a way to the settings is none.
-  let pressed = false, opened = false;
+  let pressed = false, opened = false, waiting = 0;
   const opening = new WeakSet();
   window.addEventListener('click', (e) => { // rules that press by themselves are heard here too
     if (e.isTrusted || !refusing() || e.target.matches?.(SWITCH)) return;
@@ -97,6 +100,9 @@ export function guardPay(consent, send) {
       return style.apply(domActions, args);
     };
   }
+  // A rule waits 10 s for a refuse button that is not there. With the general refuser on, 4 will do: it is next.
+  const waitThenClick = domActions.waitForThenClick;
+  domActions.waitForThenClick = (target, timeout = 10000, ...rest) => waitThenClick.call(domActions, target, refusing() && hurry() && !pressed && !opened ? Math.min(timeout, 4000) : timeout, ...rest);
   let asked;
   const ask = (known) => {
     const seen = consent.foundCmp && reading(() => readAll(consent.foundCmp));
@@ -108,13 +114,18 @@ export function guardPay(consent, send) {
     domActions[name] = async (target, ...rest) => {
       const button = refusing() && (name === 'click' ? domActions.elementSelector(target)[0] : target);
       const seen = button && !button.matches(SWITCH) && reading(() => read(button));
-      if (seen && await pays(seen)) return never();
+      waiting++; // some rules do not wait for their press (TrustArc's)
+      // Its refuse button came after the rule was chosen: this press is the whole answer, no window of its settings follows.
+      if (button?.id === 'truste-consent-required' && consent.foundCmp?.name === 'TrustArc-top') consent.foundCmp._optOutDone = true;
+      if (seen && await pays(seen)) { waiting--; return never(); }
       // A button of the settings layer does not say what the banner in front of it does: the banner is read as well, once.
-      if (seen && await (asked ??= ask(seen.text))) return never();
+      if (seen && await (asked ??= ask(seen.text))) { waiting--; return never(); }
       // Gone while the background answered: the press still counts, as it did when it came at once.
       if (button && !button.matches(SWITCH)) {
         if (cleared.opens.includes(labelOf(button))) opening.add(button); else pressed = true;
       }
+      waiting--;
+      if (button && !rest[0] && isScriptLink(button)) { await pressLink(button); return true; }
       if (seen && name === 'click' && !domActions.elementSelector(target).length) { button.click(); return true; }
       return press.call(domActions, target, ...rest);
     };
@@ -156,6 +167,8 @@ export function guardPay(consent, send) {
   async function unanswered(msg) {
     const { foundCmp } = consent;
     await new Promise((r) => setTimeout(r, 600));
+    while (waiting) await new Promise((r) => setTimeout(r, 100));
+    if (pressed) return false;
     if (!opened && !(await foundCmp?.detectPopup?.().catch(() => false))) return false;
     if (wall || await ask()) return true;
     if (msg.result) await send({ type: 'notAnswered', cmp: msg.cmp });

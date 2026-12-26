@@ -4,6 +4,7 @@ import compactRulesText from '@duckduckgo/autoconsent/rules/compact-rules.json' 
 import { applyCategories } from './consent/categories.js';
 import { optionalGranted } from './consent/outcome.js';
 import { classify } from './consent/general-decide.js';
+import { quietNotices } from './consent/notices.js';
 import { leadsToPay } from './consent/pay-words.js';
 import { declutterSnippets } from './consent/snippets.js';
 import { i18nReady, lang } from './i18n.js';
@@ -174,7 +175,7 @@ async function doRefreshRemoteData() {
 // first frame's initResp (which starts prehide) waited on it. Parsing the string costs ~3 ms.
 let compactRules;
 function getCompactRules() {
-  compactRules ??= JSON.parse(compactRulesText);
+  compactRules ??= quietNotices(JSON.parse(compactRulesText), __NOTICES__);
   return compactRules;
 }
 
@@ -550,6 +551,21 @@ async function recheckStored(tabId, frameId, doneAt) {
   if (was) await bump({ refused: -1 });
   return true;
 }
+// In the page's own script world: presses the one link the content script marked (consent/press.js).
+function pressMarked(mark) {
+  const find = (root) => {
+    for (const el of root.querySelectorAll('*')) {
+      if (el.getAttribute('data-declutter-press') === mark) return el;
+      const inner = el.shadowRoot && find(el.shadowRoot);
+      if (inner) return inner;
+    }
+    return null;
+  };
+  const el = find(document);
+  el?.removeAttribute('data-declutter-press');
+  el?.click();
+  return !!el;
+}
 const generalFree = (tab) => !tab.consent || tab.kept || (tab.general && !['failed', 'wall'].includes(tab.consent));
 async function onGeneral(msg, sender) {
   const tabId = sender.tab.id, frameId = sender.frameId ?? 0;
@@ -797,6 +813,11 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const buttons = [msg.label, ...msg.others];
     sendResponse({ wall, opens: buttons.filter((label) => classify(label) === 'settings'), safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
     return;
+  }
+  if (msg.type === 'pressInPage') { // a "javascript:" link: the browser refuses it to our own script world
+    api.scripting.executeScript({ target: { tabId: sender.tab.id, frameIds: [sender.frameId ?? 0] }, world: 'MAIN', func: pressMarked, args: [String(msg.mark)] })
+      .then((r) => sendResponse(!!r?.[0]?.result), () => sendResponse(false));
+    return true;
   }
   if (msg.type === 'payButton') { // the CMP's own pay button: its rule stops by itself. A site set to accept stays that.
     Promise.all([getTab(sender.tab.id), getSettings()]).then(([tab, s]) => {

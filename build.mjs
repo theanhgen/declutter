@@ -234,6 +234,7 @@ function icon(size, opts = {}) {
 }
 
 async function buildTarget(name, data) {
+  const { noticeRules } = await import('./extension/consent/notices.js'); // here: --data-only runs without the extension's files
   const t = TARGETS[name];
   const out = path.join(root, 'build', name);
   fs.rmSync(out, { recursive: true, force: true });
@@ -270,6 +271,8 @@ async function buildTarget(name, data) {
       // background.js parses this instead of fetching data.json when the worker wakes.
       __BUNDLED_DATA__: JSON.stringify(JSON.stringify(data)),
       __ACCEPT_STEPS__: JSON.stringify(JSON.stringify(acceptSteps())),
+      // Rules for notices with nothing to refuse (consent/notices.js).
+      __NOTICES__: JSON.stringify(noticeRules(readJson('node_modules/@duckduckgo/autoconsent/rules/rules.json').autoconsent)),
       // Tip link in settings. Never in Safari: App Store tips must be in-app purchases (the container app has them).
       __TIP_URL__: JSON.stringify(name === 'safari' ? '' : process.env.DECLUTTER_TIP_URL ?? ''),
     },

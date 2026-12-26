@@ -71,6 +71,26 @@ PAGES['/wall'] = box(`<p>${TEXT} ${TIED}</p>${b('accept', 'Accept all')}${b('pay
 // consentmanager.net's rule finds no button of its own here and hides the banner: it stays, as a wall.
 PAGES['/hidden-wall'] = page(`<div id="cmpbox" role="dialog" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1"><p>${TEXT}</p><a class="cmpmore" href="#">Privacy center</a>${b('accept', 'Accept all')}${b('pay', 'Without ad tracking for 3.99 € / month')}</div></div>`);
 PAGES['/to-wall'] = box(`<p>${TEXT}</p>${b('accept', 'Accept all')}${b('reject', 'Continue without accepting')}`, `<script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]'))document.getElementById('b1').innerHTML=${JSON.stringify(`<p>${TEXT} ${TIED}</p>${b('accept', 'Accept all')}${b('pay', 'Subscribe')}`)};});</script>`);
+// Found live on 26 December 2026 (docs/live/6-exam.md). Pay walls whose text has a link that refuses one partner.
+const UTIQ = 'Nosotros y nuestros socios utilizamos cookies para mostrar publicidad personalizada y medir la audiencia. También usamos la tecnología Utiq; puedes <a data-role="utiq" href="javascript:void(__clicked.push(1))">rechazar Utiq ahora</a> cuando quieras.';
+PAGES['/utiq'] = box(`<h2>Acepta y continúa</h2><p>${UTIQ}</p>${b('accept', 'Aceptar')}${b('pay', '<span>Rechazar y</span><br><span>Pagar 0.50€</span>')}`);
+PAGES['/utiq-didomi'] = page(`<div id="didomi-host"><div id="didomi-notice" class="didomi-notice-banner" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1"><p>${UTIQ}</p>${b('pay', 'Rechazar y pagar')}${b('accept', 'Aceptar y cerrar')}</div></div></div>`);
+// Refused in the settings: what is left there is a "confirm", or only more information.
+const IAM = 'Ce site utilise des cookies pour améliorer votre expérience et réaliser des statistiques.', MORE = '<a data-role="info" href="#info">Pour en savoir plus</a>';
+const iam = (after, more = '') => box(`<div id="l1"><p>${IAM} ${MORE}</p><button data-role="settings" onclick="l1.hidden=true;l2.hidden=false">Paramétrer les cookies</button>${b('accept', 'Accepter tous les cookies')}</div><div id="l2" hidden><p>Les cookies optionnels nous permettent de réaliser des statistiques. ${MORE}</p>${b('refuse', 'Refuser tous les cookies optionnels', `onclick="${after}"`)}${more}</div>`);
+PAGES['/confirm'] = iam('', b('save', 'Confirmer mes choix', 'onclick="b1.remove()"'));
+PAGES['/only-info'] = iam("l2.innerHTML='<p>Ce site utilise des cookies.</p><button data-role=info>Pour en savoir plus</button> <button data-role=accept>Tout accepter</button>'");
+READER['script-link'] = [box(`<p>Nous utilisons des cookies pour mesurer l'audience et personnaliser la publicité.</p><a data-role="reject" href="javascript:refuseAll()">Tout refuser</a> <a data-role="accept" href="javascript:void(0)">Tout accepter</a>`, "<script>function refuseAll(){document.getElementById('b1').remove()}</script>"), 'reject'];
+READER.anyone = [box(`<h3>Cookies, anyone?</h3><p>We use cookies to enhance your browsing experience and analyze our traffic. <a href="/privacy">Learn more</a>.</p>${b('reject', 'REJECT')}${b('accept', 'ACCEPT ALL')}`, GO), 'reject'];
+READER['anyone-short'] = [box(`<p>Cookies, anyone? By clicking “Accept all”, you agree to the storing of cookies on your device to enhance site navigation, analyze site usage, and assist in our marketing efforts. Learn more.</p>${b('reject', 'REJECT')}${b('accept', 'ACCEPT ALL')}`, GO), 'reject'];
+// Two rules whose refuse button is not on these banners.
+PAGES['/rcb'] = page(`<div consent-skip-blocker="1" id="x1" data-bg="1"><dialog open style="position:fixed;bottom:0;margin:0;background:#fff;padding:20px;z-index:99"><div id="b1"><div><div><div><p>Nastavitve zasebnosti</p><p>Na naši spletni strani uporabljamo piškotke in podobne tehnologije ter obdelujemo vaše osebne podatke, npr. za prilagajanje vsebin in oglasov ali analizo prometa.</p></div><div><div><a data-role="accept" role="button" id="acc">Sprejmi vse</a><a data-role="reject" role="button" id="no">Nadaljuj brez soglasja</a></div></div></div></div></div></dialog></div>${GO}`);
+PAGES['/amasty'] = page(`<div id="am-cookie-bar"><div x-ref="am-cookie-bar"><div id="b1" data-dialog-ref-name="am-cookie-bar" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>Използваме бисквитки, за да подобрим вашето изживяване и да анализираме трафика на сайта.</p>${b('accept', 'Съгласявам се')}${b('reject', 'Отказвам')}${b('settings', 'Настройки')}</div></div></div>${GO}`);
+// A notice with nothing to refuse; TrustArc's rule, which does not wait for its press, on a banner that goes slowly.
+PAGES['/notice'] = page(`<div id="cookieChoiceInfo" class="cookie-choices-info" style="position:fixed;top:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1"><span>See sait kasutab küpsiseid teenuste pakkumiseks ja liikluse analüüsimiseks.</span> <a href="#">LISATEAVE</a> <a data-role="ok" id="cookieChoiceDismiss" href="#">SAIN ARU</a></div></div>`);
+PAGES['/notice-cross'] = page(`<div id="cookiesInfo" style="position:fixed;top:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1">Serwis wykorzystuje pliki cookies. <button data-role="close" id="closeCookies" onclick="document.getElementById('cookiesInfo').remove()">X</button></div></div>`);
+PAGES['/trustarc'] = page(`<div id="truste-consent-track" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="truste-consent-content"><div id="b1"><p>${TEXT}</p><button id="truste-show-consent">Preferenze</button><button data-role="reject" id="truste-consent-required" onclick="setTimeout(()=>document.getElementById('truste-consent-track').remove(),1500)">Rifiuta tutti</button><button data-role="accept" id="truste-consent-button">Accetta tutti</button></div></div></div>`);
+PAGES['/trustarc-late'] = PAGES['/trustarc'].replace('</body>', '') + `<script>{ const box = document.getElementById('truste-consent-content'), track = box.parentNode; box.remove(); track.style.display = 'none'; setTimeout(() => { track.append(box); track.style.display = ''; }, 1500); }</script>`;
 // The page stores a yes whatever is pressed: never "refused".
 const STORES = {
   onetrust: "document.cookie='OptanonConsent='+encodeURIComponent('groups=C0001:1,C0002:1,C0003:1,C0004:1')+';path=/'", cookiebot: "document.cookie='CookieConsent='+encodeURIComponent('{necessary:true,preferences:true,statistics:true,marketing:true}')+';path=/'",
@@ -98,11 +118,11 @@ async function visit(path, { host = 'www.general.test', wait = 5000, until, gene
   const p = await ctx.newPage();
   const url = `http://${host}${path}`;
   await p.goto(url);
-  const end = Date.now() + wait;
+  const start = Date.now(), end = start + wait;
   let state;
   do { await p.waitForTimeout(300); state = await tabState(sw, url); } while (Date.now() < end && !(until && state?.consent === until && (!general || state.general)));
   const clicked = (await Promise.all(p.frames().map((f) => f.evaluate(() => window.__clicked ?? []).catch(() => [])))).flat();
-  return { p, url, state: state ?? {}, clicked, there: await p.evaluate(() => { const b = document.getElementById('b1'); const r = b?.getBoundingClientRect(); return !!b && r.height > 0 && r.top < innerHeight; }) };
+  return { p, url, ms: Date.now() - start, state: state ?? {}, clicked, there: await p.evaluate(() => { const b = document.getElementById('b1'); const r = b?.getBoundingClientRect(); return !!b && r.height > 0 && r.top < innerHeight; }) };
 }
 
 let v = await visit('/plain', { until: 'done', wait: 15000 });
@@ -189,6 +209,26 @@ v = await visit('/hidden-wall', { wait: 9000 });
 check('a rule that would hide a pay wall and say "refused": a wall, to be seen', !v.clicked.length && v.there && v.state.consent === 'wall' && v.state.cmp === 'consentmanager.net', `${v.clicked} ${v.state.consent} ${v.state.cmp} ${v.there}`); await v.p.close();
 v = await visit('/to-wall', { until: 'wall', wait: 15000 });
 check('a refusal that leads to a pay wall: a wall, not "refused"', v.clicked.join() === 'reject' && v.state.consent === 'wall', `${v.clicked} ${v.state.consent}`); await v.p.close();
+for (const path of ['/utiq', '/utiq-didomi']) {
+  v = await visit(path, { until: 'wall', wait: 12000 }); await v.p.waitForTimeout(1500);
+  check(`a pay wall with a link refusing one partner (${path}): a wall, nothing pressed`, (await v.p.evaluate(() => window.__clicked.length)) === 0 && v.there && v.state.consent === 'wall', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
+}
+v = await visit('/confirm', { until: 'done', wait: 15000 });
+check('refused in the settings, then confirmed there', ['settings,refuse,save', 'settings,refuse,refuse,save'].includes(v.clicked.join()) && v.state.consent === 'done', `${v.clicked} ${v.state.consent}`); await v.p.close();
+v = await visit('/only-info', { wait: 11000 });
+check('after a refusal no link for more information', v.clicked.join() === 'settings,refuse', `${v.clicked} ${v.state.consent}`); await v.p.close();
+for (const path of ['/rcb', '/amasty']) {
+  v = await visit(path, { until: 'done', general: true, wait: 20000 });
+  check(`a rule that finds no refuse button (${path}): the reader within 10 seconds`, v.clicked.join() === 'reject' && v.state.consent === 'done' && v.ms < 10000, `${v.clicked} ${v.state.consent} ${v.ms} ms`); await v.p.close();
+}
+v = await visit('/notice', { until: 'done', wait: 9000 });
+check('a notice with only "I understand": hidden, not pressed, not "refused"', !v.clicked.length && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.state.consent} ${v.state.cosmetic}`); await v.p.close();
+v = await visit('/notice-cross', { until: 'done', wait: 9000 });
+check('a notice with only a cross: closed, not "refused"', v.clicked.join() === 'close' && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.state.consent} ${v.state.cosmetic}`); await v.p.close();
+for (const path of ['/trustarc', '/trustarc-late']) {
+  v = await visit(path, { until: 'done', wait: 9000 }); await v.p.waitForTimeout(4500);
+  const s = await tabState(sw, v.url); check('a refusal whose rule did not wait for it: done, and it stays done (' + path + ')', v.clicked.join() === 'reject' && s.consent === 'done' && s.cmp === 'TrustArc-top', `${v.clicked} ${s.consent} ${s.cmp}`); await v.p.close();
+}
 v = await visit('/rule-yes', { until: 'failed', wait: 20000 });
 check('a rule pressed the refusal and the page stored a yes: not "refused"', v.clicked.join() === 'reject' && v.state.consent === 'failed' && v.state.cmp === 'gear4music' && !!v.state.storedYes, `${v.clicked} ${v.state.consent} ${v.state.cmp} ${v.state.storedYes}`); await v.p.close();
 v = await visit('/rulepressed', { until: 'failed', wait: 30000 });

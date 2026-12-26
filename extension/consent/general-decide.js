@@ -32,6 +32,18 @@ export function namesMore(raw) {
   return found;
 }
 
+// "Reject Utiq now": refuses one partner, not what the banner asks. What is left of a refusal after every word that belongs
+// in one is a name. Strict, for boxes that also offer paying and for links inside a sentence; classify() itself only knows
+// the common names.
+const VENDOR = / (?:utiq|trustpid|netid|google|facebook|meta|youtube|instagram|tiktok|twitter|linkedin|pinterest|snapchat|whatsapp|hotjar|clarity|matomo|criteo|outbrain|taboola|teads|liveramp|id5|amazon|microsoft|bing|vimeo|spotify|hubspot|doubleclick|adobe|comscore|nielsen|permutive|sourcepoint|didomi|onetrust|firstid|first id|unified id|contentpass|freechoice)(?= )/;
+const REFUSAL_WORDS = [...PLAIN, W.FUNCTIONAL, W.OPTIONAL, W.CONSENT_NOUN, W.TRACK, W.DATA, W.NEGATION, W.NO_SHORT, W.OPTIONAL_KIND, W.CHANGE, ...W.PURPOSES,
+  / (?:jetzt|ahora|maintenant|adesso|agora|teraz|nyni|nicht|niet|except|sauf|excepte|excepto|salvo|tranne|ausser|poursuivre|externe|inhalte|autres|toate|sale|sell|selling|share|sharing|personal|targeted|information|prefier\p{L}*|prefir\p{L}*|prefer\p{L}*|celelalte|wszystkie|dienste|extras|tools|einverstanden|datenerfassung|verarbeitungen|inutiles|innych|inne|pliki|plikow|poti|zdaj|sada|sega|now|today|zaraz|tagad|dabar|kohe|heti|nuna|simdi|τωρα|сега|сада|зараз|which|that|are|ich|bin|nie|ezeket|oket|gach|ceann|leis|lean|aghaidh|dawk|cele|urile|afram|halda|jatka|(?:strict|feltetl|noustum|glac|samth|продолж|прифа)\p{L}*) /u];
+export const namesOne = (label) => {
+  const t = norm(label), known = (m) => m.replace(/[^ ]/g, '#'); // a word the lists know the beginning of is known
+  return VENDOR.test(t) || t.replace(W.WITHOUT_CONSENT, known).replace(W.REJECT, known).trim().split(' ').some((w) => w.length > 2 && !w.includes('#') && !COMMON.test(w) && !REFUSAL_WORDS.some((l) => l.test(` ${w} `)));
+};
+const ACCOUNT = / (?:creer un compte|creat\p{L}* (?:an )?account|sign up|register|registrier\p{L}*|registrar\p{L}*|registrat\p{L}*|registrer\p{L}*|registreer|inscri\p{L}*|iscriv\p{L}*|konto\p{L}*|soutenir|support us|unterstutzen)(?= )/u;
+
 // What pressing a button with this text does: reject | nec (a bare "necessary") | no | accept | settings | save | pay | other.
 export function classify(raw) {
   const t = norm(raw);
@@ -47,10 +59,12 @@ export function classify(raw) {
   if (has(new RegExp(W.CATEGORY_WORD.source, 'u'), t) && t.replace(W.CATEGORY_WORD, '').replace(W.REJECT, '') === t.replace(W.CATEGORY_WORD, '') && t.replace(W.REJECT, '') !== t) return 'other';
   let rest = t.replace(W.WITHOUT_CONSENT, ' ').replace(W.REJECT, ' ');
   const refuses = rest !== t;
+  if (VENDOR.test(t) && (refuses || has(W.ONLY, t) || has(W.NECESSARY, t))) return 'other';
   const only = has(W.ONLY, t), optional = has(W.OPTIONAL, t), all = has(W.ALL, t);
   const necessary = has(W.NECESSARY, optional ? t.replace(new RegExp(W.OPTIONAL.source, 'gu'), ' ') : t);
   const category = CATEGORY.some((i) => W.PURPOSES[i].test(t));
   if (refuses) {
+    if (ACCOUNT.test(t) || W.hasPrice(String(raw))) return 'other';
     rest = rest.replace(new RegExp(W.OPTIONAL.source, 'gu'), ' ').replace(W.CONSENT_NOUN, ' ').replace(/ personali\p{L}* (?=\p{L})/u, ' ');
     if (!necessary && has(W.ACCEPT, rest)) return 'other'; // "accept or reject"
     if (has(W.CHANGE, rest)) return 'other';
@@ -91,12 +105,16 @@ export function classify(raw) {
 // Is this button a refusal that costs nothing, in a box that also talks about subscribing? "Continue without accepting" and
 // "only necessary" say so themselves. A plain "reject" does unless a sentence of the box sets paying against accepting or
 // refusing ("accept, or subscribe").
-export function freeRefusal(label, text) {
+// buttons: the other labels in the box. "Refuse and pay" among them says what refusing costs here.
+export function freeRefusal(label, text, buttons = []) {
   const t = norm(label);
-  if (classify(label) !== 'reject' || W.isPaid(label, t)) return false;
+  if (classify(label) !== 'reject' || W.isPaid(label, t) || namesOne(label)) return false;
   if (saysFree(label) || W.NECESSARY.test(t) || W.BASIC.test(t)) return true;
+  if (buttons.some(paidRefusal)) return false;
   return !text.split(/(?<=[.!?])\s|\n/).some((s) => { const x = norm(s); return W.isPaid(s, x) && (x.replace(W.REJECT, '') !== x || W.ACCEPT.test(x) || W.OR.test(x)); });
 }
+// "Refuse and pay", "refuse and subscribe".
+export const paidRefusal = (label) => { const t = norm(label); return (W.isPaid(label, t) || classify(label) === 'pay') && t.replace(W.REJECT, '') !== t; };
 export const saysFree = (label) => { const t = norm(label); return classify(label) === 'reject' && !W.isPaid(label, t) && t.replace(W.WITHOUT_CONSENT, '') !== t; };
 
 const REAL = 'button,a,input[type=button],input[type=submit],[role=button],[role=link]';
@@ -154,6 +172,8 @@ export function controls(box, all = deepAll(box)) {
     c.leaves = el.matches('a[href]') && leaves(el);
     out.push(c);
   }
+  // A link inside a sentence that refuses something by name.
+  for (const b of out) if (b.kind === 'reject' && b.el.matches('a:not([role=button])') && deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10 && namesOne(b.label)) b.kind = 'other';
   // Two buttons about what is needed: the one without "only" next to one with it, or the one that says more, is no refusal.
   const needed = out.filter((b) => ['reject', 'nec', 'no'].includes(b.kind) && W.NECESSARY.test(norm(b.label)) && norm(b.label).replace(W.REJECT, '') === norm(b.label));
   const least = Math.min(...needed.map((b) => extra(b.label).length)), only = needed.some((b) => W.ONLY.test(norm(b.label)));
@@ -209,7 +229,8 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   out.all = all;
   const bad = (why) => { out.score = -1; out.why = why; return out; };
   if (W.isWallText(raw, t) || buttons.some((b) => b.kind === 'pay')) {
-    if (!buttons.some((b) => !b.leaves && freeRefusal(b.label, raw))) return bad('wall');
+    const labels = buttons.map((b) => b.label);
+    if (!buttons.some((b) => !b.leaves && freeRefusal(b.label, raw, labels))) return bad('wall');
     out.free = true;
   }
   // A price in a box about cookies: some way to pay instead, even if the word for it is not one we know.
@@ -285,6 +306,8 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (W.OPTIONAL.test(about)) out.score += 1;
   if (needed || W.NECESSARY.test(about)) out.score += 1;
   if (accepts.length && saysNo.length) out.score += 1;
+  // "We use cookies …" with "reject" and "accept all".
+  if (cookies && (uses || purposes || W.DEVICE.test(about)) && whole && kinds('reject').length && buttons.length < 6) out.score += 1;
   if (trio || (accepts.length && !saysNo.length && kinds('settings').length)) out.score += 1;
   if (both) out.score += 1;
   if (all.some((e) => e.matches('a[href]') && /cookie|privacy|datenschutz|gdpr|osobni/i.test(e.getAttribute('href')))) out.score += 1;

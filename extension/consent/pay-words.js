@@ -1,6 +1,6 @@
 // Does this press lead to paying? Asked by pay-guard.js before a rule's refuse press; runs in the background, so that
 // the word lists (general-words.js) are not in every frame.
-import { classify, freeRefusal, saysFree } from './general-decide.js';
+import { classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
 import { norm, re } from './general-text.js';
 import { hasPrice, isWallText, PAY, SUBSCRIBE } from './general-words.js';
 
@@ -20,25 +20,28 @@ const refuses = (kind) => kind === 'reject' || kind === 'no' || kind === 'nec';
 // byFunction: the rule refuses without a button; that is what the banner's own refuse button would do.
 // links: links inside the banner's sentences.
 export function leadsToPay({ label = '', others = [], links = [], text = '', byFunction }) {
+  // Next to "refuse and pay", what refuses one partner by name ("refuse Utiq now") refuses nothing here.
+  const paid = others.some(paidRefusal);
+  const kindOf = (l) => { const k = classify(l); return paid && refuses(k) && namesOne(l) ? 'other' : k; };
   const kinds = others.map((o) => {
     if (isPay(o)) return MEMBER.test(norm(o)) ? 'member' : 'pay';
-    const k = classify(o);
+    const k = kindOf(o);
     return k === 'pay' ? 'other' : k; // "subscribe to our newsletter"
   });
   // Accept and pay, and at most the settings: refusing in there leads back here (D5).
-  const wall = kinds.includes('pay') && kinds.includes('accept') && !kinds.some(refuses) && !links.some(saysFree);
+  const wall = kinds.includes('pay') && kinds.includes('accept') && !kinds.some(refuses) && !links.some((l) => saysFree(l) && !namesOne(l));
   if (byFunction) {
     label = others.find((o, i) => refuses(kinds[i]));
     if (label === undefined) return wall;
   }
   if (isPay(label)) return true;
-  const kind = classify(label);
+  const kind = kindOf(label);
   if (kind === 'settings' || kind === 'save' || kind === 'accept') return wall;
   if (FREE.test(norm(label)) || GRATIS.test(norm(label))) return false;
   // Accept, refuse and pay are three choices: this one is the free one.
   if (refuses(kind) && kinds.includes('pay')) return false;
   // Free by its own meaning, whatever the text offers besides.
-  if (freeRefusal(label, withoutNews(text))) return false;
+  if (freeRefusal(label, withoutNews(text), others)) return false;
   if (refuses(kind)) { const t = withoutNews(text); return isWallText(t, norm(t)) || SUBSCRIBE.test(norm(t)) && hasPrice(t); }
   // A press without words (a cross, an empty link) next to "accept" and "subscribe", with nothing that refuses for free.
   return wall;

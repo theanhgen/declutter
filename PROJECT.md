@@ -246,8 +246,8 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   banners score 8 to 23, real other boxes at most 3. The bar costs short made-up banners (about half are now left alone) and
   that is the price we want. Traps: 0 presses on 1,957 made-up look-alikes and on 114 mixed from real dialogs and real cookie
   sentences (`real-mixed.mjs`); without the word lists against traps the bar alone lets 11 of 1,012 through.
-  Not the general refuser, but seen here: rules press wrongly on 3 boxes (`eu-cookie-law-popup` closes a terms notice on two
-  school sites, `cookiehub` a settings link on terveyskyla.fi). Two more, Didomi's "refuse and pay", stopped with the pay guard.
+  Not the general refuser, but seen here: rules pressed wrongly on 3 boxes (`eu-cookie-law-popup` closed a terms notice on two
+  school sites, which it now only hides; `cookiehub` a settings link on terveyskyla.fi). Two more, Didomi's "refuse and pay", stopped with the pay guard.
   Limits: collected from the United States, so banners shown only in the EU are missing; the copies have no scripts, so whether
   a real site keeps the refusal is not shown here.
 - *Reader fixes from live sites* (2026-12-26): words handed in through a `<slot>` are read; short refusal words end at a word
@@ -271,8 +271,43 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   without accepting" led there. No rule can agree on these, so the popup has no "agree" button for them. A rule that finds a
   banner later takes the tab over.
 - *Dev boxes after this* (`dev.jsonl`, tuned on): no rule 78 of 80 right, known to a rule 95 of 109 (73 before), no wrong press by
-  the refuser, 3 by rules. 12 of the 14 left are CookieYes boxes whose recording lost the attributes its rule presses by.
+  the refuser, 1 by a rule (`cookiehub`, a settings link on terveyskyla.fi). 12 of the 14 left are CookieYes boxes whose recording lost the attributes its rule presses by.
   Of 10 recorded pay walls 9 get the status `wall`; the tenth was recorded without its pay button.
+- *After the exam of 270 new sites* (26 December 2026, `docs/live/6-exam.md`):
+  - **One partner**: "reject Utiq now" refuses one partner, not the banner. What is left of a refusal after every word
+    that belongs in one is taken as a name; next to a way to pay, or as a link in a sentence, it is never the refusal,
+    and accept or pay is a wall. Checked in 32 languages. A plain "refuse" next to "refuse and pay" is not free either;
+    "continue without accepting" is.
+  - **After a refusal** only the same banner drawn again, a refusal, or a save or confirm button of that box (with no
+    switch on; without switches only inside the settings, after 3 seconds) is pressed. Never a new way to settings or information.
+  - **Notices with nothing to refuse** (`consent/notices.js`): 123 upstream rules whose "refusal" is the same press as
+    their "accept" ("I understand", OK, a cross) now say "banner hidden", for everybody, not only with the refuser.
+    Worked out from the rules at build time; autoconsent itself is unchanged. 60 only hide the notice: 2gis,
+    asahi-interactive, blogger-cookie-notice, cookie-box-notice, dlibra, duda-cookie-notification, eu-cookie-law-popup,
+    impress-co-jp, landgate, nyu-langone, pmc-privacy-banner, pubfactory, rambler, remove-cookie-notice,
+    sachsen-cookiebar, sitepark-sitekit, soleil-sitevision-cookie-message, txxx-network, whitepages-gpc-banner,
+    worldbank, aa-cookie-banner, aceodds.com, aslroma1-it, babylist, babylonbee, brainshare, bricklink, bringatrailer,
+    buonmedico, concordia-ch, ctv-disneyonice, dijklander, dwaalzin.nu, ecoprivacy, eduardolosilla.es,
+    ensembleartsphilly, fepblue.org, fuqer, gleeden, head-fi, ibanez, ipkobiznes.pl, kingrecords-co-jp, lieder.net,
+    meduza, menti.com, nperf, ometv.pl, pekao24, pharmasave, poki, professoren-tum-de, rejestr.io, rwth-moodle,
+    smile-insurances, sujetdebac.fr, thomsonlocal.com, tiresize.com, vd-ch, ynjn.
+    63 still press the cross or button (a cross is no yes; or the page stays locked; or the rule knows no box to hide):
+    bdirect-booking-engine, cookieinfo-zamknij, cookiesinfo-closecookies, cornerstone-brands, help-ch,
+    intermedia-cms-fsi, jpmorgan-chase, nikkeibp, nnk-theme-cookie-bar, optum-legal-banner, qtip-jgrowl-cookies,
+    rijksoverheid-notification-bar, sandstudio-cookie-tip, sankei-digital, securiti-gpc-flyout, shueisha-gigaviewer,
+    shueisha-hpplus, zorginstituut-cookiewarning, zurich-cookies-notification-banner, amazon-pay, bing.com-notice,
+    bt-com-au, capitalone-ca, casier-judiciaire-justice-gouv-fr, chomikuj, endeavorhealth, evozen.fr,
+    fascicolosanitario-lombardia, fellow.pl, fis-data-exchange, fod-fujitv, fonts.google.com, fpl-com, givedirectly,
+    greatschools, hsbc-au, io.no, iworks-footer-notice, kaggle, klimatabelle.com, luxmed, mainichi, massaggiamilano,
+    massgeneralbrigham, newsbreak, nhsapp, optum, pfron-gov-pl, pornhub-compact-cookie-banner, posthog, puesc-gov-pl,
+    qudosbank-com-au, restaurants.nl, reverb-gdpr-nag, san-tatsu.jp, schadefonds, solvhealth.com, synergy-net-au,
+    telegram-im, texas.gov, theinfatuation, ub-hu-berlin, uhcprovider.
+  - **Rules that find no refuse button** wait 4 seconds instead of 10 when the refuser is on, so it takes over in
+    time.
+  - **Links like `javascript:refuse()`**: the browser blocks them when a content script presses them. They are pressed
+    in the page by the background (`consent/press.js`), for the refuser and for rules.
+  - **TrustArc**: its rule does not wait for its own press, so a real refusal was shown as failed while the banner
+    faded. The check now waits for the press.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

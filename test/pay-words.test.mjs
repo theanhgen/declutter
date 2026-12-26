@@ -50,3 +50,11 @@ test('a press without words next to accept and subscribe', () => {
   assert.equal(leadsToPay({ label: '', others: ['Accept all', 'Subscribe', 'Reject all'], text: '' }), false);
   assert.equal(leadsToPay({ label: '', others: ['Accept all', 'Subscribe to our newsletter'], text: '' }), false);
 });
+test('refusing one partner next to "refuse and pay" is no way out', () => {
+  const text = 'Usamos cookies para mostrar publicidad personalizada.';
+  for (const label of ['rechazar Utiq ahora', 'rechazar Zyntrax ahora', 'Refuser Zyntrax', 'Zyntrax ablehnen']) {
+    assert.equal(leadsToPay({ label, others: ['Aceptar', 'Rechazar y Pagar 0.50€'], text }), true, label);
+    assert.equal(leadsToPay({ label: 'Configurar', others: ['Aceptar', 'Rechazar y pagar', label], text }), true, label);
+  }
+  assert.equal(leadsToPay({ label: 'Continuar sin aceptar', others: ['Aceptar', 'Rechazar y pagar'], text }), false);
+});

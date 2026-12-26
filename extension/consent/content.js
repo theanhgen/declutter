@@ -42,7 +42,7 @@ const consent = new AutoConsent((msg) => {
   return sent;
 });
 accept = createAccept(consent, send);
-const guard = guardPay(consent, send);
+const guard = guardPay(consent, send, () => general);
 // The general refuser (general.js), if it comes, runs in this same script world and reads autoconsent's state here.
 globalThis.__declutterConsent = consent;
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {

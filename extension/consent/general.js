@@ -4,6 +4,7 @@
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
 import { allOff, classify, controls, decide, labelOf, toggles } from './general-decide.js';
 import { RULE_ENDED } from './general-gate.js';
+import { isScriptLink, pressLink } from './press.js';
 import { onScreen, shown } from './general-find.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -17,9 +18,9 @@ let clicks = 0, touched = false;
 // The person is answering the banner themselves: leave it to them.
 const onTouch = (e) => { if (e.isTrusted) touched = e.composedPath(); };
 
-function press(el) {
+async function press(el) {
   clicks++;
-  el.click();
+  if (isScriptLink(el)) await pressLink(el); else el.click();
 }
 // Some buttons listen for the pointer, not the click.
 function pressHard(el) {
@@ -45,9 +46,11 @@ async function goes(d) {
     if (!saved && ms >= 400 && d.act === 'reject') {
       const save = controls(d.box).find((b) => b.kind === 'save' && !b.leaves);
       const s = toggles(d.box);
-      if (save && !s.unsure && s.count && !s.on) { saved = true; press(save.el); continue; }
+      // Every switch reads off. Or, inside the settings, there is none to read: then only when the refusal had its time, as
+      // "confirm" may mean yes on a banner that is just fading away.
+      if (save && !s.unsure && !s.on && (s.count || d.inside && ms >= 1000)) { saved = true; await press(save.el); continue; }
     }
-    if (!pressedAgain && ms >= 700 && d.el.isConnected && shown(d.el) && labelOf(d.el) === d.label) { pressedAgain = true; pressHard(d.el); }
+    if (!pressedAgain && ms >= 700 && d.el.isConnected && shown(d.el) && labelOf(d.el) === d.label) { pressedAgain = true; if (!isScriptLink(d.el)) pressHard(d.el); }
   }
   return isGone(d);
 }
@@ -57,7 +60,7 @@ async function answer(first) {
   let d = first;
   if (d.act === 'settings') {
     const { box } = d;
-    press(d.el);
+    await press(d.el);
     d = null;
     for (const ms of [200, 300, 400, 500, 700, 900, 1000]) {
       await wait(ms);
@@ -66,14 +69,14 @@ async function answer(first) {
     }
     if (!d) return 'stayed';
     await wait(150); // a panel sliding in
-    d = [decide(2, box)].find((x) => x.act === d.act) ?? d;
+    d = { ...([decide(2, box)].find((x) => x.act === d.act) ?? d), inside: true };
   }
   if (d.act === 'save' && !allOff(d.box)) return 'stayed';
   // Last look before the press: still the same button, still a refusal.
   const kind = classify(labelOf(d.el) || d.label);
   if (!d.el.isConnected || kind === 'accept' || kind === 'pay') return 'stayed';
   await say('pressed', { label: d.label.slice(0, 60) });
-  press(d.el);
+  await press(d.el);
   return (await goes(d)) ? 'gone' : 'stayed';
 }
 
@@ -84,7 +87,7 @@ async function run() {
   const ruleBusy = () => !!auto?.state.detectedPopups.length && !(takeOver && RULE_ENDED.includes(auto.state.lifecycle));
   const end = Date.now() + WINDOW_MS;
   document.addEventListener('pointerdown', onTouch, { capture: true, passive: true });
-  let seen = null, since = 0, refusals = 0, changed = true, cmpSince = 0, told = false, wallSince = 0;
+  let seen = null, since = 0, refusals = 0, changed = true, cmpSince = 0, told = false, wallSince = 0, opener = '';
   // Accept or pay, still there after the rules had their time: nothing to press, and said so.
   const before = kept();
   const observer = new MutationObserver(() => { changed = true; });
@@ -111,6 +114,9 @@ async function run() {
     if (Date.now() < settle || auto?.state.prehideOn) { pause = 200; continue; }
     if (!(await say('claim', { takeOver }))) return stop();
     if (ruleBusy()) { await say('failed', { clicks }); return stop(); }
+    // After a refusal: the same banner drawn again gets the same answer. Anything else there now ("more information") is left.
+    if (refusals && d.act !== 'reject' && d.act !== 'save' && d.label !== opener) { await say('failed', { clicks }); return stop(); }
+    if (d.act === 'settings') opener = d.label;
     const result = await answer(d);
     if (result === 'stayed') { await say('failed', { clicks }); return stop(); }
     refusals++;
