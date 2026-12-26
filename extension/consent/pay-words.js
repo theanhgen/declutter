@@ -20,17 +20,24 @@ const refuses = (kind) => kind === 'reject' || kind === 'no' || kind === 'nec';
 
 // byFunction: the rule refuses without a button; that is what the banner's own refuse button would do.
 export function leadsToPay({ label = '', others = [], text = '', byFunction }) {
-  if (byFunction) label = others.find((o) => refuses(classify(o))) ?? others.find((o) => isPay(o) && !MEMBER.test(norm(o))) ?? '';
+  const kinds = others.map((o) => {
+    if (isPay(o)) return MEMBER.test(norm(o)) ? 'member' : 'pay';
+    const k = classify(o);
+    return k === 'pay' ? 'other' : k; // "subscribe to our newsletter"
+  });
+  // Accept and pay, and at most the settings: refusing in there leads back here (D5).
+  const wall = kinds.includes('pay') && kinds.includes('accept') && !kinds.some(refuses);
+  if (byFunction) {
+    label = others.find((o, i) => refuses(kinds[i]));
+    if (label === undefined) return wall;
+  }
   if (isPay(label)) return true;
   const kind = classify(label);
-  // On the way to the settings, or saving what is chosen there: not the paid side.
-  if (kind === 'settings' || kind === 'save' || kind === 'accept') return false;
+  if (kind === 'settings' || kind === 'save' || kind === 'accept') return wall;
   if (FREE.test(norm(label)) || GRATIS.test(norm(label))) return false;
-  const paid = others.some((o) => isPay(o) && !MEMBER.test(norm(o)));
   // Accept, refuse and pay are three choices: this one is the free one.
-  if (refuses(kind) && paid) return false;
+  if (refuses(kind) && kinds.includes('pay')) return false;
   if (refuses(kind)) { const t = withoutNews(text); return isWallText(t, norm(t)) || SUBSCRIBE.test(norm(t)) && hasPrice(t); }
   // A press without words (a cross, an empty link) next to "accept" and "subscribe", with nothing that refuses for free.
-  const kinds = others.map((o) => (isPay(o) ? 'pay' : classify(o)));
-  return paid && kinds.includes('accept') && !kinds.some(refuses);
+  return wall;
 }

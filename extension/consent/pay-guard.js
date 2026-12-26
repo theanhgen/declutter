@@ -10,12 +10,12 @@ const rootOf = (el) => el.shadowRoot ?? el;
 const wordsOf = (el) => (el.shadowRoot ? [...el.shadowRoot.children].map((c) => c.innerText ?? '').join('\n') : el.innerText ?? '').trim();
 const labelOf = (el) => (wordsOf(el) || el.value || el.getAttribute('aria-label') || el.title || '').toString().replace(/\s+/g, ' ').trim().slice(0, 200);
 
-// The outermost fixed or dialog box around the button that does not hold the page itself; a banner in its own frame is
+// The outermost fixed or dialog box around the button that does not hold the page itself (or its menu); a banner in its own frame is
 // that frame; else the nearest box with text and a second button.
 function bannerOf(button) {
   let box = null, near = null;
   for (let e = parentOf(button); e && e !== document.body && e !== document.documentElement; e = parentOf(e)) {
-    if (rootOf(e).querySelector('main, [role=main], article')) break;
+    if (rootOf(e).querySelector('main, [role=main], article, header nav')) break;
     const boxed = e.matches('dialog, [role=dialog], [role=alertdialog], [aria-modal=true]') || /^(fixed|sticky)$/.test(getComputedStyle(e).position);
     if (!boxed && near) continue;
     const text = wordsOf(e).length;
@@ -59,7 +59,7 @@ export function guardPay(consent, send) {
     return seen && !(seen.text === cleared.text && cleared.labels.includes(seen.label)) ? seen : null;
   }
   async function pays(seen) {
-    const answer = await send({ type: 'payWall', cmp: consent.foundCmp?.name, ...seen });
+    const answer = await send({ type: 'payWall', cmp: consent.foundCmp?.name, ...seen }); // or its own type
     if (!answer?.wall) {
       if (answer && !seen.byFunction) cleared = { text: seen.text, labels: answer.safe };
       return false;
@@ -81,6 +81,11 @@ export function guardPay(consent, send) {
     const style = domActions[name];
     domActions[name] = (...args) => (wall && refusing() ? true : style.apply(domActions, args));
   }
+  let asked;
+  const ask = (known) => {
+    const seen = consent.foundCmp && reading(() => readAll(consent.foundCmp));
+    return seen && seen.text !== known ? pays(seen) : false;
+  };
   const never = () => new Promise(() => {}); // the rule's next steps never run, so it reports neither done nor failed
   for (const name of ['click', 'clickElement']) {
     const press = domActions[name];
@@ -88,6 +93,8 @@ export function guardPay(consent, send) {
       const button = refusing() && (name === 'click' ? domActions.elementSelector(target)[0] : target);
       const seen = button && !button.matches(SWITCH) && reading(() => read(button));
       if (seen && await pays(seen)) return never();
+      // A button of the settings layer does not say what the banner in front of it does: the banner is read as well, once.
+      if (seen && await (asked ??= ask(seen.text))) return never();
       // Gone while the background answered: the press still counts, as it did when it came at once.
       if (seen && name === 'click' && !domActions.elementSelector(target).length) { button.click(); return true; }
       return press.call(domActions, target, ...rest);
@@ -95,14 +102,29 @@ export function guardPay(consent, send) {
   }
   const refuse = consent.doOptOut;
   consent.doOptOut = () => {
+    asked = undefined;
     const cmp = consent.foundCmp;
     if (cmp) {
       const { mainWorldEval } = Object.getPrototypeOf(cmp);
-      let asked;
-      const ask = () => { const seen = reading(() => readAll(cmp)); return seen ? pays(seen) : false; };
       cmp.mainWorldEval = async (...args) => (refusing() && await (asked ??= ask()) ? never() : mainWorldEval.apply(cmp, args));
     }
     return refuse.call(consent);
   };
+  // Sourcepoint's own pay button (type 9) makes its rule stop in the frame, while the rule around the frame hides it all
+  // the same. No press to guard then: the wall is reported from here. With a refusal beside it, it is none.
+  const frame = consent.rules.find((r) => r.name === 'Sourcepoint-frame');
+  if (frame) {
+    const { detectPopup } = Object.getPrototypeOf(frame);
+    let told = false;
+    frame.detectPopup = async () => {
+      const open = await detectPopup.call(frame);
+      if (!open && !told && document.querySelector('.sp_choice_type_9') && !document.querySelector('.sp_choice_type_13, .sp_choice_type_REJECT_ALL')) {
+        told = true;
+        consent.foundCmp ??= frame; // for the popup's "agree"
+        await pays({ type: 'payButton', byFunction: true });
+      }
+      return open;
+    };
+  }
   return { show };
 }

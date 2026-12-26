@@ -306,6 +306,11 @@ const tabResets = new Map();
 // A pay wall the guard found (pay-guard.js) stands until the user decides: a second rule, such as the one for the page
 // around the wall's frame, or a popupFound that arrives late, has nothing to say.
 const guardedWall = (tab) => tab.consent === 'wall' && !isWallRule(tab.cmp ?? '');
+function showWall(sender, cmp) {
+  setTab(sender.tab.id, { ...FRESH_OUTCOME, consent: 'wall', cmp, wallFrame: sender.frameId ?? 0 });
+  // A wall in a frame: the page around it may still hide that frame.
+  api.tabs.sendMessage(sender.tab.id, { type: 'showBanner' }).catch(() => { /* tab closed */ });
+}
 const unlessGuarded = (patch) => (tab) => (guardedWall(tab) ? null : patch);
 async function onConsentMessage(msg, sender) {
   const tabId = sender.tab.id;
@@ -748,14 +753,18 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!sender.tab) return;
   if (msg.type === 'payWall') { // a rule is about to press its refusal (consent/pay-guard.js)
     const wall = leadsToPay(msg);
-    if (wall) {
-      setTab(sender.tab.id, { ...FRESH_OUTCOME, consent: 'wall', cmp: msg.cmp, wallFrame: sender.frameId ?? 0 });
-      // A wall in a frame: the page around it may still hide that frame.
-      api.tabs.sendMessage(sender.tab.id, { type: 'showBanner' }).catch(() => { /* tab closed */ });
-    }
+    if (wall) showWall(sender, msg.cmp);
     const buttons = [msg.label, ...msg.others];
     sendResponse({ wall, safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
     return;
+  }
+  if (msg.type === 'payButton') { // the CMP's own pay button: its rule stops by itself. A site set to accept stays that.
+    Promise.all([getTab(sender.tab.id), getSettings()]).then(([tab, s]) => {
+      const wall = !!tab.host && siteMode(tab.host, s) === 'refuse' && choiceMode(s.categories) !== 'accept';
+      if (wall) showWall(sender, msg.cmp);
+      sendResponse({ wall });
+    }, () => sendResponse({ wall: false }));
+    return true;
   }
   if (msg.type === 'general') {
     onGeneral(msg, sender).then(sendResponse, (e) => { console.warn('declutter: general', msg.step, e); sendResponse(false); });

@@ -16,25 +16,34 @@ export const parentOf = (el) => el.parentElement ?? el.getRootNode().host ?? nul
 
 const MAX_ELEMENTS = 6000;
 // Every element inside, shadow roots included.
-export function deepAll(root, out = []) {
-  for (const el of root.querySelectorAll('*')) {
-    if (out.length >= MAX_ELEMENTS) break;
-    out.push(el);
+export function deepAll(root) {
+  const out = new Set();
+  const add = (el) => {
+    if (out.size >= MAX_ELEMENTS || out.has(el)) return;
+    out.add(el);
     const shadow = shadowOf(el);
-    if (shadow) deepAll(shadow, out);
-  }
-  if (root.nodeType === 1 && shadowOf(root) && !out.includes(shadowOf(root).firstElementChild)) deepAll(shadowOf(root), out);
-  return out;
+    if (shadow) inside(shadow);
+    // What the page hands in through a <slot> is shown here.
+    if (el.tagName === 'SLOT') for (const given of el.assignedElements()) { add(given); inside(given); }
+  };
+  const inside = (node) => { for (const el of node.querySelectorAll('*')) { if (out.size >= MAX_ELEMENTS) break; add(el); } };
+  inside(root);
+  if (root.nodeType === 1 && shadowOf(root)) inside(shadowOf(root));
+  return [...out];
 }
-// The text a person sees, shadow roots included.
-export function deepText(el) {
+// The text a person sees, shadow roots included. Words handed in through a <slot> belong to an element outside; within
+// (inner) a host whose own text is already counted they are left out.
+export function deepText(el, inner = false) {
   let text = el.innerText ?? el.textContent ?? '';
   const own = shadowOf(el);
   const hosts = own ? [el] : [];
   for (const e of el.querySelectorAll('*')) if (shadowOf(e) && !/^(input|textarea|select|video|audio)$/i.test(e.tagName)) hosts.push(e);
   for (const h of hosts) {
     if (h !== el && !shown(h)) continue;
-    for (const c of shadowOf(h).children) if (!/^(style|script|slot|link)$/i.test(c.tagName)) text += `\n${deepText(c)}`;
+    for (const c of shadowOf(h).children) if (!/^(style|script|slot|link)$/i.test(c.tagName)) text += `\n${deepText(c, true)}`;
+  }
+  if (!inner && el.getRootNode().host) for (const slot of el.querySelectorAll('slot')) for (const node of slot.assignedNodes({ flatten: true })) {
+    if (node.nodeType === 3) text += `\n${node.data}`; else if (node.nodeType === 1 && !slot.contains(node) && shown(node)) text += `\n${deepText(node, true)}`;
   }
   return text;
 }

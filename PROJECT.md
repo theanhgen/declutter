@@ -110,10 +110,12 @@ and pay, or when the press has no words and "subscribe" is the only other way. T
 shown again (also a Sourcepoint frame, which `sourcepoint-top` hides), and "agree" in the popup runs that rule's accept
 steps. It never agrees by itself, also not in Auto mode. Accept, refuse *and* subscribe side by side is no wall: the
 refusal is pressed. Newsletter offers and prices outside the banner do not count. One question answers for all buttons of a banner. If the background gives no answer the
-rule goes on as before. `content.js` grew by 5 KB (of 222).
-Not covered: rules that press inside a function of the page on a banner whose text is not in the page's own frame; opening
-the settings of a wall and refusing there; and walls where upstream's Sourcepoint rule itself stops (`sp_choice_type_9`)
-while `sourcepoint-top` still hides the frame.
+rule goes on as before. `content.js` grew by 6 KB (of 222).
+The settings of a wall (accept, pay, settings, no refusal) are not opened: refusing in there leads back to the wall. At its
+first press a rule's banner is read as a whole too, so a refusal in an already open settings layer is held to the same.
+Sourcepoint's own pay button (`sp_choice_type_9`) makes its frame rule stop while `sourcepoint-top` hides the frame; the
+guard reports that as a wall and shows the frame. With a refusal beside it, it is left as upstream has it (hidden).
+Not covered: banners whose text the rule's own frame does not hold.
 Tests: `node test/pay-guard.mjs` (made-up walls in 10 languages behind Didomi, OneTrust, Cookiebot and Sourcepoint, with
 ordinary banners beside them), `test/pay-words.test.mjs`. Measured against the build before it: of 268 real boxes only the two
 Didomi walls changed; of 1,145 rules refusing on made-up pages none lost its refusal (`REFUSE=1 COMPARE=` in `accept-rules.mjs`).
@@ -244,6 +246,10 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   school sites, `cookiehub` a settings link on terveyskyla.fi). Two more, Didomi's "refuse and pay", stopped with the pay guard.
   Limits: collected from the United States, so banners shown only in the EU are missing; the copies have no scripts, so whether
   a real site keeps the refusal is not shown here.
+- *Reader fixes from live sites* (2026-12-26): words handed in through a `<slot>` are read; short refusal words end at a word
+  edge ("neka", not "nekategorizirane"); sentences ("you can … at any time"), category names, states ("switched off"), lines of
+  the industry's purpose list and heads of rows that fold out are no buttons; "continue without consent" is a refusal in every
+  language covered, also where "without" comes last or is an ending. Pages for each: `general-flow.mjs`.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

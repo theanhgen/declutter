@@ -27,6 +27,31 @@ const PAGES = {
   '/onetrust': page(`<div id="onetrust-consent-sdk"><div id="onetrust-banner-sdk" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px"><p>${TEXT}</p><button id="onetrust-accept-btn-handler" data-role="accept">Accept all</button><button id="onetrust-reject-all-handler" data-role="reject">Reject all</button></div></div>
     <script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role]'))document.getElementById('onetrust-banner-sdk').remove();});</script>`),
 };
+// What the reader got wrong on live sites, each beside a real refusal it must find (or on a page with none).
+const box = (inner, more = '') => page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99">${inner}</div>${more}`);
+const TEXTS = {
+  en: TEXT, de: 'Wir verwenden Cookies, um Ihr Erlebnis zu verbessern, den Verkehr zu analysieren und personalisierte Werbung zu zeigen.',
+  sl: 'Uporabljamo piškotke za analizo prometa in prikaz prilagojenih oglasov na tej spletni strani.', hu: 'Sütiket használunk a forgalom elemzésére és személyre szabott hirdetések megjelenítésére ezen a webhelyen.',
+};
+const b = (role, label, more = '') => `<button data-role="${role}" ${more}>${label}</button>`;
+const SWITCHES = `<div id="b2" hidden><p>${TEXT}</p><p><label><input type="checkbox" checked disabled> Necessary</label></p>
+  <p><label for="s1">Statistics</label><input type="checkbox" role="switch" id="s1" checked></p><p><label for="s2">Marketing</label><input type="checkbox" role="switch" id="s2" checked></p>
+  ${b('row', 'Store and/or access information on a device')}${b('accept', 'Accept all')}${b('save', 'Save my choices')}</div>`;
+const READER = {
+  // <my-button>Reject all</my-button>: the word is outside, the button that is seen inside.
+  slot: [box(`<cookie-box><p>${TEXT}</p><span slot="yes">Accept all</span><span slot="no">Reject all</span></cookie-box>`, `<script>
+    const root=document.querySelector('cookie-box').attachShadow({mode:'open'});
+    root.innerHTML='<div role="dialog" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><slot></slot><button id="y"><slot name="yes"></slot></button><button id="n"><slot name="no"></slot></button></div>';
+    root.getElementById('y').onclick=()=>__clicked.push('accept');root.getElementById('n').onclick=()=>{__clicked.push('reject');document.getElementById('b1').remove();};</script>`), 'reject'],
+  category: [box(`<p>${TEXTS.sl}</p>${b('category', 'Nekategorizirane')}${b('accept', 'Sprejmi vse')}`), ''],
+  sentence: [box(`<h2>Wir verwenden Cookies</h2><p>${TEXTS.de}</p><p tabindex="0" data-role="sentence">Ihre Zustimmung können Sie jederzeit widerrufen</p>${b('accept', 'Alle akzeptieren')}`), ''],
+  without: [box(`<p>${TEXTS.hu}</p>${b('accept', 'Összes elfogadása')}${b('reject', 'Folytatás a sütik elfogadása nélkül')}`, GO), 'reject'],
+  purposes: [box(`<p>${TEXTS.de}</p><p><label><input type="checkbox" checked> Marketing</label></p>${b('row', 'Speichern von oder Zugriff auf Informationen auf einem Endgerät')}${b('row', '1. Információk mentése az eszközön')}${b('accept', 'Alle akzeptieren')}`), ''],
+  switches: [box(`<div id="l1"><p>${TEXT}</p>${b('accept', 'Accept all')}${b('settings', 'Settings')}</div>${SWITCHES}`, `<script>document.addEventListener('click',(e)=>{const r=e.target.dataset.role;
+    if(r==='settings'){document.getElementById('l1').hidden=true;document.getElementById('b2').hidden=false;}
+    if(r==='save'){__clicked.push('on:'+document.querySelectorAll('[role=switch]:checked').length);document.getElementById('b1').remove();}});</script>`), 'settings,save,on:0'],
+};
+for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
 await ctx.route((u) => /^https?:$/.test(u.protocol), (r) => {
@@ -98,6 +123,13 @@ v = await visit('/hides', { until: 'done', wait: 20000 });
 check('a banner that slides off the screen counts as gone', v.state.consent === 'done', `${v.state.consent}`); await v.p.close();
 v = await visit('/frame', { until: 'done', wait: 20000 });
 check('a banner in a frame from another site, removed with its frame', v.state.consent === 'done' && !v.there, JSON.stringify(v.state)); await v.p.close();
+
+await sw.evaluate(() => chrome.storage.session.clear());
+for (const [name, [, want]] of Object.entries(READER)) {
+  v = await visit(`/reader-${name}`, { host: `${name}.general.test`, until: 'done', wait: want ? 15000 : 5000 });
+  await v.p.waitForTimeout(300);
+  check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, v.clicked.join() === want, `${v.clicked} ${v.state.consent}`); await v.p.close();
+}
 
 await close();
 const failed = results.filter((r) => !r.ok).length;

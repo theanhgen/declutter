@@ -37,9 +37,9 @@ rejet|sans (?:accepter|consentir|accord|consentement|cookies)|declin|interdi|ne 
 rechaz|deneg|no acept|sin acept|sin consent|no consient|no permit|no estoy de acuerdo|no autoriz|desactivar tod|rebutj|rebuig|no accept|sense accept|rexeit|baztertu|ukatu|ez onartu|onartu gabe
 rejeit|recus|nao aceit|sem aceit|nao concord|nao permit|nao consint|nao autoriz|desativar tud
 rifiut|nega_|negare|non accett|senza accett|non accons|non consent|non autoriz|disattiva tutt|senza consen
-afvis|avvis|avboj|neka|nekta|avsla|avslå|fravaelg|fravelg|velg bort|valj bort|ikke (?:accept|aksept|godta|godk|tillad|tillat|samtyk|enig)|inte (?:accept|godk|tillat|samtyck)|accepter ikke|aksepter ikke|godta ikke|tillad ikke|tillat ikke|samtykker ikke|acceptera inte|accepterar inte|godkann inte|tillat inte|samtycker inte|(?:uden|uten|utan)(?: at_| a_| att_)? ?(?:accept|aksept|godta|godk|samtyk|samtyck|cookie)
+afvis|avvis|avboj|neka_|nekar_|nekas_|nekta_|avsla|avslå|fravaelg|fravelg|velg bort|valj bort|ikke (?:accept|aksept|godta|godk|tillad|tillat|samtyk|enig)|inte (?:accept|godk|tillat|samtyck)|accepter ikke|aksepter ikke|godta ikke|tillad ikke|tillat ikke|samtykker ikke|acceptera inte|accepterar inte|godkann inte|tillat inte|samtycker inte|(?:uden|uten|utan)(?: at_| a_| att_)? ?(?:accept|aksept|godta|godk|samtyk|samtyck|cookie)
 hylk|hylja|kiella|kieltay|kiellan|ala hyvaks|en hyvaks|alä hyvaks|ala salli|en salli|~hyvaksymatta|ilman (?:hyvaks|suostum|evast)
-hafna|neita|ekki samth|an samth|samthykki ekki|samthykkja ekki|ekki leyfa|leyfa ekki
+hafna_|hafnad_|neita_|ekki samth|an samth|samthykki ekki|samthykkja ekki|ekki leyfa|leyfa ekki
 keeldu|ara luba|ara noustu|ei noustu|ma ei nous|lukka(?:n|ke)?(?: koik)? tagasi|tagasi luk|ilma noust|ei luba
 noraid|atteik|nepiekr|nepienem|neatlau|aizlieg|bez piekris
 atmest|atmet|atsisak|nesutik|nesutink|nepriim|neleist|neleidz|be sutikim|be slapuk
@@ -120,16 +120,16 @@ const REJ_MORE = `block|forbid|prohibit|(?:turn|switch|keep|leave|stay)(?: \\p{L
 blockier|untersag|ausschalt|abschalt|deaktivier|abwahl|nicht (?:gestatt|verfolg|setzen|nutzen|aktiv)|keine (?:optional|track|zustimm|analy|werbe|zusatz)\\p{L}*(?: cookies)?|aus lassen|ausgeschaltet lass|weglass|verzicht|widerruf
 bloqu|desactiv|sans (?:cookie|trac|les cookies)|pas de (?:cookie|trac)\\p{L}*|pas d accord|ne (?:\\p{L}+ ){1,2}pas_|decliner|m oppose|opposer|non aux(?: \\p{L}+)?|supprimer tou
 descart|prohib|sin (?:cookies|rastre|segu)|no (?:quiero|usar|activ|consiento)|prefiero no|oponer
-blocca|bloccare|disattiv|vieta|senza (?:cookie|tracc)|nessun cookie|preferisco (?:di )?no|non (?:voglio|attiv|traccia)|cancella tutt
+blocca|bloccare|disattiv|vieta_|vietare|senza (?:cookie|tracc)|nessun cookie|preferisco (?:di )?no|non (?:voglio|attiv|traccia)|cancella tutt
 desativ|proib|sem (?:cookies|rastre)|nao (?:quero|ativ|usar)|prefiro nao
 blokk|blokker|uitschak|uitzett|uitgeschak|verbied|uit laten|liever geen(?: \\p{L}+)?|geen (?:optionele|track|toestem|analyt|extra)\\p{L}*(?: cookies)?|zonder (?:cookies|track)
-forneka|avaktiv|stang(?:a)? av|slå av|sla (?:\\p{L}+ )?(?:av|fra)|bloker|blockera|nekt|forby|deaktiver|hold (?:\\p{L}+ )?(?:fra|av)|behall (?:\\p{L}+ )?av|tillat inga|ingen (?:cook|informa|kak|spor)\\p{L}*|inga (?:cook|kak)\\p{L}*
+forneka|avaktiv|stang(?:a)? av|slå av|sla (?:\\p{L}+ )?(?:av|fra)|bloker|blockera|nekt_|nekte_|nekter_|forby|deaktiver|hold (?:\\p{L}+ )?(?:fra|av)|behall (?:\\p{L}+ )?av|tillat inga|ingen (?:cook|informa|kak|spor)\\p{L}*|inga (?:cook|kak)\\p{L}*
 esta (?:kaik|evas|val)|poista kaytos|pida (?:\\p{L}+ )?pois|jata pois|torju|ei evast\\p{L}*
-slokkva|banna|engar (?:kok|vafr)\\p{L}*
+slokkva|banna_|engar (?:kok|vafr)\\p{L}*
 keela|blokeeri|lulita(?: \\p{L}+)? valja|jata(?: \\p{L}+)? valja|loobu|ilma kups\\p{L}*
 izslegt|izsledz|blok(?:e|et)|neiesled|bez sikd\\p{L}*
-isjung|blokuo|uzdraus|nejjung|neijung|nenaudo
-zablok|wylacz|zrezygn|nie (?:chce|uzyw|wlacz)|bez (?:ciast|plikow|cookie|sledz)\\p{L}*|zabron
+isjungti_|isjungiu|blokuo|uzdraus|nejjung|neijung|nenaudo
+zablok|wylacz_|wylaczy|wylaczam|wylaczen|zrezygn|nie (?:chce|uzyw|wlacz)|bez (?:ciast|plikow|cookie|sledz)\\p{L}*|zabron
 blokovat|zablok|vypnut|vypnout|nechat vypn|bez (?:cook|susen|sledov|volitel|dals|souborov)\\p{L}*|nedovol|nepouziv|nezapin|neprej|odepr|nedavam|neudel
 bez (?:sledov|volitel)\\p{L}*|nezapin|neprajem|nedavam
 blokiraj|izklop|prepov|brez (?:pisk|sled)\\p{L}*|ne vklop|ne zelim
@@ -146,6 +146,15 @@ imblokka|itfi_|minghajr (?:cook|track)\\p{L}*|ma rridx|ma \\p{L}+x_
 cuir bac|blocail|much_|gan (?:fian|rian)\\p{L}*|nil uaim|ni thug
 gwrthod|ofleggen|ofleen`;
 export const REJECT = new RegExp(source(`${REJ_VERB}\n${REJ_MORE}`), 'gu');
+// "Continue without consent", in the order each language says it. Only small words may stand between: "without ads by
+// accepting" is no refusal. One stem for agreeing per language is enough; the lists above have the short forms.
+const SMALL = '(?: (?:a|the|to|my|your|any|giving|granting|zu|die|meine|ihre|deine|erteilte|de|votre|mon|le|les|la|l|las|los|el|su|mi|dar|dare|il|lo|i|o|os|as|meu|seu|het|te|mijn|uw|at|give|dit|a|gi|ditt|att|ge|min|udeleni|udelenia|udzielenia|wyrazenia|wyrazania|vyjadreni|davanja|dajanja|давања|надання|να|την|τη|acord|acorda|da|thess|ad|ma|mo|mhux)){0,3}';
+const AGREEING = `accept|agree|consent|permi|akzept|zustimm|zuzustimm|einwillig|annahm|einverst|erlaub|accord|acept|aceit|acuerdo|autoriz|autoris|accett|acconsent|aanvaard|toestem|toe te stemmen|akkoord|instemm|samtyk|samtyck|samthyk|godta|godkj|godka|godken|aksept|suostum|hyvaks|nousolek|piekris|akcept|zgod|souhlas|suhlas|prijet|prijat|prijmut|prijim|soglas|sprej|privol|prista|prihva|saglas|suglas|odobr|прихва|приста|саглас|соглас|съглас|согласи|приема|прийнят|приин|згод|прифа|одобр|αποδοχ|αποδεχ|συγκατ|συναιν|εγκρι|consim|glac|ghlac|toili|tacc|kunsens|taqbel|pranu|pranim|pelqim|mirati|sutik|leidim`;
+export const WITHOUT_CONSENT = new RegExp(` (?:without|ohne|sans|sin|senza|sem|sen|zonder|uden|uten|utan|ilman|bez|brez|без|χωρις|fara|gan|minghajr|ilma|sense)${SMALL} (?:${AGREEING})\\p{L}*`
+  + `| an${SMALL} samthyk\\p{L}*| pa (?:pranu|pranim|pelqim|mirati)\\p{L}*| be (?:sutik|leidim)\\p{L}*`
+  // The word for "without" comes after, or is an ending.
+  + `| (?:elfogad|hozzajarul|beleegyez|engedely|jovahagy)\\p{L}* nelkul| (?:onar|baimen|adostas)\\p{L}* gabe| (?:kabul|onay|izin|riza)\\p{L}* (?:olmadan|etmeden|vermeden|almadan)`
+  + `| (?:onaysiz|izinsiz|rizasiz|noustumata|nousolekuta|suostumuksetta|hyvaksymatta|nesutik\\p{L}*|nepiekrit\\p{L}*)(?= )`, 'gu');
 const NO_WORD = `(?:no|non|nein|nee|nej|nei|ei|ne|nie|nem|nao|nu|не|ні|ни|οχι|hayir|jo|le|ez|nope|nah|ni)`;
 // "No" with anything after it that is not a yes or a way to the settings ("no problem", "no, let me choose").
 export const NO_START = new RegExp(`^ ${NO_WORD} (?!problem|worri|doubt|limit|stress|проблем|πρόβλ|gorm)(?:\\p{L}+ ){1,6}$`, 'u');
@@ -210,3 +219,18 @@ export const LOOK = re(`more info|learn more|more detail|details_|view_|show_|me
 export const BLOCKED = re(`blocked|blockiert|bloque[ae]d|bloquead|bloques_|bloquees|bloccat|geblokk|zablokow|blokovan|blockerad|blokeret|blokkert|blokiran|blocat|letiltv|estetty|блокиран|заблокован|αποκλεισμεν|αποκλειστ|engellen|bllokuar|uzbloket|uzblokuot|blokeerit|in this window|in diesem fenster|cette fenetre|esta ventana|questa finestra|tym oknie|tomto okne`);
 // A US form about selling data: its rows say "opt out", and none of them answers a cookie banner.
 export const OPT_OUT_FORM = re(`do not process my|do not sell|do not share my|opt out of the sale`);
+
+// ---- texts that are no button ----
+// "You can withdraw your consent at any time": a sentence, however short and with or without its full stop.
+export const SENTENCE = re(`any time|anytime|jederzeit|tout moment|cualquier momento|qualsiasi momento|qualunque momento|qualquer momento|qualquer altura|elk moment|ieder moment|allen tijde|altijd wijzig|nar som helst|hvenaer sem er|milloin tahansa|igal ajal|jebkura laika|bet kada|bet kuriuo metu|dowolnym momencie|kazdej chwili|kdykoli|kedykolvek|kadar koli|kadarkoli|kadakoli|u bilo kojem|bilo kada|било када|у било ком|секое време|по всяко време|всеки момент|будь який час|будь коли|οποτεδηποτε|οποιαδηποτε στιγμη|ανα πασα στιγμη|orice moment|oricand|barmikor|herhangi bir zaman|istediginiz zaman|dilediginiz zaman|ne cdo kohe|ne cdo moment|kull hin|am ar bith|qualsevol moment|calquera momento|edozein unetan
+you can|you may|konnen sie|sie konnen|kannst du|du kannst|vous pouvez|pouvez vous|puede_|puedes_|podra_|puoi_|puo_|voce pode|pode_|podera_|kunt u|u kunt|je kunt|kun je|du kan|kan du|ni kan|kan ni|voit_|voitte|teil on voimalus|saate_|varat_|jus galite|galite_|mozesz|mozna_|muzete|mozete|lahko_|можете|можеш|μπορειτε|puteti|poti_|mund te|muna te|tista_|is feidir|thu getur|getur thu|podeu|edebilirsiniz|visszavonhat|modosithat`);
+// A line of the industry's list of purposes ("Store and/or access information on a device", "Save and communicate privacy
+// choices") names what is done with data; it is the heading of a row, not the button that saves.
+export const PURPOSE_NAME = re(`informat|informac|informaz|informaç|informasj|~information|информац|інформац|информаци|πληροφορ|teave|teabe|tietojen|tietoja|upplysing|bilgi|zugriff|~zugang|abruf|acced(?:er|ere) (?:a|aux|ad|ai|agli|alle) |acceso a|accesso a|acesso a|pristup|dostep|toegang|adgang|atkomst|tilgang|paasy|juurdepaas|piekluv|prieig|hozzafer|eleres|достъп|доступ|приступ|προσβαση|erisim|qasje
+communicat|communicer|communiq|~kommuni|comunic|ubermittel|sdelit|sdeleni|oznam|przekaz|viesti|közl|közöl|κοινοπο|spoznaj|priopc|saopst`);
+// Words for a category ("uncategorised", in Slovenian "nekategorizirane").
+export const CATEGORY_WORD = / \p{L}*(?:categor|kategor|категор|κατηγορ|classif|klassif|clasific|класифик|flokkad|luokitt|luokittel)\p{L}*/gu;
+// A switch that says it is off.
+export const STATE = / (?:deaktiviert|ausgeschaltet|abgeschaltet|blockiert|desactivee?s?|desactivad[oa]s?|desativad[oa]s?|disattivat[oiae]|bloccat[oiae]|vypnut[oeay]|zablokovan[oeay]|wylaczon[aey]|zablokowan[aey]|uitgeschakeld|geblokkeerd|deaktiveret|deaktivert|avaktiverad|avstangd|blokeret|blockerad|blokkert|kikapcsolva|letiltva|dezactivat[ae]?|isjungt[aio]s?|izslegts?|onemoguceno|onemogoceno|iskljuceno|izklopljeno|изключено|вимкнено|искључено|исклучено|απενεργοποιημεν[οηα]|devre disi) $/u;
+// "Refuse, change or withdraw": a list of what the settings can do.
+export const CHANGE = re(`andern|change_|modifier|wijzig|zmenit|zmienic|modificar|modificare|alterar|andra_|aendre|endre_`);

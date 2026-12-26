@@ -18,11 +18,13 @@ export function classify(raw) {
   if (/^[\s×✕✖✗╳xX⨯]{1,3}$/.test(String(raw))) return 'close';
   if (t.length < 4 || t.length > 110 || words > 14 || /[?？]\s*$/.test(String(raw).trim())) return 'other';
   // Rows of a list ("13. Save privacy choices", "Necessary cookies 3") and sentences that are links are no answers.
-  if (/^\s*\d+[.)]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.]\s*$/.test(String(raw).trim())) return 'other';
+  if (/^\s*(?:\p{L}{1,12}\s+){0,2}\d+\s*[.):–-]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.]\s*$/.test(String(raw).trim()) || words > 4 && /\p{L}{2}[.!]\s+\p{Lu}/u.test(String(raw))) return 'other';
   if (has(W.PAY, t)) return 'pay';
   if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
   if (W.NO.test(t)) return 'no';
-  let rest = t.replace(W.REJECT, ' ');
+  if (words > 3 && has(W.SENTENCE, t) || W.STATE.test(t)) return 'other';
+  if (has(new RegExp(W.CATEGORY_WORD.source, 'u'), t) && t.replace(W.CATEGORY_WORD, '').replace(W.REJECT, '') === t.replace(W.CATEGORY_WORD, '') && t.replace(W.REJECT, '') !== t) return 'other';
+  let rest = t.replace(W.WITHOUT_CONSENT, ' ').replace(W.REJECT, ' ');
   const refuses = rest !== t;
   const only = has(W.ONLY, t), optional = has(W.OPTIONAL, t), all = has(W.ALL, t);
   const necessary = has(W.NECESSARY, optional ? t.replace(new RegExp(W.OPTIONAL.source, 'gu'), ' ') : t);
@@ -30,9 +32,11 @@ export function classify(raw) {
   if (refuses) {
     rest = rest.replace(new RegExp(W.OPTIONAL.source, 'gu'), ' ').replace(W.CONSENT_NOUN, ' ').replace(/ personali\p{L}* (?=\p{L})/u, ' ');
     if (!necessary && has(W.ACCEPT, rest)) return 'other'; // "accept or reject"
+    if (has(W.CHANGE, rest)) return 'other';
     if (!necessary && has(W.SETTINGS, rest)) return 'settings'; // "set or reject cookies"
     return 'reject';
   }
+  if (has(W.PURPOSE_NAME, t) && (has(W.SAVE_VERB, t) || has(W.USE, t))) return 'other';
   if (only && !category && !optional && has(W.FUNCTIONAL, t)) return 'reject'; // "only functional": the Dutch and German word for necessary
   if (necessary && !optional && !category) {
     if (all && has(W.ACCEPT, t) && !only) return 'accept'; // "accept all, necessary included"
@@ -78,6 +82,8 @@ function kindOf(el) {
     else if (kind === 'other' && spoken === 'close') kind = 'close';
     else if (kind === 'reject' && spoken === 'accept') kind = 'other';
   }
+  // The head of a row that folds out names the row ("Necessary", "Store information…").
+  if (['reject', 'no', 'nec', 'save'].includes(kind) && el.matches('[aria-expanded],[role=tab],summary')) kind = 'other';
   // A cross drawn with an icon, without a word.
   if (kind === 'other' && !label && /(^|[-_ ])(close|dismiss)/i.test(`${el.getAttribute('class') ?? ''} ${el.id}`)) kind = 'close';
   return { el, label, kind };

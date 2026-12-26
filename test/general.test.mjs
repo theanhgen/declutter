@@ -64,3 +64,17 @@ test('general refuser: it has its own words, and never presses from the page wor
   assert.match(bg, /siteMode\(host, settings\) === 'refuse'/);
   assert.doesNotMatch(bg, /heuristicMode: /, 'autoconsent\'s own general mode stays off');
 });
+test('general refuser: sentences, categories, purposes and states are no buttons; "without consent" is a refusal in every language', () => {
+  const none = ['Nekategorizirane', 'Nekategorizováno', 'Uncategorised', 'Nicht kategorisierte Cookies', 'Nekatere nastavitve', 'Některé cookies', 'Vypnuto', 'Išjungtos', 'Wyłącznie analityczne',
+    'Ihre Zustimmung können Sie jederzeit widerrufen.', 'Ihre Zustimmung können Sie jederzeit widerrufen', 'You can reject all cookies at any time', 'Souhlas můžete kdykoli odvolat', 'ablehnen, ändern oder widerrufen',
+    '1. Információk mentése az eszközön', 'Cél 1: beállítások mentése', 'Speichern von oder Zugriff auf Informationen auf einem Endgerät', 'Store and/or access information on a device', 'Save and communicate privacy choices', 'Uložit a sdělit volby ochrany soukromí'];
+  for (const x of none) assert.ok(!['reject', 'no', 'nec', 'save', 'accept'].includes(classify(x)), `${x}: ${classify(x)}`);
+  const without = ['Folytatás beleegyezés nélkül', 'Folytatás a sütik elfogadása nélkül', 'Continue without consent', 'Weiter ohne Einwilligung', 'Fortfahren ohne zu akzeptieren', 'Continuer sans consentement', 'Continuar sin aceptar', 'Continua senza accettare',
+    'Continuar sem consentimento', 'Doorgaan zonder toestemming', 'Fortsæt uden at acceptere', 'Fortsett uten å godta', 'Fortsätt utan att godkänna', 'Jatka ilman suostumusta', 'Jatka hyväksymättä', 'Halda áfram án þess að samþykkja', 'Jätka nõustumata',
+    'Turpināt bez piekrišanas', 'Tęsti be sutikimo', 'Kontynuuj bez wyrażenia zgody', 'Pokračovat bez udělení souhlasu', 'Pokračovať bez súhlasu', 'Nadaljuj brez soglasja', 'Nastavi bez prihvaćanja', 'Настави без сагласности', 'Продължи без съгласие',
+    'Продовжити без згоди', 'Продолжи без согласност', 'Συνέχεια χωρίς αποδοχή', 'Continuă fără a accepta', 'Rıza olmadan devam et', 'Onaysız devam et', 'Vazhdo pa miratim', 'Lean ar aghaidh gan toiliú', 'Kompli mingħajr kunsens', 'Continuar sense consentiment', 'Continuar sen aceptar', 'Jarraitu baimenik gabe'];
+  for (const x of without) assert.ok(['reject', 'no'].includes(classify(x)), `${x}: ${classify(x)}`);
+  for (const x of ['Continue without ads by accepting cookies', 'Neka alla kategorier?', 'Accept without changes', 'Weiter ohne Umwege, alles akzeptieren']) assert.ok(!['reject', 'no', 'nec'].includes(classify(x)), `${x}: ${classify(x)}`);
+  for (const x of ['Neka', 'Neka alla', 'Neka alla kategorier', 'Avvis', 'Wyłącz wszystkie']) assert.equal(classify(x), 'reject', x);
+  for (const x of ['Speichern', 'Beállítások mentése', 'Save my choices', 'Enregistrer mes choix', 'Zapisz ustawienia']) assert.equal(classify(x), 'save', x);
+});
