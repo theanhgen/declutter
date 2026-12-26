@@ -213,17 +213,19 @@ The three objections of `research/notebooklm-2026-10-03.md`:
 
   | Version | Banners no rule knows, answered rightly (80) | Of these held out (16) | Wrong presses by the general refuser |
   |---|---|---|---|
-  | round 1 (`0514626`) | @R1 | @H1 | @W1 |
-  | round 2 | @R2 | @H2 | @W2 |
-  | round 3 | @R3 | @H3 | @W3 |
+  | round 1 (`0514626`) | 65 (81%) | 9 | 1 |
+  | round 2 | 69 (86%) | 12 | 3 |
+  | round 3 | 77 (96%) | 13 at first look; 15 after those three were looked at | 0 |
 
   "Rightly" includes opening the choices where the recording ends there. The other 187 boxes: banners without a refusal, walls,
   banners known to a rule, and 57 boxes that are no cookie banner.
   What made the difference: a long text about the site's own cookies outweighs stray words (contract, survey, task), Cookiebot's
   switches are read, numbered rows are no buttons, and nothing is pressed under a clear bar (`BAR` in `general-decide.js`): real
-  banners score 8 to 23, real other boxes at most 4. The bar costs short made-up banners (about half are now left alone) and
+  banners score 8 to 23, real other boxes at most 3. The bar costs short made-up banners (about half are now left alone) and
   that is the price we want. Traps: 0 presses on 1,957 made-up look-alikes and on 114 mixed from real dialogs and real cookie
   sentences (`real-mixed.mjs`); without the word lists against traps the bar alone lets 11 of 1,012 through.
+  Not the general refuser, but seen here: rules press wrongly on 5 boxes (`eu-cookie-law-popup` closes a terms notice on two
+  school sites, Didomi's rule presses "refuse and pay" on two walls, `cookiehub` a settings link on terveyskyla.fi).
   Limits: collected from the United States, so banners shown only in the EU are missing; the copies have no scripts, so whether
   a real site keeps the refusal is not shown here.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.

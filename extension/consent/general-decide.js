@@ -323,7 +323,7 @@ export function allOff(box) {
 
 const NEED = 5;
 // What a box needs before anything on its first layer is pressed. On real pages (test/general/real) banners score 8 to 21
-// and other boxes at most 4; made-up traps reach 7.
+// and other boxes at most 3; made-up traps reach 7.
 const BAR = 8;
 // A refusal in this box, or the way to one. null: none, or not sure.
 function pick(box, r, layer) {
