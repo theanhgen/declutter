@@ -1,0 +1,2449 @@
+{
+"bb8298103a": {
+"host": "aldi-nord.de",
+"banner": true,
+"refuse": [
+"Ablehnen"
+],
+"choices": [
+"Mehr Informationen",
+"Auswahl speichern"
+],
+"save": [
+"Auswahl speichern"
+]
+},
+"4ba1d9309a": {
+"host": "nybolig.dk",
+"banner": false
+},
+"e951576055": {
+"host": "thomann.fr",
+"banner": true,
+"refuse": [
+"Refuser les cookies"
+],
+"choices": []
+},
+"72f9ee091a": {
+"host": "moutakis.gr",
+"banner": true,
+"refuse": [
+"Απόρριψη"
+],
+"choices": [
+"Προσαρμογή"
+]
+},
+"eae3b93d41": {
+"host": "zakanyszerszamhaz.hu",
+"banner": true,
+"refuse": [],
+"choices": [
+"Testre szabás",
+"Részletek"
+]
+},
+"437c59bb75": {
+"host": "zakanyszerszamhaz.hu",
+"banner": false
+},
+"18e317e2af": {
+"host": "vinted.lt",
+"banner": false
+},
+"3e6842a8f8": {
+"host": "pewneauto.pl",
+"banner": true,
+"refuse": [],
+"choices": [
+"Chcę zmienić ustawienia"
+]
+},
+"5d79de4769": {
+"host": "diariocoimbra.pt",
+"banner": true,
+"refuse": [
+"Recusar dados pessoais"
+],
+"choices": [
+"Gerenciar opções"
+]
+},
+"a95c391d2f": {
+"host": "news.rik.cy",
+"banner": false
+},
+"d1f6787ec8": {
+"host": "news.rik.cy",
+"banner": true,
+"refuse": [
+"ΑΠΌΡΡΙΨΗ ΌΛΩΝ"
+],
+"choices": [
+"ΕΜΦΆΝΙΣΗ ΛΕΠΤΟΜΕΡΕΙΏΝ"
+]
+},
+"b5277698f7": {
+"host": "zalando.ee",
+"banner": true,
+"refuse": [
+"Ainult hädavajalikud"
+],
+"choices": [
+"Määra eelistused"
+]
+},
+"ba862b3659": {
+"host": "eurosport.com.mt",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"6ceff8ef14": {
+"host": "eurosport.com.mt",
+"banner": false
+},
+"ab7af88e3b": {
+"host": "vandaaginside.nl",
+"banner": true,
+"refuse": [],
+"choices": [
+"Voorkeuren beheren"
+],
+"save": [
+"Huidige keuze opslaan"
+]
+},
+"9332bc73b5": {
+"host": "tui.pl",
+"banner": true,
+"refuse": [
+"Nie zezwalaj"
+],
+"choices": [
+"Spersonalizuj",
+"Szczegóły"
+]
+},
+"aedbcb7a66": {
+"host": "finestore.ro",
+"banner": false
+},
+"d11c303a03": {
+"host": "pegasus-pro.si",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"53191d4836": {
+"host": "ladyo.at",
+"banner": false
+},
+"e7a80f21a7": {
+"host": "unico.bg",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"9c42acb87c": {
+"host": "vidaxl.dk",
+"banner": true,
+"refuse": [
+"Afvis alle"
+],
+"choices": [
+"Cookie - indstillinger"
+]
+},
+"d32df8af1a": {
+"host": "mygovlogin.gsis.gr",
+"banner": true,
+"refuse": [
+"Δεν συμφωνώ"
+],
+"choices": []
+},
+"7fd663c38a": {
+"host": "connect.maif.fr",
+"banner": true,
+"refuse": [
+"Refuser"
+],
+"choices": [
+"Personnaliser mes choix"
+]
+},
+"0820e0cb8c": {
+"host": "fixpart.hr",
+"banner": false
+},
+"9de4787a05": {
+"host": "fixpart.hr",
+"banner": true,
+"refuse": [
+"osnovne kolačiće"
+],
+"choices": [
+"Postavke"
+]
+},
+"c6cf943ba2": {
+"host": "mcdonalds.pl",
+"banner": true,
+"refuse": [
+"Zezwól na niezbędne"
+],
+"choices": [
+"Szczegóły"
+],
+"save": [
+"Wybierz cookies"
+]
+},
+"0f21d26951": {
+"host": "vidaxl.sk",
+"banner": true,
+"refuse": [
+"Zamietnuť všetky"
+],
+"choices": [
+"Nastavenia súborov cookie"
+]
+},
+"adad81d3cc": {
+"host": "collectandgo.be",
+"banner": false
+},
+"b48b6c9710": {
+"host": "collectandgo.be",
+"banner": true,
+"refuse": [
+"Alle cookies weigeren"
+],
+"choices": [
+"Cookie-instellingen"
+]
+},
+"d34630ecbf": {
+"host": "parapharmacie.com.cy",
+"banner": true,
+"refuse": [
+"Χρησιμοποίησε μόνο τα απαραίτητα cookies"
+],
+"choices": [
+"Προβολή λεπτομερειών"
+]
+},
+"b55db5800b": {
+"host": "parapharmacie.com.cy",
+"banner": false
+},
+"01e7d8dba0": {
+"host": "terveyskirjasto.fi",
+"banner": true,
+"refuse": [
+"Hylkää kaikki"
+],
+"choices": [
+"Evästeasetukset"
+]
+},
+"780be6bfcc": {
+"host": "sharkninja.nl",
+"banner": true,
+"refuse": [],
+"choices": [
+"Aanpassen",
+"Details"
+],
+"second": {
+"refuse": [
+"Weigeren"
+],
+"save": []
+}
+},
+"17dbd32941": {
+"host": "my.nos.pt",
+"banner": true,
+"refuse": [],
+"choices": [
+"Configurar cookies"
+],
+"second": {
+"refuse": [
+"Utilizar apenas os cookies necessários"
+],
+"save": []
+}
+},
+"81b0a2d43c": {
+"host": "sydsvenskan.se",
+"banner": true,
+"refuse": [],
+"choices": [
+"Inställningar"
+]
+},
+"939855254c": {
+"host": "okaidi.si",
+"banner": true,
+"refuse": [
+"Zavrni"
+],
+"choices": [
+"da nastavite svoje soglasje",
+"kliknite tukaj"
+]
+},
+"9fedf5afd0": {
+"host": "butikovo.sk",
+"banner": true,
+"refuse": [
+"Odmietnuť"
+],
+"choices": [
+"Prispôsobiť"
+]
+},
+"324be44b4d": {
+"host": "vidaxl.bg",
+"banner": true,
+"refuse": [
+"Отхвърляне на всички"
+],
+"choices": [
+"Настройки на бисквитките"
+]
+},
+"ed1f8eba10": {
+"host": "erpid.cz",
+"banner": true,
+"refuse": [
+"ODMÍTNOUT VŠECHNY"
+],
+"choices": [
+"NASTAVIT COOKIES"
+]
+},
+"246d5d733c": {
+"host": "ika.hkm.hr",
+"banner": true,
+"refuse": [
+"Ne slažem se"
+],
+"choices": []
+},
+"381ab0faa8": {
+"host": "tesco.ie",
+"banner": true,
+"refuse": [
+"Reject all cookies"
+],
+"choices": [
+"Manage cookies"
+]
+},
+"8e3a87014d": {
+"host": "cup24.it",
+"banner": false
+},
+"97cd1590b1": {
+"host": "cup24.it",
+"banner": true,
+"refuse": [
+"RIFIUTA TUTTO"
+],
+"choices": [
+"MOSTRA DETTAGLI"
+]
+},
+"cc39961483": {
+"host": "batiself.lu",
+"banner": true,
+"refuse": [
+"TOUT REFUSER"
+],
+"choices": [
+"PERSONNALISER"
+],
+"second": {
+"refuse": [
+"TOUT REFUSER"
+],
+"save": [
+"ENREGISTRER MES CHOIX"
+]
+}
+},
+"3d5cd372bf": {
+"host": "jmouders.nl",
+"banner": true,
+"refuse": [],
+"choices": [
+"Stel voorkeuren in"
+]
+},
+"7455590d8a": {
+"host": "scule365.ro",
+"banner": true,
+"refuse": [
+"DOAR NECESARE"
+],
+"choices": [],
+"save": [
+"SALVEAZA SELECTIA"
+]
+},
+"7cb11aff8f": {
+"host": "folketidende.dk",
+"banner": true,
+"refuse": [
+"Afvis og luk"
+],
+"choices": [
+"Lær mere →"
+]
+},
+"f6d221eb7f": {
+"host": "mail01.orange.fr",
+"banner": true,
+"refuse": [
+"Continuer sans accepter →"
+],
+"choices": [
+"Personnaliser vos choix"
+]
+},
+"29b7f97d79": {
+"host": "zenga.hu",
+"banner": true,
+"refuse": [
+"Tovább sütik megtagadásával"
+],
+"choices": [
+"Testreszabom",
+"Részletek"
+],
+"second": {
+"refuse": [
+"Tovább sütik megtagadásával"
+],
+"save": [
+"Kiválasztottakat engedélyezem"
+]
+}
+},
+"9c755daf29": {
+"host": "zalando-lounge.lt",
+"banner": true,
+"refuse": [
+"Naudoti tik būtinuosius"
+],
+"choices": [
+"Tvarkyti nuostatas"
+]
+},
+"108b51e00b": {
+"host": "merinfo.se",
+"banner": false
+},
+"c6ce8e07bf": {
+"host": "libelle-lekker.be",
+"banner": true,
+"refuse": [
+"Weiger alle cookies"
+],
+"choices": [
+"Mijn voorkeuren instellen"
+]
+},
+"631b826439": {
+"host": "digimobil.es",
+"banner": true,
+"refuse": [
+"Rechazar todas"
+],
+"choices": [
+"Configuración de cookies",
+"Detalles"
+],
+"second": {
+"refuse": [
+"Rechazar todas"
+],
+"save": [
+"Guardar preferencias"
+]
+}
+},
+"3b853da7b9": {
+"host": "vanityfair.fr",
+"banner": true,
+"refuse": [],
+"choices": [
+"GÉRER MES COOKIES"
+]
+},
+"a2d8686ce0": {
+"host": "vrijemeradar.hr",
+"banner": true,
+"refuse": [],
+"choices": [
+"POSTAVKE"
+]
+},
+"9946c770df": {
+"host": "parfimo.hu",
+"banner": true,
+"refuse": [],
+"choices": [
+"BEÁLLÍTÁSOK"
+],
+"second": {
+"refuse": [
+"ÖSSZES ELUTASÍTÁSA"
+],
+"save": [
+"KIVÁLASZTOTTAK ELFOGADÁSA"
+]
+}
+},
+"9daa785ad2": {
+"host": "mdspa.it",
+"banner": true,
+"refuse": [
+"×"
+],
+"choices": [
+"Scopri di più e personalizza"
+]
+},
+"413d3a65ed": {
+"host": "matchcentre.mfa.com.mt",
+"banner": true,
+"refuse": [
+"DECLINE ALL"
+],
+"choices": [
+"SHOW DETAILS"
+]
+},
+"c873ca715d": {
+"host": "terstal.nl",
+"banner": true,
+"refuse": [],
+"choices": [
+"Details tonen"
+],
+"save": [
+"Selectie toestaan"
+]
+},
+"74869c46bc": {
+"host": "portalosk.pl",
+"banner": true,
+"refuse": [
+"Odrzuć wszystkie"
+],
+"choices": [],
+"save": [
+"Zapisz i zamknij"
+]
+},
+"a996309e26": {
+"host": "istyle.ro",
+"banner": true,
+"refuse": [],
+"choices": [
+"Personalizează",
+"Detalii"
+],
+"second": {
+"refuse": [
+"Respinge"
+],
+"save": []
+}
+},
+"7c4c4b9ad2": {
+"host": "meine.wienenergie.at",
+"banner": true,
+"refuse": [],
+"choices": [
+"Auswahl akzeptieren"
+],
+"save": [
+"Auswahl akzeptieren"
+]
+},
+"aed3ce3dd3": {
+"host": "metro.com.cy",
+"banner": true,
+"refuse": [
+"Απόρριψη όλων"
+],
+"choices": []
+},
+"90a09be825": {
+"host": "landsend.de",
+"banner": true,
+"refuse": [
+"NUR NOTWENDIGE"
+],
+"choices": [
+"ICH MÖCHTE AUSWÄHLEN"
+]
+},
+"92d347db60": {
+"host": "ceb.csob.cz",
+"banner": true,
+"refuse": [
+"Použít jen technické cookies"
+],
+"choices": [
+"nastavení"
+]
+},
+"4bd7bc0f49": {
+"host": "novaator.err.ee",
+"banner": true,
+"refuse": [
+"Nõustun vajalike küpsistega"
+],
+"choices": [
+"Kohanda valikud >",
+"Liigu nõusoleku valikute juurde",
+"Personaliseeri"
+],
+"second": {
+"refuse": [
+"Nõustun vajalike küpsistega"
+],
+"save": [
+"Salvestan"
+]
+}
+},
+"940599da37": {
+"host": "mymarket.gr",
+"banner": true,
+"refuse": [
+"Άρνηση"
+],
+"choices": [
+"Προβολή λεπτομερειών"
+]
+},
+"b864072972": {
+"host": "mymarket.gr",
+"banner": false
+},
+"b100676da6": {
+"host": "zalando-lounge.pl",
+"banner": true,
+"refuse": [
+"Tylko niezbędne"
+],
+"choices": [
+"Ustaw preferencje"
+]
+},
+"8eff17278a": {
+"host": "dagensps.se",
+"banner": true,
+"refuse": [],
+"choices": [
+"Mer information →"
+]
+},
+"7edeac23dc": {
+"host": "dagensps.se",
+"banner": false
+},
+"7a86a16715": {
+"host": "ekopyro.sk",
+"banner": true,
+"refuse": [
+"Odmietnuť"
+],
+"choices": [
+"Zmena nastavení"
+]
+},
+"c4de7f8f81": {
+"host": "jahipaun.ee",
+"banner": true,
+"refuse": [
+"KEELDU KÕIGIST"
+],
+"choices": [
+"NÄITA ÜKSIKASJU"
+]
+},
+"b9dbda6699": {
+"host": "terveyskyla.fi",
+"banner": true,
+"refuse": [
+"HYVÄKSY VAIN VÄLTTÄMÄTTÖMÄT EVÄSTEET"
+],
+"choices": []
+},
+"d28df70763": {
+"host": "comune.roma.it",
+"banner": true,
+"refuse": [
+"RIFIUTA",
+"Chiudi banner cookie"
+],
+"choices": [
+"IMPOSTAZIONE COOKIE"
+],
+"second": {
+"refuse": [
+"RIFIUTA TUTTO"
+],
+"save": [
+"CONFERMA"
+]
+}
+},
+"dedaaf1125": {
+"host": "membershop.lt",
+"banner": true,
+"refuse": [],
+"choices": [
+"Slapukų nustatymai"
+],
+"second": {
+"refuse": [],
+"save": [
+"Išsaugoti nustatymus"
+]
+}
+},
+"69e9c27669": {
+"host": "vinted.lu",
+"banner": false
+},
+"acaf546bb0": {
+"host": "bmw.pt",
+"banner": true,
+"refuse": [
+"Rejeitar"
+],
+"choices": [
+"Personalizar"
+]
+},
+"990b81312b": {
+"host": "ertflix.gr",
+"banner": true,
+"refuse": [
+"Απόρριψη"
+],
+"choices": [
+"Μάθετε περισσότερα →"
+]
+},
+"a6c7016522": {
+"host": "kaportal.net.hr",
+"banner": false
+},
+"2c2daf3681": {
+"host": "m.en.aruodas.lt",
+"banner": true,
+"refuse": [
+"Tik būtini slapukai"
+],
+"choices": [
+"Slapukų nustatymai"
+]
+},
+"a7cb54c0b5": {
+"host": "thuiskompas.nl",
+"banner": true,
+"refuse": [
+"Weigeren"
+],
+"choices": [
+"Details"
+],
+"save": [
+"Selectie toestaan"
+]
+},
+"6c2f26fd57": {
+"host": "identita.gov.mt",
+"banner": true,
+"refuse": [
+"Deny"
+],
+"choices": [
+"View preferences"
+]
+},
+"b7b3535026": {
+"host": "techbox.sk",
+"banner": false
+},
+"c3fc7a05a6": {
+"host": "gusto.at",
+"banner": true,
+"refuse": [],
+"choices": [
+"Einstellungen verwalten"
+],
+"wall": true
+},
+"9ac7ea10ef": {
+"host": "divany.hu",
+"banner": false
+},
+"a90f829748": {
+"host": "jsm.lt",
+"banner": true,
+"refuse": [
+"Atmesti visus"
+],
+"choices": [
+"Tvarkyti nustatymus"
+]
+},
+"df611e68b7": {
+"host": "vriendenloterij.nl",
+"banner": true,
+"refuse": [
+"Weigeren"
+],
+"choices": [
+"cookievoorkeuren"
+]
+},
+"0ab83cab14": {
+"host": "eobutev.si",
+"banner": true,
+"refuse": [],
+"choices": [
+"Spremeni nastavitev"
+]
+},
+"e37a24b0b1": {
+"host": "swedbank.se",
+"banner": true,
+"refuse": [
+"Bara nödvändiga cookies"
+],
+"choices": [
+"Cookie-inställningar"
+]
+},
+"60cbc12a0d": {
+"host": "matraws.dk",
+"banner": true,
+"refuse": [
+"Kun nødvendige"
+],
+"choices": [
+"Tilpas"
+],
+"second": {
+"refuse": [
+"Kun nødvendige",
+"Gem (kun nødvendige)"
+],
+"save": []
+}
+},
+"a7c8a927af": {
+"host": "mup.gov.hr",
+"banner": true,
+"refuse": [
+"Ne prihvaćam"
+],
+"choices": []
+},
+"f980d7cc66": {
+"host": "lubimyczytac.pl",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"09ac6b3242": {
+"host": "caixadirectaonline.cgd.pt",
+"banner": true,
+"refuse": [],
+"choices": [
+"Configurar cookies"
+]
+},
+"e2edd177ef": {
+"host": "woolville.ro",
+"banner": false
+},
+"cab48f87e2": {
+"host": "woolville.ro",
+"banner": true,
+"refuse": [
+"ACCEPTĂ CELE NECESARE"
+],
+"choices": [
+"Setările cookie-urilor"
+],
+"second": {
+"refuse": [
+"ACCEPTĂ CELE NECESARE"
+],
+"save": [
+"ACCEPTAȚI SELECTATE"
+]
+}
+},
+"0c32c29ea2": {
+"host": "spfseniorerna.se",
+"banner": true,
+"refuse": [],
+"choices": [
+"Inställningar för kakor"
+]
+},
+"7119eb16e3": {
+"host": "louis.at",
+"banner": true,
+"refuse": [
+"Alles ablehnen"
+],
+"choices": [
+"Einstellungen"
+]
+},
+"cc4453ff69": {
+"host": "hodinky-365.cz",
+"banner": true,
+"refuse": [
+"Odmítnout vše"
+],
+"choices": [
+"Podrobné nastavení"
+]
+},
+"0b13225258": {
+"host": "emocion.movistar.es",
+"banner": true,
+"refuse": [
+"Rechazar"
+],
+"choices": [
+"Configurar"
+],
+"second": {
+"refuse": [],
+"save": [
+"Guardar preferencias"
+]
+}
+},
+"a9167f83dc": {
+"host": "bestmovie.it",
+"banner": true,
+"refuse": [
+"Rifiuta"
+],
+"choices": [
+"Personalizza"
+]
+},
+"8d9c43a1ae": {
+"host": "dobrenoviny.sk",
+"banner": true,
+"refuse": [],
+"choices": [
+"Podrobnosti"
+]
+},
+"d736ae7dc3": {
+"host": "bestattung-gschwandtner.at",
+"banner": true,
+"refuse": [
+"Nur notwendige Cookies"
+],
+"choices": [
+"Konfigurieren"
+]
+},
+"15277a4cdc": {
+"host": "vyprodejpovleceni.cz",
+"banner": true,
+"refuse": [
+"odmítnout"
+],
+"choices": [
+"Nastavení cookies",
+"Nastavení"
+]
+},
+"92cc9429b4": {
+"host": "euro-markt.si",
+"banner": true,
+"refuse": [],
+"choices": [
+"Ne, prilagodite"
+]
+},
+"bbc68fbef0": {
+"host": "frankonia.at",
+"banner": true,
+"refuse": [
+"\"Ablehnen\"",
+"Ablehnen"
+],
+"choices": [
+"Einstellungen"
+],
+"second": {
+"refuse": [
+"Ablehnen"
+],
+"save": [
+"Einstellungen speichern"
+]
+}
+},
+"fd17ec9f19": {
+"host": "etam.be",
+"banner": true,
+"refuse": [
+"Afwijzen en sluiten"
+],
+"choices": [
+"Mijn cookies aanpassen"
+]
+},
+"6761b626c4": {
+"host": "wiwo.de",
+"banner": true,
+"refuse": [],
+"choices": [
+"EINSTELLUNGEN"
+]
+},
+"ea48d3d68c": {
+"host": "kroonika.delfi.ee",
+"banner": true,
+"refuse": [],
+"choices": [
+"KOHANDA"
+]
+},
+"c3f63b73a6": {
+"host": "rexel.fr",
+"banner": true,
+"refuse": [
+"Tout refuser"
+],
+"choices": [
+"Personnaliser"
+]
+},
+"81c0a6f436": {
+"host": "webmail.tim.it",
+"banner": true,
+"refuse": [
+"Continua senza accettare"
+],
+"choices": [
+"Preferenze Cookie"
+]
+},
+"a24143e278": {
+"host": "neureiter-shop.at",
+"banner": true,
+"refuse": [
+"Nur erforderliche Cookies erlauben"
+],
+"choices": [
+"Details anzeigen"
+]
+},
+"4da39a5a60": {
+"host": "mainpost.de",
+"banner": true,
+"refuse": [],
+"choices": [
+"Privatsphäre-Einstellungen"
+],
+"wall": true,
+"second": {
+"refuse": [
+"Alles Ablehnen"
+],
+"save": []
+}
+},
+"f3097479e9": {
+"host": "travelclub.es",
+"banner": false
+},
+"dbc01036b4": {
+"host": "travelclub.es",
+"banner": true,
+"refuse": [
+"RECHAZAR COOKIES"
+],
+"choices": [
+"CONFIGURAR COOKIES"
+]
+},
+"e7bc002cf7": {
+"host": "corfutvnews.gr",
+"banner": true,
+"refuse": [
+"Άρνηση"
+],
+"choices": [
+"Προβολή προτιμήσεων"
+]
+},
+"8745e7d738": {
+"host": "laois-nationalist.ie",
+"banner": true,
+"refuse": [],
+"choices": [
+"MANAGE MY SETTINGS"
+]
+},
+"89183568f7": {
+"host": "traventia.pt",
+"banner": true,
+"refuse": [
+"Rejeitar"
+],
+"choices": []
+},
+"457f15564d": {
+"host": "next.pl",
+"banner": true,
+"refuse": [
+"ODRZUĆ PLIKI COOKIE INNE NIŻ NIEZBĘDNE"
+],
+"choices": [
+"ZARZĄDZAJ PLIKAMI COOKIE"
+]
+},
+"3f0316c41a": {
+"host": "tabaris.at",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"f0f3a256e8": {
+"host": "login.kleinanzeigen.de",
+"banner": true,
+"refuse": [],
+"choices": [
+"Datenschutzeinstellungen"
+],
+"wall": true
+},
+"8fb8e039ba": {
+"host": "home.dk",
+"banner": false
+},
+"e7402820b1": {
+"host": "huppa.ee",
+"banner": true,
+"refuse": [
+"Ainult vajalikud"
+],
+"choices": [],
+"save": [
+"Nõustu valitutega"
+]
+},
+"e5dab695e3": {
+"host": "moodle.lut.fi",
+"banner": false
+},
+"979cd7f557": {
+"host": "doctoranytime.gr",
+"banner": true,
+"refuse": [
+"Απόρριψη"
+],
+"choices": [
+"Προσαρμογή"
+]
+},
+"5053d707be": {
+"host": "minfo.lu",
+"banner": true,
+"refuse": [
+"Refuser"
+],
+"choices": [
+"Personnaliser"
+]
+},
+"dd44b0e626": {
+"host": "doradcasmaku.pl",
+"banner": true,
+"refuse": [
+"Odmawiam"
+],
+"choices": [
+"Dostosuj zgody"
+],
+"second": {
+"refuse": [],
+"save": []
+}
+},
+"b33408aa94": {
+"host": "fpb.pt",
+"banner": true,
+"refuse": [
+"Rejeitar"
+],
+"choices": [
+"Personalizar"
+]
+},
+"1efa8194ad": {
+"host": "wojas.sk",
+"banner": true,
+"refuse": [
+"ODMIETNUŤ VŠETKO"
+],
+"choices": [
+"ZOBRAZIŤ PODROBNOSTI"
+]
+},
+"e49a22338c": {
+"host": "hkm.hr",
+"banner": true,
+"refuse": [
+"NE SLAŽEM SE"
+],
+"choices": []
+},
+"97926aa973": {
+"host": "m.likumi.lv",
+"banner": true,
+"refuse": [],
+"choices": [
+"PIELĀGOT IZVĒLI"
+]
+},
+"a46f1b917b": {
+"host": "margaretkashop.sk",
+"banner": true,
+"refuse": [],
+"choices": [
+"Nastavenia"
+],
+"second": {
+"refuse": [],
+"save": [
+"Súhlasím s využitím vybraných súborov cookies"
+]
+}
+},
+"d74f72d4f4": {
+"host": "digi4school.at",
+"banner": false
+},
+"4c3f8f6121": {
+"host": "gplay.bg",
+"banner": false
+},
+"5a1b12c8bf": {
+"host": "gplay.bg",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"5b4045b447": {
+"host": "gplay.bg",
+"banner": false
+},
+"66fe85edf5": {
+"host": "koreancosmetic.cy",
+"banner": false
+},
+"f7bd61d53e": {
+"host": "mediapart.fr",
+"banner": false
+},
+"c505ccd48e": {
+"host": "mediapart.fr",
+"banner": true,
+"refuse": [
+"Refuser"
+],
+"choices": [
+"Affiner mes choix"
+]
+},
+"30dc63825b": {
+"host": "unieuro.it",
+"banner": true,
+"refuse": [
+"Consenti solo i cookie tecnici"
+],
+"choices": [
+"Configura i Cookie"
+]
+},
+"365a616170": {
+"host": "ventasbalss.lv",
+"banner": false
+},
+"b378f6803a": {
+"host": "ventasbalss.lv",
+"banner": true,
+"refuse": [],
+"choices": [
+"Iestatījumi"
+]
+},
+"f38ffbe194": {
+"host": "kwiksave.com.mt",
+"banner": false
+},
+"1fbcd3009a": {
+"host": "markt.de",
+"banner": true,
+"refuse": [],
+"choices": [],
+"wall": true,
+"none": true
+},
+"e89900e87e": {
+"host": "ideal.es",
+"banner": true,
+"refuse": [],
+"choices": [
+"Configurar"
+],
+"wall": true
+},
+"1cc630e013": {
+"host": "learn.xamk.fi",
+"banner": false
+},
+"0327d37cd8": {
+"host": "luxauto.lu",
+"banner": true,
+"refuse": [],
+"choices": [
+"Gérer les paramètres"
+]
+},
+"9a6cd817f0": {
+"host": "engie.ro",
+"banner": false
+},
+"f93b67ddb2": {
+"host": "engie.ro",
+"banner": false
+},
+"08816201c5": {
+"host": "engie.ro",
+"banner": true,
+"refuse": [
+"Refuz cookie-urile"
+],
+"choices": [
+"Modifică preferințele de consimțământ"
+]
+},
+"cf8136242c": {
+"host": "spot.gov.si",
+"banner": false
+},
+"9f48bd4f3a": {
+"host": "app.pom.be",
+"banner": true,
+"refuse": [
+"Weigeren"
+],
+"choices": [
+"Aanpassen"
+]
+},
+"6bbbdf211a": {
+"host": "rfi.fr",
+"banner": true,
+"refuse": [
+"Refuser"
+],
+"choices": [
+"Paramétrer"
+]
+},
+"68de1b0580": {
+"host": "maiutazas.hu",
+"banner": true,
+"refuse": [],
+"choices": [
+"Részletes beállítások"
+],
+"second": {
+"refuse": [],
+"save": [
+"Mentés"
+]
+}
+},
+"b56f8190a0": {
+"host": "legaldiary.courts.ie",
+"banner": true,
+"refuse": [
+"Decline"
+],
+"choices": []
+},
+"5c95ddcc03": {
+"host": "webboh.it",
+"banner": true,
+"refuse": [
+"Continua senza accettare"
+],
+"choices": [
+"Opzioni cookie"
+]
+},
+"a84fcf30c7": {
+"host": "vehis.pl",
+"banner": true,
+"refuse": [],
+"choices": [
+"Dostosuj"
+]
+},
+"eb78882152": {
+"host": "anni.si",
+"banner": true,
+"refuse": [
+"Samo obvezni"
+],
+"choices": [
+"Nastavitve"
+]
+},
+"e06c2d1251": {
+"host": "cashconverters.be",
+"banner": false
+},
+"11390e3159": {
+"host": "cashconverters.be",
+"banner": false
+},
+"0e6bfd1655": {
+"host": "marieclaire.gr",
+"banner": false
+},
+"f10c6ef215": {
+"host": "orange.fr",
+"banner": true,
+"refuse": [
+"Continuer sans accepter →"
+],
+"choices": [
+"Personnaliser vos choix"
+]
+},
+"127f9fea1e": {
+"host": "deghi.it",
+"banner": true,
+"refuse": [
+"Usa solo i cookie necessari",
+"Chiudi banner"
+],
+"choices": [
+"Personalizza",
+"Mostra dettagli"
+],
+"second": {
+"refuse": [
+"Usa solo i cookie necessari",
+"Chiudi banner"
+],
+"save": [
+"Accetta selezionati"
+]
+}
+},
+"904e16ea5b": {
+"host": "eamore.com.pl",
+"banner": false
+},
+"cf9b216eab": {
+"host": "eamore.com.pl",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"38a2cf1c71": {
+"host": "ctt.pt",
+"banner": true,
+"refuse": [
+"Rejeitar cookies opcionais"
+],
+"choices": [
+"Definições de cookies"
+]
+},
+"d5d9d3656c": {
+"host": "thomann.cz",
+"banner": true,
+"refuse": [
+"Odmítnout cookies"
+],
+"choices": []
+},
+"fd604a31b9": {
+"host": "naine.postimees.ee",
+"banner": true,
+"refuse": [],
+"choices": [
+"Halda valikuid"
+]
+},
+"8fd4708d49": {
+"host": "madrid.es",
+"banner": true,
+"refuse": [
+"Rechazar todas"
+],
+"choices": [
+"Configurar cookies"
+],
+"second": {
+"refuse": [
+"Rechazar todas"
+],
+"save": [
+"Guardar"
+]
+}
+},
+"de8f602ceb": {
+"host": "eleftherostypos.gr",
+"banner": false
+},
+"03528baeec": {
+"host": "vidaxl.ie",
+"banner": true,
+"refuse": [
+"Reject All"
+],
+"choices": [
+"Cookies Settings"
+]
+},
+"a63413fe99": {
+"host": "visidarbi.lv",
+"banner": true,
+"refuse": [
+"Pieņemt nepieciešamās"
+],
+"choices": [
+"savos iestatījumos"
+]
+},
+"dc799b4690": {
+"host": "parys.sk",
+"banner": true,
+"refuse": [
+"Nepovoľovať cookies"
+],
+"choices": [
+"Podrobné nastavenie"
+],
+"second": {
+"refuse": [],
+"save": [
+"Povoliť vybrané"
+]
+}
+},
+"aece89511e": {
+"host": "oegk.at",
+"banner": true,
+"refuse": [
+"Nur essentielle Cookies akzeptieren"
+],
+"choices": [
+"Individuelle Einstellung einblenden"
+],
+"second": {
+"refuse": [
+"Nur essentielle Cookies akzeptieren"
+],
+"save": [
+"Individuelle Einstellung speichern"
+]
+}
+},
+"9625ba4b16": {
+"host": "hadjikyriakos.com.cy",
+"banner": true,
+"refuse": [
+"Reject All"
+],
+"choices": [
+"Customise"
+]
+},
+"3ca1654432": {
+"host": "vattenfall.fi",
+"banner": true,
+"refuse": [
+"Hyväksy välttämättömät"
+],
+"choices": [
+"Kustomoi valintasi"
+]
+},
+"cc0c815849": {
+"host": "answear.gr",
+"banner": true,
+"refuse": [
+"Απόρριψη προαιρετικών"
+],
+"choices": [
+"Ρυθμίσεις"
+],
+"second": {
+"refuse": [
+"Απόρριψη προαιρετικών"
+],
+"save": [
+"Επιβεβαίωση επιλεγμένου"
+]
+}
+},
+"6052f63436": {
+"host": "areariservata.subito.it",
+"banner": true,
+"refuse": [
+"Continua senza accettare →"
+],
+"choices": [
+"Personalizza"
+]
+},
+"483ac207b4": {
+"host": "urmokaina.lt",
+"banner": true,
+"refuse": [],
+"choices": [
+"Valdyti slapukus"
+]
+},
+"4a4b5f4018": {
+"host": "bureau-vallee.com.mt",
+"banner": true,
+"refuse": [
+"Reject"
+],
+"choices": [
+"Configure"
+]
+},
+"0ae50d9fe6": {
+"host": "all4running.nl",
+"banner": true,
+"refuse": [
+"COOKIES WEIGEREN"
+],
+"choices": [
+"Voorkeuren wijzigen"
+]
+},
+"7e7595641f": {
+"host": "bol.pt",
+"banner": true,
+"refuse": [
+"Rejeitar não essenciais"
+],
+"choices": [
+"Gerir Preferências"
+]
+},
+"2ce4fa3bda": {
+"host": "reges.inspectiamuncii.ro",
+"banner": false
+},
+"e3a562f281": {
+"host": "chilli.se",
+"banner": true,
+"refuse": [],
+"choices": [
+"Inställningar"
+]
+},
+"140d3a7d3e": {
+"host": "antwerpen.be",
+"banner": true,
+"refuse": [
+"Optionele cookies weigeren"
+],
+"choices": [
+"Voorkeuren instellen"
+],
+"second": {
+"refuse": [],
+"save": [
+"Voorkeuren opslaan"
+]
+}
+},
+"5e5f829c9e": {
+"host": "blueskyshop.bg",
+"banner": true,
+"refuse": [
+"Отказвам"
+],
+"choices": [
+"Customize"
+],
+"second": {
+"refuse": [
+"Отказвам"
+],
+"save": [
+"Save my choices"
+]
+}
+},
+"9fcfe716e2": {
+"host": "ksta.de",
+"banner": true,
+"refuse": [],
+"choices": [
+"Einstellungen"
+],
+"wall": true
+},
+"d51da561f7": {
+"host": "free.fr",
+"banner": true,
+"refuse": [
+"Refuser et fermer"
+],
+"choices": [
+"En savoir plus →"
+]
+},
+"c217e87b2b": {
+"host": "somijasapavi.lv",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"b65f6ea4d0": {
+"host": "bmw.lu",
+"banner": true,
+"refuse": [
+"Rejeter"
+],
+"choices": [
+"Personnaliser"
+]
+},
+"d5dc17210e": {
+"host": "hoerzu.de",
+"banner": true,
+"refuse": [],
+"choices": [],
+"wall": true,
+"none": true
+},
+"0ee52f4286": {
+"host": "elron.pilet.ee",
+"banner": true,
+"refuse": [
+"Keeldu"
+],
+"choices": [
+"Näita andmeid"
+],
+"save": [
+"Luba valik"
+]
+},
+"ab7e526f71": {
+"host": "eurobank.gr",
+"banner": true,
+"refuse": [
+"Απόρριψη όλων των cookies"
+],
+"choices": [
+"Ρυθμίσεις για τα cookies"
+]
+},
+"733bb4da05": {
+"host": "mygls.lu",
+"banner": true,
+"refuse": [
+"Reject All"
+],
+"choices": [
+"Cookies Settings"
+]
+},
+"03fa320da8": {
+"host": "appliancehub.mt",
+"banner": true,
+"refuse": [
+"I decline"
+],
+"choices": [
+"Change my preferences"
+]
+},
+"5a8eb82d51": {
+"host": "wojas.pl",
+"banner": true,
+"refuse": [
+"ODRZUĆ WSZYSTKIE"
+],
+"choices": [
+"POKAŻ SZCZEGÓŁY"
+]
+},
+"da37552aee": {
+"host": "zalando.pt",
+"banner": true,
+"refuse": [
+"Apenas essenciais"
+],
+"choices": [
+"Definir preferências"
+],
+"second": {
+"refuse": [],
+"save": [
+"Guardar definições"
+]
+}
+},
+"7c10f160b7": {
+"host": "systembolaget.se",
+"banner": false
+},
+"3328773e07": {
+"host": "sport.postimees.ee",
+"banner": true,
+"refuse": [],
+"choices": [
+"Halda valikuid"
+]
+},
+"af3118b3b8": {
+"host": "rumba.fi",
+"banner": true,
+"refuse": [],
+"choices": [
+"Omat valintani",
+"Valintasi"
+]
+},
+"da739b9c94": {
+"host": "patikatt.hu",
+"banner": true,
+"refuse": [],
+"choices": [],
+"save": [
+"Kiválasztottak elfogadása"
+]
+},
+"9542e2fc07": {
+"host": "lesacoutlet.it",
+"banner": false
+},
+"2c2b6b0fc7": {
+"host": "lesacoutlet.it",
+"banner": true,
+"refuse": [
+"×"
+],
+"choices": [
+"Scopri di più e personalizza"
+]
+},
+"9c802649ab": {
+"host": "bestattung-eckl.at",
+"banner": true,
+"refuse": [
+"Ablehnen"
+],
+"choices": [
+"Einstellungen"
+]
+},
+"a3cfbf5e0a": {
+"host": "eac.com.cy",
+"banner": true,
+"refuse": [
+"Reject All"
+],
+"choices": [
+"Customise"
+]
+},
+"ca05e59771": {
+"host": "pilet.ee",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"eec4d8dbe0": {
+"host": "fit1.gr",
+"banner": true,
+"refuse": [
+"Απόρριψη"
+],
+"choices": [
+"Ρυθμίσεις"
+],
+"second": {
+"refuse": [],
+"save": [
+"Αποθήκευση επιλογών"
+]
+}
+},
+"2f49852698": {
+"host": "agrarszektor.hu",
+"banner": false
+},
+"e9076d6dce": {
+"host": "agrarszektor.hu",
+"banner": false
+},
+"ae1cacd58a": {
+"host": "mandmdirect.ie",
+"banner": true,
+"refuse": [
+"Reject Non-essential Cookies"
+],
+"choices": [
+"Cookies Settings"
+]
+},
+"4cd42ac3d7": {
+"host": "affidea.lt",
+"banner": true,
+"refuse": [
+"ATSISAKYTI VISŲ"
+],
+"choices": [
+"Slapukų nustatymai"
+]
+},
+"5f0719e4bc": {
+"host": "cashconverters.pt",
+"banner": true,
+"refuse": [],
+"choices": [
+"Configurar ou rejeitar cookies"
+]
+},
+"659aecf8fb": {
+"host": "drpciv-romania.ro",
+"banner": true,
+"refuse": [
+"Refuză cookie-urile opționale"
+],
+"choices": [
+"Alege preferințele",
+"Afișează mai mult"
+],
+"second": {
+"refuse": [
+"Refuză cookie-urile opționale"
+],
+"save": [
+"Salvează selecția"
+]
+}
+},
+"daa129ded5": {
+"host": "tidningenangermanland.se",
+"banner": true,
+"refuse": [],
+"choices": [
+"Inställningar"
+]
+},
+"25d8be17d2": {
+"host": "eprocurement.gov.cy",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"ac54693ec2": {
+"host": "arbeitsagentur.de",
+"banner": true,
+"refuse": [
+"Alle Cookies ablehnen"
+],
+"choices": [
+"Details anzeigen",
+"Cookie-Einstellungen schließen"
+],
+"save": [
+"Auswahl bestätigen"
+]
+},
+"64531b77e1": {
+"host": "kristeligt-dagblad.dk",
+"banner": true,
+"refuse": [
+"AFVIS ALLE"
+],
+"choices": [
+"TILPAS"
+]
+},
+"594c8d9b8d": {
+"host": "publicsenat.fr",
+"banner": true,
+"refuse": [
+"Continuer sans accepter →"
+],
+"choices": [
+"En savoir plus →"
+]
+},
+"8573f6b0d3": {
+"host": "cemety.lt",
+"banner": false
+},
+"f31ccbf9f9": {
+"host": "cemety.lt",
+"banner": true,
+"refuse": [
+"Nesutinku"
+],
+"choices": []
+},
+"cf8c1a05f7": {
+"host": "email.register.it",
+"banner": true,
+"refuse": [
+"Rifiuta"
+],
+"choices": [
+"Scopri di più e personalizza"
+]
+},
+"1fbb0d19a3": {
+"host": "wortimmo.lu",
+"banner": true,
+"refuse": [],
+"choices": [
+"Gérer"
+]
+},
+"b91ffaad32": {
+"host": "proforto.nl",
+"banner": true,
+"refuse": [
+"Afwijzen"
+],
+"choices": []
+},
+"ee103dfbaf": {
+"host": "mumnme.com.mt",
+"banner": true,
+"refuse": [
+"Reject All"
+],
+"choices": [
+"Preferences"
+],
+"second": {
+"refuse": [
+"Reject All Cookies"
+],
+"save": [
+"Save Preferences"
+]
+}
+},
+"8c76dc9431": {
+"host": "gov.pt",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"b74e28eccb": {
+"host": "makeup.cy",
+"banner": true,
+"refuse": [],
+"choices": [
+"Ρυθμίσεις ή απόρριψη"
+]
+},
+"a6fbc83376": {
+"host": "kralj.hr",
+"banner": true,
+"refuse": [
+"Prihvaćam samo neophodno"
+],
+"choices": [
+"Podešavanje"
+]
+},
+"b5ba4a18ff": {
+"host": "video.gazzetta.it",
+"banner": true,
+"refuse": [],
+"choices": [
+"Preferenze"
+],
+"wall": true
+},
+"802b8c4e5e": {
+"host": "plancul.lu",
+"banner": false
+},
+"42bb3c2a19": {
+"host": "plancul.lu",
+"banner": false
+},
+"286ca08e6f": {
+"host": "plancul.lu",
+"banner": true,
+"refuse": [],
+"choices": [
+"Paramètres des cookies"
+],
+"second": {
+"refuse": [],
+"save": []
+}
+},
+"783d797aec": {
+"host": "deorkaan.nl",
+"banner": true,
+"refuse": [
+"Afwijzen"
+],
+"choices": [
+"Cookie instellingen"
+],
+"save": [
+"Voorkeuren opslaan"
+],
+"second": {
+"refuse": [],
+"save": [
+"OPSLAAN & ACCEPTEREN"
+]
+}
+},
+"2e72c9fd4f": {
+"host": "zasilkovna.cz",
+"banner": true,
+"refuse": [
+"Odmítnout"
+],
+"choices": [
+"Ne, upravit"
+]
+},
+"f940bb5876": {
+"host": "sport.delfi.ee",
+"banner": true,
+"refuse": [],
+"choices": [
+"KOHANDA"
+]
+},
+"6944b090de": {
+"host": "hyvinvoinnin.fi",
+"banner": true,
+"refuse": [
+"Hylkää"
+],
+"choices": [
+"Asetukset"
+]
+},
+"9ed543d1f4": {
+"host": "bouwmaat.nl",
+"banner": true,
+"refuse": [
+"Alleen noodzakelijk"
+],
+"choices": [
+"Details tonen"
+]
+},
+"5ef795ec55": {
+"host": "bouwmaat.nl",
+"banner": false
+},
+"3d2217193c": {
+"host": "bouwmaat.nl",
+"banner": false
+},
+"570e1a7670": {
+"host": "jdsports.pl",
+"banner": true,
+"refuse": [
+"Odrzucenie wszystkich"
+],
+"choices": [
+"Dostosuj"
+]
+},
+"c0236e88e7": {
+"host": "sfatulmedicului.ro",
+"banner": true,
+"refuse": [],
+"choices": [
+"VREAU SA MODIFIC SETARILE INDIVIDUAL"
+]
+},
+"e68e1296c1": {
+"host": "apohem.se",
+"banner": false
+},
+"1d159bad3a": {
+"host": "apohem.se",
+"banner": true,
+"refuse": [
+"Avvisa alla"
+],
+"choices": [
+"Anpassa cookies"
+]
+},
+"5303608449": {
+"host": "pneu.sk",
+"banner": true,
+"refuse": [
+"Prijať iba základné súbory cookies"
+],
+"choices": []
+},
+"b9d27f4a3d": {
+"host": "pneu.sk",
+"banner": false
+},
+"2b0136bb49": {
+"host": "pneu.sk",
+"banner": false
+},
+"85b80314e9": {
+"host": "lg126.at",
+"banner": true,
+"refuse": [],
+"choices": [
+"Cookie Einstellungen"
+],
+"second": {
+"refuse": [],
+"save": [
+"SPEICHERN & AKZEPTIEREN"
+]
+}
+},
+"0700076aab": {
+"host": "fanshop.levski.bg",
+"banner": true,
+"refuse": [
+"ОТХВЪРЛЯМ"
+],
+"choices": [
+"Настройки на бисквитките"
+],
+"second": {
+"refuse": [],
+"save": [
+"ЗАПАЗИ НАСТРОЙКИТЕ"
+]
+}
+},
+"c990cc6b7e": {
+"host": "tv.rik.cy",
+"banner": false
+},
+"5822b3b1e4": {
+"host": "tv.rik.cy",
+"banner": true,
+"refuse": [
+"ΑΠΌΡΡΙΨΗ ΌΛΩΝ"
+],
+"choices": []
+},
+"acfe920aa1": {
+"host": "xsmanguasjad.ee",
+"banner": true,
+"refuse": [
+"NÕUSTUN VAJALIKUGA"
+],
+"choices": [
+"ROHKEM SEADEID"
+]
+},
+"a4f810d377": {
+"host": "autojerry.fi",
+"banner": true,
+"refuse": [
+"Vain välttämättömät"
+],
+"choices": [
+"Asetukset"
+]
+},
+"456c2885ac": {
+"host": "centrepresseaveyron.fr",
+"banner": true,
+"refuse": [],
+"choices": [],
+"wall": true,
+"none": true
+},
+"9ed6989362": {
+"host": "m.erodate.gr",
+"banner": false
+},
+"d728777b6c": {
+"host": "szamlazz.hu",
+"banner": true,
+"refuse": [
+"Folytatás beleegyezés nélkül"
+],
+"choices": [
+"Süti beállítások"
+]
+},
+"5300ea6a13": {
+"host": "farmersjournal.ie",
+"banner": true,
+"refuse": [
+"Reject All"
+],
+"choices": [
+"Cookie Settings"
+]
+},
+"47db772334": {
+"host": "mita.si",
+"banner": true,
+"refuse": [],
+"choices": [
+"⚙️ Nastavitve"
+]
+},
+"44ae3a4199": {
+"host": "schuhcenter.de",
+"banner": true,
+"refuse": [
+"Alle ablehnen"
+],
+"choices": [
+"Cookie-Einstellungen"
+]
+},
+"9276e0e7ce": {
+"host": "iletaky.cz",
+"banner": true,
+"refuse": [],
+"choices": [
+"Podrobné nastavení"
+]
+},
+"2977dc7000": {
+"host": "manualslib.fr",
+"banner": false
+},
+"6365cce032": {
+"host": "mumbo.lt",
+"banner": true,
+"refuse": [],
+"choices": [
+"Rodyti informaciją"
+],
+"save": [
+"Patvirtinti pažymėtus"
+]
+},
+"50e1533f49": {
+"host": "rejestr-bdo.mos.gov.pl",
+"banner": false
+},
+"4dd6c9b9b5": {
+"host": "rejestr-bdo.mos.gov.pl",
+"banner": false
+},
+"6bd9fdb146": {
+"host": "rejestr-bdo.mos.gov.pl",
+"banner": true,
+"refuse": [],
+"choices": [],
+"none": true
+},
+"12d5e8fd23": {
+"host": "sita.sk",
+"banner": false
+},
+"48c057bad3": {
+"host": "superdry.be",
+"banner": true,
+"refuse": [],
+"choices": [
+"Cookie-instellingen"
+]
+},
+"cdf67f5911": {
+"host": "effektlageret.dk",
+"banner": true,
+"refuse": [],
+"choices": [
+"Tilpas",
+"Detaljer"
+],
+"second": {
+"refuse": [],
+"save": [
+"Tillad valgte"
+]
+}
+},
+"5949fd8f2b": {
+"host": "majandus.postimees.ee",
+"banner": true,
+"refuse": [],
+"choices": [
+"Halda valikuid"
+]
+},
+"38567c61db": {
+"host": "chat.hu",
+"banner": true,
+"refuse": [],
+"choices": [
+"Részletek"
+]
+}
+}
