@@ -28,6 +28,7 @@ const PAGES = {
     <script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role]'))document.getElementById('onetrust-banner-sdk').remove();});</script>`),
 };
 const { ctx, sw, close } = await launch();
+await setSettings(sw, { general: true }); // off by default (D13)
 await ctx.route((u) => /^https?:$/.test(u.protocol), (r) => {
   const body = PAGES[new URL(r.request().url()).pathname];
   return body ? r.fulfill({ contentType: 'text/html; charset=utf-8', body }) : r.fulfill({ status: 404, body: '' });
