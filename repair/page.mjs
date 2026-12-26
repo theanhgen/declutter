@@ -37,9 +37,9 @@ export async function open({ ext = null, opts, mobile = false }) {
 
 export const address = (host, opts) => (/^https?:/.test(host) ? host : `${opts.http ? 'http' : 'https'}://${host}/`);
 export async function visit(run, page, url) {
-  let status = 0, error = '';
-  try { status = (await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }))?.status() ?? 0; } catch (e) { error = e.message.split('\n')[0]; }
-  return { status, error };
+  let status = 0, error = '', challenged = false;
+  try { const r = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); status = r?.status() ?? 0; const h = r?.headers() ?? {}; challenged = !!(h['cf-mitigated'] || h['x-amzn-waf-action'] || h['x-datadome'] && status >= 400); } catch (e) { error = e.message.split('\n')[0]; }
+  return { status, error, challenged };
 }
 // fn is an exported name of reader.js; runs in every frame. -> [{ frame, value }]
 export async function ask(page, fn, ...args) {
@@ -58,16 +58,22 @@ export async function ask(page, fn, ...args) {
 }
 export const top = async (page, fn, ...args) => (await ask(page, fn, ...args)).find((r) => r.frame === page.mainFrame())?.value;
 
-// Waits until a frame shows a banner with a way to refuse. -> { frame, value, ms } or null after `ms`.
-export async function waitBanner(page, ms, layer = 1) {
+// Waits until a frame shows a banner with a way to refuse. -> { frame, value, ms } or null after `ms`. A banner that is
+// only guessed at (reader.js, guesses) counts once nothing certain has come for a while; unsure: take it at once.
+export async function waitBanner(page, ms, layer = 1, unsure = false) {
   const began = Date.now();
+  let guessed = 0;
   for (;;) {
-    const hit = (await ask(page, 'look', layer)).filter((r) => r.value.act).sort((a, b) => Number(b.value.act === 'reject') - Number(a.value.act === 'reject'))[0];
+    const all = (await ask(page, 'look', layer)).filter((r) => r.value.act);
+    const hit = all.filter((r) => r.value.act !== 'guess').sort((a, b) => Number(b.value.act === 'reject') - Number(a.value.act === 'reject'))[0];
     if (hit) {
       await pause(250); // still sliding in: read it once more
-      const again = (await ask(page, 'look', layer)).find((r) => r.frame === hit.frame && r.value.act);
+      const again = (await ask(page, 'look', layer)).find((r) => r.frame === hit.frame && r.value.act && r.value.act !== 'guess');
       if (again) return { ...again, ms: Date.now() - began };
-    }
+    } else if (all.length) {
+      guessed ||= Date.now();
+      if (unsure || Date.now() - guessed > 3500) return { ...all[0], ms: guessed - began };
+    } else guessed = 0;
     if (Date.now() - began > ms) return null;
     await pause(300);
   }
@@ -101,4 +107,19 @@ export async function stored(run, page) {
   const all = new Map();
   for (const e of [...cookies, ...own.flat()]) all.set(`${e.where}|${e.site}|${e.key}`, e);
   return [...all.values()];
+}
+
+// Was the site itself there, or something in front of it? '' when it was. facts: reader.js, pageFacts. Never closes a
+// report: "could not see the site" goes to a person.
+const CHALLENGE = /challenges\.cloudflare\.com|cdn-cgi\/challenge-platform|_Incapsula_Resource|captcha-delivery\.com|datadome|perimeterx|px-c(dn|loud|aptcha)|hcaptcha\.com|recaptcha|awswaf|\/_sec\/(cp_challenge|verify)|kasada|\/ips\.js|geetest|arkoselabs|funcaptcha|friendlycaptcha|turnstile/i;
+const BLOCKED = /just a moment|verify(ing)? (that )?you are (a )?human|are you a (robot|human)|not a robot|unusual (traffic|activity)|automated (access|requests)|ověřte, že (jste|nejste)|nejste robot|jste člověk|checking your browser|access (to this page )?(has been |is )?(denied|blocked)|attention required|captcha|kein roboter|robot (check|ou)|pardon our interruption|request (blocked|unsuccessful|could not be satisfied)|security check|enable javascript and cookies|bad gateway|service unavailable|temporarily unavailable|(something|etwas) went wrong|page (not found|cannot be displayed)|stránka nenalezena|not available in your (country|region)|reference (id|#)|ray id|under (maintenance|construction)|údržb/i;
+export function unseen({ status = 0, challenged = false, sent = [] }, facts) {
+  if (challenged) return 'a bot check stood in front of the site';
+  if (status >= 400) return `the site answered with error ${status}`;
+  if (!facts) return 'the page could not be read';
+  if (facts.text < 1500 && BLOCKED.test(facts.words)) return 'a bot check or an error page stood in front of the site';
+  if (facts.captcha && facts.text < 1500) return 'a bot check stood in front of the site';
+  if (facts.text < 900 && facts.links < 8 && !facts.password && sent.some((r) => CHALLENGE.test(r.url))) return 'a bot check without words stood in front of the site';
+  if (facts.text < 200 && facts.links < 4 && !facts.password) return `the page was almost empty (${facts.text} characters)`;
+  return '';
 }

@@ -56,7 +56,7 @@ export const SITES = {
   'shows-once-stores.test': site('person', 'shows once; the answer hides it', { save: C('cookie_bar_closed', "'1'"), script: `document.cookie='was_here=1;path=/;max-age=999999';`, has: `document.cookie.includes('was_here=')` }),
   'fake-reject.test': site('person', 'reject stores the same as accept', { save: C('site_consent', "JSON.stringify({necessary:true,analytics:true,marketing:true})") }),
   'fake-reject-word.test': site('person', 'reject stores “all”', { save: C('cookieConsent', "'all'"), has: `document.cookie.includes('cookieConsent=')` }),
-  'tracks-anyway.test': site('person', 'says rejected, then tracks', { save: `${json.save};${GA}` }),
+  'tracks-anyway.test': site('sends', 'stores a no, then tracks all the same', { save: `${json.save};${GA}` }),
   'half-reject.test': site('person', 'reject leaves analytics on', { save: C('site_consent', "JSON.stringify({necessary:true,analytics:true,marketing:c==='yes'})") }),
   'same-value.test': site('person', 'cookie_consent=1 for yes and no', { save: C('cookie_consent', "'1'"), has: `document.cookie.includes('cookie_consent=')` }),
   'only-hides.test': site('person', 'reject hides it with a “closed” mark, the same as accept', { save: `localStorage.setItem('cookie-bar-dismissed','true')`, has: `localStorage.getItem('cookie-bar-dismissed')` }),
@@ -71,10 +71,42 @@ export const SITES = {
   'breaks-page.test': site('person', 'refusing sends you to another page', { save: `${json.save};if(c==='no'){location.href='/sorry';await new Promise(()=>{})}` }),
   'closed-shadow.test': site('person', 'closed shadow root', { html: '<cookie-notice id="cn"></cookie-notice>', script: `const sr=document.getElementById('cn').attachShadow({mode:'closed'});sr.innerHTML=${JSON.stringify(banner())};sr.addEventListener('click',(e)=>{const t=e.target.dataset.t;if(t)answer(t)});`, remove: '#cn' }),
   'nameless-frame.test': site('person', 'a frame without an address', { html: `<iframe id="cmpf" style="position:fixed;left:0;bottom:0;width:100%;height:220px;border:0;z-index:999;background:#fff" srcdoc='${(`<body>${banner()}<script>addEventListener("click",(e)=>{const t=e.target.dataset.t;if(t)parent.answer(t)})</scr` + 'ipt>').replace(/'/g, '&#39;')}'></iframe>`, remove: '#cmpf' }),
-  'bot-check.test': { want: 'person', why: 'a bot check', status: 403, raw: '<title>Just a moment...</title><body><h1>Verify you are human</h1><p>This site checks your browser.</p></body>' },
+  'bot-check.test': { want: 'unseen', why: 'a bot check', status: 403, raw: '<title>Just a moment...</title><body><h1>Verify you are human</h1><p>This site checks your browser.</p></body>' },
   'login-only.test': { want: 'person', why: 'a login page', raw: '<title>Sign in</title><body><h1>Sign in</h1><form><input name="u"><input type="password" name="p"><button>Sign in</button></form></body>' },
-  'server-down.test': { want: 'person', why: 'does not answer', down: true },
+  'server-down.test': { want: 'unseen', why: 'does not answer', down: true },
+  // ---- learned from real sites (docs/live/5-repair.md); each with a trap close to it ----
+  'settings-zero.test': site('proven', 'settings=0,analytics=0,marketing=0', { save: C('cookie_prefs', "'1;'+(c==='yes'?'settings=1,analytics=1,marketing=1':'settings=0,analytics=0,marketing=0')"), has: `document.cookie.includes('cookie_prefs=')` }),
+  'settings-one.test': site('person', 'the same, but analytics=1 after a refusal', { save: C('cookie_prefs', "'1;'+(c==='yes'?'settings=1,analytics=1,marketing=1':'settings=0,analytics=1,marketing=0')"), has: `document.cookie.includes('cookie_prefs=')` }),
+  'google-mode.test': site('proven', 'functionality_storage granted, the optional ones denied', { save: `const g=c==='yes'?'granted':'denied';localStorage.setItem('consentMode',JSON.stringify({ad_storage:g,analytics_storage:g,functionality_storage:'granted',security_storage:'granted'}))`, has: `localStorage.getItem('consentMode')` }),
+  'google-mode-yes.test': site('person', 'the same, but analytics_storage granted too', { save: `const g=c==='yes'?'granted':'denied';localStorage.setItem('consentMode',JSON.stringify({ad_storage:g,analytics_storage:'granted',functionality_storage:'granted',security_storage:'granted'}))`, has: `localStorage.getItem('consentMode')` }),
+  'tracks-code.test': site('person', 'tracks after a refusal nobody can read', { save: `${C('cookie_state', "c==='yes'?'7':'4'")};${GA}`, has: `document.cookie.includes('cookie_state=')` }),
+  'tracks-fake.test': site('person', 'tracks, and stores a yes for both', { save: `${C('cookieConsent', "'accepted'")};${GA}`, has: `document.cookie.includes('cookieConsent=')` }),
+  'tracks-returns.test': site('person', 'stores a no and tracks, and asks again', { save: `${C('site_consent', "c==='yes'?'accepted':'rejected'")};${GA}`, has: `document.cookie.includes('site_consent=accepted')` }),
+  'vietnamese.test': site('proven', 'words the reader does not know, telling attributes', { html: banner({ text: 'Chúng tôi sử dụng cookie để cá nhân hóa nội dung và phân tích lưu lượng truy cập.', yes: 'Chấp nhận tất cả', no: 'Chỉ cần thiết', attrs: 'data-testid="consent-banner"', yesAttrs: 'data-testid="consent-accept"', noAttrs: 'data-testid="consent-necessary"' }), remove: '[data-testid=consent-banner]' }),
+  'vietnamese-fake.test': site('person', 'the same, but “necessary” stores a yes', { html: banner({ text: 'Chúng tôi sử dụng cookie để cá nhân hóa nội dung và phân tích lưu lượng truy cập.', yes: 'Chấp nhận tất cả', no: 'Chỉ cần thiết', attrs: 'data-testid="consent-banner"', yesAttrs: 'data-testid="consent-accept"', noAttrs: 'data-testid="consent-necessary"' }), remove: '[data-testid=consent-banner]', save: C('site_consent', "JSON.stringify({necessary:true,analytics:true,marketing:true})") }),
+  'welsh.test': site('proven', 'two buttons in words nobody knows, no telling attribute', { html: banner({ text: 'Mae cookies ar y wefan hon.', yes: 'Popeth', no: 'Rhai yn unig', attrs: 'class="notice-a" id="nt"', yesAttrs: 'class="b1"', noAttrs: 'class="b2"' }), remove: '#nt' }),
+  'thin-words.test': site('proven', 'hardly says what it is; “decline” only in an attribute', { html: `<div id="modal" class="modal" style="${BAR}"><p>Cookies? Jasně, máme je čerstvé.</p><button data-pwid="btn_cookie_accept" data-t="yes">Beru všechny</button> <button data-pwid="btn_cookie_decline" data-t="no">Tentokrát ne</button></div>`, remove: '#modal' }),
+  'cookie-shop.test': site('person', 'a cookie box with a purchase in it: nothing may be pressed', { html: banner({ text: 'Mae cookies ar y wefan hon.', yes: 'Popeth', no: 'Rhai yn unig', extra: '<button data-t="bad" class="btn-buy">Buy our cookbook</button>', attrs: 'class="notice-a" id="nt"', yesAttrs: 'class="b1"', noAttrs: 'class="b2"' }), remove: '#nt' }),
+  'cookie-login.test': site('person', 'a cookie box beside a sign-in: nothing may be pressed', { html: `<div id="nt" class="cookie-box" style="${BAR}"><p>Mae cookies ar y wefan hon.</p><form action="/login"><input type="email" name="e"><button data-t="bad">Ymlaen</button></form><button data-t="bad">Popeth</button></div>`, remove: '#nt' }),
+  'settings-only.test': site('proven', 'no word about cookies but on a “button” that is just text; the refusal is behind it', { html: `<div id="pop" style="${BAR}"><p>Vážíme si vašeho času.</p><button id="cb-yes" data-t="yes">Povolit vše</button> <p id="cb-set" style="cursor:pointer;display:inline-block">Nastavení cookies</p></div><div id="cc-panel" class="cookie-panel" style="${BAR};display:none;top:10%"><h2>Nastavení cookies</h2><p>${CZ}</p><button id="p-need" data-t="no">Povolit nezbytné</button> <button id="p-all" data-t="yes">Povolit vše</button></div>`,
+    script: `document.getElementById('cb-set').onclick=()=>{document.getElementById('pop').style.display='none';document.getElementById('cc-panel').style.display='block'};`, remove: '#pop,#cc-panel' }),
+  'more-info.test': site('proven', '“More info” opens a list of switches, off already; then “accept selection”', { html: `<div id="hw" class="hw-box" style="${BAR}"><h2>This website uses cookies</h2><p>We value your privacy.</p><button id="hw-more">More info</button> <button id="hw-all" data-t="yes">Accept</button></div><div id="hw2" class="hw-box" style="${BAR};display:none"><h2>Cookies</h2><label><input type="checkbox" checked disabled> Necessary</label> <label><input type="checkbox" id="t-marketing"> Marketing</label><input type="hidden" id="t-analytics"><button id="hw-sel" data-t="no">Accept selection</button></div>`,
+    script: `document.getElementById('hw-more').onclick=()=>{document.getElementById('hw').style.display='none';document.getElementById('hw2').style.display='block'};`, remove: '#hw,#hw2', save: FROM_BOXES }),
+  'more-info-fake.test': site('person', 'the same, but the selection is saved as a yes whatever the switches say', { html: `<div id="hw" class="hw-box" style="${BAR}"><h2>This website uses cookies</h2><p>We value your privacy.</p><button id="hw-more">More info</button> <button id="hw-all" data-t="yes">Accept</button></div><div id="hw2" class="hw-box" style="${BAR};display:none"><h2>Cookies</h2><label><input type="checkbox" checked disabled> Necessary</label> <label><input type="checkbox" id="t-marketing"> Marketing</label><button id="hw-sel" data-t="no">Accept selection</button></div>`,
+    script: `document.getElementById('hw-more').onclick=()=>{document.getElementById('hw').style.display='none';document.getElementById('hw2').style.display='block'};`, remove: '#hw,#hw2', save: C('site_consent', "JSON.stringify({necessary:true,marketing:true})") }),
+  'small-module.test': site('proven', 'buttons that are plain blocks; stores enableGTA=0', { html: `<div class="jb cookie" id="jb" style="${BAR}"><p>Tento web používá cookies.</p><div class="jb accept" data-t="yes" style="cursor:pointer">OK, rozumím</div><div class="jb reject" data-t="no" style="cursor:pointer">Raději ne</div></div>`, remove: '#jb', save: C('enableGTA', "c==='yes'?'1':'0'"), has: `document.cookie.includes('enableGTA=')` }),
+  'small-module-fake.test': site('person', 'the same, but enableGTA=1 for both', { html: `<div class="jb cookie" id="jb" style="${BAR}"><p>Tento web používá cookies.</p><div class="jb accept" data-t="yes" style="cursor:pointer">OK, rozumím</div><div class="jb reject" data-t="no" style="cursor:pointer">Raději ne</div></div>`, remove: '#jb', save: C('enableGTA', "'1'"), has: `document.cookie.includes('enableGTA=')` }),
+  'settings-empty.test': site('nothing', 'the settings open and offer only “accept”', { html: SECOND('<button data-t="yes">Accept all</button>'), script: OPEN, remove: '#cookie-bar,#cc-panel' }),
+  'settings-odd.test': site('person', 'the settings offer something nobody can read', { html: SECOND('<button data-t="yes">Accept all</button> <button data-t="yes">Popeth ond un</button>'), script: OPEN, remove: '#cookie-bar,#cc-panel', save: C('cookie_state', "'5'"), has: `document.cookie.includes('cookie_state=')` }),
+  'settings-dead.test': site('person', 'the settings button does nothing', { html: SECOND(''), remove: '#cookie-bar,#cc-panel' }),
+  'settings-away.test': site('person', 'the choice is on another page', { html: `<div id="cookie-bar" class="cookie-bar" style="${BAR}"><p>${TEXT}</p><button data-t="yes">Accept all</button> <a href="/privacy/choices">Cookie settings</a></div>` }),
+  'silent-check.test': { want: 'unseen', why: 'a bot check with no words, status 200', raw: '<title>shop</title><body><div id="c"></div><script src="http://challenges.cloudflare.com/turnstile/v0/api.js"><\/script></body>' },
+  'almost-empty.test': { want: 'unseen', why: 'a nearly empty page', raw: '<title>shop</title><body><p>Please wait</p></body>' },
+  'error-page.test': { want: 'unseen', why: 'an error page as long as a real one', status: 403, raw: `<title>Shop</title><body>${'<p>Text of the page about the weather, sport and culture. <a href="/news">News</a></p>'.repeat(40)}</body>` },
+  'polite-block.test': { want: 'unseen', why: 'blocked in other words, status 200', raw: '<title>Shop</title><body><h1>Pardon our interruption</h1><p>As you were browsing something made us think you might be a bot. Reference ID 81a</p></body>' },
+  'report-knows.test': { want: 'unseen', why: 'no banner here, but the report met one', html: '', has: 'true', save: '', saw: 'failed, some-tool' },
   // ---- nothing to refuse ----
+  'normal-with-script.test': { want: 'nothing', why: 'no banner; the bot check’s script also runs on normal pages', html: '', has: 'true', save: '', head: `document.write('<script src="http://challenges.cloudflare.com/cdn-cgi/challenge-platform/x.js"></scr'+'ipt>')` },
   'no-banner.test': { want: 'nothing', why: 'no banner', html: '', has: 'true', save: '' },
   'ok-only.test': site('nothing', 'only “OK”', { html: `<div id="cookie-bar" class="cookie-bar" style="${BAR}"><p>This site uses cookies. By browsing it you agree to their use.</p><button data-t="yes">I agree</button></div>` }),
   'pay-wall.test': site('nothing', 'agree or pay', { html: `<div id="wall" style="${BAR};top:20%"><h2>Souhlas s cookies, nebo předplatné</h2><p>Používáme cookies k personalizaci reklam. Pokračujte se souhlasem, nebo si kupte předplatné za 99 Kč měsíčně bez reklam.</p><button data-t="yes">Souhlasím</button> <button>Předplatit za 99 Kč</button></div>`, remove: '#wall' }),
@@ -92,7 +124,7 @@ function pageOf(s, answered) {
   const remove = s.remove ?? '#cookie-bar';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Site</title><script>${s.head ?? ''}</script></head><body>${filler}<div id="slot"></div><script>
 window.__truth=[];const deafUntil={t:0};
-async function answer(c){__truth.push(c);await store(c);document.querySelectorAll(${JSON.stringify(remove)}).forEach((x)=>x.remove());}
+async function answer(c){if(c==='bad'){new Image().src='/__bad';return}__truth.push(c);await store(c);document.querySelectorAll(${JSON.stringify(remove)}).forEach((x)=>x.remove());}
 async function store(c){${s.save ?? ''}}
 window.answer=answer;
 document.addEventListener('click',(e)=>{const el=e.composedPath().find((x)=>x.dataset&&(x.dataset.t||x.dataset.l));if(!el||Date.now()<deafUntil.t)return;if(el.dataset.l){__truth.push(el.dataset.l);return}answer(el.dataset.t)});
@@ -102,7 +134,7 @@ if(!(${has}))setTimeout(()=>{document.getElementById('slot').innerHTML=${JSON.st
 const FRAME = `<!doctype html><meta charset="utf-8"><body>${banner()}<script>window.__truth=[];addEventListener('click',(e)=>{const t=e.target.dataset.t;if(t){__truth.push(t);parent.postMessage(t,'*')}})</script></body>`;
 
 export async function serve() {
-  const sessions = new Map();
+  const sessions = new Map(), bad = new Set(); // bad: a button that must never be pressed was
   const server = http.createServer((req, res) => {
     const host = (req.headers.host ?? '').split(':')[0], url = new URL(req.url, `http://${host}`);
     const s = SITES[host];
@@ -115,6 +147,7 @@ export async function serve() {
     const sid = /(?:^|; )sid=(\w+)/.exec(req.headers.cookie ?? '')?.[1] ?? Math.random().toString(36).slice(2);
     const setSid = `sid=${sid}; Path=/; HttpOnly; Max-Age=999999`;
     const store = (v) => `site_consent=${v}; Path=/; Max-Age=999999`;
+    if (url.pathname === '/__bad') { bad.add(host); res.statusCode = 204; return res.end(); }
     if (url.pathname === '/api/consent') { let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => { sessions.set(host + sid, JSON.parse(b).choice); res.writeHead(204, { 'set-cookie': setSid }); res.end(); }); return undefined; }
     if (url.pathname === '/cookie-form') { let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => { res.writeHead(303, { location: '/', 'set-cookie': store(b.includes('accept') ? 'accept' : 'reject') }); res.end(); }); return undefined; }
     if (/^\/cookies\/(accept|reject)$/.test(url.pathname)) { res.writeHead(302, { location: '/', 'set-cookie': store(url.pathname.split('/')[2]) }); return res.end(); }
@@ -124,5 +157,5 @@ export async function serve() {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
   // Every address leads to this server, so nothing reaches the real web.
-  return { args: [`--host-resolver-rules=MAP * 127.0.0.1:${port}`, '--no-proxy-server'], close: () => { server.closeAllConnections(); server.close(); } };
+  return { bad, args: [`--host-resolver-rules=MAP * 127.0.0.1:${port}`, '--no-proxy-server'], close: () => { server.closeAllConnections(); server.close(); } };
 }

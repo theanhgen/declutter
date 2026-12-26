@@ -63,7 +63,9 @@ function work(job, folder, extra) {
   return new Promise((done) => {
     const first = job.reports[0];
     const safari = job.reports.find((r) => /safari|ios|iphone/i.test(r.browser));
-    const child = spawn(process.execPath, [path.join(root, 'repair/fix.mjs'), job.host, '--out', folder, '--reported', first.at, ...((safari ?? first).browser ? ['--browser', (safari ?? first).browser] : []), ...extra], { stdio: 'ignore', detached: true });
+    // Its extension found a banner there: "none here" is then no answer.
+    const met = job.reports.map((r) => (r.cmp || !['', 'none', 'paused'].includes(r.consent) ? `${r.consent || 'met'}${r.cmp ? `, ${r.cmp}` : ''}` : '')).find(Boolean);
+    const child = spawn(process.execPath, [path.join(root, 'repair/fix.mjs'), job.host, '--out', folder, '--reported', first.at, ...(met ? ['--saw', met] : []), ...((safari ?? first).browser ? ['--browser', (safari ?? first).browser] : []), ...extra], { stdio: 'ignore', detached: true });
     const timer = setTimeout(() => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* gone */ } }, LIMIT_MS);
     child.on('error', () => { clearTimeout(timer); done(null); });
     child.on('exit', () => { clearTimeout(timer); done(readJson(path.join(folder, 'result.json'))); });
@@ -125,7 +127,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const from = opt('from');
     if (!from && !process.env.DECLUTTER_REPORTS_KEY) { console.error('no reports to read: give --from <file> or set DECLUTTER_REPORTS_KEY'); process.exit(2); }
     const queue = await run({ state, canary, from, watch: Number(opt('watch', 0)) });
-    console.log(`${queue.jobs.length} report(s): ${['proven', 'nothing', 'person'].map((o) => `${queue.jobs.filter((j) => j.outcome === o).length} ${o}`).join(', ')}`);
+    console.log(`${queue.jobs.length} report(s): ${['proven', 'sends', 'nothing', 'unseen', 'person'].map((o) => `${queue.jobs.filter((j) => j.outcome === o).length} ${o}`).join(', ')}`);
   } else if (what === 'serve') {
     const { serve } = await import('./approve.mjs');
     const { url } = await serve({ state, repo: root, port: Number(opt('port', 8787)) });

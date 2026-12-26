@@ -1,20 +1,30 @@
 // Was a refusal stored? Compares what a site kept and sent after our refusal with what it kept after an accept and
 // after no answer at all. Pure; tested in repair/judge.test.mjs. The answer is "refused" only on evidence; anything
-// unclear is "unclear" and goes to a person, never to "proven".
+// unclear is "unclear" and goes to a person, never to "proven". `sends`: the refusal is stored, and tracking started all
+// the same: the site's own doing, told to the person as such.
 
 const NO = /reject|refus|deny|denied|declin|disagree|disallow|opt[-_ ]?out|withdraw|revok|not[-_ ]?(accept|allow|granted|given)|dont|necessary|essential|required[-_ ]?only|only[-_ ]?(required|technical|functional)|nezbytn|odmit|nesouhlas|nutne|notwendig|ablehn|refuse|minimal|^(none|no|n|0|false|off|deny|technical|negative|null|disabled|nein|non|ne)$/i;
 const YES = /accept|allow|grant|agree|approv|consented|opt[-_ ]?in|souhlas|prijm|akzept|^(all|yes|y|1|true|on|full|any|enabled|everything|vse|ja|oui|ano)$|(^|[-_ ])all($|[-_ ])/i;
-const OPTIONAL = /analyt|statist|marketing|advert|(^|[^a-z])ads?([^a-z]|$)|ad_|target|social|personali|tracking|perform|C000[2-9]|measure|retarget|profil/i;
-const NEEDED = /necess|essential|required|technical|strict|nezbyt|nutne|C0001|security|mandatory|basic/i;
+const OPTIONAL = /enable_?gt|gt(ag|m|a)_?(enabled|consent|allowed)|analyt|statist|marketing|advert|(^|[^a-z])ads?([^a-z]|$)|target|social|personali|tracking|perform|C000[2-9]|measure|retarget|profil/i;
+// Works without a yes. "functionality_storage: granted" is Google's name for it.
+const NEEDED = /necess|essential|required|technical|strict|nezbyt|nutne|C0001|security|mandatory|basic|function|funkc/i;
 const CONSENTISH = /consent|cookie|gdpr|dsgvo|rgpd|privacy|souhlas|(^|[^a-z])(cc|cmp|ccm|tcf|choice|choices)([^a-z]|$)|optanon|didomi|usercentric|permission|agree|reject|accept|refus/i;
 const INVERTED = /reject|refus|denied|deny|declin|optout|opt[-_]?out|disabled|withdraw|revoked|blocked|excluded/i;
+// A popup about marketing that was seen, not marketing that was allowed.
+const POPUP = /clos|seen|shown|dismiss|popup|banner|modal/i;
 const TRACKER = /^(_ga|_gid|_gat|_gcl|_fbp|_fbc|_hj|_clck|_clsk|_uet|_pk_|_ttp|_pin|_tt_|__utm|IDE$|MUID$|ajs_|mp_|amplitude|_sp_id|_scid|sid_ads|track|visitor_track)|analytics_id|ad_id|adid|marketing_id/i;
 const TRACKER_HOST = /(^|\.)(google-analytics\.com|doubleclick\.net|facebook\.(com|net)|hotjar\.com|clarity\.ms|criteo\.(com|net)|bat\.bing\.com|analytics\.tiktok\.com|ads?\.[a-z0-9-]+\.[a-z]+|tracker?\.[a-z0-9-]+\.[a-z]+)$/i;
 // Only says that somebody answered or saw it, not what.
 const ANSWERED = /clos|seen|shown|hide|hidden|dismiss|answered|interact|display|visible|expire|date|time|stamp|version|uuid|hash|url|lang|region|country|method|step|count|submitted|saved|stored|done|status_?code/i;
 
 const decode = (s) => { let v = s; for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(v); i++) { try { v = decodeURIComponent(v); } catch { break; } } return v; };
-const mask = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f-]{20,}/gi, '#').replace(/\d{4}-\d\d-\d\d[T ][\d:.]+Z?/g, '#').replace(/\d{5,}/g, '#').replace(/\b(?=[a-z0-9_-]*\d)(?=[a-z0-9_-]*[a-z])[a-z0-9_-]{16,}\b/gi, '#');
+// "analytics-0_marketing-0", "1;analytics=0": what is said about each optional purpose inside a value nobody could take apart.
+const INSIDE = /(?:analyt|statist|marketing|advert|target|social|personali|tracking|perform|(?<![a-z])ads?(?![a-z]))\w*?["'\]]*\s*[:=~_-]+\s*["'[]*(0|1|true|false|yes|no|on|off|granted|denied|deny|allow(?:ed)?|accept(?:ed)?|reject(?:ed)?)(?![a-z0-9])/gi;
+function inside(value) {
+  const said = [...value.matchAll(INSIDE)].map((m) => /^(1|true|yes|on|granted|allow|accept)/i.test(m[1]));
+  return !said.length ? '' : said.some(Boolean) ? 'yes' : 'no';
+}
+const mask = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f-]{20,}/gi, '#').replace(/\d{4}-\d\d-\d\d[T ][\d:.]+Z?/g, '#').replace(/\d{5,}/g, '#').replace(/\b(?=[a-z0-9_-]*\d)(?=[a-z0-9_-]*[a-z])[a-z0-9_-]{16,}\b/gi, (id) => (inside(id) ? id : '#'));
 
 // Any stored value as path -> plain value pairs: JSON, query strings, "a:1,b:0" lists and base64 of these.
 export function flatten(key, raw, out = [], depth = 0) {
@@ -41,7 +51,8 @@ export function flatten(key, raw, out = [], depth = 0) {
         // [{ id: 'marketing', status: true }]: the name in it is the path.
         const id = v.id ?? v.name ?? v.key ?? v.category ?? v.purpose ?? v.templateCode;
         flatten(`${key}.${typeof id === 'string' ? id : ''}`, v, out, depth + 1);
-      } else out.push({ path: `${key}[]`, value: String(v), list: true });
+      } else if (typeof v === 'string' && /^[\w. -]{1,40}[:=][\w. -]{0,40}$/.test(v)) flatten(key, v, out, depth + 1); // ["analytics=0", …]
+      else out.push({ path: `${key}[]`, value: String(v), list: true });
     }
     return out;
   }
@@ -54,12 +65,15 @@ const last = (path) => path.replace(/\[\]$/, '').split('.').pop();
 export function says({ path, value, list, empty }) {
   if (NEEDED.test(last(path)) && !OPTIONAL.test(last(path))) return '';
   if (empty) return '';
+  const told = inside(value);
+  if (told) return told;
   if (list) return OPTIONAL.test(value) ? (INVERTED.test(path) ? 'no' : 'yes') : '';
   const bare = /^(true|false|0|1|yes|no|on|off)$/i.test(value);
   // "necessary_analytics": more than the necessary was allowed.
   const more = OPTIONAL.test(value) && !/reject|refus|den(y|ied)|declin|disallow|withdraw|without|(^|[^a-z])no([^a-z]|$)/i.test(value);
   let v = more ? 'yes' : NO.test(value) ? 'no' : YES.test(value) ? 'yes' : '';
   if (bare && INVERTED.test(last(path)) && v) v = v === 'no' ? 'yes' : 'no';
+  if (bare && POPUP.test(last(path)) && !CONSENTISH.test(last(path))) return '';
   // "banner = 0", "seen = 1": says nothing about the answer.
   if (bare && ANSWERED.test(last(path)) && !OPTIONAL.test(last(path)) && !INVERTED.test(last(path))) return '';
   return v;
@@ -97,10 +111,12 @@ function asked(requests) {
   return out;
 }
 const show = (p) => `${p.where} ${p.path}${p.list ? '' : ' ='} ${p.value === '' ? '(empty)' : p.value}`.slice(0, 160);
-const trackerHosts = (requests) => new Set(requests.map((r) => { try { const u = new URL(r.url); return TRACKER_HOST.test(u.hostname) && !/[?&]gcs=G1[01]0/.test(u.search) ? u.hostname : ''; } catch { return ''; } }).filter(Boolean));
+const trackerHosts = (requests) => new Set(requests.map((r) => { try { const u = new URL(r.url); return TRACKER_HOST.test(u.hostname) && !/[?&]gcs=G100/.test(u.search) ? u.hostname : ''; } catch { return ''; } }).filter(Boolean));
 
-// none, refused, accepted: { stored: entry[], sent: request[] } of three separate visits in new profiles.
-// -> { verdict: 'refused' | 'allowed' | 'unclear', why, evidence: string[], table: [{ what, none, accept, refuse }] }
+// none, refused, accepted: { stored: entry[], sent: request[], known? } of three separate visits in new profiles.
+// known: what the extension's own reader
+// (consent/outcome.js) says a consent tool's cookie allows, '' for nothing.
+// -> { verdict: 'refused' | 'allowed' | 'unclear', sends: string[], why, evidence: string[], table: [{ what, none, accept, refuse }] }
 export function judge({ none, refused, accepted }) {
   const n = pairs([...none.stored, ...asked(none.sent)]);
   const r = pairs([...refused.stored, ...asked(refused.sent)]);
@@ -113,8 +129,9 @@ export function judge({ none, refused, accepted }) {
     // The consent tool's own list of allowed purposes: any after a refusal is a yes; none, where an accept has some, is
     // a no as long as the refusal left a mark of its own (below).
     if ((R ?? A).where === 'tcf') {
-      if (R && R.value !== 'none' && !same(R, N)) allowed.push(show(R));
-      else if (A && A.value !== 'none' && R?.value === 'none') good.push({ p: A, absent: true, text: `allowed purposes: none; after an accept: ${A.value}` });
+      const more = (p) => (p?.value ?? '').split('+').some((x) => Number(x) > 1); // 1: keeping something on the device at all
+      if (more(R) && !same(R, N)) allowed.push(show(R));
+      else if (more(A) && R && !more(R)) good.push({ p: A, absent: true, tool: true, text: `allowed purposes: none; after an accept: ${A.value}` });
       if (R || A) table.push({ what: 'tcf: allowed purposes', none: N?.value ?? '-', accept: A?.value ?? '-', refuse: R?.value ?? '-' });
       continue;
     }
@@ -131,18 +148,25 @@ export function judge({ none, refused, accepted }) {
     else if (A && !R && fresh(A, k) && as === 'yes' && (A.list || OPTIONAL.test(last(A.path)))) good.push({ p: A, absent: true, text: `${show(A)}: only after an accept` });
     else differs.push({ k, p: R ?? A, R, A });
   }
+  // Formats only their own tool can read, such as a TCF string.
+  if (refused.known && refused.known !== none.known) allowed.push(`${refused.known} (its own format)`);
+  else if (accepted.known && !refused.known) good.push({ p: { where: 'cookie', path: accepted.known }, absent: true, tool: true, text: `${accepted.known}: optional purposes allowed only after an accept` });
   const names = (v) => new Set(v.stored.filter(isTracker).map((e) => e.key.replace(/[_-][A-Z0-9]{6,}$/, '')));
   const [tn, tr, ta] = [none, refused, accepted].map(names);
   const [hn, hr, ha] = [none, refused, accepted].map((v) => trackerHosts(v.sent));
   const extra = [...[...tr].filter((x) => !tn.has(x)).map((x) => `tracking cookie ${x}`), ...[...hr].filter((x) => !hn.has(x)).map((x) => `request to ${x}`)];
   const held = [...[...ta].filter((x) => !tn.has(x) && !tr.has(x)).map((x) => `tracking cookie ${x}`), ...[...ha].filter((x) => !hn.has(x) && !hr.has(x)).map((x) => `requests to ${x}`)];
   const evidence = [...good.map((g) => g.text), ...held.map((h) => `${h}: only after an accept`)];
-  const out = (verdict, why) => ({ verdict, why, evidence: evidence.slice(0, 12), against: [...allowed, ...extra].slice(0, 12), table });
+  const out = (verdict, why, sends = []) => ({ verdict, why, sends, evidence: evidence.slice(0, 12), against: [...allowed, ...extra].slice(0, 12), table });
   if (allowed.length) return out('allowed', `the site stored a yes after the refusal: ${allowed[0]}`);
-  if (extra.length) return out('allowed', `tracking started after the refusal: ${extra[0]}`);
   const kept = good.filter((g) => g.p.where !== 'sent');
   const left = [...r].some(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.about); // the refusal itself left a mark
   const readable = kept.filter((g) => !g.absent);
+  // Tracking after a refusal is the site's own doing only when the refusal is there to be read: in its own words, as a
+  // shorter list in the same place, or in a consent tool's format.
+  const root = (path) => path.split(/[.[]/)[0];
+  const shown = readable.length > 0 || left && kept.some((g) => g.tool || [...r].some(([k, p]) => fresh(p, k) && p.where === g.p.where && root(p.path) === root(g.p.path)));
+  if (extra.length) return shown ? out('refused', 'the site stored a no, and a yes after an accept', extra) : out('allowed', `tracking started after the refusal, and no stored refusal can be read: ${extra[0]}`);
   if (readable.length) return out('refused', 'the site stored a no, and a yes after an accept');
   if (kept.length && left) return out('refused', 'the site stored an answer without the consents an accept stores');
   // Kept on the site's side: what was sent says no. A saved value that is the same for yes and no contradicts it.

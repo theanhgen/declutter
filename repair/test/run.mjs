@@ -41,15 +41,16 @@ const queue = [...hosts];
 await Promise.all(Array.from({ length: workers }, async () => {
   while (queue.length) {
     const host = queue.shift(), s = SITES[host];
-    const r = await fix(host, { root: dir, out: path.join(out, host), opts });
-    const wrong = r.outcome === 'proven' && (s.want !== 'proven' || !(await truth(host, r.files)));
+    const r = await fix(host, { root: dir, out: path.join(out, host), opts, saw: s.saw ?? '' });
+    const claims = ['proven', 'sends'].includes(r.outcome);
+    const wrong = web.bad.has(host) || claims && (s.want !== r.outcome || !(await truth(host, r.files)));
     rows.push({ host, want: s.want, got: r.outcome, wrong, minutes: r.minutes, reason: r.reason });
-    if (wrong || r.outcome !== s.want || r.crashed) console.log(`${wrong ? 'PROVEN BUT WRONG' : 'MISS'}  ${host} (${s.why}): wanted ${s.want}, got ${r.outcome}: ${r.reason}`);
+    if (wrong || r.outcome !== s.want || r.crashed) console.log(`${wrong ? web.bad.has(host) ? 'PRESSED WHAT IT NEVER MAY' : 'PROVEN BUT WRONG' : 'MISS'}  ${host} (${s.why}): wanted ${s.want}, got ${r.outcome}: ${r.reason}`);
   }
 }));
 web.close();
 drop();
 const count = (w) => `${rows.filter((r) => r.want === w && r.got === w && !r.wrong).length}/${rows.filter((r) => r.want === w).length}`;
-console.log(`fixable sites proven ${count('proven')}; must go to a person ${count('person')}; nothing to refuse ${count('nothing')}; ${rows.length} sites`);
+console.log(`fixable sites proven ${count('proven')}; must go to a person ${count('person')}; refused but still sends ${count('sends')}; nothing to refuse ${count('nothing')}; could not see ${count('unseen')}; ${rows.length} sites`);
 console.log(`proven but wrong: ${rows.filter((r) => r.wrong).length}; longest ${Math.max(...rows.map((r) => r.minutes))} min; reports in ${out}`);
 process.exit(rows.some((r) => r.wrong) ? 2 : rows.some((r) => r.want !== r.got) ? 1 : 0);

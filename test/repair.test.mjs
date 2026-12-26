@@ -11,6 +11,7 @@ import { copyRepo } from '../repair/copy.mjs';
 import { judge, says } from '../repair/judge.mjs';
 import { run, take, writeJson } from '../repair/line.mjs';
 import { strip } from '../repair/replay.mjs';
+import { unseen } from '../repair/page.mjs';
 import { checkRule, cleanHost, makeRule, patternFor, read, rulesOf } from '../repair/rule.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -33,16 +34,50 @@ test('stored choice: never a refusal', () => {
   }
   assert.notEqual(verdict(v(), v()), 'refused', 'nothing stored');
   assert.notEqual(verdict(v(), v({ cookie_consent: 'accepted' })), 'refused', 'only the accept is stored');
-  assert.equal(verdict(v({ cookie_consent: 'rejected', '_ga': 'GA1.1.5' }), v({ cookie_consent: 'accepted', _ga: 'GA1.1.6' })), 'allowed', 'tracks after a refusal');
   assert.notEqual(verdict(v({ consent_state: 'granted' }, [post('https://x.cz/consent', '{"choice":"reject"}')]), v({ consent_state: 'granted' }, [post('https://x.cz/consent', '{"choice":"accept"}')])), 'refused', 'told no, stores yes');
   assert.notEqual(verdict(v({ cookie_closed: '1' }, [post('https://x.cz/collect', '{"event":"cookie_reject"}')]), v({ cookie_closed: '1' }, [post('https://x.cz/collect', '{"event":"cookie_accept"}')])), 'refused', 'only a statistics event says reject');
   assert.notEqual(verdict(v({ cookie_closed: '1' }, [post('https://x.cz/consent', '{"choice":"reject"}')]), v({ cookie_closed: '1' }, [post('https://x.cz/consent', '{"choice":"accept"}')])), 'refused', 'the same mark for both');
   assert.notEqual(verdict(v({ consent: 'no' }), v({ consent: 'yes' }), v({ consent: 'no' })), 'refused', 'it said no before anybody answered');
 });
+test('stored choice: only an optional purpose is a yes', () => {
+  for (const [no, yes] of [['settings=0,analytics=0,marketing=0', 'settings=1,analytics=1,marketing=1'], ['1;settings=0;analytics=0', '1;settings=1;analytics=1'], ['["analytics=0","marketing=0"]', '["analytics=1","marketing=1"]'], ['analytics-0_marketing-0', 'analytics-1_marketing-1'],
+    ['{"ad_storage":"denied","functionality_storage":"granted","security_storage":"granted"}', '{"ad_storage":"granted","functionality_storage":"granted","security_storage":"granted"}'], ['{"functional":true,"statistics":false}', '{"functional":true,"statistics":true}']]) {
+    assert.equal(verdict(v({ cookie_consent: no }), v({ cookie_consent: yes })), 'refused', no);
+  }
+  // Close to the ones above, and a yes all the same.
+  for (const [no, yes] of [['settings=0,analytics=1,marketing=0', 'settings=1,analytics=1,marketing=1'], ['1;settings=0;analytics=1', '1;settings=1;analytics=1'], ['["analytics=1","marketing=0"]', '["analytics=1","marketing=1"]'], ['analytics-1_marketing-0', 'analytics-1_marketing-1'],
+    ['{"ad_storage":"denied","functionality_storage":"granted","analytics_storage":"granted"}', '{"ad_storage":"granted","functionality_storage":"granted","analytics_storage":"granted"}'], ['{"functionality_storage":"granted"}', '{"functionality_storage":"granted"}'], ['settings=0,personalization=1', 'settings=1,personalization=1']]) {
+    assert.notEqual(verdict(v({ cookie_consent: no }), v({ cookie_consent: yes })), 'refused', no);
+  }
+});
+test('stored choice: refused, and the site still sends data', () => {
+  const ga = { _ga: 'GA1.1.5' };
+  const j = (refused, accepted) => judge({ none: v(), refused, accepted });
+  const told = j(v({ cookie_consent: 'rejected', ...ga }), v({ cookie_consent: 'accepted', ...ga }));
+  assert.deepEqual([told.verdict, told.sends], ['refused', ['tracking cookie _ga']]);
+  assert.deepEqual(j(v({ cookie_consent: 'rejected' }), v({ cookie_consent: 'accepted', ...ga })).sends, []);
+  assert.equal(j(v({ cookie_list: '["necessary"]', ...ga }), v({ cookie_list: '["necessary","marketing"]', ...ga })).verdict, 'refused');
+  // No refusal to show: never this, whatever else.
+  for (const [no, yes] of [['accepted', 'accepted'], ['4', '7'], ['1', '1'], ['{"analytics":true,"ads":false}', '{"analytics":true,"ads":true}']]) assert.equal(j(v({ cookie_consent: no, ...ga }), v({ cookie_consent: yes, ...ga })).verdict, 'allowed', no);
+  assert.equal(j(v({ cookie_seen: 'x', ...ga }), v({ cookie_consent: 'marketing', ...ga })).verdict, 'allowed', 'only the accept can be read');
+  assert.equal(j(v(ga, [post('https://x.cz/consent', '{"choice":"reject"}')]), v(ga, [post('https://x.cz/consent', '{"choice":"accept"}')])).verdict, 'allowed', 'told, but nothing stored');
+});
+test('stored choice: the extension’s own reader has a say', () => {
+  const a = { ...v({ cookie_consent: 'accepted' }), known: 'consent string (x)' };
+  assert.equal(verdict({ ...v({ cookie_consent: 'rejected' }), known: 'consent string (x)' }, a), 'allowed');
+  assert.equal(verdict({ ...v({ cookie_consent: 'rejected' }), known: '' }, a), 'refused');
+});
+test('could not see the site: never “no banner”', () => {
+  const page = { words: 'Shop', captcha: false, text: 5000, links: 60, password: false };
+  assert.equal(unseen({ status: 200, sent: [{ url: 'https://x.cz/cdn-cgi/challenge-platform/scripts/jsd/main.js' }] }, page), '', 'the script also runs on normal pages');
+  assert.equal(unseen({ status: 200 }, { ...page, words: 'How a captcha works', text: 9000 }), '');
+  for (const [seen, facts] of [[{ status: 403 }, page], [{ status: 200, challenged: true }, page], [{ status: 200 }, { ...page, words: 'Pardon our interruption', text: 400 }], [{ status: 200 }, { ...page, text: 40, links: 0 }], [{ status: 200 }, undefined],
+    [{ status: 200, sent: [{ url: 'https://geo.captcha-delivery.com/x.js' }] }, { ...page, text: 300, links: 1 }]]) assert.ok(unseen(seen, facts), JSON.stringify([seen, facts]));
+});
 test('stored choice: the consent tool lists the purposes', () => {
   const tcf = (value, id) => ({ sent: [], stored: [...(id ? [{ where: 'cookie', key: 'euconsent-v2', value: id, site: 'x' }] : []), { where: 'tcf', key: 'purposes', value, site: 'x' }] });
   assert.equal(verdict(tcf('none', 'CPab'), tcf('1+2', 'CPcd'), tcf('none')), 'refused');
-  assert.equal(verdict(tcf('2', 'CPab'), tcf('1+2', 'CPcd'), tcf('none')), 'allowed');
+  assert.equal(verdict(tcf('1+2', 'CPab'), tcf('1+2', 'CPcd'), tcf('none')), 'allowed');
   assert.notEqual(verdict(tcf('none'), tcf('1+2', 'CPcd'), tcf('none')), 'refused', 'no mark of the refusal');
 });
 test('stored choice: a code counts only with tracking that starts after an accept alone', () => {

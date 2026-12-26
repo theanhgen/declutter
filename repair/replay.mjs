@@ -60,16 +60,16 @@ export async function replay({ reports, out, answers = {}, workers = 2, root = r
         const r = queue.shift(), host = cleanHost(r.host ?? r.url);
         const got = await fix(host, { root: dir, out: path.join(out, host), reported: r.at ?? '', browser: r.browser ?? '', opts });
         const row = { host, outcome: got.outcome, minutes: got.minutes, reason: got.reason, compared: '' };
-        if (got.outcome === 'proven') row.compared = await compare(host, got, known.ext, dir, opts).catch((e) => `not compared: ${e.message.split('\n')[0]}`);
+        if (['proven', 'sends'].includes(got.outcome)) row.compared = await compare(host, got, known.ext, dir, opts).catch((e) => `not compared: ${e.message.split('\n')[0]}`);
         row.right = answers[host] ? answers[host] === 'right' : row.compared === 'same' ? true : null;
         rows.push(row);
         fs.writeFileSync(path.join(out, 'replay.json'), JSON.stringify({ traces, rows }, null, 1));
       }
     }));
   } finally { known?.drop(); drop(); }
-  const proven = rows.filter((r) => r.outcome === 'proven');
-  const score = { reports: rows.length, fixed: proven.filter((r) => r.right && r.minutes <= 60).length, wrong: proven.filter((r) => r.right === false).length, open: proven.filter((r) => r.right === null).length,
-    person: rows.filter((r) => r.outcome === 'person').length, nothing: rows.filter((r) => r.outcome === 'nothing').length, longest: Math.max(0, ...rows.map((r) => r.minutes)), traces: traces.left.length };
+  const made = rows.filter((r) => ['proven', 'sends'].includes(r.outcome)), proven = rows.filter((r) => r.outcome === 'proven');
+  const score = { reports: rows.length, fixed: proven.filter((r) => r.right && r.minutes <= 60).length, sends: made.filter((r) => r.outcome === 'sends' && r.right && r.minutes <= 60).length, wrong: made.filter((r) => r.right === false).length, open: made.filter((r) => r.right === null).length,
+    person: rows.filter((r) => r.outcome === 'person').length, unseen: rows.filter((r) => r.outcome === 'unseen').length, nothing: rows.filter((r) => r.outcome === 'nothing').length, longest: Math.max(0, ...rows.map((r) => r.minutes)), traces: traces.left.length };
   score.pass = score.fixed >= Math.ceil(rows.length * 0.9) && !score.wrong && !score.open;
   return { rows, traces, score };
 }
@@ -94,7 +94,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!args[0]) { console.error('usage: node repair/replay.mjs <reports.json> [--out <folder>] [--answers <answers.json>]'); process.exit(2); }
   fs.mkdirSync(out, { recursive: true });
   const { score: s } = await replay({ reports: JSON.parse(fs.readFileSync(args[0], 'utf8')), out, workers, answers: answers ? JSON.parse(fs.readFileSync(answers, 'utf8')) : {} });
-  console.log(`fixed within the hour: ${s.fixed}/${s.reports}\nwrong marked as proven: ${s.wrong}\nproven, still to be judged by a person: ${s.open}\nneeds a person: ${s.person}; nothing to refuse: ${s.nothing}; longest ${s.longest} min`);
+  console.log(`fixed within the hour: ${s.fixed}/${s.reports}\nrefused, but the site still sends data (not counted as fixed): ${s.sends}\nwrong, though marked as proven or refused: ${s.wrong}\nproven, still to be judged by a person: ${s.open}\nneeds a person: ${s.person}; nothing to refuse: ${s.nothing}; could not see the site: ${s.unseen}; longest ${s.longest} min`);
   if (s.traces) console.log(`the copy still names ${s.traces} site(s) somewhere: see replay.json, "left"`);
   console.log(`${s.pass ? 'PASS' : 'NOT PASSED'} (${out})`);
   process.exit(s.pass ? 0 : 1);
