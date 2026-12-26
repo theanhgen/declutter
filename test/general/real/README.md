@@ -3,7 +3,7 @@
 `dev.jsonl`: one box per line, collected 26 Dec 2026 on public front pages taken from the 27 lists in `europe/sites`, by a plain
 browser without the extension. The machine appeared in the **United States**, so sites that ask only visitors from the EU are missing.
 
-268 boxes from 235 sites: 211 cookie banners (96 that no rule of ours or autoconsent's recognised, 104 with their second layer),
+268 boxes from 236 sites: 211 cookie banners (96 that no rule of ours or autoconsent's recognised, 104 with their second layer),
 32 other dialogs (newsletter, notifications, app, age, country, login), 19 fixed bars and menus, 6 US "Do Not Process" opt-out dialogs.
 
 | Field | Meaning |
