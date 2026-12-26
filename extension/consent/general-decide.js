@@ -185,9 +185,9 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   // A row of buttons without a word around them: what they answer stands in the box around it.
   // Says at length, in the words of the law, what the site does with cookies, and has the buttons for it. Words that point
   // elsewhere (contract, survey, task) are only looked for in texts that do not.
-  const sure = layer === 1 && cookies && raw.length > 260 && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
-    && (purposes > 0 || tracking || PRIVACY.test(about)) && parts.filter((p) => COOKIE.test(p.replace(W.COOKIE_POLICY, ' '))).length > 0
-    && parts.some((p) => COOKIE.test(p) && (W.USE.test(p) || W.DEVICE.test(p) || purposesIn(p) > 0));
+  const cookieParts = parts.flatMap((p, i) => (COOKIE.test(p.replace(W.COOKIE_POLICY, ' ')) && (W.USE.test(p) || W.DEVICE.test(p)) ? [i] : []));
+  const sure = layer === 1 && !plain && cookies && raw.length > 260 && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
+    && (purposes > 0 || tracking || PRIVACY.test(about)) && (cookieParts.length > 1 || cookieParts[0] < Math.max(2, parts.length / 2));
   out.sure = sure;
   if (layer === 1 && !parts.length) {
     const around = norm(textOf(parentOf(box) ?? box, 1).slice(0, 1500));

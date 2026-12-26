@@ -131,5 +131,7 @@ for (const g of [...new Set(results.map((r) => r.group))].sort()) {
   const of = results.filter((r) => r.group === g), good = of.filter(isRight).length;
   console.log(`${g.padEnd(46)} ${String(of.length).padStart(3)}  right ${good} (${(100 * good / of.length).toFixed(0)}%)  refused ${count(of, 'refused')}  opened as far as recorded ${count(of, 'opened, end of the recording')}  opened and stuck ${count(of, 'opened')}  alone ${count(of, 'alone')}  WRONG ${count(of, 'WRONG')}`);
 }
+const pressed = results.filter((r) => r.got === 'WRONG');
+if (!flag('fast')) console.log(`wrong presses: ${pressed.filter((r) => r.by === 'general').length} by the general refuser, ${pressed.filter((r) => r.by !== 'general').length} by a rule`);
 if (flag('list')) for (const r of results.filter((x) => !isRight(x)).sort((a, b) => a.group.localeCompare(b.group))) console.log(`${r.got} | ${r.id.slice(0, 5)} ${r.host} | ${r.group} | ${r.log.map((x) => x.join(':')).join(', ')} | ${r.trail ?? `${r.state} ${r.by}`}${r.error ?? ''}`);
 if (opt('json')) fs.writeFileSync(opt('json'), JSON.stringify(results, null, 1));
