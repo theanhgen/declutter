@@ -157,7 +157,8 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
   async function nothing(none) {
     const views = none.views ?? [];
     const evidence = { views: views.map((v) => ({ url: v.url, why: v.why, traces: v.traces, buttons: v.controls?.buttons })) };
-    if (views.some((v) => v.why === 'wall' || v.why === 'price')) return end('nothing', 'a pay-or-consent wall: there is no free way to refuse, and walls are never refused (D5, D9). It is not on the wall list yet; adding it there is a person’s decision', { evidence, why: 'wall' });
+    if (views.some((v) => v.wall)) return end('nothing', 'a pay-or-consent wall: there is no free way to refuse, and walls are never refused (D5, D9). It is not on the wall list yet; adding it there is a person’s decision', { evidence, why: 'wall' });
+    if (views.some((v) => /wall|price/.test(v.why))) return end('person', 'there is something to buy in the cookie box, but it does not read like a pay-or-consent wall; nothing was pressed', { evidence });
     if (none.unseen) return end('unseen', none.unseen, { evidence });
     if (none.login) return end('person', 'the site shows a login page to a new visitor; what is behind it was not seen', { evidence });
     const boxes = views.map((v) => v.controls).filter(Boolean);

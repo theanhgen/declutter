@@ -85,7 +85,7 @@ export async function visitSettings(host, opts, none, dir) {
     const hit = await waitBanner(page, 7000, 2);
     await shot(page, path.join(dir, 'settings.png'));
     // Its own refusal, or one only guessed at: the proof decides either way.
-    const got = hit?.value.act === 'guess' ? hit.value.tries.find((t) => t.act === 'reject') : hit?.value;
+    const got = hit?.value.act === 'guess' ? hit.value.tries.find((t) => ['reject', 'save'].includes(t.act)) : hit?.value;
     if (got && ['reject', 'save'].includes(got.act)) return { settings, ...got, frameUrl: hit.frame.url(), main: hit.frame === page.mainFrame() };
     const now = await inFrame(page, none.found, 'opened');
     const read = was && now && page.url() === url && now.text !== was.text && now.text.length > 40 && now.roles.length > 0 && !now.switches && now.roles.every((r) => ['yes', 'close', 'leaves'].includes(r));

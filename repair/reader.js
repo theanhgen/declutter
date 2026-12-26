@@ -103,10 +103,11 @@ function traces() {
   return out;
 }
 
+const switchesOf = (t) => [...t.list, ...t.choose].map((el) => ({ selectors: selectorsFor(el), type: el.matches('input') ? 'input' : el.hasAttribute('aria-checked') ? 'checked' : 'pressed', choose: t.choose.includes(el) }));
 // What this frame shows. layer 2: after the banner's settings were opened.
 export function look(layer = 1) {
   const d = decide(layer, layer === 2 ? globalThis.__dlBox ?? null : null);
-  const out = { act: d.act, why: d.why ?? '', url: location.href, traces: traces() };
+  const out = { act: d.act, why: d.why ?? '', url: location.href, traces: traces(), wall: /wall|price/.test(d.why ?? '') && suspects().some((s) => W.isWallText(s.text, norm(s.text)) || W.hasPrice(s.text)) };
   if (!d.act) {
     const tries = /wall|price/.test(out.why) ? [] : guesses(layer);
     return { ...out, controls: loose(), ...(tries.length && { act: 'guess', text: tries[0].text, buttons: tries[0].buttons, box: null, toggles: null, roles: tries[0].roles, refuse: tries[0].refuse, accept: tries[0].accept, tries }) };
@@ -121,7 +122,7 @@ export function look(layer = 1) {
   const t = d.act === 'save' ? toggles(d.box) : null;
   return { ...out, text: deepText(d.box).replace(/\s+/g, ' ').trim().slice(0, 1500), refuse: button(d.el, d.act === 'save' ? 'save' : classify(label(d.el))),
     accept: all && button(all.el, 'accept'), buttons: buttons.map((b) => `${b.label} [${b.kind}]`).slice(0, 12), box: selectorsFor(d.box)[0] ?? null, roles: pressables(d.box).map((b) => b.role),
-    toggles: t && [...t.list, ...t.choose].map((el) => ({ selectors: selectorsFor(el), type: el.matches('input') ? 'input' : el.hasAttribute('aria-checked') ? 'checked' : 'pressed', choose: t.choose.includes(el) })) };
+    toggles: t && switchesOf(t) };
 }
 // ---- a banner the reader is not certain of ----
 // The extension leaves these alone. Here somebody reported the site, the press happens in a profile that is thrown away,
@@ -147,7 +148,7 @@ function pressables(box) {
     const form = b.el.closest('form')?.getAttribute('action') ?? '';
     const never = b.kind === 'pay' || NEVER.test(said) || NEVER.test(own.replace(/([a-z])([A-Z])/g, '$1 $2')) || W.PAY.test(said) || NEVER.test(form);
     const role = never ? 'never' : b.leaves ? 'leaves' : { reject: 'no', nec: 'no', no: 'no', accept: 'yes', settings: 'set', save: 'save', close: 'close' }[b.kind]
-      ?? (W.OTHER.test(said) || W.DOCUMENT.test(said) || W.ANSWERS_OTHER.test(said) ? 'other' : NO_HINT.test(own) ? 'no' : SET_HINT.test(own) ? 'set' : YES_HINT.test(own) ? 'yes' : b.el.matches('button,input,[role=button]') ? 'unknown' : 'other');
+      ?? (W.LOOK.test(said) ? 'set' : W.OTHER.test(said) || W.DOCUMENT.test(said) || W.ANSWERS_OTHER.test(said) ? 'other' : NO_HINT.test(own) ? 'no' : SET_HINT.test(own) ? 'set' : YES_HINT.test(own) ? 'yes' : b.el.matches('button,input,[role=button]') ? 'unknown' : 'other');
     return { ...b, role };
   });
 }
@@ -177,16 +178,18 @@ function guesses(layer) {
     const unknown = topic ? of('unknown') : [];
     const add = (act, b, accept) => { if (b.label && !out.some((x) => x.el === b.el && x.act === act)) out.push({ el: b.el, act, box: el, text: text.slice(0, 1500), b, accept, roles: buttons.map((x) => x.role), buttons: buttons.map((x) => `${x.label} [${x.role}?]`).slice(0, 12) }); };
     for (const b of of('no')) add('reject', b, yes ?? (unknown.length === 1 ? unknown[0] : null));
-    if (layer === 2) continue;
+    // The settings are open: saving with every switch off, when each switch can be read.
+    if (layer === 2) { const t = toggles(el); if (t.count && !t.unsure) for (const b of of('save')) { add('save', b, yes); out.at(-1).toggles = switchesOf(t); } continue; }
     if (yes) { if (unknown.length < 3) for (const b of unknown) add('reject', b, yes); }
     // Two buttons in words we do not know: either could be the no; the stored choice tells which.
     else if (unknown.length === 2 && !of('no').length) { add('reject', unknown[1], unknown[0]); add('reject', unknown[0], unknown[1]); }
     for (const b of of('set')) add('settings', b, yes ?? (unknown.length === 1 ? unknown[0] : null));
+    if (yes && unknown.length === 1 && !of('no').length && !of('set').length) add('settings', unknown[0], yes); // or it opens the choices
   }
   const order = (x) => (x.act === 'settings' ? 1 : x.b.role === 'no' ? 0 : 2);
   out.sort((a, b) => order(a) - order(b));
   if (layer === 1 && out[0]) globalThis.__dlBox = out[0].box;
-  return out.slice(0, 4).map((x) => ({ act: x.act, text: x.text, refuse: button(x.el, x.b.role), accept: x.accept && button(x.accept.el, 'accept'), buttons: x.buttons, roles: x.roles }));
+  return out.slice(0, 4).map((x) => ({ act: x.act, text: x.text, refuse: button(x.el, x.b.role), accept: x.accept && button(x.accept.el, 'accept'), buttons: x.buttons, roles: x.roles, toggles: x.toggles ?? null }));
 }
 // What a banner without a way to refuse has instead: evidence for "nothing to refuse", or a reason not to say it.
 function loose() {
