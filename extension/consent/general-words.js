@@ -53,7 +53,7 @@ odbij|odbac|ne prihv|ne slaz|ne pristaj|ne dozvol|bez prihv|bez prista|bez privo
 відхил|видхил|відмов|видмов|не погодж|не прийм|не приим|не згод|не дозвол|без згод|без прийн|без приин|без погодж|заборон|відкин|видкин
 απορρι|αρνησ|αρνηθ|αρνουμ|δεν? (?:το )?(?:αποδεχ|συμφων|συναιν|επιτρ|δεχ)|χωρις (?:αποδοχ|συγκατ|να αποδ|συναιν|cookie)|μη αποδοχ|μην αποδεχ
 respin|refuz|nu accept|nu sunt de acord|fara(?: a)? (?:accept|consimt|acord)|nu permit|nu consimt|nu sunt acord
-elutasit|elvet|visszautas|nem fogad|nem ert|nem jarul|elfogadas nelk|hozzajarulas nelk|nem enged|letilt
+elutasit|megtagad|elvet|visszautas|nem fogad|nem ert|nem jarul|elfogadas nelk|hozzajarulas nelk|nem enged|letilt
 reddet|reddedi|reddi_|kabul etm|kabul etmi|izin verme|izin vermi|onay vermi|onay verme|onaylami|katilmiyorum
 refuzo|moho_|zanijec|yasak|renunt|verwerf|jatkaa ilman|nuk prano|mos prano|mos lejo|nuk lejo|nuk pajto|nuk jap|pa pranuar|pa pranim|pa pelqim|hidh poshte|kundersht
 irrifjut|rrifjut|tirrifjut|nirrifjut|ichad|cahad|nichad|cahdet|minghajr (?:ma tacc|ma nacc|accett|kunsens)|ma naccetta|ma taccett|ma naqbilx|taccettax
