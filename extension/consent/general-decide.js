@@ -188,7 +188,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const cookieParts = parts.flatMap((p, i) => (COOKIE.test(p.replace(W.COOKIE_POLICY, ' ')) && (W.USE.test(p) || W.DEVICE.test(p)) ? [i] : []));
   const sure = layer === 1 && !plain && cookies && raw.length > 260 && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
     && (purposes > 0 || tracking || PRIVACY.test(about)) && (cookieParts.length > 1 || cookieParts[0] < Math.max(2, parts.length / 2));
-  out.sure = sure;
+  if (sure) out.score += 3;
   if (layer === 1 && !parts.length) {
     const around = norm(textOf(parentOf(box) ?? box, 1).slice(0, 1500));
     if ([W.BLOCKED, W.ELSEWHERE, W.ABOUT_THEM].some((w) => w.test(around.replace(W.NOT_ELSEWHERE, ' ')))) return bad('answers something else');
@@ -321,6 +321,9 @@ export function allOff(box) {
 }
 
 const NEED = 5;
+// What a box needs before anything on its first layer is pressed. On real pages (test/general/real) banners score 8 to 21
+// and other boxes at most 4; made-up traps reach 7.
+const BAR = 8;
 // A refusal in this box, or the way to one. null: none, or not sure.
 function pick(box, r, layer) {
   const usable = r.buttons.filter((b) => !b.leaves && belongs(b.el, box, layer));
@@ -388,6 +391,7 @@ export function decide(layer = 1, from = null) {
     if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}${onScreen(el) ? '' : ' off screen'}`; continue; }
     // The dialog this box sits in says it is something else.
     if (vetoed(el, reads, layer)) { why = 'inside something else'; continue; }
+    if (layer === 1 && r.score < BAR) { if (!best) why = `score ${r.score} below the bar`; continue; }
     const p = pick(el, r, layer);
     if (p && (!best || order(p) > order(best))) best = p; else if (!p && !best) why = `no button ${r.buttons.map((b) => `${b.label.slice(0, 20)}=${b.kind}`).join(', ')}`;
   }
