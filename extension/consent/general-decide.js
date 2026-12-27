@@ -65,7 +65,7 @@ export function classify(raw) {
   if (has(W.BUYS, t) && !W.WITHOUT.test(t) && t.replace(W.REJECT, ' ') !== t) return 'pay'; // "buy access and refuse" (hvilkenbil.dk)
   if (W.refusesToLearn(raw)) return 'other';
   if (W.learnMore(raw)) return 'other';
-  if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
+  if (has(W.OTHER, has(W.SAVE_VERB, t) ? t.replace(W.AND_LEAVE, ' ') : t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
   if (W.NO.test(t)) return 'no';
   // "No, I agree": nothing we understand.
   if (/^\s*\p{L}{2,5}\s*[,:–—-]\s/u.test(String(raw)) && W.NO_START.test(t) && classify(String(raw).replace(/^\s*\p{L}+\s*[,:–—-]\s*/u, '')) === 'accept') return 'other';

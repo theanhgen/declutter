@@ -120,7 +120,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     general = true;
     if (msg.general.debug) globalThis.__declutterDebug = (...what) => console.log('declutter refuser:', `${Math.round(performance.now())} ms`, ...what);
     const start = () => startGate({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load' }), held: () => send({ type: 'general', step: 'held' }),
-      verify: msg.general.verify, log: debug });
+      verify: msg.general.verify, settings: msg.general.settings, log: debug });
     if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();
   }
 });

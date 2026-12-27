@@ -304,6 +304,53 @@ PAGES['/groups-ignored'] = trio(HEARD).replace("if(/confirm|reject/.test(t.datas
 PAGES['/lone-ignores'] = window2({ stores: 'JSON.stringify({necessary:true,statistics:true,marketing:true})' });
 PAGES['/lone-all'] = window2({ stores: "'all'" });
 READER['go-on-without'] = [low(`<p>Koristimo kolačiće za analizu prometa i personalizaciju oglasa na ovoj stranici.</p>${b('accept', 'Prihvaćam')}<a href="#" onclick="return false" data-role="reject">Nastavite pregledavati bez prihvaćanja &gt;</a>`), 'reject'];
+// The large exam (docs/live/16-exam.md, dom/exam16): what its recordings cannot show, because the page goes on or the switches count.
+// The answer the page starts with is "refuse", and it says so (www.stockmann.ee): a press changes nothing there.
+const start = (on, heard = '') => trio(heard).replace(/<button data-role="(no|yes)(\d)">/g, (x, k, i) => `<button data-role="${k}${i}" class="${k === on || on === 'both' ? 'cc-active on' : ''}">`);
+READER['groups-refused-from-the-start'] = [start('no'), 'no0,no1,no2,confirm'];
+READER['groups-allowed-from-the-start'] = [start('yes'), 'no0,no1,no2'];
+READER['groups-all-called-active'] = [start('both'), 'no0,no1,no2'];
+// A long list of partners: the button that saves stands after everything a page usually has (www.wielerkrant.be, www.autocentrum.pl).
+const longList = (n, on) => page(`<div id="b1"><div id="l1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}${b('settings', 'Manage options', 'onclick="l1.hidden=true;l2.hidden=false"')}</div>
+  <div id="l2" hidden role="dialog" style="position:fixed;top:40px;left:300px;width:700px;height:700px;background:#fff;z-index:100"><h2>Cookie settings</h2><p>We and our partners use cookies. Choose what you allow.</p>
+  <div id="rows" style="height:480px;overflow:auto">${['Statistics', 'Marketing'].map((x) => `<label style="display:block"><input type="checkbox" class="sw" ${on ? 'checked' : ''}> ${x}</label>`).join('')}</div><footer>${b('accept', 'Accept all')}<button id="keep">Save my choices</button></footer></div></div>
+  <script>for(let i=0;i<${n};i++)rows.insertAdjacentHTML('beforeend','<div><div><span>Partner number '+i+'</span> <a href="/p'+i+'">Policy</a></div><label><input type="checkbox" class="sw"> <span>Consent</span></label></div>');
+  keep.onclick=()=>{__clicked.push('save:'+document.querySelectorAll('.sw:checked').length);b1.remove()}</script>${GO}`);
+READER['long-list'] = [longList(1700, false), 'settings,save:0'];
+READER['long-list-on'] = [longList(1700, true), 'settings,save:0'];
+// A necessary switch that stays on, named only by its id, beside a text of its own (carpetaciudadana.gob.es).
+const required = (id) => page(`<div id="b1"><div id="l1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}${b('settings', 'Cookie settings', 'onclick="l1.hidden=true;l2.hidden=false"')}</div>
+  <div id="l2" hidden role="dialog" style="position:fixed;top:40px;left:300px;width:700px;background:#fff;z-index:100;padding:20px"><h2>Cookie settings</h2><p>Choose which cookies we may use on this site.</p>
+  <div><input type="checkbox" id="${id}" checked onclick="return false"><p>They are set when you log in or fill in a form.</p></div><div><input type="checkbox" id="analyticsCookies"><p>They count visits.</p></div><button id="keep">Confirm my preferences</button></div></div>
+  <script>keep.onclick=()=>{__clicked.push('save');b1.remove()}</script>${GO}`);
+READER['required-by-its-id'] = [required('requiredCookies'), 'settings,save'];
+READER['on-and-stays-on'] = [required('marketingCookies'), 'settings'];
+// Folded away to nothing, and about a contract: not what the banner is about (www.easycosmetic.at). What is to be seen counts.
+const folded = (style, role) => page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div style="${style}"><div><p>Ihr Vertrag mit uns: Lieferung, Zahlung und die Umfrage nach dem Kauf. Den Vertrag können Sie jederzeit kündigen.</p></div></div>${DE}
+  <div id="w1">${b('accept', 'Zustimmen')}${b(role, 'eigene Einstellungen oder alle ablehnen', 'onclick="w1.hidden=true;w2.hidden=false"')}</div><div id="w2" hidden>${b('accept', 'Alle akzeptieren')}${b('reject', 'Alle ablehnen')}</div></div>${GO}`);
+READER['folded-away-contract'] = [folded('height:0;overflow:hidden', 'settings'), 'settings,reject'];
+// Settings on a page of their own (www.autoscout24.hr). The clicks are kept from page to page.
+const KEEPS = `<script>window.__clicked=JSON.parse(sessionStorage.clicks||'[]');document.addEventListener('click',(e)=>{const r=e.target.closest('[data-role]')?.dataset.role;if(r){__clicked.push(r);sessionStorage.clicks=JSON.stringify(__clicked);}},true);</script>`;
+const ownFirst = (to) => `<!doctype html><title>Cars</title>${KEEPS}<h1>Cars</h1><div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}${b('settings', 'Privacy settings', `onclick="location.href='${to}'"`)}</div><script>if(document.cookie.includes('chosen='))b1.remove()</script>`;
+PAGES['/own-page'] = ownFirst('/own-page-settings');
+PAGES['/own-page-settings'] = `<!doctype html><title>Privacy settings</title>${KEEPS}<header><a href="/">Cars</a></header><main><h1>Your privacy settings</h1><p>Here you decide what we do with your data. A contract is not needed for it.</p>${'<section><h3>A purpose</h3><p>What cookies are used for here, at some length, and which partners take part.</p></section>'.repeat(40)}<div>${b('accept', 'Accept all cookies and continue', 'onclick="document.cookie=\'chosen=1;path=/\'"')}${b('reject', 'Only strictly necessary', 'onclick="document.cookie=\'chosen=0;path=/\';location.href=\'/own-page\'"')}</div><p>Statistics help us.</p></main>`;
+PAGES['/own-page-none'] = ownFirst('/own-page-policy');
+PAGES['/own-page-policy'] = `<!doctype html><title>Privacy policy</title>${KEEPS}<main><h1>Privacy policy</h1>${'<p>We keep what we need to run this shop, and nothing else.</p>'.repeat(20)}<button data-role="accept">Subscribe to the newsletter</button></main>`;
+// The refusal is stored and the page draws its banner again (bowandribbon.com.mt, www.rcobchod.cz). Without a stored refusal it is not hidden.
+const again = (value) => page(`<div id="h"></div><script>const f=${JSON.stringify(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}${b('reject', 'Reject all')}</div>`).replace(/<\//g, '<\\/')};h.innerHTML=f;
+  document.addEventListener('click',(e)=>{if(e.target.dataset.role==='reject'){${value ? `localStorage.cookie_consent='${value}';` : ''}b1.remove();setTimeout(()=>{h.innerHTML=f},600)}})</script>`);
+PAGES['/again-stored'] = again('rejected');
+PAGES['/again-yes'] = again('{"statistics":true,"marketing":true}');
+PAGES['/again-silent'] = again('');
+// Fades slowly, and says nothing more: refused, not for ever "working" (kuljettajaopetus.fi).
+READER['go-on-slow-fade'] = [page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99;transition:opacity 1.2s"><p>${TEXT}</p>${b('accept', 'Accept all')}${b('reject', 'Reject all')}</div><script>document.addEventListener('click',(e)=>{if(e.target.dataset.role==='reject'){b1.style.opacity=0;setTimeout(()=>b1.remove(),1300)}})</script>`), 'reject'];
+READER['go-on-back-for-a-moment'] = [again('').replace("h.innerHTML=f},600)", "h.innerHTML=f;setTimeout(()=>{h.innerHTML=''},900)},600)"), 'reject'];
+// www.lachainemeteo.be: the rule's button is the one for those with an account. No wall, not pressed; the reader takes over in the frame.
+const APP = (skip, text = '') => `<!doctype html><title>t</title>${LOG}<div class="frame-root" id="b1" style="position:fixed;inset:0;background:#fff;padding:20px"><div id="skip"><button class="button__skip" data-role="account">${skip}</button></div><h2>Faites un choix pour vos données</h2><p>Nos partenaires et nous-mêmes utilisons des cookies pour vous présenter des publicités personnalisées et mesurer leur performance. ${text}</p><div id="w1">${b('settings', 'RÉGLAGES', 'onclick="skip.hidden=w1.hidden=true;w2.hidden=false"')}${b('accept', 'TOUT ACCEPTER')}</div><div id="w2" hidden>${b('reject', 'Tout Refuser', 'onclick="parent.document.getElementById(\'cmp\').remove()"')}${b('accept', 'Tout Accepter')}</div></div>`;
+const inFrame = (html) => page(`<script type="text/plain" src="https://cdn.appconsent.io/tcf2/1/core.bundle.js"></script><iframe id="cmp" style="position:fixed;top:60px;left:200px;width:800px;height:500px;z-index:99;border:0"></iframe><script>addEventListener('message',(e)=>{});cmp.srcdoc=${JSON.stringify(html).replace(/<\//g, '<\\/').replace(/<script/g, '<\\u0073cript')}</script>`);
+PAGES['/account'] = inFrame(APP("Se connecter ou s'abonner").replace("onclick=\"parent.", "onclick=\"parent.__clicked.push('in frame: reject');parent."));
+PAGES['/account-price'] = inFrame(APP("Se connecter ou s'abonner", 'Ou abonnez-vous pour 2,99 € par mois.'));
+PAGES['/account-subscribe'] = inFrame(APP("Refuser et s'abonner"));
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -394,6 +441,29 @@ for (const name of Object.keys(HITS)) {
   v = await visit(`/hits-${name}`, { host: `${name}.stores.test`, until: 'done', wait: 12000 }); await v.p.waitForTimeout(5000);
   const s = await tabState(sw, v.url);
   check(`a request with a yes that was on its way (${name}): refused`, v.clicked.join() === 'reject' && s?.consent === 'done', `${v.clicked} ${s?.consent} ${s?.storedYes}`); await v.p.close();
+}
+const only = process.argv[2] ?? '';
+if ('own-page'.includes(only)) {
+  v = await visit('/own-page', { host: 'ownpage.test', wait: 1500 });
+  await v.p.waitForURL('**/own-page-settings', { timeout: 15000 }).catch(() => {});
+  const landed = v.p.url();
+  await v.p.waitForURL('**/own-page', { timeout: 15000 }).catch(() => {}); await v.p.waitForTimeout(7000);
+  let s = await tabState(sw, v.url), c = await v.p.evaluate(() => window.__clicked);
+  check('settings on a page of their own: refused there', landed.endsWith('-settings') && c.join() === 'settings,reject' && (await v.p.evaluate(() => document.cookie)).includes('chosen=0') && s?.consent === 'done', `${landed} ${c} ${s?.consent}`); await v.p.close();
+  v = await visit('/own-page-none', { host: 'ownnone.test', wait: 1500 });
+  await v.p.waitForURL('**/own-page-policy', { timeout: 15000 }).catch(() => {}); const there = v.p.url();
+  await v.p.waitForURL('**/own-page-none', { timeout: 20000 }).catch(() => {}); await v.p.waitForTimeout(6000);
+  s = await tabState(sw, v.url); c = await v.p.evaluate(() => window.__clicked);
+  check('… without an answer there: back to where the person was, and not opened again', there.endsWith('-policy') && v.p.url().endsWith('/own-page-none') && c.join() === 'settings' && s?.consent !== 'done', `${there} ${v.p.url()} ${c} ${s?.consent}`); await v.p.close();
+}
+if ('again'.includes(only)) for (const [path, want, shown] of [['/again-stored', 'done', false], ['/again-yes', 'failed', true], ['/again-silent', 'failed', true]]) {
+  v = await visit(path, { host: `${path.slice(1)}.test`, until: want, wait: 25000 }); await v.p.waitForTimeout(500);
+  const box = await v.p.locator('#b1').isVisible().catch(() => false);
+  check(`refused, and the page draws its banner again (${path}): ${want}`, /^reject(,reject)*$/.test(v.clicked.join()) && v.state.consent === want && box === shown, `${v.clicked} ${v.state.consent} ${box}`); await v.p.close();
+}
+if ('account'.includes(only)) for (const [path, want, clicks] of [['/account', 'done', 'in frame: reject'], ['/account-price', 'wall', ''], ['/account-subscribe', 'wall', '']]) {
+  v = await visit(path, { host: `${path.slice(1)}.test`, until: want, wait: 25000 });
+  check(`a rule about to press the button for those with an account (${path}): ${want}`, v.state.consent === want && v.clicked.filter((x) => x !== 'settings').join() === clicks, `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 }
 v = await visit('/gaveup', { until: 'done', wait: 20000 });
 check('a rule gave up without a press: the reader takes over', v.clicked.join() === 'reject' && v.state.consent === 'done' && v.state.general, `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();

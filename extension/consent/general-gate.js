@@ -9,7 +9,8 @@ export const LOOKS_MS = [600, 1300, 2200, 3500, 5000, 7000, 9500, 12000];
 
 // state(): autoconsent's own state in this frame. ask(): resolves true once the reader has taken over.
 // verify: this page was reloaded by the site right after our refusal; without a banner now, it held.
-export function startGate({ state, ask, held, verify, log = () => {} }) {
+// settings: our press on a banner's settings led to this page a moment ago; they may fill it, without a box.
+export function startGate({ state, ask, held, verify, settings = false, log = () => {} }) {
   let changed = true, observer;
   const watch = () => {
     observer ??= new MutationObserver(() => { changed = true; observer.disconnect(); });
@@ -31,9 +32,9 @@ export function startGate({ state, ask, held, verify, log = () => {} }) {
     if (verify && i === 4) { verify = false; if (!worthALook()) held(); }
     if (changed && document.body) {
       changed = false;
-      const worth = worthALook();
+      const worth = settings || worthALook();
       const taken = worth && await ask();
-      log(`gate: look ${i}`, worth ? taken ? 'a box about cookies, reader on its way' : 'a box about cookies, the background said no' : 'no box about cookies');
+      log(`gate: look ${i}`, worth ? taken ? `a box about cookies${settings ? ', or the settings we opened' : ''}, reader on its way` : 'a box about cookies, the background said no' : 'no box about cookies');
       if (taken) { observer?.disconnect(); return; }
       if (i < LOOKS_MS.length) watch();
     }

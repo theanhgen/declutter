@@ -458,7 +458,7 @@ async function onConsentMessage(msg, sender) {
           autoconsent: data.consent.rules.filter((r) => !isWallRule(r.name)),
           compact: filterCompactRules(getCompactRules(), { url: senderUrl, mainFrame: frameId === 0 }),
         };
-      const general = !wall && config.enabled && settings.general && mode !== 'accept' && { verify: frameId === 0 && !!(await getTab(tabId)).verify, debug: !!settings.debug };
+      const general = !wall && config.enabled && settings.general && mode !== 'accept' && { verify: frameId === 0 && !!(await getTab(tabId)).verify, settings: !!settingsFrom(tabId, frameId, senderUrl, tabHost), debug: !!settings.debug };
       // page: for that page only. By now the tab may show the next one, which must not follow this one's settings.
       await api.tabs.sendMessage(tabId, { type: 'initResp', page: msg.page, rules, config, general, refused, signals: refused && !prev.signals }, { frameId });
       if (recheck) api.tabs.sendMessage(tabId, { type: 'recheckAccept', page: msg.page, cmp: recheck }, { frameId }).catch(() => { /* page gone */ });
@@ -606,6 +606,11 @@ async function generalAllowed(host) {
 // Sites whose settings we opened without finding an answer there.
 const SHUT = 'settings-without-answer', opening = new Map(); // tab -> { host, url, at }: whose settings we opened last
 const PAGE_MS = 20000; // a page that comes this soon after may be those settings (autoscout24)
+// The page we came from, when this one may be the settings our press opened.
+function settingsFrom(tabId, frameId, url = '', host = '') {
+  const from = opening.get(tabId);
+  return frameId === 0 && from && Date.now() - from.at < PAGE_MS && siteOf(from.host) === siteOf(host) && url.split('#')[0] !== from.url ? from.url : null;
+}
 let shutHosts = null;
 async function shutSettings(add) {
   shutHosts ??= new Set((await api.storage.session.get(SHUT))[SHUT] ?? []);
@@ -672,8 +677,8 @@ async function onGeneral(msg, sender) {
         return true;
       }
       if (!(generalFree(tab) || ruleGaveUp(tab, msg)) || !(await generalAllowed(tab.host))) return no('load');
-      const from = opening.get(tabId), here = (sender.url ?? '').split('#')[0];
-      if (frameId === 0 && from && Date.now() - from.at < PAGE_MS && siteOf(from.host) === siteOf(tab.host) && here !== from.url) await api.scripting.executeScript({ target: { tabId, frameIds: [0] }, func: (url) => { globalThis.__declutterSettingsPage = url; }, args: [from.url] });
+      const from = settingsFrom(tabId, frameId, sender.url, tab.host);
+      if (from) await api.scripting.executeScript({ target: { tabId, frameIds: [0] }, func: (url) => { globalThis.__declutterSettingsPage = url; }, args: [from] });
       await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ['consent/general.js'] });
       return true;
     }
