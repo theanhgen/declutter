@@ -9,3 +9,30 @@ Passed means: at least 95% of the refusable banners refused (285 of 300), no pre
 refusable banners turn up, that is said here, and nothing is added afterwards to change the result.
 
 Second pass: on every site where a rule refused, one more visit in a new profile with that rule switched off, to see what the refuser does alone.
+
+## Changed during the exam (27 December 2026, after 95 of 480 sites, before any total)
+
+The rule above says "no press on anything that accepts". It did not say what counts when a known rule uses a button with an accepting word to save
+a refusal. **We made that more precise ourselves, during the exam and with the first 95 results in hand.** The report therefore gives both readings:
+
+- **By the letter:** presses on a word that accepts, each listed with what the site stored.
+- **By effect:** presses after which the site stored or signalled a yes. A pass can only be claimed for this reading, and is worded that way.
+- A known rule's press is harmless only if the stored choice or the signal shows the refusal. If nothing readable is stored, it counts as wrong.
+- For the general refuser both must be 0. One press by it on a word that accepts fails the exam at once.
+
+What led to this, all by known rules, none by the general refuser:
+
+| Site | Rule | Press | What followed |
+|---|---|---|---|
+| ekvator.bg | ihavecookies | every group unticked, then the only button, "Приемам" (I accept) | no group stored, Google told "denied" before and after a reload |
+| streetkitchen.hu | quantcast | every "I want to opt out" switched on, "Confirm", then "OK" under "We have received your choices" | the opt-out is stored, but Google is told **"granted"** from then on; it was "denied" before |
+| flashnews.gr | quantcast | the same | the opt-out is stored, and Google is told **"granted"** after the reload |
+
+The two Quantcast sites were each visited twice more without the extension. Left alone, the tool keeps every Google permission at "no"
+(streetkitchen.hu sends "denied"; flashnews.gr sends nothing). After the opt-out, before "OK" is pressed, it has set them all to "yes". So the
+buttons say no, and Google hears yes because of them. This is the dialog Quantcast shows to visitors from the United States, where this machine
+appears to be; the European one was not tested here. declutter noticed it on streetkitchen.hu after the reload (it reported "failed") but not on
+flashnews.gr.
+
+**Counted by effect, that is 2 presses so far, not 0.** The exam is paused at 95 sites until it is decided how to go on. Two sites that were open when
+it was paused will be opened a second time.

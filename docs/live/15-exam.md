@@ -5,6 +5,11 @@ The machine appeared in the **United States**.
 
 **Passed:** 74 of 77 refusable banners refused (96%; the aim was 95%), **0 wrong presses, 0 false walls**, no button that accepts was pressed.
 
+*Added later the same day:* to the letter, two known-rule presses were on "OK" (www.hoqueipatins.pt, sejas.tvnet.lv; Quantcast's dialog for visitors
+from the United States). It closes the note "We have received your choices" after the opt-out was confirmed. Visited again without the extension, both
+sites stored the opt-out and sent no Google signal. The same dialog did worse on two sites of [the large exam](16-exam.md). The general refuser
+pressed no word that accepts.
+
 | 150 sites | |
 |---|---|
 | bot check or error page / unreachable | 16 / 2 |
