@@ -299,7 +299,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   // "I accept and go to the site" or "I refuse and want to know more" (www.money.pl, pudelek.pl), and nothing else to press: the refusal
   // does not let one in. A link to the settings in the text leads to the same pair.
   if (kinds('accept').some((b) => W.goesIn(b.label)) && buttons.some((b) => b.kind === 'other' && W.refusesToLearn(b.label))
-    && !buttons.some((b) => !b.leaves && (['reject', 'nec', 'no', 'save'].includes(b.kind) || b.kind === 'settings' && !inText(b)))) return bad('wall');
+    && !buttons.some((b) => !b.leaves && (['reject', 'nec', 'no', 'save'].includes(b.kind) || b.kind === 'settings' && !inText(b) && !inParagraph(b)))) return bad('wall');
   const saysNo = [...kinds('reject'), ...kinds('nec'), ...kinds('no')];
   const about = t.replace(W.COOKIE_POLICY, ' ');
   const labels = buttons.map((b) => norm(b.label));
@@ -496,6 +496,8 @@ const BAR = 8;
 // A refusal in this box, or the way to one. null: none, or not sure.
 // A link inside a sentence.
 const inText = (b) => b.el.matches('a:not([role=button])') && deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10;
+// The same without a link: a pressable <b> or <span role="button"> among the words of a paragraph (www.money.pl).
+const inParagraph = (b) => { const p = !b.el.matches('button, input') && b.el.closest('p, li'); return !!p && !p.querySelector('button, input') && deepText(p).trim().length > b.label.length + 40; };
 function pick(box, r, layer) {
   const usable = r.buttons.filter((b) => !b.leaves && belongs(b.el, box, layer));
   const of = (...k) => usable.filter((b) => k.includes(b.kind));

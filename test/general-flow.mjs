@@ -218,6 +218,11 @@ const PAIR1 = b('no', 'Odrzucam i chcę dowiedzieć się więcej', 'onclick="nex
 const wp = (first, second) => page(`<div role="dialog" id="b1" style="position:fixed;top:80px;left:200px;width:700px;background:#fff;padding:20px;z-index:99"><div id="l1"><p>${PL} Możesz też przejść do <a href="#" data-role="settings" onclick="next();return false">ustawień zaawansowanych</a>.</p>${first}</div><div id="l2" hidden><p>Ustawienia zaawansowane. Wybierz, na które pliki cookie się zgadzasz.</p>${second}</div></div><script>function next(){l1.hidden=true;l2.hidden=false}</script>`);
 const PAIR2 = b('no', 'Zapisuję i chcę dowiedzieć się więcej') + b('accept', 'Włączam wszystko, przechodzę do serwisu');
 READER['pair-learn-or-enter'] = [wp(PAIR1, PAIR2), ''];
+// Live there is no link: a <b> and spans with role="button" inside the sentence. The same pair with settings as a button of their own is no wall.
+const wpLive = (more = '') => page(`<div role="dialog" id="b1" style="position:fixed;top:80px;left:200px;width:700px;background:#fff;padding:20px;z-index:99"><div id="l1"><div><p>${PL} Możesz też przejść do <b style="cursor:pointer" data-role="settings" onclick="next()">ustawień zaawansowanych</b>. Zgodę wycofasz w <span role="button" tabindex="0" style="cursor:pointer" data-role="settings" onclick="next()">ustawieniach zaawansowanych</span> w dowolnym momencie.</p></div><div>${PAIR1}${more}</div></div><div id="l2" hidden><p>Ustawienia zaawansowane. Wybierz, na które pliki cookie się zgadzasz.</p>${more ? b('reject', 'Odrzuć wszystkie', 'onclick="b1.remove()"') : PAIR2}</div></div><script>function next(){l1.hidden=true;l2.hidden=false}</script>`);
+READER['pair-words-in-text'] = [wpLive(), ''];
+READER['pair-settings-button'] = [wpLive(b('settings', 'Ustawienia zaawansowane', 'onclick="next()"')), 'settings,reject'];
+PAGES['/pair-live'] = wpLive();
 READER['pair-with-refusal'] = [low(`<p>${TEXT}</p>${b('no', 'Refuse and find out more about cookies')}${b('accept', 'Accept and continue')}${b('reject', 'Reject all')}`), 'reject'];
 READER['pair-refuse-continue'] = [low(`<p>${TEXT}</p>${b('reject', 'Refuse and continue')}${b('accept', 'Accept and continue')}`), 'reject'];
 PAGES['/pair'] = wp(PAIR1, PAIR2);
@@ -399,6 +404,8 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
+v = await visit('/pair-live', { host: 'pairlive.test', until: 'wall', wait: 12000 });
+check('the same with the settings as plain words in a sentence (money.pl live): a wall, nothing pressed', !v.clicked.length && v.state.consent === 'wall' && v.there, `${v.clicked} ${v.state.consent}`); await v.p.close();
 v = await visit('/pair', { host: 'pair.test', until: 'wall', wait: 12000 });
 check('"refuse and know more" or "accept and go to the site": a wall, nothing pressed', !v.clicked.length && v.state.consent === 'wall' && v.there, `${v.clicked} ${v.state.consent}`);
 await v.p.reload(); await v.p.waitForTimeout(6000);
