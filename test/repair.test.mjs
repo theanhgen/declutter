@@ -87,15 +87,17 @@ test('stored choice: a code counts only with tracking that starts after an accep
 });
 test('stored choice by contrast: twice each, or not at all', () => {
   const pair = (no, yes) => [v({ cookieConsent: no }), v({ cookieConsent: yes })];
-  for (const [no, yes] of [['1|0|0', '1|1|1'], ['0', '1'], ['[1,0,0]', '[1,1,1]'], ['["g1"]', '["g1","g2","g3"]']]) {
+  for (const [no, yes] of [['1|0|0', '1|1|1'], ['0', '1'], ['[1,0,0]', '[1,1,1]'], ['["g1"]', '["g1","g2","g3"]'], ['0', '3'], ['{"v":1,"necessary":1,"x":0}', '{"v":1,"necessary":1,"x":1}']]) {
     assert.equal(verdict(...pair(no, yes)), 'refused', no);
     const single = once(...pair(no, yes));
     assert.deepEqual([single.verdict, single.repeat], ['unclear', true], no);
   }
-  for (const [no, yes, why] of [['1|1|0', '1|1|1', 'more than the necessary one is on'], ['0|1|1', '1|1|1', 'two are on'], ['1|0|1', '0|1|1', 'both ways'], ['["g1","g2"]', '["g1","g2","g3"]', 'half'], ['["a"]', '["b","c"]', 'another list']]) assert.notEqual(verdict(...pair(no, yes)), 'refused', why);
+  for (const [no, yes, why] of [['1|1|0', '1|1|1', 'more than the necessary one is on'], ['0|1|1', '1|1|1', 'two are on'], ['1|0|1', '0|1|1', 'both ways'], ['["g1","g2"]', '["g1","g2","g3"]', 'half'], ['["a"]', '["b","c"]', 'another list'], ['["g1"]', '["essential","g1","g2"]', 'not the necessary one'], ['{"necessary":1,"x":1,"y":0}', '{"necessary":1,"x":1,"y":1}', 'x stays on'], ['2', '3', 'the middle'], ['1', '3', 'no name for a level']]) assert.notEqual(verdict(...pair(no, yes)), 'refused', why);
   // Names that say nothing: several of them, all one way.
   assert.equal(verdict(v({ 'xy-cm-a': '0', 'xy-cm-b': '0', 'xy-cm-c': '0' }), v({ 'xy-cm-a': '1', 'xy-cm-b': '1', 'xy-cm-c': '1' })), 'refused');
   assert.notEqual(verdict(v({ 'xy-cm-a': '0' }), v({ 'xy-cm-a': '1' })), 'refused', 'one alone');
+  assert.equal(verdict(v({ cookie_level: '1' }), v({ cookie_level: '3' })), 'refused', 'the lowest level');
+  assert.notEqual(verdict(v({ 'cookie-x-a': '1', 'cookie-x-b': '1', 'cookie-x-c': '0' }), v({ 'cookie-x-a': '1', 'cookie-x-b': '1', 'cookie-x-c': '1' })), 'refused', 'two of three stay on');
   // It moved between two visits with the same answer.
   assert.notEqual(judge({ none: v(), refused: [v({ cookieConsent: '0' }), v({ cookieConsent: '1' })], accepted: [v({ cookieConsent: '1' }), v({ cookieConsent: '1' })] }).verdict, 'refused');
   assert.equal(judge({ none: v(), refused: [v({ c_consent: 'rejected' }), v({ c_consent: 'accepted' })], accepted: [v({ c_consent: 'accepted' }), v({ c_consent: 'accepted' })] }).verdict, 'allowed', 'one yes is enough');

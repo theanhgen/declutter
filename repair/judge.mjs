@@ -29,6 +29,8 @@ const NAMES = /(^|[^a-z]|[a-z](?=[A-Z]))(name|key|id|Name|Key|Id|slug|field|prop
 const SAYS_YES = /accept|allow|agree|grant|approv|souhlas|consented|consent[-_ ]?(given|ok)/i;
 const BARE = /^(true|false|0|1|yes|no|on|off)$/i;
 const ON = /^(1|true|yes|on)$/i;
+const SMALL = /^[1-9]\d?$/;
+const LEVEL = /level|tier|stufe|uroven|stupen|niveau/i;
 
 const decode = (s) => { let v = s; for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(v); i++) { try { v = decodeURIComponent(v); } catch { break; } } return v; };
 // "analytics-0_marketing-0", "1;analytics=0": what is said about each optional purpose inside a value nobody could take apart.
@@ -202,7 +204,7 @@ export function judge({ none, refused, accepted, returns = false }) {
       // A bare 0 against 1 under a name that names no purpose is read with its family.
       const plain = BARE.test(R.value) && !named(R);
       if (!plain) good.push({ p: R, text: `${show(R)}; after an accept: ${v(A)}` });
-      else if (R.where === 'sent' || INVERTED.test(R.path) || !A) good.push({ p: R, bit: true, text: `${show(R)}; after an accept: ${v(A)}` });
+      else if (R.where === 'sent' || INVERTED.test(R.path) || !A || !BARE.test(A.value) && !SMALL.test(A.value)) good.push({ p: R, bit: true, text: `${show(R)}; after an accept: ${v(A)}` });
     } else if (A && !R && fresh(A, k) && as === 'yes' && (A.list || OPTIONAL.test(last(A.path)))) good.push({ p: A, absent: true, text: `${show(A)}: only after an accept` });
     else if (A && !R && fresh(A, k) && A.where !== 'sent' && SAYS_YES.test(A.path) && !INVERTED.test(A.path) && !ANSWERED.test(last(A.path)) && !ABOUT_NOTICE.test(last(A.path)) && !NO.test(A.value) && !each.some((m) => [...m.values()].some((x) => x.key === A.key))) later.push({ p: A, absent: true, bit: true, text: `${show(A)}: only after an accept` });
     else if (R || A) differs.push({ k, p, R, A });
@@ -210,11 +212,16 @@ export function judge({ none, refused, accepted, returns = false }) {
   // 1|0|0 against 1|1|1: off after both refusals, on after both accepts, nothing the other way round, and no more than one
   // place left on (the necessary one). A single 0 against 1 needs a name about consent.
   for (const all of places.values()) {
-    const at = all.filter(({ R, A }) => R && A && BARE.test(R.value) && BARE.test(A.value));
-    const down = at.filter(({ R, A, k }) => !ON.test(R.value) && ON.test(A.value) && fresh(R, k));
-    const up = at.some(({ R, A }) => ON.test(R.value) && !ON.test(A.value));
-    const on = at.filter(({ R, A }) => ON.test(R.value) && ON.test(A.value));
-    if (!down.length || up || on.length > 1 || all.some(({ R, A }) => R && !A && ON.test(R.value))) continue;
+    const isOn = (x) => ON.test(x.value) || SMALL.test(x.value);
+    const at = all.filter(({ R, A }) => R && A && [R, A].every((x) => BARE.test(x.value) || SMALL.test(x.value)));
+    // The lowest level against a higher one, when its name says it is a level.
+    const lowest = ({ R, A, p }) => LEVEL.test(p.path) && R.value === '1' && SMALL.test(A.value) && A.value !== '1';
+    const down = at.filter((x) => (!isOn(x.R) && isOn(x.A) || lowest(x)) && fresh(x.R, x.k));
+    const up = at.some(({ R, A }) => isOn(R) && !isOn(A));
+    // Inside one value "accepted: 1" and "v: 1" are no groups.
+    const on = at.filter((x) => isOn(x.R) && isOn(x.A) && !lowest(x) && !(x.p.path.length > x.p.key.length && /^v$|ver$|consent|accept|agree/i.test(last(x.p.path.slice(x.p.key.length)))));
+    const needed = [...r.values()].some((x) => x.where === all[0].p.where && family(x) === family(all[0].p) && NEEDED.test(last(x.path)) && isOn(x));
+    if (!down.length || up || on.length > (needed ? 0 : 1) || all.some(({ R, A }) => R && !A && ON.test(R.value))) continue;
     if (!down.some(({ p }) => p.about) && (down.length < 2 || down.some(({ N }) => N))) continue;
     for (const { p, R, A } of down.slice(0, 4)) good.push({ p: R, bit: true, text: `${show({ ...p, value: R.value })}; after an accept: ${A.value}` });
   }
@@ -222,8 +229,8 @@ export function judge({ none, refused, accepted, returns = false }) {
   for (const all of lists.values()) {
     const has = (side) => all.filter((x) => x[side] && !x[side].empty && x[side].value !== '');
     const few = has('R'), many = has('A');
-    const unknown = few.filter(({ p }) => !NEEDED.test(p.value));
-    if (many.length > few.length && few.every((x) => x.A) && unknown.length <= (few.length > unknown.length ? 0 : 1) && all.some(({ R, k }) => R && fresh(R, k)) && !INVERTED.test(all[0].p.path) && many.every(({ p }) => !/^\d{3,}$|#/.test(p.value)))
+    const unknown = few.filter(({ p }) => !NEEDED.test(p.value)), needed = many.some(({ p }) => NEEDED.test(p.value));
+    if (many.length > few.length && few.every((x) => x.A) && unknown.length <= (needed ? 0 : 1) && all.some(({ R, k }) => R && fresh(R, k)) && !INVERTED.test(all[0].p.path) && many.every(({ p }) => !/^\d{3,}$|#/.test(p.value)))
       good.push({ p: all.find((x) => x.R).R, bit: true, text: `${all[0].p.where} ${hide(all[0].p.path)}: ${few.length} of the ${many.length} groups an accept stores` });
   }
   // Formats only their own tool can read, such as a TCF string.
