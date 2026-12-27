@@ -3,6 +3,7 @@
 // background for the tab (a rule or a wall always wins), presses the refusal, and checks that the banner went and
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
 import { allOff, classify, controls, decide, explain, labelOf, toggles } from './general-decide.js';
+import { clearLeftovers } from './leftovers.js';
 import { RULE_ENDED } from './general-gate.js';
 import { groupsNow, isScriptLink, pressLink } from './press.js';
 import { candidates, onScreen, shown } from './general-find.js';
@@ -37,6 +38,29 @@ function pressHard(el) {
 // What the site keeps about this visitor, to see whether the answer was stored (session cookies the page cannot read
 // do not show here).
 const kept = () => { try { return `${document.cookie}|${Object.keys(localStorage).map((k) => k + String(localStorage[k]).length).join()}`; } catch { return ''; } };
+// The site wrote the refusal down (one item named after consent, new since the press, two or more optional kinds in it, each off),
+// but its banner stays (gdprcookienotice on skillspass.org.mt). Then the banner is only a leftover.
+const items = () => {
+  const all = new Map();
+  const add = (k, v) => { let s = String(v).slice(0, 4000); try { s = decodeURIComponent(s); } catch { /* as it is */ } if (/cookie|consent|gdpr|cmp|privacy/i.test(k)) all.set(k, s); };
+  try { for (const c of document.cookie.split('; ')) add(c.split('=')[0], c.slice(c.indexOf('=') + 1)); } catch { /* a frame without storage */ }
+  try { for (const k of Object.keys(localStorage)) add(k, localStorage[k]); } catch { /* the same */ }
+  return all;
+};
+const OPTIONAL = /["']?\b(?:statisti\w*|analy\w*|marketing|advert\w*|ads|targeting|performance|preferences|functional\w*|personali[sz]ation|social\w*|tracking)["']?\s*[:=]\s*["']?(\w+)/gi;
+const wroteNo = (before) => {
+  const said = [...items()].filter(([k, v]) => before.get(k) !== v).map(([, v]) => [...v.matchAll(OPTIONAL)].map((m) => m[1].toLowerCase()));
+  return said.some((x) => x.length > 1) && said.flat().every((x) => /^(?:false|no|0|off|deny|denied)$/.test(x));
+};
+function hideLeftover(...boxes) {
+  for (let box of boxes) {
+    if (!box?.isConnected || box === document.body || box === document.documentElement) continue;
+    const said = box.textContent.trim();
+    while (box.parentElement && box.parentElement !== document.body && box.parentElement !== document.documentElement && box.parentElement.textContent.trim() === said) box = box.parentElement;
+    box.style.setProperty('display', 'none', 'important');
+  }
+  clearLeftovers().catch(() => {});
+}
 // In a frame the page may hide the frame, not the banner.
 const frameGone = () => window !== window.top && (innerWidth < 2 || innerHeight < 2);
 const isGone = (d) => frameGone() || !d.box.isConnected || !onScreen(d.box) && !onScreen(d.el) || (!d.el.isConnected || !shown(d.el)) && !decide().act && !decide(2).act;
@@ -100,8 +124,10 @@ async function answer(first) {
   if (!d.el.isConnected || kind === 'accept' || kind === 'pay') return 'stayed';
   await say('pressed', { label: d.label.slice(0, 60) });
   globalThis.__declutterRefusedAt = performance.now(); // for outcome.js
+  const before = items();
   await press(d.el);
-  const result = await goes(d);
+  let result = await goes(d);
+  if (!result && wroteNo(before)) { debug('the refusal is stored, the banner stays: hidden'); hideLeftover(d.box, first.box); result = true; }
   return result === 'wall' ? result : result ? 'gone' : 'stayed';
 }
 

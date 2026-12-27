@@ -187,6 +187,29 @@ PAGES['/to-pay-reload'] = twoStep(b('reject', 'Odrzucam', `onclick="sessionStora
 const NEXT = { yes: ['G111'], both: ['G100', 'G111'], no: ['G100'], nothing: [] };
 const nextPage = (hits, html) => html.replace('<h1>', `<h1></h1><script>if(sessionStorage.no){addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#b1,#onetrust-consent-sdk').forEach((x)=>x.remove());${hits.map((g, n) => `setTimeout(()=>{new Image().src='http://ads.general.test/g/collect?v=2&tid=G-${n}&gcs=${g}'},${1500 + n * 500})`).join(';')}})}else document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]'))sessionStorage.no=1},true)</script><h1>`);
 for (const [name, hits] of Object.entries(NEXT)) { PAGES[`/next-${name}`] = nextPage(hits, page(`${banner()}${GO}`)); PAGES[`/next-rule-${name}`] = nextPage(hits, PAGES['/onetrust']); }
+// skillspass.org.mt (gdprcookienotice): the answer is stored, but neither the dialog nor the bar goes away.
+const notice = (stored) => page(`<div class="gdprcookienotice" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('settings', 'Cookie settings', 'onclick="gm.hidden=false"')}${b('accept', 'Accept cookies')}</div>
+  <div id="gm" hidden class="gdprcookienotice-modal" role="dialog" style="position:fixed;top:60px;left:300px;width:600px;background:#fff;padding:20px;z-index:100"><h2>Cookie settings</h2><p>Choose which cookies we may use on this site.</p>${['Performance cookies', 'Analytics cookies', 'Marketing cookies'].map((x) => `<label style="display:block"><input type="checkbox"> ${x}</label>`).join('')}${b('save', 'Save settings', `onclick="${stored}"`)}</div>`);
+const KEEP = (v) => `document.cookie='gdprcookienotice='+encodeURIComponent(JSON.stringify(${v}))+';path=/'`;
+PAGES['/leftover'] = notice(KEEP('{necessary:true,performance:false,analytics:false,marketing:false}'));
+PAGES['/leftover-not'] = notice(KEEP('{necessary:true,performance:false,analytics:true,marketing:false}'));
+PAGES['/leftover-none'] = notice('');
+// The misses of the fifth exam: what each is, and what must not be pressed beside it.
+const low = (html) => page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99">${html}</div>${GO}`);
+const DE = '<h3>Diese Webseite verwendet Cookies</h3><p>Wir verwenden Cookies, um Inhalte und Anzeigen zu personalisieren und die Zugriffe auf unsere Website zu analysieren.</p>', SEL = b('reject', 'Auswahl erlauben');
+const CZ = 'Tento web používá soubory cookie k poskytování služeb, personalizaci reklam a analýze návštěvnosti.', OK = b('accept', 'ROZUMÍM');
+Object.assign(READER, {
+  'exam5-only-necessary-box': [low(`${DE}<label><input type="checkbox" checked disabled> Notwendig</label>${SEL}`), 'reject'],
+  'exam5-only-necessary-box-marketing-locked': [low(`${DE}<label><input type="checkbox" checked disabled> Notwendig</label><label><input type="checkbox" checked disabled> Marketing</label>${SEL}`), ''],
+  'exam5-only-necessary-box-none': [low(`${DE}${SEL}`), ''],
+  'exam5-refuse-here': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="#" data-role="reject">zde</a>.</p>${OK}`), 'reject'],
+  'exam5-refuse-here-address': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="/odmitnout-cookies" data-role="reject" onclick="event.preventDefault()">zde</a>. Více <a href="/zasady" data-role="no">zde</a>.</p>${OK}`), 'reject'],
+  'exam5-refuse-here-elsewhere': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="https://tool.example/opt-out" data-role="no">zde</a>.</p>${OK}`), ''],
+  'exam5-refuse-here-policy': [low(`<p>${CZ} Jak můžete cookies odmítnout, se dozvíte <a href="#" data-role="no">zde</a>.</p>${OK}`), ''],
+  'exam5-latvian-allow-all': [low(`<p>Mēs izmantojam sīkdatnes, lai uzlabotu vietnes darbību un analizētu apmeklējumu.</p>${b('accept', 'Atļaut visu')}<a href="/privatums">Konfidencialitātes politika</a>${b('settings', 'Papildu iestatījumi', 'onclick="l2.hidden=false"')}<div id="l2" hidden>${b('reject', 'Noraidīt visu')}</div>`), 'settings,reject'],
+  'exam5-latvian-experience': [low(`<p>Mūsu interneta veikals izmanto sīkdatnes, lai nodrošinātu Jums labāku iepirkšanās pieredzi.</p>${b('accept', 'Atļaut visu')}<a href="/privatums">Konfidencialitātes politika</a>${b('settings', 'Papildu iestatījumi', 'onclick="l2.hidden=false"')}<div id="l2" hidden>${b('reject', 'Noraidīt visu')}</div>`), 'settings,reject'],
+  'exam5-french-links': [low(`<p>Nous utilisons des cookies pour réaliser des statistiques de visites. <a href="/mentions">En savoir plus</a></p>${b('accept', "J'accepte")} <a href="#" data-role="settings" onclick="l2.hidden=false">Paramétrer vos cookies</a><div id="l2" hidden>${b('reject', 'Tout refuser')}</div>`), 'settings,reject'],
+});
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -331,6 +354,11 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
+for (const [path, want] of [['/leftover', 'done'], ['/leftover-not', 'failed'], ['/leftover-none', 'failed']]) {
+  v = await visit(path, { until: want, wait: 25000 }); await v.p.waitForTimeout(3500);
+  const there = await v.p.evaluate(() => [...document.querySelectorAll('[class^=gdprcookienotice]')].some((x) => x.getClientRects().length)), st = await tabState(sw, v.url);
+  check(`settings saved, the banner stays (${path}): ${want}`, st?.consent === want && there === (want !== 'done') && !v.clicked.includes('accept'), `${v.clicked} ${st?.consent} ${st?.storedYes} ${there}`); await v.p.close();
+}
 const next = async (path) => {
   const w = await visit(path, { host: `${path.slice(1)}.test`, until: 'done', wait: 15000 }); await w.p.waitForTimeout(1500);
   const first = (await tabState(sw, w.url))?.consent, count = await refusedSoFar(); await w.p.reload(); await w.p.waitForTimeout(8000);

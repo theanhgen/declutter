@@ -375,3 +375,14 @@ export const acceptsInstead = (raw) => {
   const parts = String(raw).split(/[,;–—]| - /).map(norm);
   return parts.length > 1 && PAYS.test(parts[0]) && parts[0].trim().split(' ').some((x) => NEGATION.test(x)) && ACCEPT.test(parts.slice(1).join(' ')) && !ACTS[1].test(parts.slice(1).join(' ')) && !WITHOUT_CONSENT.test(parts.slice(1).join(' '));
 };
+// "You can refuse … here", with the link on the last word only (dobrytextil.cz). said: the sentence up to the link.
+export const HERE = words(`here hier ici aquí aqui qui zde tu tutaj tady ovdje ovde tukaj itt ide aici her här hér tästä täällä siin šeit čia εδώ тук тут здесь овде овдје buradan burada aquí hemen anseo yma hawn këtu`);
+const MAY = re(`can_|may_|kann_|kannst|konnen|pouvez|peux|puedes|puede|podes|pots_|podeu|puoi|puo_|potete|pode_|podem|kunt_|kan_|kunnen|mozete|mozes|mozesz|mozna|mozno|muzete|muzes|lze_|lahko|можете|можеш|можна|можно|μπορειτε|μπορεις|puteti|poti_|lehet|saat_|voit_|voitte|voite|varat|galite|getur|getið|mund_|mundeni|ahal`);
+const REFUSE_VERB = new RegExp(`(?:${source(REJ_VERB)})`, 'u');
+export const refusesHere = (said) => {
+  const t = norm(said);
+  return t.length < 160 && MAY.test(t) && (REFUSE_VERB.test(t)) && !SETTINGS.test(t) && !CHANGE.test(t) && !learnMore(t) && !DOCUMENT.test(t) && !/ (?:how|jak|wie|comment|como|come|hoe|hvordan|hur|kako|как|як|πως|cum|hogyan|miten|kuidas|ka_|kaip|browser|prohlizec|prehliadac|navigateur|navegador|przegladar)(?=\p{L}* )/u.test(t);
+};
+export const REFUSE_ADDRESS = /(?:reject|refus|declin|deny|opt-?out|ablehn|verweiger|weiger|rechaz|rifiut|rejeit|recus|odmit|odmiet|odrzu|zavrn|odbij|elutas|refuz|avvis|afvis|avvisa|neka|hylka)/i;
+// "… to give you a better experience".
+export const EXPERIENCE = re(`experience|erlebnis|erfahrung|experiencia|esperienza|experiencia|ervaring|zazitek|zazitok|zkusenost|skusenost|doswiadcz|elmeny|experienta|iskustv|izkusnj|opplevelse|oplevelse|upplevelse|kokemu|kogemu|pieredz|patirt|εμπειρι|опыт|досвід|преживяв|deneyim`);
