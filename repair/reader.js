@@ -263,7 +263,12 @@ const SET_HINT = /setting|prefer|custom|manage|options|nastaven/i;
 const NEVER = /buy|purchas|order|checkout|cart|basket|kosik|koupit|objedn|\bpay|zaplat|platb|subscri|predplat|donat|log ?in|sign ?(in|up)|prihlas|regist|download|install|delet|remove|smaz|send|odesl|submit order|call|book|rezerv/i;
 // "You can refuse them here": the link's own word says nothing, its sentence does.
 const HERE = /^ (?:zde|tu|tady|here|hier|ici|aqui|qui) $/;
-const pointsAtNo = (el) => { const t = norm(deepText(parentOf(el) ?? el)), at = t.indexOf(norm(label(el))); return HERE.test(norm(label(el))) && t.slice(Math.max(0, at - 90), at + 40).replace(W.REJECT, '') !== t.slice(Math.max(0, at - 90), at + 40); };
+// "If you want only necessary cookies, click here": as good as "refuse here".
+const ONLY_NEEDED = / (?:nur|only|just|pouze|jen|len|uniquement|seulement|solo|solamente|alleen|kun|bara|endast|tylko) (?:\p{L}+ ){0,3}(?:notwendig|essen[tz]iel|necess|essential|required|nezbyt|nutn|nevyhnut|noodzakelijk|nodvendig|nodvandig|niezbedn)/u;
+const pointsAtNo = (el) => {
+  const t = norm(deepText(parentOf(el) ?? el)), at = t.indexOf(norm(label(el))), near = t.slice(Math.max(0, at - 90), at + 40);
+  return HERE.test(norm(label(el))) && (near.replace(W.REJECT, '') !== near || ONLY_NEEDED.test(near));
+};
 // "Necessary cookies" as a tab, a heading, a row that opens, or the text beside a switch: the group's name, no answer.
 const SWITCH = 'input[type=checkbox],input[type=radio],[role=switch],[role=checkbox],[aria-pressed]';
 function isName(el) {
@@ -315,7 +320,8 @@ function suspects() {
 }
 function guesses(layer) {
   const out = [];
-  for (const { el, text, topic, buttons, no } of suspects()) {
+  const every = suspects();
+  for (const { el, text, topic, buttons, no } of every) {
     if (no) continue;
     const of = (r) => buttons.filter((b) => b.role === r);
     const yes = of('yes').sort((a, b) => Number(W.ALL.test(norm(b.label))) - Number(W.ALL.test(norm(a.label))))[0];
@@ -331,7 +337,9 @@ function guesses(layer) {
     if (yes) { if (unknown.length < 3) for (const b of unknown) add('reject', b, yes); }
     // Two buttons in words we do not know: either could be the no; the stored choice tells which.
     else if (unknown.length === 2 && !of('no').length) { add('reject', unknown[1], unknown[0]); add('reject', unknown[0], unknown[1]); }
-    for (const b of of('here')) add('settings', b, yes ?? null);
+    // The sentence can be a box of its own, the "accept" beside it.
+    const beside = of('here').length && !yes ? every.find((x) => x.el !== el && !x.no && x.el.contains(el) && x.buttons.some((b) => b.role === 'yes'))?.buttons.find((b) => b.role === 'yes') : null;
+    for (const b of of('here')) { add('settings', b, yes ?? beside ?? null); add('reject', b, yes ?? beside ?? null); } // it opens the question proper, or is the refusal
     for (const b of of('set')) add('settings', b, yes ?? (unknown.length === 1 ? unknown[0] : null));
     if (yes && unknown.length === 1 && !of('no').length && !of('set').length) add('settings', unknown[0], yes); // or it opens the choices
   }
@@ -481,7 +489,9 @@ export function health() {
 export function pageFacts() {
   const words = `${document.title} ${document.body?.innerText.slice(0, 3000) ?? ''}`;
   const captcha = [...document.querySelectorAll('iframe')].some((f) => /captcha|challenges\.cloudflare|datadome|turnstile|arkose/i.test(f.src) && onScreen(f) && f.getBoundingClientRect().height > 60);
-  return { words, captcha, text: (document.body?.innerText ?? '').trim().length, links: document.querySelectorAll('a[href]').length, password: [...document.querySelectorAll('input[type=password]')].some(shown), host: location.hostname };
+  // A map or a picture that fills a good part of the window: a page with few words, not an empty one.
+  const picture = [...document.querySelectorAll('canvas,img,video,svg')].some((x) => { const r = x.getBoundingClientRect(), w = Math.min(r.right, innerWidth) - Math.max(r.left, 0), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); return w > 0 && h > 0 && w * h > innerWidth * innerHeight * 0.3 && reachable(x) && (x.localName !== 'img' || x.naturalWidth > 200); });
+  return { words, captcha, picture, controls: [...document.querySelectorAll('button,a[href],input,select,[role=button]')].filter((x) => shown(x) && onScreen(x)).length, text: (document.body?.innerText ?? '').trim().length, links: document.querySelectorAll('a[href]').length, password: [...document.querySelectorAll('input[type=password]')].some(shown), host: location.hostname };
 }
 // "Accept (324 partners)": numbers may change between visits.
 const plainLabel = (t) => t.replace(/\d+/g, '0');
