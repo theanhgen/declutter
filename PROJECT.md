@@ -419,6 +419,23 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **Left alone**: settings with nothing but switches and one "accept" (eko.com.cy, konzolkiraly.hu). It may apply the switches or agree to
     everything, which nobody can tell before the press. Tried and taken out again: the refuser never presses a word that accepts.
   - "Go on browsing without accepting" (gumelider.com.hr) is a refusal in every language, also as a link; "Pristanak" is an accept.
+- *After the large exam* (`docs/live/16-exam.md`; the 33 banners it missed are in `docs/live/dom/exam16`, replayed by
+  `node test/general/exam16.mjs`, with `--busy` over a page full of buttons):
+  - **Words**: "go on with the necessary settings" and "Afslå alle" refuse; "Manage consent" is a way to the settings, no accept; "Save & exit"
+    saves; the German article "der" is no "yes", the Slovak "sem" (here) no "without"; "personalised ads and content" is the name of a row, no
+    way to the settings. "We use information in files" (Polish) and a consent tool's own box name say as much as the word "cookies".
+  - **A long list of partners** hid the button that saves: only the first 6,000 elements were read. Now 60,000, the buttons in the first and last
+    3,000. More than 200 switches that are on are not switched off one by one: left alone.
+  - **A page full of buttons** (a shop) used up the 60 boxes a look allows before the banner's turn. The page's own blocks now have a limit of their own.
+  - **Switches**: an accordion's arrow is none; "object to legitimate interest" is no consent; `requiredCookies` is necessary by its id.
+  - **Settings on a page of their own** (autoscout24): the page our press opened within 20 seconds on the same site is read as settings, also
+    without a box: one clear refusal beside a clear accept, under a heading about privacy or cookies. Without one, back to the page before.
+  - **What is left of a banner**: a refusal counts as stored in more forms ("rejected", only "necessary", a consent string without purposes). A banner
+    that comes back after a stored refusal is hidden; without one it is refused again, and then said to have failed.
+  - **"Log in or subscribe"** beside "accept" and "settings", in a box that says nothing of paying (lachainemeteo.be), is for those with an
+    account: not pressed, and no wall. The rule that would press it fails, and the refuser takes over, in the banner's frame too.
+  - **An answer for each group that is "refuse" from the start** (stockmann.ee) is taken as heard when the page marks it as the chosen one.
+  - **Left alone**: ekvator.bg (only "accept" under the switches).
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 
