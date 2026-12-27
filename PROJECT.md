@@ -442,6 +442,10 @@ How a stored answer is read (`repair/judge.mjs`):
   inside a group, "no_partners: false"). Names are taken apart into words, and every word has to be known. Excused is one bare word that
   only says there was an answer (`consent`, `action`, `status`, `accepted`), once in a value; beside it, values without a telling name
   prove nothing. In `1|0|0` the first place may be the necessary one. The page's own settings (dark, compact) count for nothing.
+- Harmless when it is the same after both answers and another value says no: marks that somebody answered (`preference_set = 2`), the
+  necessary group in short, what the site offers (`availableConsents`), which group a Google setting belongs to, an address, a player's own
+  settings. What was sent half a second or more before the first press is no answer; an address that says "accept" gives way to a body with
+  every group off. `preferences = 7` can be a mask with every group on: a person decides.
 - `100` against `111`, one digit for each group, counts by contrast when only the first is on, and nothing about consent says otherwise.
 - Another service's cookie or a timer neither blocks nor proves: a value has to speak of consent, or belong to one that does.
 - The second page is a page with content: never one for signing in, paying, giving or contact, nor one that leads there.

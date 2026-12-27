@@ -66,6 +66,9 @@ const inFrame = async (page, found, fn, ...args) => {
   const frame = found.main ? page.mainFrame() : sameFrame(found.frameUrl, page.frames());
   return (await ask(page, fn, ...args)).find((r) => r.frame === frame)?.value;
 };
+// What was sent before the first press says nothing about the answer. The browser reports presses and requests on two ways, so what
+// was sent just before still counts.
+const sentBy = (run) => { const first = run.clicks[0]?.at ?? Infinity; return run.sent.map((r) => (r.at < first - 500 ? { ...r, early: true } : r)); };
 const early = (out, why, evidence = {}) => ({ ...out, stop: why, ...evidence });
 
 // The visitor who answers nothing. Also the first look at the site.
@@ -207,7 +210,7 @@ export async function visitAccept(host, opts, none, via = null) {
     const health = await top(page, 'health');
     await reload(run, page, url, opts.pace);
     const [back, { tab }] = await Promise.all([bannerSeen(page, sig(found), none.settle, false, HOLD_LONG), another(run, none, url, opts.pace).then(async (x) => { await pause(3000); return x; })]);
-    return { refuse, accept: pick.accept && !via ? accept : null, compared: true, by: pick.accept ? button.label : 'every switch on, then saved', gone: away, mouse, back, health, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab), known: await known(tab) };
+    return { refuse, accept: pick.accept && !via ? accept : null, compared: true, by: pick.accept ? button.label : 'every switch on, then saved', gone: away, mouse, back, health, clicks: run.clicks, sent: sentBy(run), stored: await stored(run, tab), known: await known(tab) };
   } finally { await run.close().catch(() => {}); }
 }
 
@@ -263,7 +266,7 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     out.again = run.clicks.slice(before).map((c) => c.label);
     // It pressed once more: then what is stored now is what counts.
     if (out.again.length) Object.assign(out, { stored: await stored(run, page), known: await known(page) });
-    return { ...out, sent: run.sent };
+    return { ...out, sent: sentBy(run) };
   } finally { await run.close().catch(() => {}); }
 }
 

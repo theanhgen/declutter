@@ -4,13 +4,29 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const NEEDED = ['necessary', 'essential', 'required', 'strictly_necessary', 'nezbytne', 'notwendig', 'technical', 'C0001', 'necessaryCookies'];
+const NEEDED = ['necessary', 'essential', 'required', 'strictly_necessary', 'nezbytne', 'notwendig', 'technical', 'C0001', 'necessaryCookies', 'ess', 'nec', 'nødvendige', 'checkRequired'];
 const NAMED = ['analytics', 'statistics', 'marketing', 'advertising', 'ads', 'social_media', 'personalization', 'tracking', 'performance', 'C0002', 'C0004', 'ad_storage', 'analytics_storage', 'targeting', 'reklama', 'statistiken', 'analytische', 'publicidad'];
-const VAGUE = ['stat', 'stats', 'mkt', 'mktg', 'ga', 'gtm', 'pixel', 'remarket', 'preference', 'preferences', 'partner', 'partners', 'vendors', 'third_party', 'thirdParty', 'comfort', 'experience', 'maps', 'yt', 'youtube', 'video', 'google', 'facebook', 'chatx', 'b', 'c', 'd', 'g1', 'g2', 'cat3', 'x7', 'komfort', 'externe_medien', 'werbung', 'mesure', 'audience', 'rendimiento', 'prestaties', 'annonser', 'sledovani', 'preferencni', 'media', 'services', 'optional', 'non_essential', 'other', 'additional', 'functional_marketing', 'embedded', 'fonts_google', 'recaptcha', 'abtest', 'profiling', 'legitimate', 'accept_partners', 'status_ads', 'consentmode_x', 'version_b', 'view_ads', 'actionable'];
+const VAGUE = ['stat', 'stats', 'mkt', 'mktg', 'ga', 'gtm', 'pixel', 'remarket', 'preference', 'preferences', 'partner', 'partners', 'vendors', 'third_party', 'thirdParty', 'comfort', 'experience', 'maps', 'yt', 'youtube', 'video', 'google', 'facebook', 'chatx', 'b', 'c', 'd', 'g1', 'g2', 'cat3', 'x7', 'komfort', 'externe_medien', 'werbung', 'mesure', 'audience', 'rendimiento', 'prestaties', 'annonser', 'sledovani', 'preferencni', 'media', 'services', 'optional', 'non_essential', 'other', 'additional', 'functional_marketing', 'embedded', 'fonts_google', 'recaptcha', 'abtest', 'profiling', 'legitimate', 'accept_partners', 'status_ads', 'consentmode_x', 'version_b', 'view_ads', 'actionable', 'offline', 'info', 'ess_ads', 'new_media', 'preference_sets', 'user_choice_ads', 'available_ads', 'checkMaps', 'cookiepartners', 'hasmaps', 'saved_places', 'ad_notice_x', 'available_services', 'new', 'policy_ads', 'made', 'opt_out_maps'];
 const WORDS = [[true, false], [1, 0], ['yes', 'no'], ['on', 'off'], ['granted', 'denied'], ['true', 'false'], ['allow', 'deny'], ['accepted', 'rejected'], ['Y', 'N'], [1, 2], [2, 1], [1, -1], ['active', 'inactive'], ['given', 'none'], ['1798354113078', ''], ['ja', 'nein'], ['opted_in', 'opted_out'], ['checked', 'unchecked'], ['full', 'minimal']];
 const KEYS = ['cookie_consent', 'cookieConsent', 'cc', 'consent', 'wt_consent', 'gdpr', 'privacy_settings', 'cookie-settings', 'cookies', 'acme', 'jpcka', 'cookiePreferences', 'site-consent', 'cookies_accepted'];
 const ANSWERS = [{}, {}, { action: 'yes' }, { consent: 'yes' }, { status: true }, { accepted: 1 }, { v: 1 }, { version: 2 }, { answered: true }, { action: 'yes', v: 1 }, { hasAnswered: true, timestamp: 'T' }, { id: 'ID' }, { consent: 'yes', status: 'yes' }];
 const PAGE = ['dark', 'compact', 'theme_dark', 'sound', 'count', 'views', 'panel_open', 'tab', 'step', 'lang_ok', 'clicks'];
+
+// What may stand beside the answer, the same after both: harmless, or something that was left on (or told).
+const j = JSON.stringify, OPT = ['analytics', 'marketing', 'ads', 'statistics'];
+const HARMLESS = [
+  () => [{ harsvarat: '1' }], () => [{ cookie_preference_set: '2' }], () => [{ cookiepolicyinfo_new: 'true' }], () => [{ _cookies_set_offline: 'true' }], () => [{ consentAnswered: '1' }], () => [{ user_choice_saved: '1' }], () => [{ cookie_ess: '1' }],
+  () => [{ consent_map: j({ ad_storage: 'marketing', analytics_storage: 'statistics', security_storage: 'necessary' }) }], (o) => [{ consentData: j({ availableConsents: o }) }], (o) => [{ site_offer: j({ availableServices: Object.fromEntries(o.map((x) => [x, true])) }) }],
+  () => [{ google_consent_groups: j({ marketing: ['ad_storage', 'ad_user_data'], statistics: ['analytics_storage'] }) }],
+  () => [{ 'yt-player-headers-readable': j({ data: 'true' }) }], (o) => [{ visitor_page: `https://www.shop.test/${o[0]}/accept?all=1` }], () => [{ cookie_us: j({ SaleOptOutNotice: 1, SaleOptOut: 1 }) }],
+  (o) => [{}, { url: 'https://api.test/consent/ua', body: j({ action: 'onLoad', [o[0]]: true }), early: true }], (o) => [{}, { url: 'https://api.test/consent/event', body: j({ event: 'made', purposes: o }) }],
+];
+const LEFT_ON = [
+  () => [{ cookie_vendors_set: '1' }], () => [{ cookie_preference: '1' }], () => [{ cookie_ess_ads: '1' }], () => [{ consent_map: j({ ad_storage: 'granted', analytics_storage: 'statistics' }) }], (o) => [{ consentData: j({ availableConsents: o, consents: o }) }],
+  () => [{ google_consent_groups: j({ granted: { marketing: ['ad_storage'] } }) }], () => [{ consent_granted: j({ marketing: ['ad_storage'], statistics: ['analytics_storage'] }) }],
+  (o) => [{ consentData: j({ availableServices: o.map((id) => ({ id, status: true })) }) }], () => [{ 'yt-consent': 'true' }], (o) => [{ consent_note: `accepted|https://www.shop.test/${o[0]}` }], () => [{ cookie_us: j({ SaleOptOutNotice: 1, SaleOptOut: 2 }) }], () => [{ cookie_maps_offline: 'true' }],
+  (o) => [{}, { url: 'https://api.test/consent/ua', body: j({ action: 'onSave', [o[0]]: true }) }], (o) => [{}, { url: 'https://api.test/consent/event', body: j({ event: 'made', granted: o }) }], (o) => [{}, { url: 'https://api.test/consent/accept', body: j({ [o[0]]: true, x: false }) }],
+];
 
 export function makeRandom(seed = 1) {
   let s = seed >>> 0;
@@ -60,9 +76,13 @@ export function makeRandom(seed = 1) {
       }
     };
     const pick1 = { group: pick(['categories', 'groups', 'consent', 'accepted', 'x', 'data', 'status', 'settings', 'necessary', 'purposes']), leaf: pick(['value', 'enabled', 'status', 'consent', 'accepted', 'on', 'allowed', 'x']), name: pick(['id', 'name', 'key', 'category']), prefix: pick(['', '', 'cookie_', 'cookie-consent-', 'acme_', 'cc_', 'tx_cookies_']), flat: chance(0.5), second: /^(acme|jpcka)$/.test(key) ? `${key}2` : pick(['more_consent', 'cookie_extra', 'consent2', 'partner_consent']) };
-    const visit = (kind) => ({ sent: [], stored: store(kind) });
+    const more = chance(0.25) ? { of: pick(HARMLESS), ok: true } : chance(0.1) ? { of: pick(LEFT_ON), ok: false } : null, named = some(OPT, 2), place = pick(['cookie', 'localStorage']);
+    const visit = (kind) => {
+      const [kept, sent] = more && kind !== 'start' ? more.of(named) : [{}];
+      return { sent: sent ? [{ method: 'POST', type: 'fetch', ...sent }] : [], stored: [...store(kind), ...Object.entries(kept).map(([k, value]) => ({ where: place, key: k, value, site: 'x' }))] };
+    };
     // Without names the affix does not matter, but a kept group does.
-    return { none: before ? visit('start') : { sent: [], stored: [] }, refused: [visit('no'), visit('no')], accepted: [visit('yes'), visit('yes')], kept: [...keep], form };
+    return { none: before ? visit('start') : { sent: [], stored: [] }, refused: [visit('no'), visit('no')], accepted: [visit('yes'), visit('yes')], kept: [...keep, ...(more && !more.ok ? [`beside: ${more.of}`] : [])], form };
   };
 }
 
