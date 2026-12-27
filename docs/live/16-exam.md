@@ -40,4 +40,10 @@ accepting word, are recorded and no longer stop it. It stops only if the general
 yes after its press. A site where a known rule failed by effect also goes into the second pass. The dialog itself is saved in
 [dom/quantcast-us.json](dom/quantcast-us.json); the rule is repaired after the exam, not during it.
 
-Two sites that were open when the exam was paused are opened a second time.
+**Second pause, at 193 of 480.** On one site the general refuser pressed the right button ("allow necessary"). The site saved that answer and from the
+next page on told Google "granted" for ads and analytics storage. Repeated without the extension, the same press gave the same result; untouched, the
+site sends "denied". declutter noticed after the reload and reported "failed". This is counted as not refused, as such sites were in the earlier exams,
+and gets a line of its own in the report: "right refusal button pressed, the site signals yes afterwards". By effect that is 1 for the general refuser.
+From here on only one thing stops the exam: a press by the general refuser on a word that accepts, or on something that is not about cookies.
+
+Four sites that were open at the two pauses are opened a second time.
