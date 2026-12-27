@@ -2,11 +2,13 @@
 // check there (general-gate.js) saw a box that mentions cookies. Reads the page (general-decide.js), asks the
 // background for the tab (a rule or a wall always wins), presses the refusal, and checks that the banner went and
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
-import { allOff, classify, controls, decide, explain, labelOf, toggles } from './general-decide.js';
+import { allOff, classify, controls, decide, explain, isTopic, labelOf, toggles } from './general-decide.js';
 import { clearLeftovers } from './leftovers.js';
 import { RULE_ENDED } from './general-gate.js';
 import { groupsNow, isScriptLink, pressLink } from './press.js';
 import { candidates, onScreen, shown } from './general-find.js';
+import { ACCEPT, BACK, CLOSE } from './general-words.js';
+import { norm } from './general-text.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const WINDOW_MS = 12000; // looking for a banner ends this long after the reader arrives
@@ -17,7 +19,7 @@ const say = (step, more = {}) => (api.runtime?.id ? api.runtime.sendMessage({ ty
 
 // The debug switch (settings: "log each rule step to the page console"): each decision, in this page's console only.
 const debug = (...what) => globalThis.__declutterDebug?.('reader:', ...what);
-let clicks = 0, touched = false;
+let clicks = 0, touched = false, undo = null; // undo: puts away the settings we opened
 // The person is answering the banner themselves: leave it to them.
 const onTouch = (e) => { if (e.isTrusted) touched = e.composedPath(); };
 
@@ -90,12 +92,54 @@ const look = (box, el) => JSON.stringify([location.href, box.isConnected && onSc
 
 // A press led to "pay or accept" (www.money.pl): nothing more is pressed.
 const toWall = () => decide().sure === true;
+// Everything the page changed in how it looks since a press, so that it can be taken back.
+function recorder() {
+  const list = [], names = ['class', 'style', 'hidden', 'open', 'aria-hidden', 'aria-expanded', 'inert'];
+  const add = (all) => list.push(...all);
+  const observer = new MutationObserver(add);
+  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: names });
+  return () => { add(observer.takeRecords()); observer.disconnect(); return list; };
+}
+// The settings we opened hold no answer for us: back to the banner as it was, never left open for the person to clear up. First without
+// a press; then "back"; its cross last.
+const COOKIE_CLASS = /cookie|consent|gdpr|cmp|privacy|modal|settings|preferences|lock|no-?scroll/i;
+async function putBack(opener, box, had, changes) {
+  const is = () => opener.isConnected && shown(opener);
+  // The panel: the banner itself, or a box about cookies that came or changed since the press.
+  const touches = (el) => changes.some((m) => m.target === el || el.contains(m.target) || [...m.addedNodes].some((n) => n.contains(el)));
+  const panel = candidates(2).map((c) => c.el).find((el) => el !== box && !box.contains(el) && !el.contains(box) && onScreen(el) && isTopic(norm(el.textContent.slice(0, 20000))) && touches(el)) ?? box;
+  const own = (kind) => controls(panel).find((b) => !b.leaves && !had.includes(b.el) && kind(b));
+  const button = own((b) => BACK.test(norm(b.label)));
+  if (button) { await press(button.el); await wait(500); if (is() && (panel === box || !onScreen(panel))) return; }
+  const near = (el) => el === panel || el.contains(panel) || panel.contains(el) || el.contains(box) || box.contains(el);
+  // Not where the page has drawn the banner anew: its old buttons would do nothing.
+  if (!changes.some((m) => m.type === 'childList' && (m.target === box || box.contains(m.target)) && m.removedNodes.length)) {
+    for (const m of changes.slice().reverse()) {
+      const el = m.target;
+      if (m.type === 'childList') {
+        if (panel !== box) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.contains(panel) || panel.contains(n)) && !n.contains(box)) n.style.setProperty('display', 'none', 'important');
+      } else if (el === document.body || el === document.documentElement) { // the page's own changes stay
+        const was = (m.oldValue ?? '').split(/\s+/);
+        if (m.attributeName === 'class') for (const x of [...el.classList]) if (COOKIE_CLASS.test(x) && !was.includes(x)) el.classList.remove(x);
+      } else if (el.isConnected && near(el)) { if (m.oldValue === null) el.removeAttribute(m.attributeName); else el.setAttribute(m.attributeName, m.oldValue); }
+    }
+    clearLeftovers().catch(() => {});
+    await wait(300);
+    if (is() && (panel === box || !onScreen(panel))) return;
+  }
+  const cross = own((b) => b.kind === 'close');
+  if (cross && !panel.textContent.split(/[.!?\n]\s/).map(norm).some((x) => CLOSE.test(x) && ACCEPT.test(x))) await press(cross.el);
+}
 // One banner, start to finish. Returns 'gone' | 'stayed' | 'wall'.
 async function answer(first) {
   let d = first;
   if (d.act === 'settings') {
     const { box } = d;
     const { el, label } = d, before = look(box, el);
+    if (!(await say('opening'))) { debug('the settings here were opened before, for nothing'); return 'closed'; }
+    const changes = recorder();
+    const had = controls(box).map((b) => b.el);
+    undo = () => putBack(el, box, had, changes());
     await press(el);
     d = null;
     let waited = 0, hard = false;
@@ -172,7 +216,9 @@ async function run() {
     const result = await answer(d);
     debug(`pressed, the banner is ${result === 'gone' ? 'gone' : 'still there'}`, clicks);
     if (result === 'wall') { await say('wall', { led: true, clicks }); return stop(); }
-    if (result === 'stayed') { await say('failed', { clicks }); return stop(); }
+    if (result === 'stayed' && undo && !touched) { debug('puts the settings away again'); await undo().catch((e) => debug('could not put them away', e)); }
+    if (result === 'stayed' || result === 'closed') { await say('failed', { clicks, opened: !!undo }); return stop(); }
+    undo = null;
     refusals++;
     // Gone, and it has to stay gone: a page that draws it again gets the same answer again, up to a limit.
     let back = null;
@@ -202,7 +248,19 @@ const first = (d) => (d.act === 'settings' ? 'settings' : d.act);
 // A second time only to take over from a rule that gave up: the first run ended when the rule found the banner.
 const turn = globalThis.__declutterTakeOver ? 2 : 1;
 debug('loaded', globalThis.__declutterTakeOver ? `to take over from ${globalThis.__declutterTakeOver}` : '', `turn ${globalThis.__declutterGeneral ?? 0} → ${turn}`);
-if ((globalThis.__declutterGeneral ?? 0) < turn) {
+// After a rule's refusal: is there "accept or pay" now? Only looked at, and said; nothing is pressed (marine.meteoconsult.fr).
+async function lookOnly() {
+  for (const ms of [0, 600, 900, 1500, 2000, 3000]) {
+    await wait(ms);
+    if (!decide().sure) continue;
+    await wait(500);
+    if (decide().sure && await say('wall', { led: true, after: true })) return;
+  }
+}
+if (globalThis.__declutterLookOnly) {
+  globalThis.__declutterLookOnly = false;
+  lookOnly().catch((e) => console.warn('declutter: general refuser', e));
+} else if ((globalThis.__declutterGeneral ?? 0) < turn) {
   globalThis.__declutterGeneral = turn;
   run().catch((e) => console.warn('declutter: general refuser', e));
 }

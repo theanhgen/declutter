@@ -332,6 +332,8 @@ function refusalPressed(sender) {
   if (!/^https?:/.test(url ?? '')) return;
   presses.set(sender.tab.id, { host: new URL(url).hostname, url, at: Date.now() });
   lastPress.set(sender.tab.id, presses.get(sender.tab.id));
+  // Its frame may go away with the banner, and the look at what comes after it too: the page itself looks.
+  api.tabs.sendMessage(sender.tab.id, { type: 'lookAfter' }, { frameId: 0 }).catch(() => { /* page gone */ });
   api.tabs.sendMessage(sender.tab.id, { type: 'watchTouch' }).catch(() => { /* page gone */ });
 }
 async function ledAway(tabId, url) {
@@ -601,6 +603,14 @@ async function generalAllowed(host) {
   return !!host && settings.consent && settings.general && siteMode(host, settings) === 'refuse' && choiceMode(settings.categories) !== 'accept'
     && !hostMatches(host, data.consent.walls);
 }
+// Sites whose settings we opened without finding an answer there.
+const SHUT = 'settings-without-answer', opening = new Map(); // tab -> host
+let shutHosts = null;
+async function shutSettings(add) {
+  shutHosts ??= new Set((await api.storage.session.get(SHUT))[SHUT] ?? []);
+  if (add) { shutHosts.add(add); await api.storage.session.set({ [SHUT]: [...shutHosts] }); }
+  return shutHosts;
+}
 // Nothing was found here by a rule: no state, an answer from before a reload, or our own.
 // takeOver: a rule found the banner in this same frame and ended without pressing an answer (content.js says so).
 const ruleGaveUp = (tab, msg) => !!msg.takeOver && (tab.consent === 'failed' || tab.consent === 'done' && !tab.cosmetic) && !tab.general && tab.cmp === msg.takeOver;
@@ -654,6 +664,12 @@ async function onGeneral(msg, sender) {
   };
   switch (msg.step) {
     case 'load':
+      // A rule refused here a moment ago: the reader comes to look for a wall, not to press.
+      if (tab.consent === 'done' && !tab.general && !tab.cosmetic && pressedOn(tabId, tab.host) && !msg.takeOver && await generalAllowed(tab.host)) {
+        await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, func: () => { globalThis.__declutterLookOnly = true; } });
+        await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ['consent/general.js'] });
+        return true;
+      }
       if (!(generalFree(tab) || ruleGaveUp(tab, msg)) || !(await generalAllowed(tab.host))) return no('load');
       await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ['consent/general.js'] });
       return true;
@@ -678,7 +694,14 @@ async function onGeneral(msg, sender) {
       await saidYes(tabId, frameId, true);
       return true;
     }
+    case 'opening': { // the way to the settings: not again on a site where it led to no answer, in this browser session
+      const shut = await shutSettings();
+      if (opening.get(tabId) === tab.host) await shutSettings(tab.host); // it was opened, and the page went on without an answer
+      opening.set(tabId, tab.host);
+      return !shut.has(tab.host);
+    }
     case 'pressed':
+      opening.delete(tabId);
       refusalPressed(sender);
       // The banner's frame usually goes away with it, and its script too: then nobody is left to say so.
       if (frameId !== 0) setTimeout(() => frameLeft(tabId, frameId).catch(() => { /* tab closed */ }), 2500);
@@ -689,13 +712,15 @@ async function onGeneral(msg, sender) {
     case 'wall': { // accept or pay: nothing was pressed, or a refusal led there, here or on the page before
       const led = !!msg.led || !!pressedOn(tabId, tab.host);
       let was = '';
-      const ok = (await generalAllowed(tab.host)) && await patch((cur) => { was = cur.consent === 'done' && !cur.cosmetic; return generalFree(cur) && (led || !cur.kept) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null; });
+      const ok = (await generalAllowed(tab.host)) && await patch((cur) => { was = cur.consent === 'done' && !cur.cosmetic; return generalFree(cur) && (led || !cur.kept) || msg.after && was || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null; });
       if (ok && led) await refusalLedToWall(tabId, tab.host, was);
       return ok;
     }
     case 'check':
       return !tab.general || !(await recheckStored(tabId, frameId, tab.doneAt, tab.groups));
     case 'failed':
+      opening.delete(tabId);
+      if (msg.opened) await shutSettings(tab.host);
       return patch((cur) => (cur.general ? { consent: 'failed', clicks: msg.clicks ?? 0 } : null));
   }
   return false;
@@ -957,7 +982,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
-api.tabs.onRemoved.addListener((tabId) => { lastPress.delete(tabId); presses.delete(tabId); });
+api.tabs.onRemoved.addListener((tabId) => { lastPress.delete(tabId); presses.delete(tabId); opening.delete(tabId); });
 api.tabs.onRemoved.addListener((tabId) => api.storage.session.remove([tabKey(tabId), chipKey(tabId), wallLogKey(tabId), `general-${tabId}`]));
 
 api.storage.onChanged.addListener((changes, area) => {

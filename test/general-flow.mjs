@@ -212,6 +212,49 @@ Object.assign(READER, {
   'exam5-latvian-experience': [low(`<p>Mūsu interneta veikals izmanto sīkdatnes, lai nodrošinātu Jums labāku iepirkšanās pieredzi.</p>${b('accept', 'Atļaut visu')}<a href="/privatums">Konfidencialitātes politika</a>${b('settings', 'Papildu iestatījumi', 'onclick="l2.hidden=false"')}<div id="l2" hidden>${b('reject', 'Noraidīt visu')}</div>`), 'settings,reject'],
   'exam5-french-links': [low(`<p>Nous utilisons des cookies pour réaliser des statistiques de visites. <a href="/mentions">En savoir plus</a></p>${b('accept', "J'accepte")} <a href="#" data-role="settings" onclick="l2.hidden=false">Paramétrer vos cookies</a><div id="l2" hidden>${b('reject', 'Tout refuser')}</div>`), 'settings,reject'],
 });
+// The recheck of the fifth exam. www.money.pl, pudelek.pl as they are: no word about paying; the refusal "wants to know more", only the
+// accept goes to the site, and a link in the text opens a second screen with the same pair.
+const PAIR1 = b('no', 'Odrzucam i chcę dowiedzieć się więcej', 'onclick="next()"') + YES_PL;
+const wp = (first, second) => page(`<div role="dialog" id="b1" style="position:fixed;top:80px;left:200px;width:700px;background:#fff;padding:20px;z-index:99"><div id="l1"><p>${PL} Możesz też przejść do <a href="#" data-role="settings" onclick="next();return false">ustawień zaawansowanych</a>.</p>${first}</div><div id="l2" hidden><p>Ustawienia zaawansowane. Wybierz, na które pliki cookie się zgadzasz.</p>${second}</div></div><script>function next(){l1.hidden=true;l2.hidden=false}</script>`);
+const PAIR2 = b('no', 'Zapisuję i chcę dowiedzieć się więcej') + b('accept', 'Włączam wszystko, przechodzę do serwisu');
+READER['pair-learn-or-enter'] = [wp(PAIR1, PAIR2), ''];
+READER['pair-with-refusal'] = [low(`<p>${TEXT}</p>${b('no', 'Refuse and find out more about cookies')}${b('accept', 'Accept and continue')}${b('reject', 'Reject all')}`), 'reject'];
+READER['pair-refuse-continue'] = [low(`<p>${TEXT}</p>${b('reject', 'Refuse and continue')}${b('accept', 'Accept and continue')}`), 'reject'];
+PAGES['/pair'] = wp(PAIR1, PAIR2);
+// Settings that hold no answer: put away again, and not opened on the next visit. How they are drawn: a class, a box of its own on a grey
+// layer, a "back" button, a banner drawn anew with a cross.
+const NOANSWER = '<h2>Cookie settings</h2><p>Our partners use cookies for advertising. Write to us to change them.</p>';
+const FIRST = `<p>${TEXT}</p>${b('settings', 'Cookie settings', 'id="open"')}${b('accept', 'Accept all')}`;
+const stuck = (html, js) => page(`<style>.panel{display:none;position:fixed;top:60px;left:300px;width:600px;background:#fff;padding:20px;z-index:101}.open .panel{display:block}.layer{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100}</style><div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99">${html}</div><script>document.addEventListener('click',(e)=>{const t=e.target;${js}})</script>`);
+PAGES['/stuck-class'] = stuck(`<div id="l1">${FIRST}</div><div class="panel">${NOANSWER}</div>`, "if(t.id==='open'){b1.classList.add('open');document.body.classList.add('modal-open');}");
+PAGES['/stuck-box'] = stuck(FIRST, `if(t.id==='open'){document.body.insertAdjacentHTML('beforeend',${JSON.stringify(`<div class="layer"></div><div class="panel" style="display:block" role="dialog">${NOANSWER}</div>`).replace(/<\//g, '<\\/')});}`);
+PAGES['/stuck-back'] = stuck(`<div id="l1">${FIRST}</div><div id="l2" hidden>${NOANSWER}${b('back', 'Back', 'id="back"')}</div>`, "if(t.id==='open'){l1.hidden=true;l2.hidden=false}if(t.id==='back'){l1.hidden=false;l2.hidden=true}");
+PAGES['/stuck-anew'] = stuck(FIRST, `const f=${JSON.stringify(FIRST).replace(/<\//g, '<\\/')};if(t.id==='open')b1.innerHTML=${JSON.stringify(`${NOANSWER}${b('cross', 'Close', 'id="x"')}`).replace(/<\//g, '<\\/')};if(t.id==='x')b1.innerHTML=f;`);
+// ck-sportcenter.lu: the switch is not to be seen and says nothing itself. e-latts.lv: the button's words are drawn by the style. chapier.lu.
+const unseen = (on) => low(`${DE}<div><div><div><div><div><div><input type="checkbox" ${on} name="cookies_group_1" style="display:none"><i></i></div></div></div></div></div></div><span>Notwendig</span>${SEL}`);
+READER['unseen-switch-off'] = [unseen(''), 'reject'];
+READER['unseen-switch-on'] = [unseen('checked'), ''];
+READER['words-by-style'] = [page(`<style>.-iExpand::before{content:attr(default)}.open .-iExpand::before{content:attr(expanded)}.more{display:none}.open .more{display:block}</style><div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>Mēs izmantojam sīkdatnes, lai uzlabotu vietnes darbību un analizētu apmeklējumu.</p>
+  <div class="more"><label><input type="checkbox" name="consent_marketing" checked> Mārketinga</label><label><input type="checkbox" name="consent_functional" checked> Funkcionālās</label><label><input type="checkbox" name="consent_required" checked> Nepieciešamās</label></div>
+  <button data-role="settings" default="Papildu iestatījumi" expanded="Mazāk iestatījumu" class="SB -iExpand" onclick="b1.classList.toggle('open')"></button><footer><button class="more" id="keep">Saglabāt</button>${b('accept', 'Atļaut visu')}</footer></div>
+  <script>keep.onclick=()=>{__clicked.push('save:'+[...document.querySelectorAll('input:checked')].map((x)=>x.name));b1.remove()}</script>${GO}`), 'settings,save:consent_required'];
+READER['links-elsewhere'] = [low(`<p>Nous utilisons des cookies pour réaliser des statistiques de visites. <a href="/mentions" data-role="no">En savoir plus</a> <a href="/cookies" data-role="no">Paramétrer vos cookies</a></p>${b('accept', "J'accepte")}`), ''];
+// What a page sells in its own text is no wall and hides no banner (gameforge, testsieger, autohero, oko.press). A separate consent page is one.
+const LONG = `<p>${'Lorem ipsum dolor sit amet consectetur adipiscing elit. '.repeat(20)}</p>`;
+const SELLS = {
+  shop: `<div id="root"><header><a href="#">Shop</a></header><section><h2>Game of the week</h2><p>19,99 € per month</p><button>BUY KEY 19,99 €</button><button>Accept invite</button></section><p>Newsletter and cookies: we and our partners process your data.</p>${LONG}</div>`,
+  shelf: `<div class="layout"><h2>Direkt kaufen: Deals ohne Umweg</h2><p>Testsieger zum besten Preis, 49,99 €. Mit Klick akzeptieren Sie Cookies unserer Partner. Datenschutz.</p><button>Jetzt kaufen</button><button>OK</button></div>${LONG}`,
+  login: `<div class="layout"><h1>Anmelden</h1><nav><a href="#">Auto kaufen</a></nav><form onsubmit="return false"><input type="email"><button>Zustimmen und weiter</button></form><p>Mit deiner Anmeldung akzeptierst du unsere AGB und unsere Datenschutzerklärung zu Cookies. Ab 99 € im Monat.</p></div>${LONG}`,
+  support: `<section style="padding:20px"><h2>Rozpocznij subskrypcję i wesprzyj niezależne dziennikarstwo</h2><p>Wspieraj nas 20 zł miesięcznie. Zapoznaj się z polityką prywatności i plików cookies.</p><button>Rozpocznij subskrypcję</button><button>Akceptuję i wspieram</button></section>${LONG}`,
+};
+const bareDoc = (body) => `<!doctype html><title>t</title>${LOG}${body}`;
+for (const [k, html] of Object.entries(SELLS)) {
+  READER[`sells-${k}`] = [bareDoc(html), ''];
+  READER[`sells-${k}-banner`] = [bareDoc(`${html}${banner()}${GO}`), 'reject'];
+}
+const OWN_WALL = `<h1>Mit Werbung weiterlesen</h1><p>Besuchen Sie uns wie gewohnt mit Werbung und Tracking. Dafür verwenden wir und unsere Partner Cookies. Oder lesen Sie werbefrei für 4,99 € im Monat.</p>${b('accept', 'Akzeptieren und weiter')}${b('pay', 'Ablehnen und abonnieren')}`;
+READER['wall-page-of-its-own'] = [bareDoc(`<header><b>Logo</b></header><main><div class="box">${OWN_WALL}</div></main><footer><a href="/i">Impressum</a> <a href="/d">Datenschutz</a></footer>`), ''];
+READER['wall-in-the-text'] = [bareDoc(`<div class="box">${OWN_WALL}${b('reject', 'Alle ablehnen und Abo abschließen')}</div>${LONG}`), ''];
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -291,7 +334,7 @@ await Promise.all([1, 2, 3, 4].map(async () => {
   for (let x; (x = pages.shift());) {
     const [name, [, want]] = x, r = await visit(`/reader-${name}`, { host: `${name}.general.test`, until: 'done', wait: want ? 15000 : 5000 });
     await r.p.waitForTimeout(300);
-    check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, r.clicked.join() === want, `${r.clicked} ${r.state.consent}`); await r.p.close();
+    check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, r.clicked.join() === want && !(name.startsWith('sells') && r.state.consent === 'wall'), `${r.clicked} ${r.state.consent}`); await r.p.close();
   }
 }));
 for (const name of [...Object.keys(STORES), 'no']) {
@@ -356,6 +399,19 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
+v = await visit('/pair', { host: 'pair.test', until: 'wall', wait: 12000 });
+check('"refuse and know more" or "accept and go to the site": a wall, nothing pressed', !v.clicked.length && v.state.consent === 'wall' && v.there, `${v.clicked} ${v.state.consent}`);
+await v.p.reload(); await v.p.waitForTimeout(6000);
+check('… after a reload too', !(await v.p.evaluate(() => window.__clicked)).length && (await tabState(sw, v.url))?.consent === 'wall', `${(await tabState(sw, v.url))?.consent}`); await v.p.close();
+for (const [name, want] of [['class', 'settings'], ['box', 'settings'], ['back', 'settings,back'], ['anew', 'settings,cross']]) {
+  const view = () => v.p.evaluate(() => { const at = (x) => !!x && x.getClientRects().length > 0, o = document.getElementById('open'), r = o?.getBoundingClientRect(); return `${at(o) && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === o} ${[...document.querySelectorAll('h2')].some(at)}`; });
+  v = await visit(`/stuck-${name}`, { host: `${name}.stuck.test`, until: 'failed', wait: 30000 }); await v.p.waitForTimeout(1500);
+  let clicked = (await v.p.evaluate(() => window.__clicked)).join(), seen = await view();
+  check(`settings without an answer (${name}) are put away again`, clicked === want && seen === 'true false' && v.state.consent === 'failed', `${clicked} ${seen} ${v.state.consent}`); await v.p.close();
+  v = await visit(`/stuck-${name}`, { host: `${name}.stuck.test`, until: 'failed', wait: 12000 });
+  clicked = (await v.p.evaluate(() => window.__clicked)).join(); seen = await view();
+  check('… and not opened on the next visit', clicked === '' && seen === 'true false', `${clicked} ${seen} ${v.state.consent}`); await v.p.close();
+}
 // Refused on one site, then a pay wall on another in the same tab: the first is still refused on the next visit.
 v = await visit('/plain', { host: 'free.test', until: 'done', wait: 15000 });
 await v.p.goto('http://paid.test/to-pay-now'); for (let i = 0; i < 40 && (await tabState(sw, v.p.url()))?.consent !== 'wall'; i++) await v.p.waitForTimeout(250);
@@ -363,7 +419,7 @@ check('a pay wall right after a refusal elsewhere: a wall, nothing pressed', (aw
 v = await visit('/plain', { host: 'free.test', until: 'done', wait: 15000 });
 check('… and the first site is refused as before', v.clicked.join() === 'reject' && v.state.consent === 'done', `${v.clicked} ${v.state.consent}`); await v.p.close();
 for (const [path, want] of [['/leftover', 'done'], ['/leftover-not', 'failed'], ['/leftover-none', 'failed']]) {
-  v = await visit(path, { until: want, wait: 25000 }); await v.p.waitForTimeout(3500);
+  v = await visit(path, { host: `${path.slice(1)}.test`, until: want, wait: 25000 }); await v.p.waitForTimeout(3500);
   const there = await v.p.evaluate(() => [...document.querySelectorAll('[class^=gdprcookienotice]')].some((x) => x.getClientRects().length)), st = await tabState(sw, v.url);
   check(`settings saved, the banner stays (${path}): ${want}`, st?.consent === want && there === (want !== 'done') && !v.clicked.includes('accept'), `${v.clicked} ${st?.consent} ${st?.storedYes} ${there}`); await v.p.close();
 }
@@ -400,7 +456,7 @@ for (const [path, want, what] of [['/groups-fixed', 'done', 'groups the site kee
     const now = await tabState(sw, v.p.url()); check(`OneTrust, ${what} (refuser ${general ? 'on' : 'off'})`, v.clicked.join() === 'reject' && now.consent === want, `${v.clicked} ${now.consent} ${now.storedYes}`); await v.p.close();
   }
 }
-v = await visit('/late-switches', { until: 'done', wait: 15000 });
+v = await visit('/late-switches', { host: 'late.test', until: 'done', wait: 15000 });
 check('switches that change a moment after the click: all off, then saved', v.clicked.at(-1) === 'save' && !v.clicked.includes('accept') && v.state.consent === 'done' && !v.there, `${v.clicked} ${v.state.consent}`); await v.p.close();
 v = await visit('/rcb-sticky', { until: 'done', general: true, wait: 20000 });
 check('buttons in a footer that sticks to the box, after a rule that gave up', v.clicked.join() === 'reject' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();

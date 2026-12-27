@@ -5,6 +5,7 @@ import { createAccept } from './accept.js';
 import { showChip } from './chip.js';
 import { startGate, takeOver } from './general-gate.js';
 import { guardPay, laidOver } from './pay-guard.js';
+import { worthALook } from './general-find.js';
 import { stillGranted } from './outcome.js';
 import { declutterSnippets } from './snippets.js';
 
@@ -70,6 +71,19 @@ async function wallAfter(times) {
     for (const box of laidOver()) if (await send({ type: 'wallAfter', ...box })) return;
   }
 }
+// A rule or the refuser pressed "refuse" in one of the page's frames, which may be gone by now. Then also with the refuser's reader,
+// if there is a box about cookies: it knows more kinds of boxes.
+let after = false;
+async function lookAfter() {
+  if (after) return;
+  after = true;
+  wallAfter([1500, 2500, 4000]);
+  if (!general) return;
+  for (const ms of [2000, 2000, 2500, 3500]) {
+    await new Promise((r) => setTimeout(r, ms));
+    if (document.body && worthALook() && await send({ type: 'general', step: 'load' })) return;
+  }
+}
 // The page after a refusal, once: what its requests to Google say 5 seconds in. Nothing waits for it.
 async function signalsAfter() {
   if (window !== window.top) return;
@@ -91,6 +105,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'accept') { accept.accept(msg); return; }
   if (msg.type === 'recheckAccept') { accept.recheck(msg); return; }
   if (msg.type === 'watchTouch') { watchTouch(); return; }
+  if (msg.type === 'lookAfter') { lookAfter(); return; }
   if (msg.type === 'generalLog') { debug('background:', msg.why); return; }
   consent.receiveMessageCallback(msg);
   if (msg.type === 'initResp' && msg.refused) { wallAfter([1500, 2500, 4000]); if (msg.signals) signalsAfter(); }

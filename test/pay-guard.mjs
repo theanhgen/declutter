@@ -181,9 +181,22 @@ if (!only || only === 'after') {
     if (name !== 'frame') continue;
     p = await ctx.newPage(); await p.goto(`http://${name}.meteo.test/meteo-${name}`); s = await settled(p, 'wall'); check('… and on the next visit nothing is pressed', s?.consent === 'wall' && !(await p.evaluate(() => window.__clicked)).length && await visible(p), `${s?.consent}`); await p.close();
   }
+  // The box comes on the same page view, where the look at the middle of the page does not reach: in a frame of another site, in a corner,
+  // or in a new frame of the tool that shows late.
+  PAGES['/meteo-offer'] = doc(`${FR}<button data-role="pay">Je m'abonne</button><button data-role="accept">J'accepte les cookies</button>`);
+  const put = (tag, css, more) => `ac.remove();setTimeout(()=>{const w=document.createElement('${tag}');w.setAttribute('data-box','');w.style.cssText='position:fixed;border:0;background:#fff;z-index:50;${css}';${more};document.body.append(w)},1300)`;
+  // With the refuser on: its reader takes the look (off, only what lies over the middle is seen).
+  const refuser = (on) => sw.evaluate(async (general) => { const { settings = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...settings, general } }); }, on);
+  await refuser(true);
+  for (const [name, then] of [['other', put('iframe', 'inset:0;width:100%;height:100%', "w.src='http://offer.tool.test/meteo-offer'")], ['corner', put('div', 'right:10px;bottom:90px;width:380px;height:200px', 'w.innerHTML=box')], ['again', put('iframe', 'right:10px;bottom:90px;width:400px;height:260px', 'w.srcdoc=box')]]) {
+    PAGES[`/meteo-${name}`] = appconsent(then);
+    p = await ctx.newPage(); await p.goto(`http://${name}.meteo.test/meteo-${name}`); s = await settled(p, 'wall', 20000); await p.waitForTimeout(500);
+    check(`… and where the look at the middle does not reach (${name})`, s?.consent === 'wall' && (await p.evaluate(() => window.__clicked)).join() === 'refuse', `${await p.evaluate(() => window.__clicked)} ${s?.consent} ${s?.cmp}`); await p.close();
+  }
   // The same tool on a site that lets one in after a refusal.
   PAGES['/meteo-fine'] = appconsent('ac.remove()');
   p = await ctx.newPage(); await p.goto('http://fine.meteo.test/meteo-fine'); s = await settled(p, 'done'); await p.waitForTimeout(8500); s = await state(p); check('… and without that box it stays refused', s?.consent === 'done', `${s?.consent}`); await p.close();
+  await refuser(false);
   // A newsletter box after a refusal is no wall.
   PAGES['/letter'] = go(refuse, `document.querySelector('[data-box]')?.remove();setTimeout(()=>document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:20%;left:20%;width:60%;height:60%;background:#fff;z-index:99"><p>Suscr\\xedbete a nuestro bolet\\xedn y recibe un 10 % de descuento. Pol\\xedtica de privacidad.</p><button>Suscribirme</button><button>Acepto</button></div>'),800)`);
   p = await ctx.newPage(); await p.goto('http://letter.pay.test/letter'); await settled(p, 'done'); await p.waitForTimeout(5500); s = await state(p); check('… but a newsletter box is no wall', s?.consent === 'done', `${s?.consent}`); await p.close();

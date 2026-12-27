@@ -2,6 +2,7 @@
 // plainly a cookie banner with a plain refusal, the answer is null.
 import { COOKIE, PRIVACY, norm } from './general-text.js';
 import * as W from './general-words.js';
+import { drawnText } from './press.js';
 import { DIALOG, candidates, deepAll, deepText, floating, named, onScreen, parentOf, shadowOf, shown, textOf } from './general-find.js';
 
 const has = (list, t) => list.test(t);
@@ -142,7 +143,7 @@ const OWN = `${REAL},[tabindex="0"],[onclick],.btn,.button`;
 const holdsTwo = (el) => !el.matches('button') && [...el.querySelectorAll(OWN)].filter((x) => labelOf(x) && ![...x.querySelectorAll(OWN)].some(labelOf) && shown(x)).length > 1;
 const attrText = (el) => (el.matches('input') ? el.value : '') || el.getAttribute('aria-label') || el.title || el.querySelector?.('img[alt]')?.alt || '';
 export function labelOf(el) {
-  return (deepText(el).trim() || attrText(el)).replace(/\s+/g, ' ').trim();
+  return (deepText(el).trim() || attrText(el) || drawnText(el)).replace(/\s+/g, ' ').trim();
 }
 function kindOf(el) {
   const label = labelOf(el);
@@ -267,7 +268,7 @@ const QUOTED = /„[^“”„]{30,}[“”]|“[^“”„]{30,}”|«[^«»]{3
 const COOKIE_NAME = /cookie|kolac|piskot|biscott/i;
 const HEADINGS = 'h1,h2,h3,h4,h5,h6,[role=heading],legend';
 const DELETE = /delet|smaz|losch|supprim|elimin|borrar|verwijd|slet|radera|poista|usun|izbris|obris|изтри|обриш|избриш|видал|διαγραφ|sterge|torol|torles|fshi|hassar|scrios/;
-const isTopic = (t) => COOKIE.test(t) || PRIVACY.test(t) || W.CATEGORIES.test(t) || (W.PURPOSES[1].test(t) && W.NECESSARY.test(t)) || W.TRACK.test(t) || W.PURPOSES[4].test(t);
+export const isTopic = (t) => COOKIE.test(t) || PRIVACY.test(t) || W.CATEGORIES.test(t) || (W.PURPOSES[1].test(t) && W.NECESSARY.test(t)) || W.TRACK.test(t) || W.PURPOSES[4].test(t);
 
 // "If you close this, only the necessary ones stay": then the cross is the refusal.
 function closingRefuses(sentences) {
@@ -295,6 +296,10 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (W.OPT_OUT_FORM.test(t.slice(0, 400))) return bad('US opt-out form');
   if (W.hasPrice(raw) && !out.free) return bad(`price:${raw.match(W.PRICE)?.[0]}`);
   const kinds = (k) => buttons.filter((b) => b.kind === k);
+  // "I accept and go to the site" or "I refuse and want to know more" (www.money.pl, pudelek.pl), and nothing else to press: the refusal
+  // does not let one in. A link to the settings in the text leads to the same pair.
+  if (kinds('accept').some((b) => W.goesIn(b.label)) && buttons.some((b) => b.kind === 'other' && W.refusesToLearn(b.label))
+    && !buttons.some((b) => !b.leaves && (['reject', 'nec', 'no', 'save'].includes(b.kind) || b.kind === 'settings' && !inText(b)))) return bad('wall');
   const saysNo = [...kinds('reject'), ...kinds('nec'), ...kinds('no')];
   const about = t.replace(W.COOKIE_POLICY, ' ');
   const labels = buttons.map((b) => norm(b.label));
@@ -432,15 +437,17 @@ function toggleText(el) {
 }
 const isNecessary = (t) => W.NECESSARY.test(t) && !W.OPTIONAL.test(t) && !CATEGORY.some((i) => W.PURPOSES[i].test(t));
 // The box's switches: how many can be off, which are on, and whether any is one we cannot read.
+// Its name says marketing, whatever words stand around it.
+const namedOptional = (el) => { const t = norm(`${el.getAttribute('name') ?? ''} ${el.id}`.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ')); return W.OPTIONAL.test(t) || CATEGORY.some((i) => W.PURPOSES[i].test(t)); };
 export function toggles(box, all = deepAll(box)) {
   const list = [], radios = new Map();
-  let unsure = false, locked = 0, fixed = 0; // locked: "necessary", ticked for good; fixed: others that are
+  let unsure = false, locked = 0, fixed = 0; // locked: "necessary"; fixed: others that are ticked for good
   for (const el of all) {
     if (el.matches('input[type=checkbox],[role=switch],[role=checkbox],button[aria-pressed]')) {
-      if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[aria-disabled=true],fieldset[disabled]')) { if (stateOf(el)) { if (isNecessary(toggleText(el))) locked++; else fixed++; } continue; }
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[aria-disabled=true],fieldset[disabled]')) { if (stateOf(el)) { if (isNecessary(toggleText(el)) && !namedOptional(el)) locked++; else fixed++; } continue; }
       // A switch drawn by a role element around the real input counts once.
       if (el.matches('input') && el.parentElement?.closest('[role=switch],[role=checkbox]')) continue;
-      if (!isNecessary(toggleText(el))) list.push(el);
+      if (!isNecessary(toggleText(el)) || namedOptional(el)) list.push(el); else locked++;
     } else if (el.matches('input[type=radio]') && !el.disabled) {
       const k = el.name || 'radio';
       radios.set(k, [...(radios.get(k) ?? []), el]);
@@ -460,6 +467,15 @@ export function toggles(box, all = deepAll(box)) {
 }
 // Switches everything optional off; true only when every switch then reads off. Some pages draw a switch anew a moment after
 // the click: a second click before that would switch it on again.
+// Is a switch there for the person to see? Itself, its label, or, when the input is hidden, the row of words it stands in alone.
+function seen(el) {
+  if (shown(el) || [...el.labels ?? []].some(shown)) return true;
+  for (let up = parentOf(el), i = 0; up && i < 3; up = parentOf(up), i++) {
+    if (up.querySelectorAll('input,[role=switch],[role=checkbox]').length > 1 || up.querySelector('button')) return false;
+    if (shown(up) && up.innerText?.trim()) return up.innerText.length < 200;
+  }
+  return false;
+}
 export async function allOff(box) {
   for (const ms of [120, 300, 600]) {
     const s = toggles(box);
@@ -478,15 +494,16 @@ const NEED = 5;
 // and other boxes at most 3; made-up traps reach 7.
 const BAR = 8;
 // A refusal in this box, or the way to one. null: none, or not sure.
+// A link inside a sentence.
+const inText = (b) => b.el.matches('a:not([role=button])') && deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10;
 function pick(box, r, layer) {
   const usable = r.buttons.filter((b) => !b.leaves && belongs(b.el, box, layer));
   const of = (...k) => usable.filter((b) => k.includes(b.kind));
   const accepts = r.buttons.filter((b) => b.kind === 'accept');
   const others = (b) => usable.some((o) => o !== b && ['accept', 'settings', 'save'].includes(o.kind));
   // A link inside a sentence, or one about refusing ("learn how to refuse"), only when no button refuses.
-  const inline = (b) => b.el.matches('a:not([role=button])') && (deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10);
   const about = (b) => W.LOOK.test(norm(b.label)) || W.DOCUMENT.test(norm(b.label));
-  const rank = (b) => { const t = norm(b.label); return (W.NECESSARY.test(t) ? 2 : 0) + (W.ALL.test(t) ? 3 : 0) + (b.el.matches('a') ? 0 : 1) - (inline(b) ? 10 : 0) - (about(b) ? 20 : 0); };
+  const rank = (b) => { const t = norm(b.label); return (W.NECESSARY.test(t) ? 2 : 0) + (W.ALL.test(t) ? 3 : 0) + (b.el.matches('a') ? 0 : 1) - (inText(b) ? 10 : 0) - (about(b) ? 20 : 0); };
   const refusals = of('reject').sort((a, b) => rank(b) - rank(a));
   const act = (b, does) => ({ act: does, el: b.el, label: b.label, box, score: r.score });
   for (const b of refusals) {
@@ -500,8 +517,10 @@ function pick(box, r, layer) {
   if (no && r.score >= BAR + 2 && usable.length <= 6 && (accepts.some((a) => siblings(a.el, no.el)) || of('settings').length || r.score >= NEED + 2)) return act(no, 'reject');
   const save = of('save')[0];
   const s = save && toggles(box, r.all);
-  if (save && !s.unsure && s.count && (layer === 2 || [...s.list, ...s.choose].some((e) => shown(e) || (e.labels?.[0] && shown(e.labels[0]))))) return act(save, 'save');
-  // "Allow selection" beside one box, "necessary", ticked and locked: there is nothing else to allow (ck-sportcenter.lu).
+  if (save && !s.unsure && s.count && (layer === 2 || [...s.list, ...s.choose].some(seen))) return act(save, 'save');
+  // The same where the switch is not to be seen at all, and off as it stands: "allow selection" then allows nothing more.
+  if (save && !s.unsure && s.count && !s.on && !accepts.length && r.score >= BAR && W.SELECTED.test(norm(save.label)) && W.NECESSARY.test(norm(r.raw))) return act(save, 'save');
+  // "Allow selection" beside one box, "necessary": there is nothing else to allow (ck-sportcenter.lu).
   if (save && layer === 1 && !accepts.length && r.score >= BAR && !s.unsure && !s.count && s.locked && W.SELECTED.test(norm(save.label))) return act(save, 'reject');
   if (r.closing && of('close')[0] && r.score >= NEED) return act(of('close')[0], 'reject');
   if (layer === 2) return null;
@@ -531,6 +550,21 @@ function siblings(a, b) {
 
 // The page's header or menu with its "Subscribe", beside nothing that accepts.
 const inPage = (el) => !!el.closest('header,nav,[role=banner],[role=navigation]') || !!el.querySelector('nav,[role=navigation]');
+// Laid over the page, itself or with a box around it (up to stop); in a frame, the frame is the box.
+const overlaid = (el, stop = null) => { for (let e = el; e && e !== stop && e !== document.body && e !== document.documentElement; e = parentOf(e)) if (floating(e)) return true; return !stop && window !== window.top; };
+// Without the page's head and foot there is hardly anything else, and it is one question: what agrees stands beside what pays.
+function ownPage({ raw, buttons }) {
+  const accepts = buttons.filter((b) => b.kind === 'accept'), pays = buttons.filter((b) => b.kind === 'pay');
+  // The words around the two (or around "accept", when the text alone tells of paying) are about cookies, not only the page's.
+  const asked = (a, p) => {
+    if (p && !siblings(a.el, p.el)) return false;
+    for (let up = parentOf(a.el); up; up = parentOf(up)) if ((!p || up.contains(p.el)) && textOf(up).trim().length > a.label.length + (p?.label.length ?? 0) + 15) return W.wallTopic(norm(textOf(up)));
+    return false;
+  };
+  if (raw.length > 4000 || !accepts.some((a) => (pays.length ? pays.some((p) => asked(a, p)) : asked(a)))) return false;
+  const around = [...document.querySelectorAll('header,footer,nav')].filter((e) => !e.parentElement?.closest('header,footer,nav')).reduce((n, e) => n + (e.innerText?.trim().length ?? 0), 0);
+  return raw.length > (deepText(document.body).trim().length - around) * 0.6;
+}
 // layer 2: after our own click on a banner's settings. Returns { act: 'reject' | 'save' | 'settings', el, box, label } or
 // { act: null, why }.
 export function decide(layer = 1, from = null) {
@@ -549,10 +583,14 @@ export function decide(layer = 1, from = null) {
   // A wall anywhere on the page: nothing on it is pressed. Not one: the part of a banner that only holds its words, with
   // the free refusal further out.
   const free = [...reads.values()].filter(({ r }) => r.free);
-  const walls = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && W.wallTopic(norm(r.raw)) && !(inPage(el) && !r.buttons.some((b) => b.kind === 'accept')) && !free.some((f) => f.el.contains(el)));
+  const asks = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && W.wallTopic(norm(r.raw)) && !(inPage(el) && !r.buttons.some((b) => b.kind === 'accept')) && !free.some((f) => f.el.contains(el)));
+  // Laid over the page, or all there is on a page of its own. What a page sells in its own text ("BUY KEY", "Direkt kaufen", "Rozpocznij
+  // subskrypcję") is none, and no reason to leave the banner over it alone. Its own boxes are not pressed either way.
+  const walls = asks.filter(({ el, r }) => overlaid(el) || !asks.some((a) => a.el !== el && el.contains(a.el)) && ownPage(r)), offers = asks.filter((a) => !walls.includes(a)).map(({ el }) => el);
   // sure: there to be seen, with its "accept": said to the person as a pay wall.
   if (walls.length) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
   for (const { el, edge, plain, r } of reads.values()) {
+    if (offers.some((o) => o.contains(el) && !overlaid(el, o))) { why = 'sells something in the page'; continue; }
     if (r.score < 0) { why = (r.why === 'wall' ? 'sells something, not about cookies' : r.why) || why; continue; }
     if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}${onScreen(el) ? '' : ' off screen'}`; continue; }
     // The dialog this box sits in says it is something else.

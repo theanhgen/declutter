@@ -3,7 +3,7 @@
 // and asks the background, which has the word lists (pay-words.js). A pay wall: nothing is pressed, the rule's run ends
 // there, and the banner is shown again for the user to decide.
 import { clearLeftovers } from './leftovers.js';
-import { groupsNow, isScriptLink, pressLink } from './press.js';
+import { drawnText, groupsNow, isScriptLink, pressLink } from './press.js';
 
 const BUTTONS = 'button, a, [role=button], input[type=button], input[type=submit]';
 const SWITCH = 'input:not([type=button], [type=submit], [type=image]), select, option, [role=switch], [role=checkbox]';
@@ -11,7 +11,7 @@ const MAX = 6000; // characters of the banner that are read; longer ones are lis
 const parentOf = (el) => el.parentElement ?? el.getRootNode()?.host ?? null;
 const rootOf = (el) => el.shadowRoot ?? el;
 const wordsOf = (el) => (el.shadowRoot ? [...el.shadowRoot.children].map((c) => c.innerText ?? '').join('\n') : el.innerText ?? '').trim();
-const labelOf = (el) => (wordsOf(el) || el.value || el.getAttribute('aria-label') || el.title || '').toString().replace(/\s+/g, ' ').trim().slice(0, 200);
+const labelOf = (el) => (wordsOf(el) || el.value || el.getAttribute('aria-label') || el.title || drawnText(el)).toString().replace(/\s+/g, ' ').trim().slice(0, 200);
 
 // The outermost fixed or dialog box around the button that does not hold the page itself (or its menu); a banner in its own frame is
 // that frame; else the nearest box with text and a second button.
