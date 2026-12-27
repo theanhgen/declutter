@@ -387,6 +387,9 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     box ends it: nothing more is pressed, "wall", not counted, and not pressed again on that site in this browser session.
   - **The same after a rule's press** (marine.meteoconsult.fr): the look for a wall missed boxes inside a frame of the page (where
     AppConsent draws), boxes placed "absolute" and buttons that are DIVs. It now sees them, up to 8 seconds after the press or the reload.
+  - **GPP strings are not read** (graspop.be): another format than the consent string, one section for each region.
+  - **The page after a refusal** (www.shl.se, divaninr1.lv): 5 seconds in, once, its requests to Google are looked at. All of them "yes":
+    "failed" (the existing words), and not counted as refused. One "no" among them (netkazan.hu), or none at all: it stays refused.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

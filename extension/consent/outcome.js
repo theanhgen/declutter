@@ -39,7 +39,9 @@ export function optionalGranted(snapshot = false, was = '') {
     }
     // A consent string, in a cookie or inside a stored object. Its first part has the purposes. It is written without + and /,
     // so a piece between those belongs to something else, such as gzip in base64 (cookie_consent_data of the "stright" rule's tool).
-    for (const [, s] of value.matchAll(/(?:^|[^\w+/-])(C[\w-]{38,})(?=$|[^\w+/-])/g)) if (/tc|consent|cmp|iab|fccdcf|privacy/i.test(name) && tcf(s)) return `consent string (${name.slice(0, 40)})`;
+    // A GPP string (its sections joined by "~") is another format, with one section for each region: not read (graspop.be, Ketch).
+    if (/gpp/i.test(name)) continue;
+    for (const [, s] of value.matchAll(/(?:^|[^\w+/~-])(C[\w-]{38,})(?=$|[^\w+/~-])/g)) if (/tc|consent|cmp|iab|fccdcf|privacy/i.test(name) && tcf(s)) return `consent string (${name.slice(0, 40)})`;
     // Everybody else's own form counts only when it was written since, and in something named after consent.
     if (!before || before.store.get(key) === value || !/cookie|consent|cmp|gdpr|privacy|cmplz|klaro|iub/i.test(name)) continue;
     if (/^cmplz_(?:marketing|statistics)$/.test(name) && value === 'allow') return name;
@@ -59,4 +61,10 @@ export function optionalGranted(snapshot = false, was = '') {
     if (yes(last) && (at > from + 2500 || until && !yes(until))) return 'consent mode';
   }
   return '';
+}
+// The first page after a refusal, a few seconds in: does the site go on telling Google "yes"? One tag that says no is enough to
+// leave it: several tags can differ. The state is in the requests' addresses, as above. '' or what says yes.
+export function stillGranted(names) {
+  const said = names.map((n) => n.match(/[?&]gcs=(G1[01-]{2})/)?.[1]).filter((x) => x && x !== 'G1--');
+  return said.length && said.every((x) => x === 'G111' || x === 'G110') ? 'consent mode, after a reload' : '';
 }

@@ -136,6 +136,7 @@ const STORES = {
   onetrust: "document.cookie='OptanonConsent='+encodeURIComponent('groups=C0001:1,C0002:1,C0003:1,C0004:1')+';path=/'", cookiebot: "document.cookie='CookieConsent='+encodeURIComponent('{necessary:true,preferences:true,statistics:true,marketing:true}')+';path=/'",
   storage: "localStorage.setItem('site_consent',JSON.stringify({necessary:true,analytics:true,marketing:true}))", late: "setTimeout(()=>localStorage.setItem('site_consent',JSON.stringify({necessary:true,marketing:true})),2500)",
   consentmode: "const g=(x)=>{new Image().src='http://ads.general.test/g/collect?v=2&gcs='+x};g('G100');setTimeout(()=>g('G111'),1500)",
+  'consentmode-always': "const g=()=>{new Image().src='http://ads.general.test/g/collect?v=2&gcs=G111'};g();setTimeout(g,1300);setTimeout(g,2900)", // preisgrube.de: never a no
   'consentmode-late': "setTimeout(()=>{new Image().src='http://ads.general.test/g/collect?v=2&gcs=G111'},2900)",
 };
 for (const [name, js] of Object.entries(STORES)) PAGES[`/stores-${name}`] = page(`${banner()}<script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]')){${js};document.getElementById('b1').remove();}});</script>`);
@@ -182,6 +183,10 @@ READER['refuse-learn-more'] = [twoStep(b('reject', 'Odrzucam i chcę dowiedzieć
 PAGES['/to-pay'] = twoStep(b('reject', 'Odrzucam', 'onclick="next()"') + YES_PL);
 PAGES['/to-pay-settings'] = twoStep(b('settings', 'Ustawienia', 'onclick="next()"') + YES_PL);
 PAGES['/to-pay-reload'] = twoStep(b('reject', 'Odrzucam', `onclick="sessionStorage.paid=1;location.reload()"`) + YES_PL).replace('<script>function', '<script>if(sessionStorage.paid)addEventListener("DOMContentLoaded",()=>next());function');
+// Refused on the first page; what the next one tells Google: yes (www.shl.se), both (netkazan.hu), no, or nothing.
+const NEXT = { yes: ['G111'], both: ['G100', 'G111'], no: ['G100'], nothing: [] };
+const nextPage = (hits, html) => html.replace('<h1>', `<h1></h1><script>if(sessionStorage.no){addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#b1,#onetrust-consent-sdk').forEach((x)=>x.remove());${hits.map((g, n) => `setTimeout(()=>{new Image().src='http://ads.general.test/g/collect?v=2&tid=G-${n}&gcs=${g}'},${1500 + n * 500})`).join(';')}})}else document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]'))sessionStorage.no=1},true)</script><h1>`);
+for (const [name, hits] of Object.entries(NEXT)) { PAGES[`/next-${name}`] = nextPage(hits, page(`${banner()}${GO}`)); PAGES[`/next-rule-${name}`] = nextPage(hits, PAGES['/onetrust']); }
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -326,7 +331,16 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
-const refusedSoFar = () => sw.evaluate(async () => (await chrome.storage.local.get('stats')).stats?.refused ?? 0);
+const next = async (path) => {
+  const w = await visit(path, { host: `${path.slice(1)}.test`, until: 'done', wait: 15000 }); await w.p.waitForTimeout(1500);
+  const first = (await tabState(sw, w.url))?.consent, count = await refusedSoFar(); await w.p.reload(); await w.p.waitForTimeout(8000);
+  return { ...w, first, second: await tabState(sw, w.url), drop: count - await refusedSoFar() };
+};
+for (const kind of ['', 'rule-']) for (const name of Object.keys(NEXT)) {
+  v = await next(`/next-${kind}${name}`);
+  check(`refused${kind && ' by a rule'}, and the next page tells Google ${name}: ${name === 'yes' ? 'failed' : 'refused'}`, v.first === 'done' && v.second?.consent === (name === 'yes' ? 'failed' : 'done') && v.drop === (name === 'yes' ? 1 : 0), `${v.first} ${v.second?.consent} ${v.second?.storedYes} ${v.drop}`); await v.p.close();
+}
+function refusedSoFar() { return sw.evaluate(async () => (await chrome.storage.local.get('stats')).stats?.refused ?? 0); }
 for (const [path, press] of [['/to-pay', 'reject'], ['/to-pay-settings', 'settings'], ['/to-pay-reload', '']]) {
   const host = `pl${path.length}.test`, before = await refusedSoFar();
   v = await visit(path, { host, until: 'wall', wait: 20000 }); await v.p.waitForTimeout(1500);

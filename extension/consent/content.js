@@ -5,6 +5,7 @@ import { createAccept } from './accept.js';
 import { showChip } from './chip.js';
 import { startGate, takeOver } from './general-gate.js';
 import { guardPay, laidOver } from './pay-guard.js';
+import { stillGranted } from './outcome.js';
 import { declutterSnippets } from './snippets.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -69,6 +70,14 @@ async function wallAfter(times) {
     for (const box of laidOver()) if (await send({ type: 'wallAfter', ...box })) return;
   }
 }
+// The page after a refusal, once: what its requests to Google say 5 seconds in. Nothing waits for it.
+async function signalsAfter() {
+  if (window !== window.top) return;
+  for (const ms of [5000, 3000, 4000]) {
+    await new Promise((r) => setTimeout(r, ms));
+    if (await send({ type: 'signals', yes: stillGranted(performance.getEntriesByType('resource').map((e) => e.name)) }) !== 'later') return;
+  }
+}
 accept = createAccept(consent, send);
 const guard = guardPay(consent, send, () => general);
 // The general refuser (general.js), if it comes, runs in this same script world and reads autoconsent's state here.
@@ -84,7 +93,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'watchTouch') { watchTouch(); return; }
   if (msg.type === 'generalLog') { debug('background:', msg.why); return; }
   consent.receiveMessageCallback(msg);
-  if (msg.type === 'initResp' && msg.refused) wallAfter([1500, 2500, 4000]);
+  if (msg.type === 'initResp' && msg.refused) { wallAfter([1500, 2500, 4000]); if (msg.signals) signalsAfter(); }
   if (msg.type === 'initResp' && msg.general) {
     general = true;
     if (msg.general.debug) globalThis.__declutterDebug = (...what) => console.log('declutter refuser:', `${Math.round(performance.now())} ms`, ...what);

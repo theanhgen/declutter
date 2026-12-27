@@ -328,7 +328,7 @@ export function reasonWord(reason, leakPath = '') {
 }
 
 export const FRESH_OUTCOME = { kept: false, choiceFallback: false, clicks: 0, doneAt: 0, adapter: '', cosmetic: false,
-  general: false, pressed: '', verify: false, storedYes: '' };
+  general: false, pressed: '', verify: false, storedYes: '', signals: false };
 
 // The popup's line under an answered banner: which banner (and adapter, for your choice), the local time it was
 // answered and how many clicks it took ("Cookiebot · 14:02 · 3 clicks"). kept: the state carried over a reload the

@@ -369,6 +369,19 @@ async function wallAfter(msg, sender) {
   if (done) await refusalLedToWall(sender.tab.id, '', was);
   return done;
 }
+// The first page after a refusal still tells Google "yes": then it was not taken, whatever the banner did. Looked at once.
+async function signalsAfter(msg, sender) {
+  const tabId = sender.tab.id;
+  let was = false, later = false;
+  await setTab(tabId, (cur) => {
+    later = cur.consent === 'working';
+    if (cur.consent !== 'done' || cur.cosmetic || cur.signals) return null;
+    was = !!msg.yes;
+    return was ? { consent: 'failed', storedYes: String(msg.yes).slice(0, 60), signals: true } : { signals: true };
+  });
+  if (was) await bump({ refused: -1 });
+  return later ? 'later' : '';
+}
 const unlessGuarded = (patch) => (tab) => (guardedWall(tab) ? null : patch);
 async function onConsentMessage(msg, sender) {
   const tabId = sender.tab.id;
@@ -409,7 +422,7 @@ async function onConsentMessage(msg, sender) {
         refused = mode !== 'accept' && !wall && (prev.consent === 'done' && !prev.cosmetic && Date.now() - prev.doneAt < 5 * 60000 || prev.consent === 'working' && !!led.pressed) && siteOf(prev.host) === siteOf(tabHost);
         const kept = !led.away && ['done', 'acceptedSite', 'choice', 'accepted'].includes(prev.consent) && prev.host === tabHost && Date.now() - prev.doneAt < 60000
           ? { consent: prev.consent, cmp: prev.cmp, doneAt: prev.doneAt, cosmetic: prev.cosmetic, adapter: prev.adapter,
-            clicks: prev.clicks, choiceFallback: prev.choiceFallback, general: prev.general, pressed: prev.pressed, kept: true } : {};
+            clicks: prev.clicks, choiceFallback: prev.choiceFallback, general: prev.general, pressed: prev.pressed, signals: prev.signals, kept: true } : {};
         // Reloaded by the site right after the general refuser pressed "refuse", before it could see the banner go:
         // the new page decides whether it held (startGate's verify).
         const pending = mode !== 'accept' && prev.general && prev.consent === 'working' && prev.host === tabHost && Date.now() - prev.pressedAt < 15000
@@ -446,7 +459,7 @@ async function onConsentMessage(msg, sender) {
         };
       const general = !wall && config.enabled && settings.general && mode !== 'accept' && { verify: frameId === 0 && !!(await getTab(tabId)).verify, debug: !!settings.debug };
       // page: for that page only. By now the tab may show the next one, which must not follow this one's settings.
-      await api.tabs.sendMessage(tabId, { type: 'initResp', page: msg.page, rules, config, general, refused }, { frameId });
+      await api.tabs.sendMessage(tabId, { type: 'initResp', page: msg.page, rules, config, general, refused, signals: refused && !prev.signals }, { frameId });
       if (recheck) api.tabs.sendMessage(tabId, { type: 'recheckAccept', page: msg.page, cmp: recheck }, { frameId }).catch(() => { /* page gone */ });
       // Just switched to accept in the popup: ask the CMP's stored answer again, so autoconsent can accept it. Once.
       if (frameId === 0 && reopenPending && accepting && !wall && config.enabled) reopenBanner(tabId);
@@ -899,6 +912,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     answerPayWall(msg, sender, sendResponse);
     return;
   }
+  if (msg.type === 'signals') { signalsAfter(msg, sender).then(sendResponse, () => sendResponse('')); return true; }
   if (msg.type === 'wallAfter') { wallAfter(msg, sender).then(sendResponse, () => sendResponse(false)); return true; }
   if (msg.type === 'touched') { presses.delete(sender.tab.id); lastPress.delete(sender.tab.id); return; }
   if (msg.type === 'answers') { sendResponse(!['other', 'settings'].includes(classify(String(msg.label)))); return; }
