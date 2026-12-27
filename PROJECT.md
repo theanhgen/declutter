@@ -376,6 +376,11 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **Two walls that were none**: a link to "#" on a login page counted as a link to a login page (netbank.nordea.dk); on such a page a
     link to one now says nothing. A newsletter pop-up with a price and a link to the privacy policy (kavehome.mt): a box is a wall only
     if it is about cookies, consent or tracking itself (`wallTopic`), and the page's header with "Subscribe" is none.
+  - **"I do not agree / I agree"** under a short text that starts with what the site does with cookies (tavasriepas.lv, a made-up copy):
+    enough, and a shop's words in it (basket, order, account) no longer count against it.
+  - **Google's requests with a yes** (pt.comprainformada.pt): they count from 2.5 seconds after the press itself, or after 1 second when
+    the one before said no; only the last one counts. Before, 1 second after the refuser's claim, opening the settings included.
+  - **Left alone**: edupedu.ro (a frame with "accept all" and "learn more details"): nothing there says what the second one opens.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

@@ -292,6 +292,11 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const sure = layer === 1 && !plain && cookies && raw.length > 260 && accepts.some((b) => W.ACCEPT.test(norm(b.label)) || W.ALL.test(norm(b.label))) && (kinds('reject').length + kinds('nec').length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
     && (purposes > 0 || tracking || PRIVACY.test(about)) && (cookieParts.length > 1 || cookieParts[0] < Math.max(2, parts.length / 2));
   if (sure) out.score += 3;
+  // Short, starts with what the site does with cookies, and asks for nothing but "I agree" or "I do not agree", side by side
+  // (tavasriepas.lv). A shop's or an account's words in there say what the cookies are for.
+  const asked = buttons.filter((b) => b.kind !== 'other' || !b.el.matches('a')), first = parts[cookieParts[0]] ?? '';
+  const pair = layer === 1 && !plain && cookies && raw.length < 700 && cookieParts[0] < 2 && (W.HELPS.test(first) || W.DEVICE.test(first) || W.TRACK.test(first))
+    && asked.length === 2 && accepts.length === 1 && kinds('reject').length === 1 && siblings(accepts[0].el, kinds('reject')[0].el);
   if (layer === 1 && !parts.length) {
     const around = norm(textOf(parentOf(box) ?? box, 1).slice(0, 1500));
     if ([W.BLOCKED, W.ELSEWHERE, W.ABOUT_THEM].some((w) => w.test(around.replace(W.NOT_ELSEWHERE, ' ')))) return bad('answers something else');
@@ -312,11 +317,11 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     // Without the word cookie anywhere, the whole text has to stay on the subject.
     const said = COOKIE.test(t) ? start : `${start} ${t.replace(W.NOT_ELSEWHERE, ' ')}`;
     const where = said.match(W.ELSEWHERE);
-    if (where && !sure) return bad(`elsewhere:${where[0].trim()}`);
+    if (where && !sure && !(pair && !W.ELSEWHERE.test(`${headings} ${parts.slice(0, cookieParts[0]).join(' ')} ${pick.join(' ')}`.replace(W.NOT_ELSEWHERE, ' ')))) return bad(`elsewhere:${where[0].trim()}`);
     const them = said.replace(pick.join(' '), ' ').match(W.ABOUT_THEM) ?? start.match(W.COOKIE_BANNER);
     if (!sure && W.BLOCKED.test(parts.join(' ')) && COOKIE.test(t)) return bad('a browser that blocks cookies');
     if (them && !sure) return bad(`about them:${them[0].trim()}`);
-    if (!sure && W.ELSEWHERE.test(t.replace(W.NOT_ELSEWHERE, ' '))) out.score -= clear ? 1 : 3;
+    if (!sure && !pair && W.ELSEWHERE.test(t.replace(W.NOT_ELSEWHERE, ' '))) out.score -= clear ? 1 : 3;
     if (W.TERMS.test(start) && !cookieNamed && !needed) out.score -= 5;
     // A line on cookies under something else does not make it a cookie banner.
     const lead = parts.slice(0, Math.max(at, 0)).filter((p) => !W.GREETING.test(p) && !isTopic(p) && !purposesIn(p) && !W.DATA.test(p) && !W.HELPS.test(p)).join(' ');
@@ -342,6 +347,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (accepts.length && saysNo.length) out.score += 1;
   // "We use cookies …" with "reject" and "accept all".
   if (cookies && (uses || purposes || W.DEVICE.test(about)) && whole && kinds('reject').length && buttons.length < 6) out.score += 1;
+  if (pair) out.score += 2;
   if (trio || (accepts.length && !saysNo.length && kinds('settings').length)) out.score += 1;
   if (both) out.score += 1;
   if (all.some((e) => e.matches('a[href]') && /cookie|privacy|datenschutz|gdpr|osobni/i.test(e.getAttribute('href')))) out.score += 1;

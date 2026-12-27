@@ -133,6 +133,22 @@ test('general refuser: "view the cookies" is a way to the choices, "more about c
   for (const x of ['View cookie policy', 'More information about cookies', 'Read more about cookies', 'Cookies', 'What are cookies', 'View', 'Mehr über Cookies', 'Cookie-Richtlinie anzeigen', 'Voir la politique de cookies', 'En savoir plus sur les cookies', 'Zobacz politykę cookies', 'Повече за бисквитките', 'Политика за бисквитки', 'View cookie recipes', 'See all products', 'Accept cookies', 'Vis alle']) assert.ok(!views(x), x);
   assert.equal(classify('Запази избора'), 'save');
 });
+test('general refuser: a yes in Google\'s requests counts only when it came well after the refusal, or after a no', () => {
+  const said = (hits, at = 5000) => {
+    const was = { document: globalThis.document, localStorage: globalThis.localStorage }, list = performance.getEntriesByType;
+    Object.assign(globalThis, { document: { cookie: '' }, localStorage: {}, __declutterBefore: { store: new Map(), at: 1000 }, __declutterRefusedAt: at });
+    performance.getEntriesByType = () => hits.map(([startTime, gcs]) => ({ startTime, name: `https://www.google-analytics.com/g/collect?v=2&gcs=${gcs}&x=1` }));
+    try { return optionalGranted(); } finally { performance.getEntriesByType = list; Object.assign(globalThis, was); delete globalThis.__declutterBefore; delete globalThis.__declutterRefusedAt; }
+  };
+  assert.equal(said([[800, 'G111'], [6500, 'G111']]), ''); // on its way
+  assert.equal(said([[800, 'G111'], [4000, 'G111']]), ''); // before the press, in the settings
+  assert.equal(said([[6500, 'G111'], [8000, 'G100']]), ''); // a no came last
+  assert.equal(said([[8000, 'G100'], [6500, 'G111']]), '');
+  assert.equal(said([[800, 'G111'], [8000, 'G111']]), 'consent mode');
+  assert.equal(said([[800, 'G100'], [6500, 'G111']]), 'consent mode'); // the press was a yes
+  assert.equal(said([[7600, 'G110']]), 'consent mode');
+  assert.equal(said([[7600, 'G101']]), '');
+});
 test('general refuser: what counts as a stored yes', () => {
   const read = (cookie, before) => {
     const was = { document: globalThis.document, localStorage: globalThis.localStorage };
