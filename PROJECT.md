@@ -404,6 +404,9 @@ How a stored answer is read (`repair/judge.mjs`):
   inside a group, "no_partners: false"). Names are taken apart into words, and every word has to be known. Excused is one bare word that
   only says there was an answer (`consent`, `action`, `status`, `accepted`), once in a value; beside it, values without a telling name
   prove nothing. In `1|0|0` the first place may be the necessary one. The page's own settings (dark, compact) count for nothing.
+- `100` against `111`, one digit for each group, counts by contrast when only the first is on, and nothing about consent says otherwise.
+- Another service's cookie or a timer neither blocks nor proves: a value has to speak of consent, or belong to one that does.
+- The second page is a page with content: never one for signing in, paying, giving or contact, nor one that leads there.
 - `repair/test/random.mjs` makes up tens of thousands of answers where it is known whether a group stayed on: none may be called refused.
 - One number for all groups (1 against 31) counts by contrast when the refusal leaves only the first group. Settings that are "no" from
   the start count when an accept turns them into a yes, the banner returns for a visitor without an answer, and the refusal left a mark.
@@ -417,7 +420,8 @@ How a stored answer is read (`repair/judge.mjs`):
 - Without an accept button, the visitor who accepts turns every switch on and saves. Behind a bot check, another page or a later
   reload is used; when the site cannot be seen again, nothing is proven.
 - "The banner is gone" means gone from the picture: see-through, cut off, moved off the window, behind the page, or in a frame that is.
-  Half transparent, half moved away or under another layer is still there (`repair/test/gone.mjs`, one page per way).
+  Only the banner from before counts, or another one laid over the page that asks about cookies or wants money instead of a yes; what the
+  page itself sells or asks for does not. Half transparent, half moved away or under another layer is still there (`repair/test/gone.mjs`, one page per way).
 - Reports never show values that could tell visitors apart; they appear as `#`.
 
 Outcomes beside "proven":

@@ -18,13 +18,17 @@ export async function build(root, files = {}) {
   return { ext: path.join(dir, 'build/chrome'), drop };
 }
 
-const LEAVE = /log[-_]?(in|out)|sign|prihla|odhla|regist|cart|kosik|checkout|account|\.(pdf|zip|docx?|xlsx?|jpe?g|png|mp4|exe|dmg|xml)$|mailto|cookie|privacy|consent|gdpr/i;
-const secondPages = (page) => page.evaluate((src) => {
-  const no = new RegExp(src, 'i');
-  const all = [...document.querySelectorAll('a[href]')].map((x) => { try { return new URL(x.href); } catch { return null; } })
-    .filter((u) => u && u.host === location.host && /^http/.test(u.protocol) && u.pathname !== location.pathname && !no.test(u.pathname));
-  return [...new Set(all.map((u) => u.origin + u.pathname))].slice(0, 3);
-}, LEAVE.source).catch(() => []);
+// Not a page to look for a banner on: signing in, paying, giving, writing to somebody, the policy itself.
+const LEAVE = /log[-_]?(in|out)|sign[-_]?(in|up|out)|prihl|odhla|anmeld|zaloguj|logowan|connexion|inloggen|identif|regist|rejestr|auth|sso|passw|account|konto|ucet|compte|cuenta|mein[-_]|my[-_/]|profil|cart|basket|kosik|koszyk|warenkorb|panier|carrito|carrello|winkel(wagen|mand)|checkout|order|kasse|pokladna|bestell|payment|platb|support|wesprzyj|wspier|podpor|unterstu|spende|donat|dona(r|z)|daruj|soutenir|sostien|steun|subscri|subskry|abo(s|nn?|nnement|nament)?([-_/.]|$)|abonn|abonam|predplat|prenumer|suscri|premium|membership|mitglied|pricing|cennik|contact|kontakt|contatt|impressum|newsletter|terms|agb|regulamin|datenschutz|\.(pdf|zip|docx?|xlsx?|jpe?g|png|mp4|exe|dmg|xml)$|mailto|cookie|privacy|prywatn|soukromi|consent|gdpr/i;
+const plainAscii = (t) => { let v = t; try { v = decodeURIComponent(t); } catch { /* as it is */ } return v.normalize('NFD').replace(/\p{M}/gu, ''); };
+export const unfit = (url, home) => { try { const u = new URL(url), h = new URL(home); return u.host !== h.host || u.pathname !== h.pathname && LEAVE.test(plainAscii(u.pathname)); } catch { return true; } };
+// Pages linked from the content before those in the menus, and those whose link says the same as its address before the rest.
+export async function secondPages(page) {
+  const all = await page.evaluate(() => [...document.querySelectorAll('a[href]')].slice(0, 3000).map((x) => ({ href: x.href, said: (x.innerText || x.getAttribute('aria-label') || '').slice(0, 80), menu: !!x.closest('header,nav,footer,[role=navigation],[role=banner],[role=contentinfo]'), inside: !!x.closest('main,article,[role=main]') }))).catch(() => []);
+  const home = page.url(), rank = (x) => (x.inside ? 0 : x.menu ? 2 : 1);
+  const good = all.filter((x) => /^https?:/.test(x.href) && new URL(x.href).pathname !== new URL(home).pathname && !unfit(x.href, home) && !LEAVE.test(plainAscii(x.said).trim().replace(/\s+/g, '-')));
+  return [...new Set(good.sort((x, y) => rank(x) - rank(y)).map((x) => { const u = new URL(x.href); return u.origin + u.pathname; }))].slice(0, 4);
+}
 const HOLD = 2500, HOLD_LONG = 6000; // after an answer the page gets longer to take its banner away
 // Was it the site that loaded, or a bot check or an error? '' when it was the site.
 async function load(run, page, url) {
@@ -39,7 +43,10 @@ async function another(run, none, home, pace) {
     const tab = await run.ctx.newPage();
     if (blocked) await pause(3000 * pace);
     blocked = await load(run, tab, url);
-    if (!blocked || url === home) return { tab, url, blocked };
+    if (url === home) return { tab, url, blocked };
+    // It led somewhere else: a log-in form, a page that asks for money.
+    const elsewhere = !blocked && (unfit(tab.url(), url) || (await top(tab, 'pageFacts'))?.password);
+    if (!blocked && !elsewhere) return { tab, url, blocked };
     await tab.close();
   }
 }
