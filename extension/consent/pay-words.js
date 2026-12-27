@@ -2,9 +2,8 @@
 // the word lists (general-words.js) are not in every frame.
 import { classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
 import { COOKIE, norm, re } from './general-text.js';
-import { costsAccount, hasPrice, isPaid, isWallText, learnMore, PAY, SUBSCRIBE } from './general-words.js';
+import { costsAccount, hasPrice, isPaid, isWallText, learnMore, NEWSLETTER, PAY, SUBSCRIBE, wallTopic } from './general-words.js';
 
-const NEWSLETTER = re(`~newsletter|~nieuwsbrief|~nyhedsbrev|~nyhetsbrev|uutiskirj|frettabref|uudiskirj|jaunumu|naujienlaisk|zpravodaj|spravodaj|hirlevel|infolettre|lettre d info|boletin|bulten|buletin|bilten|бюлетин|билтен|розсилк|ενημερωτικ|nuachtlitir|podcast|push`);
 // "Already a subscriber? Log in": no choice for someone who is not one.
 const MEMBER = re(`log in|login|sign in|already|einlogg|anmeld|bereits|connect|deja|identifi|accedi|acced|iniciar|ya eres|gia_|entrar|inlog|logg inn|logga in|log ind|kirjaudu|prihlas|zalog|prijav|вход|увій|войти|συνδ|conect|bejelentk|giris`);
 // "Continue without subscribing", "refuse for free": the opposite of paying.
@@ -72,4 +71,4 @@ export function asksAccount(url) {
   try { const u = new URL(url); return ASKS.test(u.pathname) || ASKS.test(u.hostname.split('.').slice(0, -2).join('.')); } catch { return false; }
 }
 // A box in the middle of the page after a refusal: accept or pay, about cookies.
-export const isConsentWall = (box) => { const t = norm(box.text); return COOKIE.test(t) && leadsToPay({ ...box, label: '', byFunction: true }); };
+export const isConsentWall = (box) => { const t = norm(box.text); return COOKIE.test(t) && wallTopic(t) && leadsToPay({ ...box, label: '', byFunction: true }); };

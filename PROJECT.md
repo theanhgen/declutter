@@ -373,6 +373,9 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **"profil PUR"** (www.profil.at): Didomi's "disagree" button was the paid side under a name of its own. The guard was asked and saw
     no price or word for paying on the button. Now a rule never presses a button we do not know as a refusal when the banner's text has a
     price per month or year, or a subscription with a price; nor one whose name stands beside a price in the text. "Wall".
+  - **Two walls that were none**: a link to "#" on a login page counted as a link to a login page (netbank.nordea.dk); on such a page a
+    link to one now says nothing. A newsletter pop-up with a price and a link to the privacy policy (kavehome.mt): a box is a wall only
+    if it is about cookies, consent or tracking itself (`wallTopic`), and the page's header with "Subscribe" is none.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

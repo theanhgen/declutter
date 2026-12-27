@@ -1,7 +1,7 @@
 // Words the general refuser (general.js) reads, as word beginnings in every language it covers: the 24 EU languages,
 // Norwegian, Icelandic, Ukrainian, Turkish, Serbian, Bosnian, Albanian, Macedonian, and Catalan, Galician, Basque.
 // How entries are written: general-text.js.
-import { COOKIE_WORDS, norm, PRIVACY, re, source } from './general-text.js';
+import { COOKIE, COOKIE_WORDS, norm, PRIVACY, re, source } from './general-text.js';
 
 // ---- what the box is about ----
 // What sites say they use cookies for. Each group counts once.
@@ -114,6 +114,14 @@ export const PRICE = /\d\s?(?:€|eur\b|kč|czk|zł|pln|£|\$|kr\b|kr\.|ft\b|huf
 // raw: the text as shown (prices need their signs), t: norm(raw).
 export const hasPrice = (raw) => PRICE.test(raw);
 export const isWallText = (raw, t) => PAY_TEXT.test(t) && (PRICE.test(raw) || AD_FREE.test(t));
+export const NEWSLETTER = re(`~newsletter|~nieuwsbrief|~nyhedsbrev|~nyhetsbrev|uutiskirj|frettabref|uudiskirj|jaunumu|naujienlaisk|zpravodaj|spravodaj|hirlevel|infolettre|lettre d info|boletin|bulten|buletin|bilten|бюлетин|билтен|розсилк|ενημερωτικ|nuachtlitir|podcast|push`);
+// Is an "accept or pay" box about cookies or data at all? A link to the privacy policy under a form does not make it one, nor does a
+// "consent" to a newsletter.
+const POLICY_NAME = new RegExp(`(?:${POLICY})\\p{L}*(?: \\p{L}+){0,3}?(?:${PRIVACY.source})\\p{L}*|(?:${PRIVACY.source})\\p{L}*(?: \\p{L}+){0,1}?(?:${POLICY})\\p{L}*| (?:datenschutz|privacy|personvern|integritets|tietosuoja|personuvernd\\p{L}*)(?:erkl|bestimm|richtl|hinw|verkl|pol|bel|state|selost|kaytan|stefn)\\p{L}*`, 'gu');
+export const wallTopic = (t) => {
+  const left = t.replace(COOKIE_POLICY, ' ').replace(POLICY_NAME, ' ');
+  return COOKIE.test(left) || !NEWSLETTER.test(t) && (PRIVACY.test(left) || CATEGORIES.test(left) || TRACK.test(left) || PURPOSES[4].test(left) || PURPOSES[1].test(left) && NECESSARY.test(left));
+};
 // Buttons no refusal carries: leaving the site, selling data (US notices), deleting, legal notices.
 export const OTHER = re(`language|sprache|langue_|idioma|lingua_|taal_|sprak_|sprog_|kieli_|nyelv|jezik|jazyk|jezyk|limba_|език|јазик|језик|мову|мова|γλωσσ|kalba_|kalbą|valodu|valoda|keel_|lugha|gjuha_|teanga|exit|leave (?:the_|this|site|page|web)|verlassen|quitter|sell_|share_|opustit|log in|login|sign in|delete|remove_|smazat|vymazat|loschen|supprimer|eliminar|borrar|verwijder|slett|slet_|radera|ta bort|poista|usun|izbris|obrisi|изтри|избриш|обриш|видалит|διαγραφ|sterge|torles|fshi_|always active|immer aktiv|toujours act|siempre act|vzdy akt|vendors|partners`);
 // A settings label that names a document or a list, not the settings.

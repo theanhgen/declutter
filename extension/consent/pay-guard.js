@@ -34,8 +34,8 @@ function read(button) {
   const box = bannerOf(button);
   const more = box ? [...rootOf(box).querySelectorAll(BUTTONS)].slice(0, 60).filter((el) => !el.contains(button) && !button.contains(el) && el.getClientRects().length) : [];
   const others = more.filter(isChoice).map(labelOf).filter(Boolean), links = more.filter((el) => !isChoice(el)).map(labelOf).filter(Boolean);
-  const link = button.closest('a[href]');
-  return { label: labelOf(button), others, links, text: box ? wordsOf(box).slice(0, MAX) : '', goes: link && link.href !== location.href ? link.href : '' };
+  const link = button.closest('a[href]'), page = (url) => url.split('#')[0]; // "#" stays here
+  return { label: labelOf(button), others, links, text: box ? wordsOf(box).slice(0, MAX) : '', goes: link && page(link.href) !== page(location.href) ? link.href : '' };
 }
 // After a refusal: what is laid over the middle of the page, if anything, read the same way.
 export function middle() {

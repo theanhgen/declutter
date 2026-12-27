@@ -159,6 +159,10 @@ READER['div-buttons'] = [averto(`${avertoRow('onclick="l1.hidden=true;l2.hidden=
 // averto.lv's own switches are buttons without a word that say nothing of on or off: nothing is saved there.
 READER['div-buttons-unknown'] = [averto(`${avertoRow('onclick="l1.hidden=true;l2.hidden=false"')}<div class="cookie-adjust-wrapper" id="l2" hidden><div><button class="cookie-group-toggle-btn statistics" data-role="switch"></button><div>Statistikas sīkdatnes</div></div><div><button class="cookie-group-toggle-btn social-media" data-role="switch"></button><div>Sociālo mediju sīkdatnes</div></div>${divButton('save', 'cookie-accept', 'Apstiprināt atzīmētās')}</div>`), 'settings'];
 READER['div-buttons-refuse'] = [page(`<div id="prePolicy" class="cookiePolicy" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1"><p>Weboldalunk sütiket (cookie-kat) használ a felhasználói élmény javítása, statisztika és személyre szabott hirdetések érdekében.</p><div class="policy-buttons" tabindex="0"><span class="btn" data-role="reject">Elutasítom</span> <span class="btn" data-role="accept">Mindet elfogadom</span></div></div></div>${GO}`), 'reject'];
+// The fourth exam (docs/live/10-exam.md). A newsletter pop-up with a price is no pay wall, alone or over a banner (kavehome.mt).
+const LETTER = (more = '') => `<div class="needsclick" style="position:fixed;top:0;left:0;right:0;height:300px;z-index:999;background:#fff"><p>Subscribe to our newsletter. Be the first to hear about new collections. If you subscribe now, you'll get €20 off your first purchase over €200.</p><input type="email" placeholder="Email">${b('other', 'Continue')}${b('other', 'No, thanks')}<label><input type="checkbox"> I accept the <a href="/privacy">Privacy Policy</a></label></div>${more}`;
+PAGES['/letter'] = page(LETTER());
+READER['letter-over-banner'] = [page(LETTER(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}${b('reject', 'Reject all')}</div>`) + GO), 'reject'];
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -298,6 +302,8 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
+v = await visit('/letter', { host: 'letter.test', wait: 9000 });
+check('a newsletter pop-up with a price is no pay wall', !v.clicked.length && !v.state.consent, `${v.clicked} ${v.state.consent}`); await v.p.close();
 PAGES['/getsbet'] = PAGES['/reader-learn-more-ro'].replace('aria-label="cookieconsent"', 'aria-label="cookieconsent" aria-describedby="cookieconsent:desc"');
 for (const general of [false, true]) {
   await setSettings(sw, { general });

@@ -153,6 +153,10 @@ if (!only || only === 'after') {
   // The refusal is a link to the page to register.
   PAGES['/link'] = doc(`<main></main>${CMP.didomi(plain, accept, refuse, '').replace(/<button id="didomi-notice-disagree-button"([^>]*)>([^<]*)<\/button>/, '<a href="/registro/" id="didomi-notice-disagree-button"$1>$2</a>')}`);
   p = await ctx.newPage(); await p.goto('http://link.pay.test/link'); s = await settled(p, 'wall'); check('a refusal that is a link to the registration page', s?.consent === 'wall' && p.url().endsWith('/link') && PAGES['/link'].includes('href="/registro/"'), `${s?.consent} ${p.url()}`); await p.close();
+  // A bank's login page: its cookie box refuses with a link to "#", which is that same page (netbank.nordea.dk).
+  const same = (href) => CMP.didomi(plain, accept, 'Guardar selección', '').replace(/<button id="didomi-notice-disagree-button"([^>]*)>([^<]*)<\/button>/, `<a href="${href}" id="didomi-notice-disagree-button"$1>$2</a>`).replace('</div></div>', '</div></div><script>document.getElementById("didomi-notice-disagree-button").onclick=(e)=>{e.preventDefault();document.querySelector("[data-box]").remove()}</script>');
+  PAGES['/login/bank'] = doc(`<main><h1>Iniciar sesión</h1><input type="password"></main>${same('#')}`); PAGES['/login/other'] = doc(`<main><h1>Iniciar sesión</h1></main>${same('/login/other?x=1')}`);
+  for (const path of ['/login/bank', '/login/other']) { p = await ctx.newPage(); await p.goto(`http://bank.pay.test${path}`); s = await settled(p, 'done'); check(`a cookie box on a login page is answered there (${path})`, s?.consent === 'done' && (await p.evaluate(() => window.__clicked)).join() === 'refuse', `${s?.consent}`); await p.close(); }
   // Refused on amp., and www. shows a wall that no rule knows.
   const wallBox = `<div id="own" data-box style="position:fixed;top:20%;left:20%;width:60%;height:60%;background:#fff;z-index:99"><p>${text}</p>${button('button', '', 'accept', accept)}${button('button', '', 'pay', 'Suscribirse')}</div>`;
   PAGES['/amp'] = go(refuse, "location.href='http://www.uni.pay.test/front'"); PAGES['/front'] = doc(`<main></main>${wallBox}`);

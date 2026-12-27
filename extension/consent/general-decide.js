@@ -497,6 +497,8 @@ function siblings(a, b) {
   return false;
 }
 
+// The page's header or menu with its "Subscribe", beside nothing that accepts.
+const inPage = (el) => !!el.closest('header,nav,[role=banner],[role=navigation]') || !!el.querySelector('nav,[role=navigation]');
 // layer 2: after our own click on a banner's settings. Returns { act: 'reject' | 'save' | 'settings', el, box, label } or
 // { act: null, why }.
 export function decide(layer = 1, from = null) {
@@ -515,11 +517,11 @@ export function decide(layer = 1, from = null) {
   // A wall anywhere on the page: nothing on it is pressed. Not one: the part of a banner that only holds its words, with
   // the free refusal further out.
   const free = [...reads.values()].filter(({ r }) => r.free);
-  const walls = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && isTopic(norm(r.raw)) && !free.some((f) => f.el.contains(el)));
+  const walls = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && W.wallTopic(norm(r.raw)) && !(inPage(el) && !r.buttons.some((b) => b.kind === 'accept')) && !free.some((f) => f.el.contains(el)));
   // sure: there to be seen, with its "accept": said to the person as a pay wall.
   if (walls.length) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
   for (const { el, edge, plain, r } of reads.values()) {
-    if (r.score < 0) { why = r.why || why; continue; }
+    if (r.score < 0) { why = (r.why === 'wall' ? 'sells something, not about cookies' : r.why) || why; continue; }
     if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}${onScreen(el) ? '' : ' off screen'}`; continue; }
     // The dialog this box sits in says it is something else.
     if (vetoed(el, reads, layer)) { why = 'inside something else'; continue; }
