@@ -8,7 +8,7 @@
 
 const NO = /reject|refus|deny|denied|declin|disagree|disallow|opt[-_ ]?out|withdraw|revok|not[-_ ]?(accept|allow|granted|given)|dont|necessary|essential|required[-_ ]?only|only[-_ ]?(required|technical|functional)|nezbytn|odmit|nesouhlas|nutne|notwendig|ablehn|refuse|minimal|^(functional|functioneel|basic|basis|mandatory|strict)([-_ ]?(only|cookies))?$|^(none|no|n|0|false|off|deny|technical|negative|null|disabled|nein|non|ne)$/i;
 const YES = /accept|allow|grant|agree|approv|consented|opt[-_ ]?in|souhlas|prijm|akzept|^(all|yes|y|1|true|on|full|any|enabled|everything|vse|ja|oui|ano)$|(^|[-_ ])all($|[-_ ])/i;
-const OPTIONAL = /enable_?gt|gt(ag|m|a)_?(enabled|consent|allowed)|analyt|statist|marketing|advert|(^|[^a-z])ads?([^a-z]|$)|target|social|personali|tracking|perform|C000[2-9]|measure|retarget|profil/i;
+const OPTIONAL = /enable_?gt|gt(ag|m|a)_?(enabled|consent|allowed)|analyt|statist|marketing|advert|(^|[^a-z])ads?([^a-z]|$)|target|social|personali|tracking|perform|C000[2-9]|measure|retarget|remarket|profil|(^|[^a-z])(stats?|mktg?|mkg|gads|pixels?)([^a-z]|$)|statystyk|anal[ií]t|publicid|publicit|pubblicit|reklam|werbung|werbe|marknads|annons|sledov|affiliat/i;
 // Works without a yes. "functionality_storage: granted" is Google's name for it.
 const NEEDED = /necess|essential|required|technical|strict|nezbyt|nutne|C0001|security|mandatory|basic|function|funkc/i;
 const CONSENTISH = /consent|cookie|gdpr|dsgvo|rgpd|privacy|souhlas|(^|[^a-z])(cc|cmp|ccm|tcf|choice|choices)([^a-z]|$)|optanon|didomi|usercentric|permission|agree|reject|accept|refus/i;
@@ -24,16 +24,31 @@ const ANSWERED = /clos|seen|shown|hide|hidden|dismiss|answered|interact|display|
 const ABOUT_NOTICE = /count|click|scroll|expand|collapse|detail|height|width|reload|(^|[^a-z])(view(s|ed)?|tab|tabs|panel|step|screen|hits|tries|times|n|num)([^a-z]|$)|banner|popup|modal|dialog|toast|notice|overlay|layer|show|visible|open|(^|[^a-z])(bar|ab|test|variant|bucket|experiment|session|visits?|page|user|login|index|order|revision)$/i;
 // Not the visitor's answer to the cookie question, whatever it says: a newsletter, a chat, a form's texts, earlier answers.
 const ASIDE = (path) => /newsletter|(^|[^a-z])chat|livechat|smartsupp|messenger|survey/i.test(path) && !/cookie|gdpr/i.test(path) || /(^|[^a-z])(histor(y|ie)|previous|changelog|log)([^a-z]|$)/i.test(path) || /[a-z](History|Log)(?![a-z])/.test(path);
+const EARLIER = /histor|previous|changelog|(^|[^a-z])log([^a-z]|$)|[a-z]Log(?![a-z])/i;
 const LABEL = /(label|title|text|message|description|placeholder|caption|html|template|translation|tooltip|heading|headline|link|url|href|src|image|icon|css|style)s?$/i;
 const NAMES = /(^|[^a-z]|[a-z](?=[A-Z]))(name|key|id|Name|Key|Id|slug|field|property|setting|category|purpose|templateCode)$/;
 const SAYS_YES = /accept|allow|agree|grant|approv|souhlas|consented|consent[-_ ]?(given|ok)/i;
 const BARE = /^(true|false|0|1|yes|no|on|off)$/i;
 const ON = /^(1|true|yes|on)$/i;
 const SMALL = /^[1-9]\d?$/;
-const LEVEL = /level|tier|stufe|uroven|stupen|niveau/i;
 
-// "action: yes", "consent: yes", "v: 1" beside the groups: that somebody answered, not a group that stays on.
-const THAT_ANSWERED = /^v$|ver$|action|answer|status|decision|interact|valid|consent|accept|agree/i;
+// What may be on after a refusal. Names are taken apart into words, and every word has to be known; anything else that is on
+// may be a group that was left on, and then a person decides.
+const wordsOf = (name) => name.normalize('NFD').replace(/\p{M}/gu, '').replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z\d]+/).filter(Boolean);
+const GENERIC = /^(cookies?|consents?|gdpr|dsgvo|rgpd|privacy|souhlas|cc|cmp|ccm|tcf|storage|policy|settings?|categor(y|ies)|groups?|types?|enabled|allowed|is|has|the|only|value|site|web|user|law|eu)$/;
+// "necessary_status", "accept_necessary"
+const OF_NAMES = /^(status|state|level|accept(ed)?|allow|agreed?|granted|choice|v\d?)$/;
+const NECESSARY = /^(necessary|necessarycookies|necessaire|necesarias?|necessari[ao]?|essentials?|essenti?ell?e?|required|technical|technisch\w*|technicke|strict(ly)?|nezbytn\w*|nutne|notwendig\w*|noodzakelijk\w*|mandatory|basic|basis|base|core|default|function\w*|funct\w*|funkc\w*|funkt\w*|funzional\w*|security|c0001|niezbedne)$/;
+const OF_THE_NOTICE = /^(counts?|counter|clicks?|views?|viewed|tabs?|panel|steps?|screen|scroll|seen|shown?|hidden|hide|closed?|dismiss(ed)?|visible|open|opened|ok|expanded|dates?|time|timestamp|stamp|expires?|expiry|expiration|ttl|days?|max|age|updated|created|v|ver|version|rev|revision|uuid|uid|id|hash|url|lang(uage)?|locale|region|country|method|submitted|saved|stored|asked|answered|known|done|interact(ion|ed)?|banner|bar|popup|modal|dialog|layer|overlay|notice|toast|anon|gpc|iab|global|scope|flag|browser|int|page|visits?|session|reload|width|height|num|set)$/;
+const TURNED = /^(reject(ed)?|refused?|denied|declined|opt|optout|out|disabled|withdrawn|revoked|blocked)$/;
+// The page's own settings, beside the answer: neither a no nor a yes.
+const OF_THE_PAGE = /^(dark|light|theme|mode|compact|dense|sound|audio|volume|muted?|autoplay|sidebar|menu|nav|contrast|font|fonts|size|motion|animations?|wide|grid|beta|currency|notifications?|push|sticky|zoom|sort|filters?|tour|onboarding|hints?|tips?)$/;
+const A_NO = /^(no|not|none|dont|do|0|false|reject|deny|decline|all|refuse|disagree|disallow|allow|allowed|accept|minimal|agree|agreed|granted|given|to|explicit|implicit|odmitnuto|odmitnout|nesouhlas\w*|ablehnen|abgelehnt)$/;
+const NOT = /^(non|not|un|no|nicht|optional|additional|extra|other|others|all|unnecessary|nonessential|nonnecessary)$/;
+// Kinds of groups known by name; the shorter and vaguer ones only inside a value.
+const PURPOSE = /^(legitimate|legitimat\w*|legit|interests?|optional|preferences?|prefs|comfort|komfort|experience|vendors?|partners?|third|party|parties|external|extern\w*|media|video|maps|social|embeds?|personali\w*|others?)$/;
+// The one word that may say "answered with a yes or a no" and be on both times.
+const THE_ANSWER = /^(consent|consents|action|status|accepted)$/;
 const VALUE_OF = /^(value|status|state|enabled|allowed|active|checked|granted|consent|selected|given|accepted|on|answer|choice|v)$/i;
 
 const decode = (s) => { let v = s; for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(v); i++) { try { v = decodeURIComponent(v); } catch { break; } } return v; };
@@ -88,7 +103,36 @@ export function flatten(key, raw, out = [], depth = 0) {
 
 const last = (path) => path.replace(/\[\]$/, '').split('.').pop();
 // Whose value it is: "analytics.enabled" speaks of analytics.
-const whose = (path) => { const at = path.replace(/\[\]$/, '').split('.'); return at.length > 2 && VALUE_OF.test(at.at(-1)) ? at.at(-2) : at.at(-1); };
+const whose = (path) => { const at = path.replace(/\[\]$/, '').split('.'); return at.length > 2 && VALUE_OF.test(at.at(-1)) || at.length > 1 && /^(value|enabled|allowed|active|checked|granted|selected|on)$/i.test(at.at(-1)) ? at.at(-2) : at.at(-1); };
+// "analytics-0" in a list.
+const PAIR = /([a-z][\w ]*?)["' ]*[-:=~]["' ]*(true|false|yes|no|on|off|granted|denied|allow(?:ed)?|deny|accept(?:ed)?|reject(?:ed)?|[01yn])(?![a-z0-9])/gi;
+const ITEM = /[-_:= ]+(0|1|true|false|yes|no|on|off|granted|denied)$/i;
+// What an entry that is on after a refusal is: 'fine' (necessary, about the notice, a refusal, the page's own), 'answer'
+// (the one bare word), or 'group': something that may have been left on. shared: words that begin several of the site's keys.
+function leftOn(p, shared, mixed = () => false) {
+  const inside = p.path.length > p.key.length;
+  const at = inside ? p.path.slice(p.key.length).replace(/\[\]$/, '').split('.').filter(Boolean) : [];
+  const needed = (ws) => ws.some((w) => NECESSARY.test(w)) && ws.every((w) => NECESSARY.test(w) || GENERIC.test(w) || OF_NAMES.test(w) || shared.has(w));
+  // What stands under "necessary" is necessary, unless the refusal switched something off right there.
+  const under = (list) => list.some((x) => needed(wordsOf(x)) && !mixed(`${at.slice(0, at.indexOf(x) + 1).join('.')}`));
+  if (p.list) return needed(wordsOf(p.value.replace(ITEM, ''))) || under(at) && !OPTIONAL.test(p.value) ? 'fine' : 'group';
+  // Places without names: the first may be the necessary one.
+  if (p.place) return at.length === 1 && at[0] === '1' ? 'first' : 'group';
+  if (inside && at.length > 1 && VALUE_OF.test(at.at(-1))) at.pop();
+  const name = inside ? at.at(-1) ?? '' : p.key, ws = wordsOf(name);
+  if (inside && at.length === 1 && THE_ANSWER.test(name)) return 'answer';
+  if (OPTIONAL.test(name)) return 'group';
+  if (needed(ws)) return 'fine';
+  const own = ws.filter((w) => !shared.has(w) && !GENERIC.test(w));
+  // Beside another name on the way to it ("partners.saved") the outer one counts too.
+  if (at.slice(0, -1).some((x) => wordsOf(x).some((w) => !GENERIC.test(w) && !NECESSARY.test(w) && !OF_THE_NOTICE.test(w) && !OF_THE_PAGE.test(w)))) return 'group';
+  if (own.length && own.every((w) => OF_THE_NOTICE.test(w) || TURNED.test(w) || OF_THE_PAGE.test(w))) return 'fine';
+  if (!inside && own.every((w) => /^(accept(ed)?|agreed?|ok|given|action|status|choice|answer)$/.test(w))) return 'answer';
+  return 'group';
+}
+// Named after a purpose that needs a yes.
+const purpose = (p) => OPTIONAL.test(whose(p.path)) || p.path.length > p.key.length && wordsOf(whose(p.path)).some((w) => PURPOSE.test(w));
+const ofThePage = (p) => wordsOf(whose(p.path)).some((w) => OF_THE_PAGE.test(w)) && !purpose(p);
 // What one pair says: 'no' (refused), 'yes' (allowed), '' (does not say).
 export function says({ path, value, list, empty }) {
   if (NEEDED.test(whose(path)) && !OPTIONAL.test(whose(path))) return '';
@@ -109,14 +153,15 @@ export function says({ path, value, list, empty }) {
   if (bare && ANSWERED.test(whose(path)) && !OPTIONAL.test(whose(path)) && !INVERTED.test(last(path))) return '';
   return v;
 }
-const isTracker = (e) => (e.where === 'cookie' || e.where === 'localStorage') && TRACKER.test(e.key);
+const isTracker = (e) => (e.where === 'cookie' || e.where === 'localStorage') && TRACKER.test(e.key) && !/^(true|false|[01yn]|yes|no|on|off|allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?)$/i.test(e.value);
 
 function pairs(entries) {
   const out = new Map();
   for (const e of entries) {
     if (isTracker(e)) continue;
     for (const p of flatten(e.key, e.value)) {
-      if (ASIDE(p.path)) continue;
+      // A 1 for "chat" is a group of its own; its texts are not. Inside a value about consent all of it is about consent.
+      if (ASIDE(p.path) && !(BARE.test(p.value) || (p.path === e.key || !ASIDE(e.key)) && !/newsletter|survey/i.test(p.path) && /^(allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?|[yn])$/i.test(p.value)) && !(CONSENTISH.test(e.key) && !ASIDE(e.key) && !EARLIER.test(p.path))) continue;
       const about = CONSENTISH.test(e.key) || CONSENTISH.test(p.path) || OPTIONAL.test(whose(p.path)) || e.where === 'tcf';
       const k = `${e.where}|${p.path}|${p.list ? p.value : ''}`;
       if (!out.has(k)) out.set(k, { ...p, where: e.where, about, key: e.key, session: e.session });
@@ -164,8 +209,7 @@ const common = (sets) => new Set([...sets[0]].filter((x) => sets.every((s) => s.
 // Keys that belong together: the places of one value, or ctu-cm-a, ctu-cm-b, ctu-cm-c.
 const family = (p) => `${p.where}|${/[.]/.test(p.path.slice(p.key.length)) ? p.key : /[-_.]/.test(p.key) ? p.key.replace(/[-_.][^-_.]*$/, '') : p.key}`;
 const named = (p) => OPTIONAL.test(whose(p.path)) || NEEDED.test(whose(p.path));
-// The part of the name that is its own, without the family's.
-const own = (p) => (p.path.length > p.key.length ? whose(`k${p.path.slice(p.key.length)}`) : p.key.split(/[-_.]/).pop());
+
 
 // none: the visitor who answered nothing. refused, accepted: one visit or two, each in a new profile:
 // { stored: entry[], sent: request[], known? }. known: what the extension's own reader (consent/outcome.js) says a
@@ -210,9 +254,9 @@ export function judge({ none, refused, accepted, returns = false }) {
     if (table.length < 40) table.push({ what: `${p.where}: ${name(p.path)}${p.list ? ` ${hide(p.value)}` : ''}`, none: v(N), accept: v(A), refuse: v(R) });
     const rs = R ? says(R) : '', as = A ? says(A) : '';
     // It said no before anybody answered, and still does; an accept turns it into a yes (below).
-    if (R && A && N && same(R, N) && !same(R, A) && p.where !== 'sent' && !p.list && rs === 'no' && as === 'yes' && !ABOUT_NOTICE.test(whose(p.path)) && !INVERTED.test(p.path)) { kept0.push({ p: R, A, text: `${show(R)}, as before the answer; after an accept: ${v(A)}` }); continue; }
+    if (R && A && N && same(R, N) && !same(R, A) && p.where !== 'sent' && !p.list && rs === 'no' && as === 'yes' && !ABOUT_NOTICE.test(whose(p.path)) && !ofThePage(p) && !INVERTED.test(p.path)) { kept0.push({ p: R, A, text: `${show(R)}, as before the answer; after an accept: ${v(A)}` }); continue; }
     // "Analytics_consent" and "Marketing_consent" are 2 after a no and 1 after a yes: read together (below).
-    if (R && A && fresh(R, k) && p.where !== 'sent' && OPTIONAL.test(whose(p.path)) && !INVERTED.test(p.path) && /^(2|-1)$/.test(R.value) && A.value === '1') { codes.push({ p: R, bit: true, text: `${show(R)}; after an accept: 1` }); continue; }
+    if (R && A && fresh(R, k) && p.where !== 'sent' && OPTIONAL.test(whose(p.path)) && /(consent|allowed|accepted|choice)$/i.test(whose(p.path)) && !/level|tier|type|mode|version/i.test(p.path) && !INVERTED.test(p.path) && /^(2|-1)$/.test(R.value) && A.value === '1') { codes.push({ p: R, bit: true, text: `${show(R)}; after an accept: 1` }); continue; }
     if (R && A && same(R, A)) { if (fresh(R, k)) mute.push(R); continue; }
     if (R && fresh(R, k) && rs === 'no' && as !== 'no') {
       // A bare 0 against 1 under a name that names no purpose is read with its family.
@@ -227,19 +271,11 @@ export function judge({ none, refused, accepted, returns = false }) {
   // place left on (the necessary one). A single 0 against 1 needs a name about consent.
   for (const all of places.values()) {
     const isOn = (x) => ON.test(x.value) || SMALL.test(x.value);
-    const at = all.filter(({ R, A }) => R && A && [R, A].every((x) => BARE.test(x.value) || SMALL.test(x.value)));
-    // The lowest level against a higher one, when its name says it is a level.
-    const lowest = ({ R, A, p }) => LEVEL.test(p.path) && R.value === '1' && SMALL.test(A.value) && A.value !== '1';
-    const down = at.filter((x) => (!isOn(x.R) && isOn(x.A) || lowest(x)) && fresh(x.R, x.k));
-    const up = at.some(({ R, A }) => isOn(R) && !isOn(A));
-    // Inside one value "accepted: 1" and "v: 1" are no groups.
-    const on = at.filter((x) => isOn(x.R) && isOn(x.A) && !lowest(x) && !THAT_ANSWERED.test(own(x.p)));
-    // It may also be the answer itself, a yes both times. Then one other value that moved says nothing.
-    const claimed = at.some((x) => isOn(x.R) && isOn(x.A) && THAT_ANSWERED.test(own(x.p)) && !/^v$|ver$/i.test(own(x.p)));
-    const needed = [...r.values()].some((x) => x.where === all[0].p.where && family(x) === family(all[0].p) && NEEDED.test(whose(x.path)) && isOn(x));
-    if (!down.length || claimed && down.length < 2 || up || on.length > (needed ? 0 : 1) || all.some(({ R, A }) => R && !A && ON.test(R.value))) continue;
+    const at = all.filter(({ R, A, p }) => R && A && !ofThePage(p) && [R, A].every((x) => BARE.test(x.value) || SMALL.test(x.value)));
+    const down = at.filter((x) => !isOn(x.R) && isOn(x.A) && fresh(x.R, x.k));
+    if (!down.length || at.some(({ R, A }) => isOn(R) && !isOn(A))) continue;
     if (!down.some(({ p }) => p.about) && (down.length < 2 || down.some(({ N }) => N))) continue;
-    for (const { p, R, A } of down.slice(0, 4)) good.push({ p: R, bit: true, text: `${show({ ...p, value: R.value })}; after an accept: ${A.value}` });
+    for (const { p, R, A } of down.slice(0, 4)) good.push({ p: R, bit: true, unnamed: !purpose(p), text: `${show({ ...p, value: R.value })}; after an accept: ${A.value}` });
   }
   if (codes.length > 1) good.push(...codes);
   // One number for all groups: only the first of them after a refusal, every one after an accept (1 against 31).
@@ -251,10 +287,45 @@ export function judge({ none, refused, accepted, returns = false }) {
   for (const all of lists.values()) {
     const has = (side) => all.filter((x) => x[side] && !x[side].empty && x[side].value !== '');
     const few = has('R'), many = has('A');
-    const unknown = few.filter(({ p }) => !NEEDED.test(p.value)), needed = many.some(({ p }) => NEEDED.test(p.value));
-    if (many.length > few.length && few.every((x) => x.A) && unknown.length <= (needed ? 0 : 1) && all.some(({ R, k }) => R && fresh(R, k)) && !INVERTED.test(all[0].p.path) && many.every(({ p }) => !/^\d{3,}$|#/.test(p.value)))
+    const unknown = few.filter(({ p }) => !NEEDED.test(p.value));
+    if (many.length > few.length && few.every((x) => x.A) && unknown.length === 0 && all.some(({ R, k }) => R && fresh(R, k)) && !INVERTED.test(all[0].p.path) && many.every(({ p }) => !/^\d{3,}$|#/.test(p.value)))
       good.push({ p: all.find((x) => x.R).R, bit: true, text: `${all[0].p.where} ${name(all[0].p.path)}: ${few.length} of the ${many.length} groups an accept stores` });
   }
+  // Whatever is on after a refusal and is not named as necessary (or as the notice's own) may be a group that was left on.
+  // One bare word such as "consent" or "action" may be on both times, once in a value. Then it may be the answer itself:
+  // values without a telling name do not prove a no beside it.
+  const keysOf = [...new Set([...r.values(), ...a.values()].filter((p) => p.where !== 'sent').map((p) => p.key))];
+  const begins = keysOf.map((x) => wordsOf(x).slice(0, 1)[0]).filter(Boolean);
+  const shared = new Set(begins.filter((w, i) => begins.indexOf(w) !== i && !OPTIONAL.test(w) && !PURPOSE.test(w) && !/^(google|youtube|yt|facebook|fb|meta|bing|matomo|vimeo|hotjar|clarity|criteo|tiktok|linkedin|twitter|x|instagram|pinterest)$/.test(w)));
+  const stay = [], answers = new Map(), told0 = [...good, ...kept0, ...later];
+  const on = (v, other) => ON.test(v) || SMALL.test(v) && v === other || v.length < 30 && !NO.test(v) && (YES.test(v) || /^(y|t)$/i.test(v));
+  for (const m of each) for (const [k, p] of m) {
+    // What was sent counts when the proof rests on it alone.
+    if (p.where === 'tcf' || p.where === 'sent' && (!p.about || told0.some((g) => g.p.where !== 'sent'))) continue;
+    if (!p.list && NAMES.test(last(p.path)) && /cookie|consent/i.test(p.value)) continue;
+    const bare = p.path.length === p.key.length, here = p.about || told0.some((g) => g.p.where === p.where && g.p.key === p.key);
+    // Also what is not called consent, when it came with the answer: "recaptcha=Y", { d: "granted" }.
+    if (!here && !(fresh(p, k) && a.has(k))) continue;
+    const add = (q, is = leftOn(q, shared, (at) => told0.some((g) => g.p.where === p.where && g.p.path.startsWith(`${p.key}.${at}`)))) => {
+      if (is === 'group') stay.push(q);
+      if (is === 'answer') { const f = bare ? 'keys' : `${p.where}|${p.key}`; answers.set(f, new Set([...(answers.get(f) ?? []), q.path])); }
+    };
+    // "no_partners: false" leaves the partners on.
+    const about = wordsOf(whose(p.path)), turned = about.filter((w) => TURNED.test(w) || /^(no|not|dont|without)$/.test(w));
+    if (!p.list && turned.length && /^(0|n|no|false|off|deny|denied|reject(ed)?|-1)$/i.test(p.value) && about.some((w) => !turned.includes(w) && !GENERIC.test(w) && !OF_NAMES.test(w) && !NECESSARY.test(w) && !OF_THE_NOTICE.test(w) && !shared.has(w))) { stay.push(p); continue; }
+    if (LABEL.test(last(p.path)) && !BARE.test(p.value)) continue;
+    if (p.list) { if (!p.empty && p.value !== '' && !INVERTED.test(p.path) && !/^(0|false|no|off|denied)$/i.test(p.value.match(ITEM)?.[1] ?? '')) add(p); continue; }
+    // "necessary-true_maps-true_ads-false", and one name where an accept stores a list of them.
+    const pairs = [...p.value.matchAll(PAIR)];
+    if (pairs.length && (pairs.length > 1 || inside(p.value))) { for (const [, n, w] of pairs) if (on(w)) add({ ...p, path: `${p.key}.${n.replace(/^[^a-z]+/i, '')}`, value: w, place: false }); continue; }
+    // Several words: every one of them has to say no, or name what is necessary.
+    const ws = wordsOf(p.value), several = !LABEL.test(last(p.path)) && !BARE.test(p.value) && ws.length > 1 && !prose(p.value) && !/[{}<>"]/.test(p.value);
+    if ((several && (NO.test(p.value) || YES.test(p.value)) || ws.length && [...a.keys()].some((x) => x.startsWith(`${p.where}|${p.path}[]|`)))) {
+      if (!ws.every((w) => NECESSARY.test(w) || GENERIC.test(w) || TURNED.test(w) || shared.has(w) || A_NO.test(w))) stay.push(p);
+    } else if (on(p.value, a.get(k)?.value)) add(p);
+  }
+  for (const f of answers.values()) if (f.size > 1) stay.push({ where: 'stored', path: [...f][1], value: 'yes', key: '' });
+  const beside = (g) => answers.has('keys') || answers.has(`${g.p.where}|${g.p.key}`);
   // Formats only their own tool can read, such as a TCF string.
   const wide = no.find((x) => x.known && x.known !== none.known);
   if (wide) allowed.push(`${wide.known} (its own format)`);
@@ -265,11 +336,11 @@ export function judge({ none, refused, accepted, returns = false }) {
   const [hn, hr, ha] = [hosts(none), union(no.map(hosts)), common(yes.map(hosts))];
   const extra = [...[...tr].filter((x) => !tn.has(x)).map((x) => `tracking cookie ${name(x)}`), ...[...hr].filter((x) => !hn.has(x)).map((x) => `request to ${x}`)];
   const held = [...[...ta].filter((x) => !tn.has(x) && !tr.has(x)).map((x) => `tracking cookie ${name(x)}`), ...[...ha].filter((x) => !hn.has(x) && !hr.has(x)).map((x) => `requests to ${x}`)];
-  const kept = good.filter((g) => g.p.where !== 'sent');
+  const kept = good.filter((g) => g.p.where !== 'sent' && !(g.unnamed && beside(g)));
   const left = [...r].some(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.about); // the refusal itself left a mark
   const readable = kept.filter((g) => !g.absent), words = readable.filter((g) => !g.bit);
   const evidence = [...good.map((g) => g.text), ...later.map((g) => g.text), ...held.map((h) => `${h}: only after an accept`)];
-  const out = (verdict, why, more = {}) => ({ verdict, repeat: false, contrast: verdict === 'refused' && readable.length > 0, why, sends: [], evidence: evidence.slice(0, 12), against: [...allowed, ...told, ...extra].slice(0, 12), table, ...more });
+  const out = (verdict, why, more = {}) => (verdict === 'refused' && stay.length ? out('unclear', `something that is not named as necessary stays on after the refusal: ${show(stay[0])}`) : { verdict, repeat: false, contrast: verdict === 'refused' && readable.length > 0, why, sends: [], evidence: evidence.slice(0, 12), against: [...allowed, ...told, ...extra].slice(0, 12), table, ...more });
   // Only by contrast: twice each, or not at all.
   const byContrast = (why, more = {}) => (twice ? out('refused', `${why} (the same in two refusals and in two accepts)`, more) : out('unclear', `${why}, but that was seen only once`, { repeat: true }));
   if (allowed.length) return out('allowed', `the site stored a yes after the refusal: ${allowed[0]}`);
@@ -290,9 +361,7 @@ export function judge({ none, refused, accepted, returns = false }) {
   // The site keeps "no" from the start and turns it into a yes only on an accept. That the refusal was taken shows in the
   // banner, which returns for a visitor without an answer, and in something else that the refusal left behind.
   const single = kept0.length < 2 && !kept0.some((x) => OPTIONAL.test(whose(x.p.path)));
-  // Something else there that the refusal itself switched on must be named as "answered" or "necessary".
-  const turnedOn = [...r].some(([k, p]) => fresh(p, k) && ON.test(p.value) && p.about && p.where !== 'sent' && !THAT_ANSWERED.test(own(p)) && !ANSWERED.test(own(p)) && !NEEDED.test(whose(p.path)) && !/ask|chose|decid|known|(^|[^a-z])set$/i.test(own(p)));
-  if (kept0.length && !single && !turnedOn && returns && [...r].some(([k, p]) => fresh(p, k) && p.where !== 'sent')) {
+  if (kept0.length && !single && returns && [...r].some(([k, p]) => fresh(p, k) && p.where !== 'sent')) {
     evidence.unshift(...kept0.map((x) => x.text));
     return byContrast(`the site keeps a no, and turns it into a yes on an accept: ${kept0[0].text}`, { contrast: false });
   }
