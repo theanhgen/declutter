@@ -204,8 +204,8 @@ export function controls(box, all = deepAll(box)) {
   // A link inside a sentence that refuses something by name.
   for (const b of out) if (b.kind === 'reject' && b.el.matches('a:not([role=button])') && deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10 && namesOne(b.label)) b.kind = 'other';
   // "You can refuse the cookies here": the link says only "here", the sentence before it the rest. On this page, or an address of the
-  // site that says "refuse" itself.
-  for (const b of out) {
+  // site that says "refuse" itself. Only when there is no other way: a button for the settings says more than "here".
+  if (!out.some((b) => ['settings', 'save', 'reject', 'no', 'nec'].includes(b.kind))) for (const b of out) {
     if (b.kind !== 'other' || !b.el.matches('a') || !W.HERE.test(norm(b.label).trim())) continue;
     const said = sentenceBefore(b.el), href = b.el.getAttribute('href') ?? '', here = !href || /^\s*(?:#|javascript:)/i.test(href);
     if (VENDOR.test(norm(said)) || !W.refusesHere(said) || !here && !refuseAddress(b.el)) continue;

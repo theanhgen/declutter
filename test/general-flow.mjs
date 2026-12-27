@@ -204,6 +204,7 @@ Object.assign(READER, {
   'exam5-only-necessary-box-marketing-locked': [low(`${DE}<label><input type="checkbox" checked disabled> Notwendig</label><label><input type="checkbox" checked disabled> Marketing</label>${SEL}`), ''],
   'exam5-only-necessary-box-none': [low(`${DE}${SEL}`), ''],
   'exam5-refuse-here': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="#" data-role="reject">zde</a>.</p>${OK}`), 'reject'],
+  'exam5-refuse-here-settings': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="#" data-role="no">zde</a>.</p>${OK}${b('settings', 'Nastavení', 'onclick="l2.hidden=false"')}<div id="l2" hidden>${b('reject', 'Odmítnout vše')}</div>`), 'settings,reject'], // the settings are the surer way
   'exam5-refuse-here-address': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="/odmitnout-cookies" data-role="reject" onclick="event.preventDefault()">zde</a>. Více <a href="/zasady" data-role="no">zde</a>.</p>${OK}`), 'reject'],
   'exam5-refuse-here-elsewhere': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="https://tool.example/opt-out" data-role="no">zde</a>.</p>${OK}`), ''],
   'exam5-refuse-here-policy': [low(`<p>${CZ} Jak můžete cookies odmítnout, se dozvíte <a href="#" data-role="no">zde</a>.</p>${OK}`), ''],
