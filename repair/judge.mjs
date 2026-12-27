@@ -65,7 +65,7 @@ const partly = (R, A) => /^[01]{3,8}$/.test(R) && /^[01]{3,8}$/.test(A) || /^(7|
 // "preference_set = 2", "choice_made": that there is an answer, not which one.
 const THE_CHOICE = /^(preferences?|prefs|choices?|options?|decision)$/, TAKEN = /^(set|saved|stored|submitted|made|done|answered|svara[dt]|besvara[dt]|besvaret|beantwortet|geantwortet|beantwoord|repondu)$/;
 // What the site offers, not what was allowed.
-const OFFERED = /^(available|offered|offerable|supported|configured) (consents|services|purposes|categories|cookies|groups|vendors|partners|types|options)$/;
+const OFFERED = /^(available|offered|offerable|supported) (consents|services|purposes|categories|cookies|groups|vendors|partners|types|options)$/;
 // "ad_storage: marketing": which group a Google setting belongs to.
 const GOOGLES = /^(ad|analytics|functionality|personalization|security)_storage$|^ad_(user_data|personalization)$/;
 // What YouTube's player keeps for itself (volume, captions).
@@ -371,10 +371,22 @@ export function judge({ none, refused, accepted, returns = false }) {
   for (const [k, R] of r) { const A = a.get(k); if (A && R.path === R.key && !CONSENTISH.test(R.key) && fresh(R, k) && /^(0|-1|2)$/.test(R.value) && A.value === '1' && /^[a-z]/i.test(R.key)) plainYes.add('1'); }
   const service = (key) => !/^_/.test(key) && (/(^|[-_.])(ok|allow(ed)?|enabled|opt-?in|granted)$/i.test(key) || wordsOf(key).every((w) => PURPOSE.test(w) || GENERIC.test(w) || /^(google|youtube|yt|facebook|fb|meta|matomo|vimeo|hotjar|clarity|ga|gtm)$/.test(w)));
   const belongs = (p, bare) => bare && service(p.key) || /^(allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?|opt(ed)?[-_ ]?(in|out)|consent(ed)?|agreed?|declined)$/i.test(p.value) || !/^_/.test(p.key) && stems.has(stem(p.key)) || !bare && purpose(p) || bare && plainYes.has(p.value) && /^[a-z][a-z\d]*([-_][a-z\d]+)*$/i.test(p.key);
+  // Groups or services by name under a key that never says consent: { enabledServices: ["analytics"] }, "preference_set = marketing",
+  // { services: { hotjar: true } }.
+  const HOLDS = /^(enabled|active|activated|allowed|accepted|selected|chosen|services?|groups?|categor(y|ies)|preferences?|prefs|purposes?|vendors?|choices?|selection|settings?|options?|consents?|cookies?|scripts?)$/;
+  const SERVICE = /^(ga|ga4|gtm|gtag|googleanalytics|googleads|adwords|doubleclick|facebook|fb|fbq|metapixel|hotjar|clarity|matomo|criteo|tiktok|linkedin|pinterest|bing|mixpanel|segment|amplitude)$/;
+  const namesGroups = (p) => {
+    const at = p.path.replace(/\[\]$/, ''), over = wordsOf(p.path.length === p.key.length || at === p.key ? p.key : at.slice(p.key.length));
+    if (INVERTED.test(at) || OFFERED.test(over.join(' ')) && p.list || LABEL.test(last(at))) return false;
+    if (SERVICE.test(wordsOf(last(at)).join(''))) return ON.test(p.value) && over.some((w) => HOLDS.test(w)) && !at.split('.').some((x) => OFFERED.test(wordsOf(x).join(' ')));
+    const ws = wordsOf(p.value);
+    return over.some((w) => HOLDS.test(w)) && ws.some((w) => OPTIONAL.test(w)) && ws.every((w) => OPTIONAL.test(w) || PURPOSE.test(w) || NECESSARY.test(w) || SERVICE.test(w) || /^(1|true|on|yes|stats?)$/.test(w));
+  };
   for (const m of each) for (const [k, p] of m) {
     // What was sent counts when the proof rests on it alone.
     if (p.where === 'tcf' || p.where === 'sent' && (!p.about || told0.some((g) => g.p.where !== 'sent'))) continue;
     if (!p.list && NAMES.test(last(p.path)) && /cookie|consent/i.test(p.value) || noAnswer(m, k, p)) continue;
+    if (p.where !== 'sent' && fresh(p, k) && namesGroups(p)) { stay.push(p); continue; }
     const bare = p.path.length === p.key.length, here = p.about || told0.some((g) => g.p.where === p.where && g.p.key === p.key);
     // Also what is not called consent, when it came with the answer and belongs to it: "recaptcha=Y" beside "stats=N", { d: "granted" }.
     // Another service's cookie or a timer ("_is_str = 1", "visitSeconds = 5") does not.

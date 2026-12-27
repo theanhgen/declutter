@@ -328,3 +328,11 @@ test('stored choice: one digit per group, but not in the name of an experiment',
   assert.equal(verdict(v({ CONS: '100' }), v({ CONS: '111' })), 'refused');
   for (const key of ['abtest', 'ab_variant', 'experiment_groups', 'bucket']) assert.notEqual(verdict(v({ [key]: '100' }), v({ [key]: '111' })), 'refused', key);
 });
+test('stored choice: groups listed by name under a key that never says consent are left on', () => {
+  const j = JSON.stringify, twice = (ls) => verdict(v({ consent: 'no' }, [], ls), v({ consent: 'yes' }, [], ls));
+  for (const c of [{ enabledServices: ['analytics', 'marketing'] }, { services: ['marketing'] }, { services: { hotjar: true } }]) assert.notEqual(twice({ c: j(c) }), 'refused', j(c));
+  for (const [key, value] of [['preference_set', 'marketing'], ['enabled_services', 'analytics,marketing'], ['preferences', 'marketing'], ['configured_consents', 'marketing:1,stats:1']]) assert.notEqual(verdict(v({ consent: 'no', [key]: value }), v({ consent: 'yes', [key]: value })), 'refused', key);
+  // On offer is not allowed.
+  assert.equal(twice({ c: j({ availableConsents: ['marketing', 'statistics'] }) }), 'refused');
+  assert.equal(twice({ c: j({ services: { necessary: true } }) }), 'refused');
+});
