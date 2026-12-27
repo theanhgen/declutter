@@ -2,7 +2,7 @@
 // switches in one window, and only the first kind may be switched on (data/rules-cz/quantcast.json).
 //   npm run build && node test/quantcast.mjs
 import http from 'node:http';
-import { launch, reporter, tabState } from './lib.mjs';
+import { launch, reporter, setSettings, tabState } from './lib.mjs';
 
 const { results, check } = reporter();
 const sw1 = (g, i, on) => `<li class="qc-cmp2-expandable-item"><span>${g} ${i}</span><div class="qc-cmp2-toggle-switch"><button role="switch" aria-checked="${on}" data-list="${g}">x</button></div></li>`;
@@ -30,5 +30,15 @@ await Promise.all(Object.keys(PAGES).map(async (path) => {
   const want = path === '/eu' ? saved === 'disagree-btn' : saved?.optout === 4 && saved?.google === 0;
   check(`${path}: refused, Google gets no yes`, want && gone && s?.consent === 'done', JSON.stringify({ saved, gone, consent: s?.consent, cmp: s?.cmp }));
 }));
+// Set to accept: one press on "agree", the banner gone.
+await setSettings(sw, { acceptSites: ['localhost'] });
+{
+  const page = await ctx.newPage(), url = `http://localhost:${server.address().port}/eu`;
+  await page.goto(url);
+  await page.waitForFunction(() => window.__saved, null, { timeout: 25000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const saved = await page.evaluate(() => window.__saved), s = await tabState(sw, url);
+  check('/eu, the site is set to accept: accepted', saved === 'agree' && s?.consent === 'done', JSON.stringify({ saved, ...s }).slice(0, 200));
+}
 await close(); server.close();
 process.exit(results.every((r) => r.ok) ? 0 : 1);
