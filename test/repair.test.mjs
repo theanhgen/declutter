@@ -157,6 +157,7 @@ test('stored choice: other services and timers neither block nor prove', () => {
   assert.equal(verdict(v({ jpcka: '[1,0,0]' }), v({ jpcka: '[1,1,1]' })), 'refused', 'places, the only thing the refusal left');
   const visit = (x, sid) => v({ jpcka: x, sid }), of = (none, no, yes) => judge({ none, refused: no, accepted: yes, returns: true }).verdict;
   assert.equal(of(v({ sid: 'a1b2c3d4e5' }), [visit('[1,0,0]', 'b2c3d4e5f6'), visit('[1,0,0]', 'c3d4e5f6a7')], [visit('[1,1,1]', 'd4e5f6a7b8'), visit('[1,1,1]', 'e5f6a7b8c9')]), 'refused', 'beside a session number');
+  assert.deepEqual((({ verdict: x, repeat }) => [x, repeat])(judge({ none: v({ sid: 'a1b2c3d4e5' }), refused: visit('[1,0,0]', 'b2c3d4e5f6'), accepted: visit('[1,1,1]', 'd4e5f6a7b8'), returns: true })), ['unclear', true], 'the second visits are asked for');
   for (const [no, yes] of [[{ zz: '[1,0,0]', tab: '3' }, { zz: '[1,1,1]', tab: '3' }], [{ zz: '[1,1,0]' }, { zz: '[1,1,1]' }], [{ zz: '[0,1,0]' }, { zz: '[1,1,1]' }]]) assert.notEqual(verdict(v(no), v(yes)), 'refused', JSON.stringify(no));
   assert.notEqual(verdict(v({ t_a: '0', t_b: '0' }), v({ t_a: '1', t_b: '1' })), 'refused', 'numbers that belong to nothing');
   for (const more of [{ maps: 'granted' }, { ga_ok: '1' }, { youtube: 'true' }, { consent_maps: '1' }, { cookie_x: '1' }]) assert.notEqual(verdict(at(false, more), at(true, more)), 'refused', JSON.stringify(more));
