@@ -141,6 +141,29 @@ test('stored choice: thousands of made-up answers, none wrongly called refused',
     assert.ok(r.proven > r.refusals * 0.4, `${r.proven} of ${r.refusals} real refusals proven`);
   }
 });
+test('stored choice: one digit for each group', () => {
+  const yes = (more = {}) => v({ CONS: '111', _ga: 'GA1.1.6', _gcl_au: '1.1.2', ...more }), no = (value, more = {}) => v({ CONS: value, ...more });
+  assert.equal(verdict(no('100'), yes()), 'refused');
+  assert.deepEqual([once(no('100'), yes()).verdict, once(no('100'), yes()).repeat], ['unclear', true]);
+  assert.equal(verdict(v({ zz: '1000' }), v({ zz: '1111' })), 'refused', 'the only thing the refusal stored');
+  for (const [r, a, why] of [[no('110'), yes(), 'a second group stays on'], [no('010'), yes(), 'not the first one'], [no('100'), v({ CONS: '101', _ga: 'x' }), 'an accept leaves one off'], [no('100'), v({ CONS: '1111' }), 'another length'], [no('10'), v({ CONS: '11' }), 'too short'],
+    [v({ exp: '100', cookie_consent: 'yes' }), v({ exp: '111', cookie_consent: 'yes' }), 'an experiment beside a yes'], [v({ exp: '100', tab: '3' }), v({ exp: '111', tab: '3' }), 'a counter beside something else'], [no('100', { cookie_consent: 'accepted' }), yes({ cookie_consent: 'accepted' }), 'the consent value says yes'], [no('100', { cookie_consent: '7' }), yes({ cookie_consent: '7' }), 'and one nobody can read']]) assert.notEqual(verdict(r, a), 'refused', why);
+  assert.notEqual(verdict(no('100'), yes(), no('100')), 'refused', 'there before the answer');
+});
+test('stored choice: other services and timers neither block nor prove', () => {
+  const others = { _is_str: '1', lidc: 'b=OGST00:s=O:r=O:u=1:x=1' }, ls = { 'espace.timers./lattlast/.visitSeconds': '5' };
+  const at = (x, more = others) => v({ cookie_consent: JSON.stringify({ necessary: true, analytics: x, marketing: x }), ...more }, [], ls);
+  assert.equal(verdict(at(false), at(true)), 'refused');
+  assert.equal(verdict(v({ jpcka: '[1,0,0]' }), v({ jpcka: '[1,1,1]' })), 'refused', 'places, the only thing the refusal left');
+  const visit = (x, sid) => v({ jpcka: x, sid }), of = (none, no, yes) => judge({ none, refused: no, accepted: yes, returns: true }).verdict;
+  assert.equal(of(v({ sid: 'a1b2c3d4e5' }), [visit('[1,0,0]', 'b2c3d4e5f6'), visit('[1,0,0]', 'c3d4e5f6a7')], [visit('[1,1,1]', 'd4e5f6a7b8'), visit('[1,1,1]', 'e5f6a7b8c9')]), 'refused', 'beside a session number');
+  assert.deepEqual((({ verdict: x, repeat }) => [x, repeat])(judge({ none: v({ sid: 'a1b2c3d4e5' }), refused: visit('[1,0,0]', 'b2c3d4e5f6'), accepted: visit('[1,1,1]', 'd4e5f6a7b8'), returns: true })), ['unclear', true], 'the second visits are asked for');
+  for (const [no, yes] of [[{ zz: '[1,0,0]', tab: '3' }, { zz: '[1,1,1]', tab: '3' }], [{ zz: '[1,1,0]' }, { zz: '[1,1,1]' }], [{ zz: '[0,1,0]' }, { zz: '[1,1,1]' }]]) assert.notEqual(verdict(v(no), v(yes)), 'refused', JSON.stringify(no));
+  assert.notEqual(verdict(v({ t_a: '0', t_b: '0' }), v({ t_a: '1', t_b: '1' })), 'refused', 'numbers that belong to nothing');
+  for (const more of [{ maps: 'granted' }, { ga_ok: '1' }, { youtube: 'true' }, { consent_maps: '1' }, { cookie_x: '1' }]) assert.notEqual(verdict(at(false, more), at(true, more)), 'refused', JSON.stringify(more));
+  const keys = (x, more) => v({ stats: x, preference: x, ...more });
+  assert.notEqual(verdict(keys('N', { recaptcha: 'Y' }), keys('Y', { recaptcha: 'Y' })), 'refused', 'one key for each group');
+});
 test('stored choice: a no that was there before the answer', () => {
   const set = (on, more = {}) => v({}, [], { cookie_settings: JSON.stringify({ a: on, b: on, c: on, ...more }) });
   const j = (none, refused, accepted, returns = true) => judge({ none, refused: [refused, refused], accepted: [accepted, accepted], returns }).verdict;
@@ -279,4 +302,8 @@ test('replay: the copy has no trace of the fixes', () => {
 test('stored choice: a question put off is no refusal', () => {
   for (const word of ['later', 'not-now', 'pending']) assert.notEqual(verdict(v({ cookie_consent: JSON.stringify({ status: word, a: 0, b: 0 }) }), v({ cookie_consent: JSON.stringify({ status: 'accepted', a: 1, b: 1 }) })), 'refused', word);
   assert.equal(verdict(v({ cookie_consent: JSON.stringify({ status: 'declined', a: 0, b: 0 }) }), v({ cookie_consent: JSON.stringify({ status: 'accepted', a: 1, b: 1 }) })), 'refused');
+});
+test('stored choice: one digit per group, but not in the name of an experiment', () => {
+  assert.equal(verdict(v({ CONS: '100' }), v({ CONS: '111' })), 'refused');
+  for (const key of ['abtest', 'ab_variant', 'experiment_groups', 'bucket']) assert.notEqual(verdict(v({ [key]: '100' }), v({ [key]: '111' })), 'refused', key);
 });

@@ -59,7 +59,7 @@ export function makeRandom(seed = 1) {
         default: return [e(listed.length ? listed.join('_') : 'none')];
       }
     };
-    const pick1 = { group: pick(['categories', 'groups', 'consent', 'accepted', 'x', 'data', 'status', 'settings', 'necessary', 'purposes']), leaf: pick(['value', 'enabled', 'status', 'consent', 'accepted', 'on', 'allowed', 'x']), name: pick(['id', 'name', 'key', 'category']), prefix: pick(['', '', 'cookie_', 'cookie-consent-', 'acme_', 'cc_', 'tx_cookies_']), flat: chance(0.5), second: pick(['more_consent', 'cookie_extra', 'acme2', 'partner_consent']) };
+    const pick1 = { group: pick(['categories', 'groups', 'consent', 'accepted', 'x', 'data', 'status', 'settings', 'necessary', 'purposes']), leaf: pick(['value', 'enabled', 'status', 'consent', 'accepted', 'on', 'allowed', 'x']), name: pick(['id', 'name', 'key', 'category']), prefix: pick(['', '', 'cookie_', 'cookie-consent-', 'acme_', 'cc_', 'tx_cookies_']), flat: chance(0.5), second: /^(acme|jpcka)$/.test(key) ? `${key}2` : pick(['more_consent', 'cookie_extra', 'consent2', 'partner_consent']) };
     const visit = (kind) => ({ sent: [], stored: store(kind) });
     // Without names the affix does not matter, but a kept group does.
     return { none: before ? visit('start') : { sent: [], stored: [] }, refused: [visit('no'), visit('no')], accepted: [visit('yes'), visit('yes')], kept: [...keep], form };

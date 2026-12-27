@@ -21,7 +21,7 @@ const TRACKER_HOST = /(^|\.)(google-analytics\.com|doubleclick\.net|facebook\.(c
 const ANSWERED = /clos|seen|shown|hide|hidden|dismiss|answered|interact|display|visible|expire|date|time|stamp|version|uuid|hash|url|lang|region|country|method|step|count|submitted|saved|stored|done|status_?code/i;
 
 // Numbers and switches with these names say something about the notice or the visit, not about the answer.
-const ABOUT_NOTICE = /count|click|scroll|expand|collapse|detail|height|width|reload|(^|[^a-z])(view(s|ed)?|tab|tabs|panel|step|screen|hits|tries|times|n|num)([^a-z]|$)|banner|popup|modal|dialog|toast|notice|overlay|layer|show|visible|open|(^|[^a-z])(bar|ab|test|variant|bucket|experiment|session|visits?|page|user|login|index|order|revision)$/i;
+const ABOUT_NOTICE = /(^|[^a-z])(a[-_]?b[-_]?(test|variant|group)|experiments?|variants?|buckets?|splits?|cohorts?)|count|click|scroll|expand|collapse|detail|height|width|reload|(^|[^a-z])(view(s|ed)?|tab|tabs|panel|step|screen|hits|tries|times|n|num)([^a-z]|$)|banner|popup|modal|dialog|toast|notice|overlay|layer|show|visible|open|(^|[^a-z])(bar|ab|test|variant|bucket|experiment|session|visits?|page|user|login|index|order|revision)$/i;
 // Not the visitor's answer to the cookie question, whatever it says: a newsletter, a chat, a form's texts, earlier answers.
 const ASIDE = (path) => /newsletter|(^|[^a-z])chat|livechat|smartsupp|messenger|survey/i.test(path) && !/cookie|gdpr/i.test(path) || /(^|[^a-z])(histor(y|ie)|previous|changelog|log)([^a-z]|$)/i.test(path) || /[a-z](History|Log)(?![a-z])/.test(path);
 // A short value that can only be an answer, whatever its name is about.
@@ -53,6 +53,9 @@ const PURPOSE = /^(legitimate|legitimat\w*|legit|interests?|optional|preferences
 const THE_ANSWER = /^(consent|consents|action|status|accepted)$/;
 // Not answered yet, whatever else the site keeps: it will ask again.
 const LATER = /^(later|not[-_ ]?now|remind(er|[-_ ]?me([-_ ]?later)?)?|postponed?|snoozed?|pending|undecided|unanswered|spater|pozdeji|plus[-_ ]?tard)$/i;
+const LIKE_CONSENT = /(^|[^a-z])(cons|consents?|cookies?|cc|ck|cm|gdpr|rgpd|dsgvo|privacy|cmp|ccm|choices?)([^a-z]|$)|consent|cookie/i;
+// One digit or bit for each group, more than the first of them on: that can be read, and it is no refusal.
+const partly = (R, A) => /^[01]{3,8}$/.test(R) && /^[01]{3,8}$/.test(A) || /^(7|15|31|63|127|255)$/.test(A) && /^\d+$/.test(R) && Number(R) > 1;
 const VALUE_OF = /^(value|status|state|enabled|allowed|active|checked|granted|consent|selected|given|accepted|on|answer|choice|v)$/i;
 
 const decode = (s) => { let v = s; for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(v); i++) { try { v = decodeURIComponent(v); } catch { break; } } return v; };
@@ -273,12 +276,18 @@ export function judge({ none, refused, accepted, returns = false }) {
   }
   // 1|0|0 against 1|1|1: off after both refusals, on after both accepts, nothing the other way round, and no more than one
   // place left on (the necessary one). A single 0 against 1 needs a name about consent.
+  // A key that was there before the answer, or a visitor's number that is new at every visit ('#'), is nothing the answer stored. After
+  // one visit of each kind a long value that an accept does not share may be such a number: the second visits tell.
+  const own = [...r].filter(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.where !== 'tcf' && (p.about || p.value !== '#' && !n.has(k) && (twice || p.value.length < 8 || !a.has(k) || same(p, a.get(k)))));
   for (const all of places.values()) {
     const isOn = (x) => ON.test(x.value) || SMALL.test(x.value);
     const at = all.filter(({ R, A, p }) => R && A && !ofThePage(p) && [R, A].every((x) => BARE.test(x.value) || SMALL.test(x.value)));
     const down = at.filter((x) => !isOn(x.R) && isOn(x.A) && fresh(x.R, x.k));
     if (!down.length || at.some(({ R, A }) => isOn(R) && !isOn(A))) continue;
-    if (!down.some(({ p }) => p.about) && (down.length < 2 || down.some(({ N }) => N))) continue;
+    // A group of timers, or another service's numbers: something of the family has to speak of consent, or its places are
+    // the only thing the refusal left.
+    const alone = all.every(({ p, N }) => p.place && !N) && own.every(([, p]) => p.key === all[0].p.key);
+    if (!alone && !all.some(({ p }) => p.about || LIKE_CONSENT.test(p.key)) || !down.some(({ p }) => p.about) && (down.length < 2 || down.some(({ N }) => N))) continue;
     for (const { p, R, A } of down.slice(0, 4)) good.push({ p: R, bit: true, unnamed: !purpose(p), text: `${show({ ...p, value: R.value })}; after an accept: ${A.value}` });
   }
   if (codes.length > 1) good.push(...codes);
@@ -286,6 +295,15 @@ export function judge({ none, refused, accepted, returns = false }) {
   for (const d of differs) {
     if (d.R && d.A && d.p.where !== 'sent' && fresh(d.R, d.k) && !named(d.p) && !ABOUT_NOTICE.test(whose(d.p.path)) && !ANSWERED.test(whose(d.p.path)) && !INVERTED.test(d.p.path) && /^[01]$/.test(d.R.value) && ['7', '15', '31', '63', '127', '255'].includes(d.A.value))
       good.push({ p: d.R, bit: true, text: `${show(d.R)}, one group; after an accept: ${d.A.value}, all of them` });
+  }
+  // "100" against "111": one digit for each group, the first the necessary one. Under a name like consent, or as the only thing the
+  // refusal left; and nothing else about consent says otherwise.
+  for (const [k, R] of own) {
+    const A = a.get(k);
+    if (ABOUT_NOTICE.test(R.key) && !LIKE_CONSENT.test(R.key) || R.path !== R.key || !A || n.has(k) || !/^10{2,7}$/.test(R.value) || !/^1+$/.test(A.value) || A.value.length !== R.value.length) continue;
+    if (!(LIKE_CONSENT.test(R.key) || own.every(([, p]) => p.key === R.key))) continue;
+    if (own.some(([q, p]) => p.key !== R.key && (p.about || LIKE_CONSENT.test(p.key)) && says(p) !== 'no' && !(a.get(q) && says(a.get(q)) === 'yes' && !same(p, a.get(q))))) continue;
+    good.push({ p: R, bit: true, text: `${R.where} ${name(R.path)} = ${R.value}, only the first of ${R.value.length}; after an accept: ${A.value}` });
   }
   // Groups with names nobody knows: one at most after a refusal, that one and more after an accept.
   for (const all of lists.values()) {
@@ -304,13 +322,23 @@ export function judge({ none, refused, accepted, returns = false }) {
   const shared = new Set(begins.filter((w, i) => begins.indexOf(w) !== i && ofProof.has(w) && !OPTIONAL.test(w) && !PURPOSE.test(w) && !/^(google|youtube|yt|facebook|fb|meta|bing|matomo|vimeo|hotjar|clarity|criteo|tiktok|linkedin|twitter|x|instagram|pinterest)$/.test(w)));
   const stay = [], answers = new Map(), answered = new Set(), told0 = [...good, ...kept0, ...later];
   const on = (v, other) => ON.test(v) || SMALL.test(v) && v === other || v.length < 30 && !NO.test(v) && (YES.test(v) || /^(\d{10}|\d{13}|y|t|x|ja|full|opt(ed)?[-_ ]?in|active|given|checked|selected|in|si|tak|igen|aan|an|ein|valid)$/i.test(v));
+  // In words of consent; or named like a key that speaks of consent or proves the refusal ("acme_maps" beside "acme_consent"); or, where
+  // the site keeps one key for each group under its bare name, a bare name with the same word for yes.
+  const stem = (key) => (key.split(/[-_.:]+/).filter(Boolean).length > 1 ? key.split(/[-_.:]+/).filter(Boolean)[0] : key).toLowerCase().replace(/\d+$/, '');
+  const ours = [...each.flatMap((m) => [...m.values()].filter((x) => x.about && x.where !== 'sent' && x.where !== 'tcf')), ...told0.map((g) => g.p).filter((x) => x.where !== 'sent')];
+  const stems = new Set(ours.map((x) => stem(x.key)).filter((x) => x.length > 1 && !/^(is|has|the|web|site|www|user|app|my)$/.test(x)));
+  const plainYes = new Set(told0.filter((g) => g.p.path === g.p.key).map((g) => [g, a.get(`${g.p.where}|${g.p.path}|`)?.value ?? '']).filter(([g, v]) => !/^\d*$/.test(v) || !CONSENTISH.test(g.p.key) || !wordsOf(g.p.key).every((w) => GENERIC.test(w))).map(([, v]) => v));
+  for (const [k, R] of r) { const A = a.get(k); if (A && R.path === R.key && !CONSENTISH.test(R.key) && fresh(R, k) && /^(0|-1|2)$/.test(R.value) && A.value === '1' && /^[a-z]/i.test(R.key)) plainYes.add('1'); }
+  const service = (key) => !/^_/.test(key) && (/(^|[-_.])(ok|allow(ed)?|enabled|opt-?in|granted)$/i.test(key) || wordsOf(key).every((w) => PURPOSE.test(w) || GENERIC.test(w) || /^(google|youtube|yt|facebook|fb|meta|matomo|vimeo|hotjar|clarity|ga|gtm)$/.test(w)));
+  const belongs = (p, bare) => bare && service(p.key) || /^(allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?|opt(ed)?[-_ ]?(in|out)|consent(ed)?|agreed?|declined)$/i.test(p.value) || !/^_/.test(p.key) && stems.has(stem(p.key)) || !bare && purpose(p) || bare && plainYes.has(p.value) && /^[a-z][a-z\d]*([-_][a-z\d]+)*$/i.test(p.key);
   for (const m of each) for (const [k, p] of m) {
     // What was sent counts when the proof rests on it alone.
     if (p.where === 'tcf' || p.where === 'sent' && (!p.about || told0.some((g) => g.p.where !== 'sent'))) continue;
     if (!p.list && NAMES.test(last(p.path)) && /cookie|consent/i.test(p.value)) continue;
     const bare = p.path.length === p.key.length, here = p.about || told0.some((g) => g.p.where === p.where && g.p.key === p.key);
-    // Also what is not called consent, when it came with the answer: "recaptcha=Y", { d: "granted" }.
-    if (!here && !(fresh(p, k) && a.has(k))) continue;
+    // Also what is not called consent, when it came with the answer and belongs to it: "recaptcha=Y" beside "stats=N", { d: "granted" }.
+    // Another service's cookie or a timer ("_is_str = 1", "visitSeconds = 5") does not.
+    if (!here && !(fresh(p, k) && a.has(k) && belongs(p, bare))) continue;
     const add = (q, is = leftOn(q, shared, (at) => told0.some((g) => g.p.where === p.where && g.p.path.startsWith(`${p.key}.${at}`)))) => {
       // { consent: true } kept for something else ("player") is a yes to that.
       if (is === 'answer' && !bare && !told0.some((g) => g.p.where === p.where && g.p.key === p.key) && wordsOf(p.key).some((w) => !GENERIC.test(w) && !OF_NAMES.test(w) && !shared.has(w))) is = 'group';
@@ -322,6 +350,8 @@ export function judge({ none, refused, accepted, returns = false }) {
     const about = wordsOf(whose(p.path)), turned = about.filter((w) => TURNED.test(w) || /^(no|not|dont|without)$/.test(w));
     if (!p.list && turned.length && /^(0|n|no|false|off|deny|denied|reject(ed)?|-1)$/i.test(p.value) && about.some((w) => !turned.includes(w) && !GENERIC.test(w) && !OF_NAMES.test(w) && !NECESSARY.test(w) && !OF_THE_NOTICE.test(w) && !shared.has(w))) { stay.push(p); continue; }
     if (LABEL.test(last(p.path)) && !BARE.test(p.value)) continue;
+    // "advertising_allowed = <a time>"
+    if (bare && p.value === '#' && purpose(p) && (/(consent|allow(ed)?|accept(ed)?|granted|enabled|ok|cookies?|level|status)$|^(accept|allow|consent|cookie)/i.test(p.key) || wordsOf(p.key).every((w) => OPTIONAL.test(w) || PURPOSE.test(w)))) { stay.push(p); continue; }
     if (p.list) { if (!p.empty && p.value !== '' && !INVERTED.test(p.path) && !/^(0|false|no|off|denied)$/i.test(p.value.match(ITEM)?.[1] ?? '')) add(p); continue; }
     // "necessary-true_maps-true_ads-false", and one name where an accept stores a list of them.
     if (/#+[-:=]+#/.test(p.value)) { stay.push(p); continue; } // a name was hidden with its value
@@ -388,7 +418,7 @@ export function judge({ none, refused, accepted, returns = false }) {
   // A yes that is stored only after an accept, while the refusal is remembered all the same: the banner of a visitor
   // without an answer returns, this one stays away.
   if (later.length && returns && mute.every((p) => p.where === 'sent' || BARE.test(p.value) || p.value === '#' || says(p) !== 'yes')) return byContrast(`a yes is stored only after an accept (${show(later[0].p)}), and the refusal is remembered without it`);
-  const stored = differs.filter((d) => d.p.where !== 'sent' && d.R && d.A && fresh(d.R, d.k) && d.R.value !== '#' && d.A.value !== '#');
+  const stored = differs.filter((d) => d.p.where !== 'sent' && d.R && d.A && fresh(d.R, d.k) && d.R.value !== '#' && d.A.value !== '#' && !partly(d.R.value, d.A.value));
   if (stored.length && held.length) return byContrast(`the stored value cannot be read (${show(stored[0].R)}) but differs from an accept, and the tracking an accept starts did not start`);
   if (stored.length) return out('unclear', `the stored value differs from an accept, but does not say what it means: ${show(stored[0].R)}`);
   const opaque = mute.filter((p) => p.where !== 'sent' && p.value === '#');

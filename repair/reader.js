@@ -155,7 +155,7 @@ export function look(layer = 1) {
   let d = decide(layer, layer === 2 ? globalThis.__dlBox ?? null : null);
   // A button without a word on it, or the name of a group, is no answer.
   if (d.act && (!label(d.el) || d.act === 'reject' && isName(d.el))) d = { ...d, act: null, why: 'a name, not a button' };
-  const out = { act: d.act, why: d.why ?? '', url: location.href, traces: traces(), wall: /wall|price/.test(d.why ?? '') && suspects().some((s) => W.isWallText(s.text, norm(s.text)) || W.hasPrice(s.text)) };
+  const out = { act: d.act, why: d.why ?? '', url: location.href, traces: traces(), wall: /wall|price/.test(d.why ?? '') && suspects().some((s) => W.isWallText(s.text, norm(s.text)) || W.hasPrice(s.text)) && walls() };
   if (!d.act) {
     if (layer === 2) { const g = groups(); if (g) return { ...out, ...g }; }
     const tries = /wall|price/.test(out.why) ? [] : guesses(layer);
@@ -411,7 +411,28 @@ function coversAsPage(el) {
 }
 // Where a real mouse would press (for the visitor who accepts).
 export const middle = (selector) => { const el = find(selector)[0], r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
-// Is the banner (or any other one) on the screen, still waiting for an answer? sig: the first words of the banner and the
+// The page itself, not a box on it.
+const holdsPage = (el) => !el.matches(DIALOG) && (!!el.querySelector('main,[role=main],nav') || (el.innerText?.length ?? 0) > (el.querySelector('header,footer,h1') ? 3000 : 6000));
+function laidOver(el) {
+  if (window !== window.top) return true; // the frame is looked at from outside (page.mjs, frameThere)
+  for (let up = el; up && up !== document.body; up = parentOf(up)) if (floating(up)) return !holdsPage(up);
+  // A bar in the page's flow, at its very start or end, that speaks of cookies.
+  const last = [...document.body.children].filter(shown).at(-1), r = el.getBoundingClientRect();
+  return !holdsPage(el) && r.height < innerHeight * 0.6 && COOKIE.test(norm(deepText(el))) && [document.body.firstElementChild, last].some((x) => x === el || x?.contains(el) && !holdsPage(x));
+}
+// A refusal answered with "agree or pay": laid over the page, or a page that is nothing else.
+function walls() {
+  return candidates().some((c) => {
+    const text = deepText(c.el), t = norm(text);
+    if (text.length > 9000 || read(c.el, { plain: c.plain, isNamed: c.named }).why !== 'wall' || !W.wallTopic(t)) return false;
+    if (!pressables(c.el).some((b) => (b.role === 'yes' || b.kind === 'accept') && reachable(b.el))) return false;
+    if (laidOver(c.el)) return true;
+    // In the page's flow it has to speak of cookies itself, not only link to the policy, and be most of what there is.
+    const links = [...c.el.querySelectorAll('a')].reduce((left, x) => left.replace(x.innerText || '\0', ' '), text);
+    return COOKIE.test(norm(links)) && text.length > document.body.innerText.length * 0.6;
+  });
+}
+// Is the banner (or another one laid over the page) on the screen, still waiting for an answer? sig: the first words of the banner and the
 // refusal's label. "You refused. Change settings" is a note, and a lone way to the settings no question.
 export function seen(sig, deep = false) {
   const start = norm(sig.text).slice(0, 60), told = start.trim().length > 15;
@@ -429,9 +450,20 @@ export function seen(sig, deep = false) {
     // Only the way to the settings, or no button at all, in view: then the words decide (a banner moved half off the screen).
     return (all.length > 0 || !!sig.label && deepText(box).includes(sig.label)) && (told && words(box) || there.length > 0 && deepText(box).replace(/\s+/g, ' ').trim().length > sig.label.length + 40 && !told);
   };
+  // The page has boxes of its own that ask or sell (a shop, a log-in form, "support us"). Only the banner from before counts, or
+  // something laid over the page that asks about cookies or wants money instead of a yes.
+  const before = (box) => told && norm(deepText(box)).slice(0, 20000).includes(start) || !!sig.label && pressables(box).some((b) => b.label === sig.label && reachable(b.el));
+  const ours = (box) => !!box && (before(box) || laidOver(box));
   const d = decide();
-  if (d.act && asks(d.box) || d.why === 'wall') return true;
-  if (deep) { const e = decide(2); if (e.act && asks(e.box)) return true; }
+  if (d.act && ours(d.box) && asks(d.box)) return true;
+  if (deep) { const e = decide(2); if (e.act && ours(e.box) && asks(e.box)) return true; }
+  if (d.why === 'wall' && walls()) return true;
+  // Another question about cookies laid over the page, with a yes and something else to choose.
+  for (const el of boxes()) {
+    if (!laidOver(el) || !COOKIE.test(norm(deepText(el)).slice(0, 6000))) continue;
+    const roles = pressables(el).filter((b) => reachable(b.el)).map((b) => b.role);
+    if (roles.includes('yes') && roles.some((x) => ['no', 'set', 'save'].includes(x))) return true;
+  }
   for (const el of boxes()) if (told && norm(deepText(el)).slice(0, 20000).includes(start) && asks(el)) return true;
   return told && !!sig.label && deepAll(document).some((el) => el.childElementCount < 3 && el.textContent.length < 90 && el.localName !== 'script' && label(el) === sig.label && reachable(el)
     && (() => { for (let up = parentOf(el), i = 0; up && i < 6; up = parentOf(up), i++) if (norm(deepText(up)).includes(start)) return words(up); return false; })());
