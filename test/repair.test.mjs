@@ -276,3 +276,7 @@ test('replay: the copy has no trace of the fixes', () => {
     assert.ok(!/uloz|microsoft\.com/.test(fs.readFileSync(path.join(dir, 'canary/sites.json'), 'utf8')));
   } finally { drop(); }
 });
+test('stored choice: a question put off is no refusal', () => {
+  for (const word of ['later', 'not-now', 'pending']) assert.notEqual(verdict(v({ cookie_consent: JSON.stringify({ status: word, a: 0, b: 0 }) }), v({ cookie_consent: JSON.stringify({ status: 'accepted', a: 1, b: 1 }) })), 'refused', word);
+  assert.equal(verdict(v({ cookie_consent: JSON.stringify({ status: 'declined', a: 0, b: 0 }) }), v({ cookie_consent: JSON.stringify({ status: 'accepted', a: 1, b: 1 }) })), 'refused');
+});

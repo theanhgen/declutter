@@ -51,6 +51,8 @@ const NOT = /^(non|not|un|no|nicht|optional|additional|extra|other|others|all|un
 const PURPOSE = /^(legitimate|legitimat\w*|legit|interests?|optional|preferences?|prefs|comfort|komfort|experience|vendors?|partners?|third|party|parties|external|extern\w*|media|video|maps|social|embeds?|personali\w*|others?)$/;
 // The one word that may say "answered with a yes or a no" and be on both times.
 const THE_ANSWER = /^(consent|consents|action|status|accepted)$/;
+// Not answered yet, whatever else the site keeps: it will ask again.
+const LATER = /^(later|not[-_ ]?now|remind(er|[-_ ]?me([-_ ]?later)?)?|postponed?|snoozed?|pending|undecided|unanswered|spater|pozdeji|plus[-_ ]?tard)$/i;
 const VALUE_OF = /^(value|status|state|enabled|allowed|active|checked|granted|consent|selected|given|accepted|on|answer|choice|v)$/i;
 
 const decode = (s) => { let v = s; for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(v); i++) { try { v = decodeURIComponent(v); } catch { break; } } return v; };
@@ -349,7 +351,8 @@ export function judge({ none, refused, accepted, returns = false }) {
   const left = [...r].some(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.about); // the refusal itself left a mark
   const readable = kept.filter((g) => !g.absent), words = readable.filter((g) => !g.bit);
   const evidence = [...good.map((g) => g.text), ...later.map((g) => g.text), ...held.map((h) => `${h}: only after an accept`)];
-  const out = (verdict, why, more = {}) => (verdict === 'refused' && stay.length ? out('unclear', `something that is not named as necessary stays on after the refusal: ${show(stay[0])}`) : { verdict, repeat: false, contrast: verdict === 'refused' && readable.length > 0, why, sends: [], evidence: evidence.slice(0, 12), against: [...allowed, ...told, ...extra].slice(0, 12), table, ...more });
+  const put = [...r].find(([k, p]) => p.about && fresh(p, k) && LATER.test(p.value))?.[1];
+  const out = (verdict, why, more = {}) => (verdict === 'refused' && put ? out('unclear', `the question was only put off: ${name(put.path)} = ${put.value}`) : verdict === 'refused' && stay.length ? out('unclear', `something that is not named as necessary stays on after the refusal: ${show(stay[0])}`) : { verdict, repeat: false, contrast: verdict === 'refused' && readable.length > 0, why, sends: [], evidence: evidence.slice(0, 12), against: [...allowed, ...told, ...extra].slice(0, 12), table, ...more });
   // Only by contrast: twice each, or not at all.
   const byContrast = (why, more = {}) => (twice ? out('refused', `${why} (the same in two refusals and in two accepts)`, more) : out('unclear', `${why}, but that was seen only once`, { repeat: true }));
   if (allowed.length) return out('allowed', `the site stored a yes after the refusal: ${allowed[0]}`);
