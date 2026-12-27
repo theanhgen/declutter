@@ -79,7 +79,8 @@ export const OBJECTION = re(`i object|object to|objection|widerspreche|widerspru
 // Names that consent tools give the box of their banner. Such a box asks one thing only, in whatever words the site wrote into it.
 export const TOOL_BOX = /(?:^|[\s#])(?:onetrust-(?:banner|consent|pc)-sdk|otCenterRounded|cky-(?:consent|modal|preference)[\w-]*|cookie-notice|cookie-law-info-\w+|cmplz-cookiebanner[\w-]*|cybotcookiebot\w+|didomi-(?:popup|notice|consent)[\w-]*|usercentrics-[\w-]+|qc-cmp2?-[\w-]+|iubenda-cs-banner|borlabs-?cookie\w*|cmpbox|cmpwrapper|gravitocmp[\w-]*|klaro|osano-cm-[\w-]+|tarteaucitron\w*|moove_gdpr_cookie\w*|axeptio[\w-]*|truste-[\w-]+|trustarc[\w-]*|termly[\w-]*|cookiefirst-[\w-]+|cookiescript[\w-]*|cookiehub[\w-]*|fc-consent-root|pubtech-cmp|tc-privacy-[\w-]+|hs-eu-cookie-confirmation|shopify-pc__banner[\w-]*|appconsent[\w-]*)(?=\s|$)/i;
 // "We use information in files": Polish sites leave out which files.
-export const USES_FILES = / (?:wykorzystuj|uzywa|korzysta|stosuj)\p{L}* (?:\p{L}+ ){0,3}?(?:w |z )?plik(?:ow|ach|i) (?!do )/u;
+const IN_FILES = / (?:wykorzystuj|uzywa|korzysta|stosuj)\p{L}* (?:z )?informac\p{L}* (?:\p{L}+ )?w plikach /u, SENT_IN = re(`przesl|wgra|zalacz|dolacz|dodan|zdjec|ktor`);
+export const usesFiles = (t) => IN_FILES.test(t) && !SENT_IN.test(t);
 // Settings, details, "let me choose".
 export const SETTINGS = re(`setting|preferenc|manag|customi|~personali|options|choices|choose|configur|adjust|advanced|show details|details_|show purposes|purposes|more options|cookie center|privacy center
 nastaven|nastavit|nastavte|spravovat|spravuj|sprava (?:souhlas|suhlas|cookie|soubor|subor|nastaven)|uprav|prizpus|prisposob|predvolb|volby_|moznosti|vice moznost|viac moznost|podrobn|vice_|viac_|~einstell|~anpass|~verwalt|konfigur|~auswahlen|praferenz|prafer|optionen|individuell|zwecke|details an|mehr optionen|parametr|personnalis|~gerer|gerer|reglage|choisir|choix|plus d options|plus doptions|finalites

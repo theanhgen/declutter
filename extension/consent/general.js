@@ -155,6 +155,7 @@ function saysOff(a, b) {
   if (!t || !t.unsure && !t.count && !t.locked && !t.fixed) return null;
   return !t.unsure && !t.fixed && !t.on;
 }
+const marked = (el, other) => [...el.classList].some((c) => /(?:^|[-_])(?:active|selected|checked|chosen|current)$/i.test(c) && !other.classList.contains(c));
 async function refuseGroups({ rejects, partners }) {
   const was = rejects.map((el, i) => face(el) + face(partners[i]));
   for (const el of rejects) {
@@ -169,6 +170,8 @@ async function refuseGroups({ rejects, partners }) {
   if (off.includes(false)) return false;
   // Else the page has to show that each was heard. One that was the chosen one before looks like those that are now.
   const heard = rejects.map((el, i) => face(el) + face(partners[i]) !== was[i]), chosen = new Set(rejects.filter((el, i) => heard[i]).map(looks));
+  // None was: "refuse" is what the page starts with, and says so (stockmann.ee).
+  if (!chosen.size) return rejects.every((el, i) => marked(el, partners[i]) && looks(el) !== looks(partners[i]));
   return chosen.size === 1 && rejects.every((el) => chosen.has(looks(el)));
 }
 // Something named after consent that now says yes to an optional kind, or to all of it.
