@@ -348,12 +348,11 @@ async function ledAway(tabId, url) {
   return { pressed: true, away: true };
 }
 // The site answered a refusal with "pay or accept": not a refusal, and in this browser session not pressed again where it was pressed.
-async function refusalLedToWall(tabId, host, counted) { // host: where, if it was the way to the settings that led there
-  const press = lastPress.get(tabId), from = press && Date.now() - press.at < 60000 ? press.host : host;
-  if (from) {
-    (await awayHosts()).add(from);
-    await api.storage.session.set({ [AWAY]: [...away] });
-  }
+// host: the page's; it is marked itself when it was the way to the settings that led there.
+const pressedOn = (tabId, host) => { const p = lastPress.get(tabId); return p && Date.now() - p.at < 60000 && siteOf(p.host) === siteOf(host) ? p.host : ''; };
+async function refusalLedToWall(tabId, host, counted) {
+  (await awayHosts()).add(pressedOn(tabId, host) || host);
+  await api.storage.session.set({ [AWAY]: [...away] });
   if (counted) await bump({ refused: -1 });
 }
 // After a refusal the site may put up its wall all the same, on this page or the next: then that is what the popup says.
@@ -366,7 +365,7 @@ async function wallAfter(msg, sender) {
     was = cur.consent === 'done' && !cur.cosmetic;
     return done ? { ...FRESH_OUTCOME, consent: 'wall', cmp: cur.cmp || GENERAL, general: true, wallFrame: sender.frameId ?? 0 } : null;
   });
-  if (done) await refusalLedToWall(sender.tab.id, '', was);
+  if (done) await refusalLedToWall(sender.tab.id, tab.host, was);
   return done;
 }
 // The first page after a refusal still tells Google "yes": then it was not taken, whatever the banner did. Looked at once.
@@ -688,7 +687,7 @@ async function onGeneral(msg, sender) {
     case 'held': // after a reload: no banner came back
       return generalDone(tabId, (cur) => (msg.step === 'done' ? true : cur.verify), msg, frameId);
     case 'wall': { // accept or pay: nothing was pressed, or a refusal led there, here or on the page before
-      const led = !!msg.led || Date.now() - (lastPress.get(tabId)?.at ?? 0) < 60000;
+      const led = !!msg.led || !!pressedOn(tabId, tab.host);
       let was = '';
       const ok = (await generalAllowed(tab.host)) && await patch((cur) => { was = cur.consent === 'done' && !cur.cosmetic; return generalFree(cur) && (led || !cur.kept) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null; });
       if (ok && led) await refusalLedToWall(tabId, tab.host, was);

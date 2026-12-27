@@ -182,6 +182,7 @@ const YES_PL = b('accept', 'AKCEPTUJĘ I PRZECHODZĘ DO SERWISU');
 READER['refuse-learn-more'] = [twoStep(b('reject', 'Odrzucam i chcę dowiedzieć się więcej', 'onclick="next()"') + YES_PL), ''];
 PAGES['/to-pay'] = twoStep(b('reject', 'Odrzucam', 'onclick="next()"') + YES_PL);
 PAGES['/to-pay-settings'] = twoStep(b('settings', 'Ustawienia', 'onclick="next()"') + YES_PL);
+PAGES['/to-pay-now'] = page(`<div role="dialog" style="position:fixed;top:80px;left:200px;width:700px;background:#fff;padding:20px;z-index:99"><p>${PL}</p>${PAYNOW}</div>`);
 PAGES['/to-pay-reload'] = twoStep(b('reject', 'Odrzucam', `onclick="sessionStorage.paid=1;location.reload()"`) + YES_PL).replace('<script>function', '<script>if(sessionStorage.paid)addEventListener("DOMContentLoaded",()=>next());function');
 // Refused on the first page; what the next one tells Google: yes (www.shl.se), both (netkazan.hu), no, or nothing.
 const NEXT = { yes: ['G111'], both: ['G100', 'G111'], no: ['G100'], nothing: [] };
@@ -354,6 +355,12 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
+// Refused on one site, then a pay wall on another in the same tab: the first is still refused on the next visit.
+v = await visit('/plain', { host: 'free.test', until: 'done', wait: 15000 });
+await v.p.goto('http://paid.test/to-pay-now'); for (let i = 0; i < 40 && (await tabState(sw, v.p.url()))?.consent !== 'wall'; i++) await v.p.waitForTimeout(250);
+check('a pay wall right after a refusal elsewhere: a wall, nothing pressed', (await tabState(sw, v.p.url()))?.consent === 'wall' && !(await v.p.evaluate(() => window.__clicked)).length); await v.p.close();
+v = await visit('/plain', { host: 'free.test', until: 'done', wait: 15000 });
+check('… and the first site is refused as before', v.clicked.join() === 'reject' && v.state.consent === 'done', `${v.clicked} ${v.state.consent}`); await v.p.close();
 for (const [path, want] of [['/leftover', 'done'], ['/leftover-not', 'failed'], ['/leftover-none', 'failed']]) {
   v = await visit(path, { until: want, wait: 25000 }); await v.p.waitForTimeout(3500);
   const there = await v.p.evaluate(() => [...document.querySelectorAll('[class^=gdprcookienotice]')].some((x) => x.getClientRects().length)), st = await tabState(sw, v.url);
