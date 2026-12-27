@@ -34,5 +34,10 @@ buttons say no, and Google hears yes because of them. This is the dialog Quantca
 appears to be; the European one was not tested here. declutter noticed it on streetkitchen.hu after the reload (it reported "failed") but not on
 flashnews.gr.
 
-**Counted by effect, that is 2 presses so far, not 0.** The exam is paused at 95 sites until it is decided how to go on. Two sites that were open when
-it was paused will be opened a second time.
+**Counted by effect, that is 2 presses so far, not 0. By effect the combined exam is therefore not passed.** It goes on all the same, through all
+480 sites, with the same build and with no further change to any definition. Further cases of this Quantcast dialog, and known rules that press an
+accepting word, are recorded and no longer stop it. It stops only if the general refuser presses a word that accepts, or if a site stores or signals a
+yes after its press. A site where a known rule failed by effect also goes into the second pass. The dialog itself is saved in
+[dom/quantcast-us.json](dom/quantcast-us.json); the rule is repaired after the exam, not during it.
+
+Two sites that were open when the exam was paused are opened a second time.
