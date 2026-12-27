@@ -102,6 +102,25 @@ test('stored choice by contrast: twice each, or not at all', () => {
   assert.notEqual(judge({ none: v(), refused: [v({ cookieConsent: '0' }), v({ cookieConsent: '1' })], accepted: [v({ cookieConsent: '1' }), v({ cookieConsent: '1' })] }).verdict, 'refused');
   assert.equal(judge({ none: v(), refused: [v({ c_consent: 'rejected' }), v({ c_consent: 'accepted' })], accepted: [v({ c_consent: 'accepted' }), v({ c_consent: 'accepted' })] }).verdict, 'allowed', 'one yes is enough');
 });
+test('stored choice: what is the same for yes and no does not outweigh what differs', () => {
+  for (const [no, yes] of [['consentid:x1,action:yes,g1:yes,g2:no,g3:no,g4:no', 'consentid:x2,action:yes,g1:yes,g2:yes,g3:yes,g4:yes'], ['{"default":1,"analytics":0,"remarketing":0}', '{"default":1,"analytics":1,"remarketing":1}'],
+    ['{"default":{"value":1},"analytics":{"value":0},"remarketing":{"value":0}}', '{"default":{"value":1},"analytics":{"value":1},"remarketing":{"value":1}}'], ['default-1|analytics-0|remarketing-0', 'default-1|analytics-1|remarketing-1'], ['1', '31']]) assert.equal(verdict(v({ cookie_consent: no }), v({ cookie_consent: yes })), 'refused', no);
+  assert.equal(verdict(v({ default: '1', analytics: '0', remarketing: '0' }), v({ default: '1', analytics: '1', remarketing: '1' })), 'refused');
+  assert.equal(verdict(v({ Analytics_consent: '2', Marketing_consent: '2' }), v({ Analytics_consent: '1', Marketing_consent: '1' })), 'refused');
+  assert.equal(once(v({ __consent: '1' }), v({ __consent: '31' })).verdict, 'unclear', 'a mask needs two of each');
+  for (const [no, yes, why] of [['{"consent":"yes","x":0}', '{"consent":"yes","x":1}', 'the yes may be the answer'], ['{"consent":"yes","views":0,"tab":0}', '{"consent":"yes","views":1,"tab":1}', 'only view flags differ'], ['{"accepted":"yes","count":"1","step_a":0,"step_b":0}', '{"accepted":"yes","count":"2","step_a":1,"step_b":1}', 'counters'],
+    ['3', '31', 'two groups stay on'], ['2', '31', 'one, but not the first'], ['1', '3', 'too short to be sure'], ['action:yes,g1:yes,g2:yes,g3:no', 'action:yes,g1:yes,g2:yes,g3:yes', 'one more group stays on'], ['action:yes,necessary:yes,analytics:yes,ads:no', 'action:yes,necessary:yes,analytics:yes,ads:yes', 'analytics stays on']])
+    assert.notEqual(verdict(v({ cookie_consent: no }), v({ cookie_consent: yes })), 'refused', why);
+  assert.notEqual(verdict(v({ Analytics_consent: '1', Marketing_consent: '1' }), v({ Analytics_consent: '2', Marketing_consent: '2' })), 'refused', 'the other way round');
+});
+test('stored choice: a no that was there before the answer', () => {
+  const set = (on, more = {}) => v({}, [], { cookie_settings: JSON.stringify({ a: on, b: on, c: on, ...more }) });
+  const j = (none, refused, accepted, returns = true) => judge({ none, refused: [refused, refused], accepted: [accepted, accepted], returns }).verdict;
+  assert.equal(j(set(false), set(false, { answered: true }), set(true, { answered: true })), 'refused');
+  assert.notEqual(j(set(false), set(false, { answered: true }), set(true, { answered: true }), false), 'refused', 'the banner stays away by itself');
+  assert.notEqual(j(set(false), set(false), set(true)), 'refused', 'the refusal left nothing behind');
+  assert.notEqual(j(v({ cookie_x: '0' }), v({ cookie_x: '0', cookie_y: '1' }), v({ cookie_x: '1', cookie_y: '1' })), 'refused', 'one value without a telling name');
+});
 test('stored choice: names that turn it round, or say nothing', () => {
   for (const [key, no, yes] of [['cookie_banner', '0', '1'], ['show-cookie-layer', '0', '1'], ['cookie_ab', '0', '1'], ['cookie_optout', '0', '1'], ['cookie_block', '0', '1'], ['cookies_id', 'k3f9', 'm2x8']]) assert.notEqual(verdict(v({ [key]: no }), v({ [key]: yes })), 'refused', key);
   assert.equal(verdict(v({ cookie_optout: '1' }), v({ cookie_optout: '0' })), 'refused');
