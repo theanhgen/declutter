@@ -262,7 +262,8 @@ export function judge({ none, refused, accepted, returns = false }) {
     const up = p.path.replace(/\[\]$/, '').split('.');
     if (GOOGLES.test(p.value) && up.length > 1) return (OPTIONAL.test(up.at(-1)) || NEEDED.test(up.at(-1)) || PURPOSE.test(up.at(-1))) && !up.some((x) => SAYS_YES.test(x)) && sameAll(m, p.where, up.slice(0, -1).join('.'));
     const parts = p.path.replace(/\[\]$/, '').split('.'), i = parts.findIndex((x) => OFFERED.test(wordsOf(x).join(' ')));
-    if (!p.list && i === parts.length - 1) return false;
+    // A name on offer, not { availableServices: { x: "granted" } }.
+    if (!p.list && (i === parts.length - 1 || !BARE.test(p.value) || ![OPTIONAL, PURPOSE, NEEDED].some((x) => x.test(parts.at(-1))))) return false;
     // [{ id: "ads", status: true }] under it says more than that it is offered.
     return i >= 0 && !parts.slice(i).some((x, j) => SAYS_YES.test(x) || j > 0 && VALUE_OF.test(x)) && sameAll(m, p.where, parts.slice(0, i + 1).join('.'));
   };
