@@ -269,6 +269,12 @@ READER['groups-each-refused'] = [trio(HEARD), 'no0,no1,no2,confirm'];
 READER['groups-not-heard'] = [trio(''), 'no0,no1,no2'];
 READER['groups-one-not-heard'] = [trio(`if(t.dataset.role!=='no1'){${HEARD}}`), 'no0,no1,no2'];
 READER['groups-refuse-all'] = [trio(HEARD, b('reject', 'Keeldu kõigist')), 'reject'];
+// mup.gov.hr: a checkbox in each row, the necessary one locked, and "accept selected" beside "accept all".
+const HR3 = (on, set) => page(`<div id="b1" style="position:fixed;bottom:0;right:0;width:600px;background:#fff;padding:20px;z-index:99"><p>Ova stranica upotrebljava kolačiće. Na ovoj mrežnoj stranici koriste se kolačići za analizu i oglase.</p>${['Nužni', 'Funkcionalni', 'Statistički'].map((x, i) => `<div><label for="c${i}">${x}</label></div><div class="g"><input type="checkbox" id="c${i}" ${i ? on : 'checked disabled'}><button data-role="yes${i}">Prihvaćam</button><button data-role="no${i}">Ne prihvaćam</button></div>`).join('')}<div style="cursor:pointer" data-role="confirm">Prihvaćam odabrane</div><div style="cursor:pointer" data-role="accept">Prihvaćam sve</div></div>
+  <script>document.addEventListener('click',(e)=>{const t=e.target,g=t.closest('.g');if(g&&t.matches('button')){const c=g.querySelector('input');if(!c.disabled)${set}}if(t.dataset.role==='confirm'){__clicked.push('on:'+document.querySelectorAll('.g input:checked').length);b1.remove()}})</script>`);
+READER['groups-with-boxes'] = [HR3('', "c.checked=/^yes/.test(t.dataset.role)"), 'no0,no1,no2,confirm,on:1'];
+READER['groups-with-boxes-on'] = [HR3('checked', "c.checked=/^yes/.test(t.dataset.role)"), 'no0,no1,no2,confirm,on:1'];
+READER['groups-with-boxes-deaf'] = [HR3('checked', '{}'), 'no0,no1,no2'];
 READER['groups-accept-only'] = [trio(HEARD).replace('KINNITA KÕIK', 'NÕUSTU KÕIGIGA'), ''];
 // ecipele.hr: the shop's floating header, with prices, a newsletter and a club, is no wall for the banner beside it.
 READER['shop-header'] = [page(`<div class="header-wrapper" style="position:fixed;top:0;left:0;right:0;background:#fff;padding:10px;z-index:90"><a href="/">Shop</a><nav><ul><li><a href="/a">Žene</a></li><li><a href="/b">Tenisice do 100 €</a></li></ul></nav><a href="/n">Prijavi se na newsletter i uštedi 10 %</a> <a href="/g">Klub GOLD: besplatna dostava za 4,99 € mjesečno</a> <span>Prijavom prihvaćaš obradu osobnih podataka i kolačiće naših partnera.</span> <button data-role="news">Prihvaćam</button><button data-role="club">Pretplati se</button></div>

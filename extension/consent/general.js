@@ -135,6 +135,14 @@ async function putBack(opener, box, had, changes) {
 const withGroups = (d) => (d.act || !d.groups ? d : { ...d.groups, act: 'groups', el: d.groups.confirm, once: true });
 const looks = (el) => { const c = getComputedStyle(el); return [el.getAttribute('aria-pressed'), el.getAttribute('aria-checked'), el.disabled, el.checked, c.backgroundColor, c.color, c.borderColor, c.opacity, c.fontWeight].join('|'); };
 const face = (el) => `${el.getAttribute('class')}|${looks(el)}`;
+// A checkbox or switch between a group's two buttons says itself what was chosen (mup.gov.hr): true, false, or null without one.
+function saysOff(a, b) {
+  let row = a.parentElement;
+  while (row && !row.contains(b)) row = row.parentElement;
+  const t = row && toggles(row);
+  if (!t || !t.unsure && !t.count && !t.locked && !t.fixed) return null;
+  return !t.unsure && !t.fixed && !t.on;
+}
 async function refuseGroups({ rejects, partners }) {
   const was = rejects.map((el, i) => face(el) + face(partners[i]));
   for (const el of rejects) {
@@ -144,7 +152,10 @@ async function refuseGroups({ rejects, partners }) {
   }
   await wait(400); // colours fade
   if (![...rejects, ...partners].every((el) => el.isConnected)) return false;
-  // The page has to show that each was heard. One that was the chosen one before looks like those that are now.
+  const off = rejects.map((el, i) => saysOff(el, partners[i]));
+  if (off.every((x) => x !== null)) return off.every(Boolean);
+  if (off.includes(false)) return false;
+  // Else the page has to show that each was heard. One that was the chosen one before looks like those that are now.
   const heard = rejects.map((el, i) => face(el) + face(partners[i]) !== was[i]), chosen = new Set(rejects.filter((el, i) => heard[i]).map(looks));
   return chosen.size === 1 && rejects.every((el) => chosen.has(looks(el)));
 }

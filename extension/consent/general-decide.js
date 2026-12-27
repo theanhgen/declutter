@@ -610,7 +610,7 @@ export function pairsIn(box, buttons = controls(box)) {
   });
   if (partners.some((b) => !b || key(b) !== key(partners[0])) || new Set(partners).size !== partners.length) return null;
   const rest = buttons.filter((b) => !no.includes(b) && !partners.includes(b) && !b.leaves && ['accept', 'save', 'nec', 'pay'].includes(b.kind));
-  const last = no.length > 20 ? [] : rest.filter((b) => confirms(b.label) && b.kind !== 'pay');
+  const last = no.length > 20 ? [] : rest.filter((b) => b.kind === 'save' || b.kind !== 'pay' && confirms(b.label));
   return { box, rejects: no.map((b) => b.el), partners: partners.map((b) => b.el), confirm: last.length === 1 ? last[0].el : null, label: last.length === 1 ? last[0].label : '' };
 }
 // The settings' window with nothing but switches and one "accept" (eko.com.cy): that button then applies the switches as they stand. Only
