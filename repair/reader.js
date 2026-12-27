@@ -103,16 +103,18 @@ function traces() {
   return out;
 }
 
-const switchesOf = (t) => [...t.list, ...t.choose].map((el) => ({ selectors: selectorsFor(el), type: el.matches('input') ? 'input' : el.hasAttribute('aria-checked') ? 'checked' : 'pressed', choose: t.choose.includes(el) }));
+const switchesOf = (t) => [...t.list, ...t.choose].map((el) => ({ selectors: selectorsFor(el), label: el.matches('input') ? '' : label(el), type: el.matches('input') ? 'input' : el.hasAttribute('aria-checked') ? 'checked' : 'pressed', choose: t.choose.includes(el) }));
 // What this frame shows. layer 2: after the banner's settings were opened.
 export function look(layer = 1) {
   const d = decide(layer, layer === 2 ? globalThis.__dlBox ?? null : null);
   const out = { act: d.act, why: d.why ?? '', url: location.href, traces: traces(), wall: /wall|price/.test(d.why ?? '') && suspects().some((s) => W.isWallText(s.text, norm(s.text)) || W.hasPrice(s.text)) };
   if (!d.act) {
+    if (layer === 2) { const g = groups(); if (g) return { ...out, ...g }; }
     const tries = /wall|price/.test(out.why) ? [] : guesses(layer);
     return { ...out, controls: loose(), ...(tries.length && { act: 'guess', text: tries[0].text, buttons: tries[0].buttons, box: null, toggles: null, roles: tries[0].roles, refuse: tries[0].refuse, accept: tries[0].accept, tries }) };
   }
   if (layer === 1) globalThis.__dlBox = d.box;
+  if (layer === 2) { const g = groups(d.act === 'reject' ? d.el : null); if (g) return { ...out, ...g }; }
   const buttons = controls(d.box);
   const others = buttons.filter((b) => b.el !== d.el && !['reject', 'nec', 'no', 'settings'].includes(b.kind) && !b.leaves);
   // The other answer, for the comparison: the button that says "accept", or the only other one there is.
@@ -122,7 +124,44 @@ export function look(layer = 1) {
   const t = d.act === 'save' ? toggles(d.box) : null;
   return { ...out, text: deepText(d.box).replace(/\s+/g, ' ').trim().slice(0, 1500), refuse: button(d.el, d.act === 'save' ? 'save' : classify(label(d.el))),
     accept: all && button(all.el, 'accept'), buttons: buttons.map((b) => `${b.label} [${b.kind}]`).slice(0, 12), box: selectorsFor(d.box)[0] ?? null, roles: pressables(d.box).map((b) => b.role),
-    toggles: t && switchesOf(t) };
+    toggles: t && switchesOf(t), first: layer === 1 && d.act === 'settings' ? before(d.box, all) : null };
+}
+// The extension would open the settings. A refusal the first screen itself seems to offer is tried before that.
+function before(box, yes) {
+  const buttons = pressables(box), roles = buttons.map((b) => b.role);
+  if (roles.includes('never')) return null;
+  const more = (b, act) => ({ act, refuse: button(b.el, b.role), accept: yes && button(yes.el, 'accept'), roles, toggles: null });
+  const out = [...buttons.filter((b) => b.role === 'no').map((b) => more(b, 'reject')), ...buttons.filter((b) => b.role === 'here').map((b) => more(b, 'settings'))].filter((x) => x.refuse.label && x.refuse.selectors.length).slice(0, 2);
+  return out.length ? out : null;
+}
+// Settings with an "allow" and a "forbid" button for each group, and one that saves: all forbidden, then saved.
+const FORBID = / (?:zakaz\p{L}*|nepovol\p{L}*|vypn\p{L}*|odmit\p{L}*|off|deny|denied|disable[d]?|disallow\p{L}*|forbid|reject|refuse|block|decline|no|ne|nein|non|nee|aus|uit|ablehnen|verbieten|deaktivieren|weigeren|refuser|interdire) /u;
+const PERMIT = / (?:povol\p{L}*|zapn\p{L}*|on|allow\p{L}*|enable[d]?|permit|accept|yes|ano|ja|oui|an|aan|erlauben|akzeptieren|aktivieren|toestaan|autoriser|accepter) /u;
+function groups(refusal = null) {
+  for (const { el, text, buttons, no } of suspects()) {
+    if (no) continue;
+    const saves = buttons.filter((b) => b.role === 'save');
+    const off = buttons.filter((b) => b.role !== 'save' && !b.leaves && b.label.length < 20 && FORBID.test(norm(b.label)));
+    const on = buttons.filter((b) => b.role !== 'save' && !b.leaves && b.label.length < 20 && PERMIT.test(norm(b.label)) && !FORBID.test(norm(b.label)));
+    // Every group has both, side by side.
+    const paired = off.length > 0 && off.every((b) => { const row = parentOf(b.el); return row && on.filter((o) => row.contains(o.el)).length === 1 && off.filter((o) => row.contains(o.el)).length === 1; });
+    if (saves.length !== 1 || !paired || toggles(el).count || refusal && !off.some((b) => b.el === refusal)) continue;
+    const yes = buttons.find((b) => b.role === 'yes' && !on.includes(b));
+    return { act: 'save', text: text.slice(0, 1500), refuse: button(saves[0].el, 'save'), accept: yes ? button(yes.el, 'accept') : null, buttons: buttons.map((b) => `${b.label} [${b.role}?]`).slice(0, 12), roles: buttons.map((b) => b.role), box: null,
+      toggles: off.map((b) => ({ selectors: selectorsFor(b.el), label: label(b.el), type: 'pressed', choose: true })) };
+  }
+  return null;
+}
+// Every one of these switches on (for the visitor who accepts). -> how many are on now
+export function turnOn(selectors) {
+  let on = 0;
+  for (const s of selectors) for (const el of find(s)) {
+    const is = () => (el.matches('input') ? el.checked : (el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed')) === 'true');
+    if (el.matches('input[type=radio]')) { const other = [...document.getElementsByName(el.name)].filter((r) => r !== el).at(-1); if (other && !other.checked) other.click(); on++; continue; }
+    if (!is()) el.click();
+    if (is()) on++;
+  }
+  return on;
 }
 // ---- a banner the reader is not certain of ----
 // The extension leaves these alone. Here somebody reported the site, the press happens in a profile that is thrown away,
@@ -131,6 +170,9 @@ const NO_HINT = /reject|declin|deny|refus|necess|essential|opt[-_]?out|disagree|
 const YES_HINT = /accept|agree|allow|approve|enable[-_]?all|souhlas|prijm/i;
 const SET_HINT = /setting|prefer|custom|manage|options|nastaven/i;
 const NEVER = /buy|purchas|order|checkout|cart|basket|kosik|koupit|objedn|\bpay|zaplat|platb|subscri|predplat|donat|log ?in|sign ?(in|up)|prihlas|regist|download|install|delet|remove|smaz|send|odesl|submit order|call|book|rezerv/i;
+// "You can refuse them here": the link's own word says nothing, its sentence does.
+const HERE = /^ (?:zde|tu|tady|here|hier|ici|aqui|qui) $/;
+const pointsAtNo = (el) => { const t = norm(deepText(parentOf(el) ?? el)), at = t.indexOf(norm(label(el))); return HERE.test(norm(label(el))) && t.slice(Math.max(0, at - 90), at + 40).replace(W.REJECT, '') !== t.slice(Math.max(0, at - 90), at + 40); };
 const attrs = (el) => `${el.id} ${[...el.attributes].filter((a) => /^(class|name|value|onclick|aria-label|data-)/.test(a.name)).map((a) => a.value).join(' ')}`.slice(0, 600);
 // Also what looks pressable but is no button: text under a pointer.
 function pressables(box) {
@@ -147,7 +189,7 @@ function pressables(box) {
     const own = attrs(b.el), said = norm(b.label);
     const form = b.el.closest('form')?.getAttribute('action') ?? '';
     const never = b.kind === 'pay' || NEVER.test(said) || NEVER.test(own.replace(/([a-z])([A-Z])/g, '$1 $2')) || W.PAY.test(said) || NEVER.test(form);
-    const role = never ? 'never' : b.leaves ? 'leaves' : { reject: 'no', nec: 'no', no: 'no', accept: 'yes', settings: 'set', save: 'save', close: 'close' }[b.kind]
+    const role = never ? 'never' : b.leaves ? 'leaves' : pointsAtNo(b.el) ? 'here' : { reject: 'no', nec: 'no', no: 'no', accept: 'yes', settings: 'set', save: 'save', close: 'close' }[b.kind]
       ?? (W.LOOK.test(said) ? 'set' : W.OTHER.test(said) || W.DOCUMENT.test(said) || W.ANSWERS_OTHER.test(said) ? 'other' : NO_HINT.test(own) ? 'no' : SET_HINT.test(own) ? 'set' : YES_HINT.test(own) ? 'yes' : b.el.matches('button,input,[role=button]') ? 'unknown' : 'other');
     return { ...b, role };
   });
@@ -183,10 +225,11 @@ function guesses(layer) {
     if (yes) { if (unknown.length < 3) for (const b of unknown) add('reject', b, yes); }
     // Two buttons in words we do not know: either could be the no; the stored choice tells which.
     else if (unknown.length === 2 && !of('no').length) { add('reject', unknown[1], unknown[0]); add('reject', unknown[0], unknown[1]); }
+    for (const b of of('here')) add('settings', b, yes ?? null);
     for (const b of of('set')) add('settings', b, yes ?? (unknown.length === 1 ? unknown[0] : null));
     if (yes && unknown.length === 1 && !of('no').length && !of('set').length) add('settings', unknown[0], yes); // or it opens the choices
   }
-  const order = (x) => (x.act === 'settings' ? 1 : x.b.role === 'no' ? 0 : 2);
+  const order = (x) => (x.b.role === 'here' ? 0.5 : x.act === 'settings' ? 1 : x.b.role === 'no' ? 0 : 2);
   out.sort((a, b) => order(a) - order(b));
   if (layer === 1 && out[0]) globalThis.__dlBox = out[0].box;
   return out.slice(0, 4).map((x) => ({ act: x.act, text: x.text, refuse: button(x.el, x.b.role), accept: x.accept && button(x.accept.el, 'accept'), buttons: x.buttons, roles: x.roles, toggles: x.toggles ?? null }));
@@ -206,11 +249,15 @@ export function opened() {
 }
 // What a consent tool's own cookie allows, read by the extension's own reader.
 export const known = () => optionalGranted();
-// Is the banner (or any other one) on the screen? sig: the first words of the banner and the refusal's label.
+// Is the banner (or any other one) on the screen, still waiting for an answer? sig: the first words of the banner and the
+// refusal's label. "You refused. Change settings" is a note, and a lone way to the settings no question.
 export function seen(sig, deep = false) {
-  if (decide().act || decide().why === 'wall' || (deep && decide(2).act)) return true;
+  const asks = (box) => !!box && pressables(box).some((b) => ['yes', 'no', 'save', 'unknown'].includes(b.role) || b.label === sig.label);
+  const d = decide();
+  if (d.act && d.act !== 'settings' || d.act && asks(d.box) || d.why === 'wall') return true;
+  if (deep) { const e = decide(2); if (e.act && asks(e.box)) return true; }
   const start = norm(sig.text).slice(0, 60);
-  for (const el of boxes()) if (start.trim().length > 15 && norm(deepText(el)).slice(0, 20000).includes(start)) return true;
+  for (const el of boxes()) if (start.trim().length > 15 && norm(deepText(el)).slice(0, 20000).includes(start) && asks(el)) return true;
   return deepAll(document).some((el) => el.childElementCount < 3 && el.textContent.length < 90 && el.localName !== 'script' && label(el) === sig.label && shown(el) && onScreen(el) && !!sig.label
     && (() => { for (let up = parentOf(el), i = 0; up && i < 6; up = parentOf(up), i++) if (norm(deepText(up)).includes(start) && start.trim().length > 15) return true; return false; })());
 }

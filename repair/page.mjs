@@ -78,14 +78,15 @@ export async function waitBanner(page, ms, layer = 1, unsure = false) {
     await pause(300);
   }
 }
-export async function bannerSeen(page, sig, ms, deep = false) {
+// hold: it must stay on the screen that long. A page that takes its banner away once it has read the answer shows it for a moment.
+export async function bannerSeen(page, sig, ms, deep = false, hold = 0) {
   const end = Date.now() + ms;
-  let ok = 0;
+  let ok = 0, since = 0;
   for (;;) {
     const r = await ask(page, 'seen', sig, deep);
     if (r.length) ok++;
-    if (r.some((x) => x.value)) return true;
-    if (Date.now() > end) { if (!ok) throw new Error('the page could not be read'); return false; }
+    if (r.some((x) => x.value)) { since ||= Date.now(); if (Date.now() - since >= hold) return true; } else since = 0;
+    if (Date.now() > end && !since) { if (!ok) throw new Error('the page could not be read'); return false; }
     await pause(400);
   }
 }
