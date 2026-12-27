@@ -324,6 +324,7 @@ export function judge({ none, refused, accepted, returns = false }) {
   const ours = [...each.flatMap((m) => [...m.values()].filter((x) => x.about && x.where !== 'sent' && x.where !== 'tcf')), ...told0.map((g) => g.p).filter((x) => x.where !== 'sent')];
   const stems = new Set(ours.map((x) => stem(x.key)).filter((x) => x.length > 1 && !/^(is|has|the|web|site|www|user|app|my)$/.test(x)));
   const plainYes = new Set(told0.filter((g) => g.p.path === g.p.key).map((g) => [g, a.get(`${g.p.where}|${g.p.path}|`)?.value ?? '']).filter(([g, v]) => !/^\d*$/.test(v) || !CONSENTISH.test(g.p.key)).map(([, v]) => v));
+  for (const [k, R] of r) { const A = a.get(k); if (A && R.path === R.key && !CONSENTISH.test(R.key) && fresh(R, k) && /^(0|-1|2)$/.test(R.value) && A.value === '1' && /^[a-z]/i.test(R.key)) plainYes.add('1'); }
   const service = (key) => !/^_/.test(key) && (/(^|[-_.])(ok|allow(ed)?|enabled|opt-?in|granted)$/i.test(key) || wordsOf(key).every((w) => PURPOSE.test(w) || GENERIC.test(w) || /^(google|youtube|yt|facebook|fb|meta|matomo|vimeo|hotjar|clarity|ga|gtm)$/.test(w)));
   const belongs = (p, bare) => bare && service(p.key) || /^(allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?|opt(ed)?[-_ ]?(in|out)|consent(ed)?|agreed?|declined)$/i.test(p.value) || !/^_/.test(p.key) && stems.has(stem(p.key)) || !bare && purpose(p) || bare && plainYes.has(p.value) && /^[a-z][a-z\d]*([-_][a-z\d]+)*$/i.test(p.key);
   for (const m of each) for (const [k, p] of m) {
@@ -345,6 +346,8 @@ export function judge({ none, refused, accepted, returns = false }) {
     const about = wordsOf(whose(p.path)), turned = about.filter((w) => TURNED.test(w) || /^(no|not|dont|without)$/.test(w));
     if (!p.list && turned.length && /^(0|n|no|false|off|deny|denied|reject(ed)?|-1)$/i.test(p.value) && about.some((w) => !turned.includes(w) && !GENERIC.test(w) && !OF_NAMES.test(w) && !NECESSARY.test(w) && !OF_THE_NOTICE.test(w) && !shared.has(w))) { stay.push(p); continue; }
     if (LABEL.test(last(p.path)) && !BARE.test(p.value)) continue;
+    // "advertising_allowed = <a time>"
+    if (bare && p.value === '#' && purpose(p) && (/(consent|allow(ed)?|accept(ed)?|granted|enabled|ok|cookies?|level|status)$|^(accept|allow|consent|cookie)/i.test(p.key) || wordsOf(p.key).every((w) => OPTIONAL.test(w) || PURPOSE.test(w)))) { stay.push(p); continue; }
     if (p.list) { if (!p.empty && p.value !== '' && !INVERTED.test(p.path) && !/^(0|false|no|off|denied)$/i.test(p.value.match(ITEM)?.[1] ?? '')) add(p); continue; }
     // "necessary-true_maps-true_ads-false", and one name where an accept stores a list of them.
     if (/#+[-:=]+#/.test(p.value)) { stay.push(p); continue; } // a name was hidden with its value
