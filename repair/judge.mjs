@@ -137,8 +137,10 @@ function asked(requests) {
   return out;
 }
 // Shown to people: never something that could tell visitors apart.
-const hide = (v) => (inside(v) ? v : v.replace(/\S+@\S+/g, '#').replace(/\b(?=\w*\d)(?=\w*[a-z])\w{6,}\b/gi, '#').replace(/\b\d+\.\d{3,}\b/g, '#'));
-const show = (p) => `${p.where} ${hide(p.path)}${p.list ? '' : ' ='} ${p.value === '' ? '(empty)' : hide(p.value)}`.slice(0, 160);
+const KNOWN = (w) => BARE.test(w) || /^\d{1,2}$/.test(w) || [NO, YES, OPTIONAL, NEEDED].some((x) => x.test(w)) && !/\d{3}|[a-z]\d+[a-z]/i.test(w);
+const hide = (v) => (inside(v) ? v : v.replace(/[^\s|,;:=&+[\]{}"'()/]+/g, (w) => (KNOWN(w) ? w : '#')));
+const name = (path) => path.replace(/\S+@\S+/g, '#').replace(/\b(?=\w*\d)(?=\w*[a-z])\w{8,}\b/gi, '#').replace(/\d{5,}/g, '#');
+const show = (p) => `${p.where} ${name(p.path)}${p.list ? '' : ' ='} ${p.value === '' ? '(empty)' : hide(p.value)}`.slice(0, 160);
 const trackerHosts = (requests) => new Set(requests.map((r) => { try { const u = new URL(r.url); return TRACKER_HOST.test(u.hostname) && !/[?&]gcs=G100/.test(u.search) ? u.hostname : ''; } catch { return ''; } }).filter(Boolean));
 // What two visits with the same answer have in common. A value that moved is no evidence ('#'); a key only one of them has drops out.
 function steady(maps) {
@@ -197,7 +199,7 @@ export function judge({ none, refused, accepted, returns = false }) {
     }
     if (!p.about) continue;
     if (p.list && p.where !== 'sent') { const f = `${p.where}|${p.path}`; if (!lists.has(f)) lists.set(f, []); lists.get(f).push({ k, p, R, A, N }); }
-    if (table.length < 40) table.push({ what: `${p.where}: ${hide(p.path)}${p.list ? ` ${hide(p.value)}` : ''}`, none: v(N), accept: v(A), refuse: v(R) });
+    if (table.length < 40) table.push({ what: `${p.where}: ${name(p.path)}${p.list ? ` ${hide(p.value)}` : ''}`, none: v(N), accept: v(A), refuse: v(R) });
     const rs = R ? says(R) : '', as = A ? says(A) : '';
     if (R && A && same(R, A)) { if (fresh(R, k)) mute.push(R); continue; }
     if (R && fresh(R, k) && rs === 'no' && as !== 'no') {
@@ -231,7 +233,7 @@ export function judge({ none, refused, accepted, returns = false }) {
     const few = has('R'), many = has('A');
     const unknown = few.filter(({ p }) => !NEEDED.test(p.value)), needed = many.some(({ p }) => NEEDED.test(p.value));
     if (many.length > few.length && few.every((x) => x.A) && unknown.length <= (needed ? 0 : 1) && all.some(({ R, k }) => R && fresh(R, k)) && !INVERTED.test(all[0].p.path) && many.every(({ p }) => !/^\d{3,}$|#/.test(p.value)))
-      good.push({ p: all.find((x) => x.R).R, bit: true, text: `${all[0].p.where} ${hide(all[0].p.path)}: ${few.length} of the ${many.length} groups an accept stores` });
+      good.push({ p: all.find((x) => x.R).R, bit: true, text: `${all[0].p.where} ${name(all[0].p.path)}: ${few.length} of the ${many.length} groups an accept stores` });
   }
   // Formats only their own tool can read, such as a TCF string.
   const wide = no.find((x) => x.known && x.known !== none.known);
@@ -241,8 +243,8 @@ export function judge({ none, refused, accepted, returns = false }) {
   const [tn, tr, ta] = [names(none), union(no.map(names)), common(yes.map(names))];
   const hosts = (x) => trackerHosts(x.sent);
   const [hn, hr, ha] = [hosts(none), union(no.map(hosts)), common(yes.map(hosts))];
-  const extra = [...[...tr].filter((x) => !tn.has(x)).map((x) => `tracking cookie ${hide(x)}`), ...[...hr].filter((x) => !hn.has(x)).map((x) => `request to ${x}`)];
-  const held = [...[...ta].filter((x) => !tn.has(x) && !tr.has(x)).map((x) => `tracking cookie ${hide(x)}`), ...[...ha].filter((x) => !hn.has(x) && !hr.has(x)).map((x) => `requests to ${x}`)];
+  const extra = [...[...tr].filter((x) => !tn.has(x)).map((x) => `tracking cookie ${name(x)}`), ...[...hr].filter((x) => !hn.has(x)).map((x) => `request to ${x}`)];
+  const held = [...[...ta].filter((x) => !tn.has(x) && !tr.has(x)).map((x) => `tracking cookie ${name(x)}`), ...[...ha].filter((x) => !hn.has(x) && !hr.has(x)).map((x) => `requests to ${x}`)];
   const kept = good.filter((g) => g.p.where !== 'sent');
   const left = [...r].some(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.about); // the refusal itself left a mark
   const readable = kept.filter((g) => !g.absent), words = readable.filter((g) => !g.bit);
@@ -287,7 +289,7 @@ export function judge({ none, refused, accepted, returns = false }) {
 // The same decision? For comparing two fixes for one site (replay.mjs).
 export function sameChoice(x, y, none) {
   const n = pairs(none.stored);
-  const told = (v) => [...pairs(v.stored)].filter(([k, p]) => p.about && n.get(k)?.value !== p.value && !ANSWERED.test(p.path) && !p.value.includes('#')).map(([k, p]) => `${k}=${p.value}`).sort();
-  const [a, b] = [told(x), told(y)];
-  return { same: JSON.stringify(a) === JSON.stringify(b), comparable: a.length > 0, first: a.filter((v) => !b.includes(v)).slice(0, 5), second: b.filter((v) => !a.includes(v)).slice(0, 5) };
+  const told = (v) => [...pairs(v.stored)].filter(([k, p]) => p.about && n.get(k)?.value !== p.value && !ANSWERED.test(p.path) && !p.value.includes('#')).map(([k, p]) => `${name(k)}=${p.value}`).sort();
+  const [a, b] = [told(x), told(y)], cut = (v) => v.replace(/=(.*)$/s, (_, w) => `=${hide(w)}`);
+  return { same: JSON.stringify(a) === JSON.stringify(b), comparable: a.length > 0, first: a.filter((v) => !b.includes(v)).slice(0, 5).map(cut), second: b.filter((v) => !a.includes(v)).slice(0, 5).map(cut) };
 }

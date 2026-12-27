@@ -125,8 +125,8 @@ test('stored choice: texts, names and earlier answers are no yes', () => {
   assert.notEqual(verdict(v({ cookie_consent: 'denied' }, purposes), v({ cookie_consent: 'granted' }, purposes)), 'refused', 'purposes that were sent as allowed');
 });
 test('stored choice: nothing that tells visitors apart is shown', () => {
-  const j = judge({ none: v(), refused: v({ cookie_consent: 'rejected|u7f3k9q2|jan@example.com' }), accepted: v({ cookie_consent: 'accepted|m1p4z8r6|jan@example.com' }) });
-  assert.ok(!/u7f3k9q2|m1p4z8r6|jan@/.test(JSON.stringify(j)), JSON.stringify(j));
+  const j = judge({ none: v(), refused: v({ cookie_consent: 'rejected|u7f3k9q2|wirgi|jan@example.com' }), accepted: v({ cookie_consent: 'accepted|m1p4z8r6|kpoqe|jan@example.com' }) });
+  assert.ok(!/u7f3k9q2|m1p4z8r6|wirgi|kpoqe|jan@/.test(JSON.stringify(j)), JSON.stringify(j));
 });
 test('what a saved value says', () => {
   assert.equal(says({ path: 'c.rejected', value: 'true' }), 'no');

@@ -353,6 +353,19 @@ once), our rule pressed the refusal and nothing else, the banner stays gone afte
 accept stores, with no tracking started. Anything unclear goes to a person. It presses "accept" once per site, in a throwaway
 profile, to know what a yes looks like there.
 
+How a stored answer is read (`repair/judge.mjs`):
+- **By its words**: "rejected", `analytics: false`, a list without the optional groups. One visit of each kind is enough.
+- **By contrast**, when it is only numbers (`1|0|0` against `1|1|1`), groups with unknown names, or a yes that exists only after an
+  accept. Then the refusal and the accept are each done twice, in new profiles; what is not the same both times is no evidence.
+  At most one unnamed group may stay on after a refusal. A single 0 or 1 needs a name about consent.
+- **A code nobody can read** (2 after a no, 1 after a yes) counts only together with tracking that starts after an accept alone.
+- A banner that shows only once by itself proves nothing by staying away: there the stored answers must differ, twice.
+- No answer: long texts, form labels, newsletters, chats, names of settings, lists of earlier answers. A request's wording gives way
+  only to a refusal the site keeps in its own words.
+- Without an accept button, the visitor who accepts turns every switch on and saves. Behind a bot check, another page or a later
+  reload is used; when the site cannot be seen again, nothing is proven.
+- Reports never show values that could tell visitors apart; they appear as `#`.
+
 Outcomes beside "proven":
 - **Refused; the site still sends data**: the same proof holds, but the site tracks a visitor who refused. Only when the stored
   refusal can be shown. It is never called proven, and it waits for approval like every change.
