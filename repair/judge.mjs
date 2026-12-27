@@ -276,13 +276,16 @@ export function judge({ none, refused, accepted, returns = false }) {
   }
   // 1|0|0 against 1|1|1: off after both refusals, on after both accepts, nothing the other way round, and no more than one
   // place left on (the necessary one). A single 0 against 1 needs a name about consent.
+  const own = [...r].filter(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.where !== 'tcf');
   for (const all of places.values()) {
     const isOn = (x) => ON.test(x.value) || SMALL.test(x.value);
     const at = all.filter(({ R, A, p }) => R && A && !ofThePage(p) && [R, A].every((x) => BARE.test(x.value) || SMALL.test(x.value)));
     const down = at.filter((x) => !isOn(x.R) && isOn(x.A) && fresh(x.R, x.k));
     if (!down.length || at.some(({ R, A }) => isOn(R) && !isOn(A))) continue;
-    // A group of timers, or another service's numbers: something of the family has to speak of consent.
-    if (!all.some(({ p }) => p.about || LIKE_CONSENT.test(p.key)) || !down.some(({ p }) => p.about) && (down.length < 2 || down.some(({ N }) => N))) continue;
+    // A group of timers, or another service's numbers: something of the family has to speak of consent, or its places are
+    // the only thing the refusal left.
+    const alone = all.every(({ p, N }) => p.place && !N) && own.every(([, p]) => p.key === all[0].p.key);
+    if (!alone && !all.some(({ p }) => p.about || LIKE_CONSENT.test(p.key)) || !down.some(({ p }) => p.about) && (down.length < 2 || down.some(({ N }) => N))) continue;
     for (const { p, R, A } of down.slice(0, 4)) good.push({ p: R, bit: true, unnamed: !purpose(p), text: `${show({ ...p, value: R.value })}; after an accept: ${A.value}` });
   }
   if (codes.length > 1) good.push(...codes);
@@ -293,7 +296,6 @@ export function judge({ none, refused, accepted, returns = false }) {
   }
   // "100" against "111": one digit for each group, the first the necessary one. Under a name like consent, or as the only thing the
   // refusal left; and nothing else about consent says otherwise.
-  const own = [...r].filter(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.where !== 'tcf');
   for (const [k, R] of own) {
     const A = a.get(k);
     if (R.path !== R.key || !A || n.has(k) || !/^10{2,7}$/.test(R.value) || !/^1+$/.test(A.value) || A.value.length !== R.value.length) continue;
