@@ -53,7 +53,9 @@ export function classify(raw) {
   if (t.length < 4 || t.length > 110 || words > 14 || /[?？]\s*$/.test(String(raw).trim())) return 'other';
   // Rows of a list ("13. Save privacy choices", "Necessary cookies 3") and sentences that are links are no answers.
   if (/^\s*(?:\p{L}{1,12}\s+){0,2}\d+\s*[.):–-]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.:]\s*$/.test(String(raw).trim()) || words > 4 && /\p{L}{2}[.!]\s+\p{Lu}/u.test(String(raw))) return 'other';
+  if (W.acceptsInstead(raw)) return 'accept';
   if (has(W.PAY, t) || W.costsAccount(raw)) return 'pay';
+  if (W.refusesToLearn(raw)) return 'other';
   if (W.learnMore(raw)) return 'other';
   if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
   if (W.NO.test(t)) return 'no';
@@ -201,6 +203,15 @@ export function controls(box, all = deepAll(box)) {
   }
   // A link inside a sentence that refuses something by name.
   for (const b of out) if (b.kind === 'reject' && b.el.matches('a:not([role=button])') && deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10 && namesOne(b.label)) b.kind = 'other';
+  // "You can refuse the cookies here": the link says only "here", the sentence before it the rest. On this page, or an address of the
+  // site that says "refuse" itself. Only beside an "accept" and when there is no other way: a button for the settings says more than "here".
+  if (out.some((b) => b.kind === 'accept') && !out.some((b) => ['settings', 'save', 'reject', 'no', 'nec'].includes(b.kind))) for (const b of out) {
+    if (b.kind !== 'other' || !b.el.matches('a') || !W.HERE.test(norm(b.label).trim())) continue;
+    const said = sentenceBefore(b.el), href = b.el.getAttribute('href') ?? '', here = !href || /^\s*(?:#|javascript:)/i.test(href);
+    if (VENDOR.test(norm(said)) || !W.refusesHere(said) || !here && !refuseAddress(b.el)) continue;
+    b.kind = 'reject';
+    b.leaves = false;
+  }
   // Two buttons about what is needed: the one without "only" next to one with it, or the one that says more, is no refusal.
   const needed = out.filter((b) => ['reject', 'nec', 'no'].includes(b.kind) && W.NECESSARY.test(norm(b.label)) && norm(b.label).replace(W.REJECT, '') === norm(b.label));
   const least = Math.min(...needed.map((b) => extra(b.label).length)), only = needed.some((b) => W.ONLY.test(norm(b.label)));
@@ -212,6 +223,19 @@ export function controls(box, all = deepAll(box)) {
     }
   }
   return out;
+}
+// The words of the sentence a link stands in, up to the link; '' when another link comes in between.
+function sentenceBefore(a) {
+  let text = '';
+  for (let n = a.previousSibling; n; n = n.previousSibling) {
+    if (n.nodeType === 1 && (n.matches('a,button,br,p,div,ul') || n.querySelector('a,button'))) break;
+    if (n.nodeType === 3 || n.nodeType === 1) text = n.textContent + text;
+    if (text.length > 300) break;
+  }
+  return text.split(/[.!?…]\s/).at(-1);
+}
+function refuseAddress(a) {
+  try { const u = new URL(a.href, location.href); return u.origin === location.origin && W.REFUSE_ADDRESS.test(u.pathname + u.search); } catch { return false; }
 }
 function negates(yes, no) {
   if (yes.length < 5 || no.length <= yes.length || no.length > 60) return false;
@@ -292,11 +316,11 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const sure = layer === 1 && !plain && cookies && raw.length > 260 && accepts.some((b) => W.ACCEPT.test(norm(b.label)) || W.ALL.test(norm(b.label))) && (kinds('reject').length + kinds('nec').length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
     && (purposes > 0 || tracking || PRIVACY.test(about)) && (cookieParts.length > 1 || cookieParts[0] < Math.max(2, parts.length / 2));
   if (sure) out.score += 3;
-  // Short, starts with what the site does with cookies, and asks for nothing but "I agree" or "I do not agree", side by side
-  // (tavasriepas.lv). A shop's or an account's words in there say what the cookies are for.
+  // Short, starts with what the site does with cookies, and asks for nothing but "I agree" or "I do not agree" (tavasriepas.lv),
+  // or "allow all" or the settings (e-latts.lv), side by side. A shop's or an account's words in there say what the cookies are for.
   const asked = buttons.filter((b) => b.kind !== 'other' || !b.el.matches('a')), first = parts[cookieParts[0]] ?? '';
-  const pair = layer === 1 && !plain && cookies && raw.length < 700 && cookieParts[0] < 2 && (W.HELPS.test(first) || W.DEVICE.test(first) || W.TRACK.test(first))
-    && asked.length === 2 && accepts.length === 1 && kinds('reject').length === 1 && siblings(accepts[0].el, kinds('reject')[0].el);
+  const pair = layer === 1 && !plain && cookies && raw.length < 700 && cookieParts[0] < 2 && (W.HELPS.test(first) || W.DEVICE.test(first) || W.TRACK.test(first) || whole && W.EXPERIENCE.test(first))
+    && asked.length === 2 && accepts.length === 1 && (kinds('reject').length === 1 && siblings(accepts[0].el, kinds('reject')[0].el) || whole && kinds('settings').length === 1 && siblings(accepts[0].el, kinds('settings')[0].el));
   if (layer === 1 && !parts.length) {
     const around = norm(textOf(parentOf(box) ?? box, 1).slice(0, 1500));
     if ([W.BLOCKED, W.ELSEWHERE, W.ABOUT_THEM].some((w) => w.test(around.replace(W.NOT_ELSEWHERE, ' ')))) return bad('answers something else');
@@ -410,10 +434,10 @@ const isNecessary = (t) => W.NECESSARY.test(t) && !W.OPTIONAL.test(t) && !CATEGO
 // The box's switches: how many can be off, which are on, and whether any is one we cannot read.
 export function toggles(box, all = deepAll(box)) {
   const list = [], radios = new Map();
-  let unsure = false;
+  let unsure = false, locked = 0, fixed = 0; // locked: "necessary", ticked for good; fixed: others that are
   for (const el of all) {
     if (el.matches('input[type=checkbox],[role=switch],[role=checkbox],button[aria-pressed]')) {
-      if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[aria-disabled=true],fieldset[disabled]')) continue;
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[aria-disabled=true],fieldset[disabled]')) { if (stateOf(el)) { if (isNecessary(toggleText(el))) locked++; else fixed++; } continue; }
       // A switch drawn by a role element around the real input counts once.
       if (el.matches('input') && el.parentElement?.closest('[role=switch],[role=checkbox]')) continue;
       if (!isNecessary(toggleText(el))) list.push(el);
@@ -432,7 +456,7 @@ export function toggles(box, all = deepAll(box)) {
     const off = group.find((r) => { const t = toggleText(r); return W.NO.test(t) || ['reject', 'nec'].includes(classify(t)) || / (?:off|vypnuto|aus|uit|0|false) /.test(t); });
     if (!off) unsure = true; else choose.push(off);
   }
-  return { list, choose, unsure, count: list.length + choose.length, on: list.filter(stateOf).length + choose.filter((r) => !r.checked).length };
+  return { list, choose, unsure, locked: fixed ? 0 : locked, count: list.length + choose.length, on: list.filter(stateOf).length + choose.filter((r) => !r.checked).length };
 }
 // Switches everything optional off; true only when every switch then reads off. Some pages draw a switch anew a moment after
 // the click: a second click before that would switch it on again.
@@ -477,6 +501,8 @@ function pick(box, r, layer) {
   const save = of('save')[0];
   const s = save && toggles(box, r.all);
   if (save && !s.unsure && s.count && (layer === 2 || [...s.list, ...s.choose].some((e) => shown(e) || (e.labels?.[0] && shown(e.labels[0]))))) return act(save, 'save');
+  // "Allow selection" beside one box, "necessary", ticked and locked: there is nothing else to allow (ck-sportcenter.lu).
+  if (save && layer === 1 && !accepts.length && r.score >= BAR && !s.unsure && !s.count && s.locked && W.SELECTED.test(norm(save.label))) return act(save, 'reject');
   if (r.closing && of('close')[0] && r.score >= NEED) return act(of('close')[0], 'reject');
   if (layer === 2) return null;
   const set = of('settings').sort((a, b) => Number(!!a.view) - Number(!!b.view) || Number(b.el.matches('button')) - Number(a.el.matches('button')))[0];

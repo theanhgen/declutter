@@ -136,6 +136,7 @@ const STORES = {
   onetrust: "document.cookie='OptanonConsent='+encodeURIComponent('groups=C0001:1,C0002:1,C0003:1,C0004:1')+';path=/'", cookiebot: "document.cookie='CookieConsent='+encodeURIComponent('{necessary:true,preferences:true,statistics:true,marketing:true}')+';path=/'",
   storage: "localStorage.setItem('site_consent',JSON.stringify({necessary:true,analytics:true,marketing:true}))", late: "setTimeout(()=>localStorage.setItem('site_consent',JSON.stringify({necessary:true,marketing:true})),2500)",
   consentmode: "const g=(x)=>{new Image().src='http://ads.general.test/g/collect?v=2&gcs='+x};g('G100');setTimeout(()=>g('G111'),1500)",
+  'consentmode-always': "const g=()=>{new Image().src='http://ads.general.test/g/collect?v=2&gcs=G111'};g();setTimeout(g,1300);setTimeout(g,2900)", // preisgrube.de: never a no
   'consentmode-late': "setTimeout(()=>{new Image().src='http://ads.general.test/g/collect?v=2&gcs=G111'},2900)",
 };
 for (const [name, js] of Object.entries(STORES)) PAGES[`/stores-${name}`] = page(`${banner()}<script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]')){${js};document.getElementById('b1').remove();}});</script>`);
@@ -173,6 +174,44 @@ READER['agree-or-not-shop'] = [READER['agree-or-not'][0].replace('kontā).', 'ko
 // … and the same two buttons under something else that mentions cookies.
 for (const [name, head, text] of [['orders', 'Your cookies', 'We use our website to take cookie orders. Our cookies are baked with butter. By clicking agree you place the order.'], ['nuts', 'Cookies', 'We use nuts in our cookies. This website cannot guarantee that a cookie is free of nuts.'], ['fee', 'Your order', 'Do you agree to the delivery fee? We use cookies on this website to remember your order.'],
   ['terms', 'Terms of sale', 'Please read our terms. We use cookies on this website to keep your basket.'], ['delete', 'Cookies', 'We use cookies on this website to keep you logged in. Do you agree to delete your account?']]) READER[`agree-${name}`] = [page(`<div style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1"><h3>${head}</h3><p>${text}</p>${b('other', 'I do not agree')}${b('other', 'I agree')}</div></div>`), ''];
+// The fifth exam (docs/live/12-exam.md). www.money.pl: the first refusal is only the first step, then it is "pay or accept".
+const PL = 'Cenimy Twoją prywatność. Kliknij „AKCEPTUJĘ I PRZECHODZĘ DO SERWISU”, aby wyrazić zgodę na korzystanie z plików cookie i przetwarzanie danych osobowych przez nas i naszych partnerów w celu personalizacji reklam i pomiaru ich wydajności.';
+const PAYNOW = `<p>Odrzucam zgody i płacę od 5,75 do 7,50 zł / miesiąc. Serwis finansuje się z reklam, dlatego prosimy o zgodę albo opłatę.</p>${b('pay', 'Nadal odrzucam, chcę zapłacić')}${b('accept', 'Nie chcę płacić, jednak akceptuję zgody')}`;
+const twoStep = (buttons) => page(`<div role="dialog" style="position:fixed;top:80px;left:200px;width:700px;background:#fff;padding:20px;z-index:99"><div id="b1"><div id="l1"><p>${PL}</p>${buttons}</div><div id="l2" hidden>${PAYNOW}</div></div></div><script>function next(){l1.hidden=true;l2.hidden=false}</script>`);
+const YES_PL = b('accept', 'AKCEPTUJĘ I PRZECHODZĘ DO SERWISU');
+READER['refuse-learn-more'] = [twoStep(b('reject', 'Odrzucam i chcę dowiedzieć się więcej', 'onclick="next()"') + YES_PL), ''];
+PAGES['/to-pay'] = twoStep(b('reject', 'Odrzucam', 'onclick="next()"') + YES_PL);
+PAGES['/to-pay-settings'] = twoStep(b('settings', 'Ustawienia', 'onclick="next()"') + YES_PL);
+PAGES['/to-pay-now'] = page(`<div role="dialog" style="position:fixed;top:80px;left:200px;width:700px;background:#fff;padding:20px;z-index:99"><p>${PL}</p>${PAYNOW}</div>`);
+PAGES['/to-pay-reload'] = twoStep(b('reject', 'Odrzucam', `onclick="sessionStorage.paid=1;location.reload()"`) + YES_PL).replace('<script>function', '<script>if(sessionStorage.paid)addEventListener("DOMContentLoaded",()=>next());function');
+// Refused on the first page; what the next one tells Google: yes (www.shl.se), both (netkazan.hu), no, or nothing.
+const NEXT = { yes: ['G111'], both: ['G100', 'G111'], no: ['G100'], nothing: [] };
+const nextPage = (hits, html) => html.replace('<h1>', `<h1></h1><script>if(sessionStorage.no){addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#b1,#onetrust-consent-sdk').forEach((x)=>x.remove());${hits.map((g, n) => `setTimeout(()=>{new Image().src='http://ads.general.test/g/collect?v=2&tid=G-${n}&gcs=${g}'},${1500 + n * 500})`).join(';')}})}else document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]'))sessionStorage.no=1},true)</script><h1>`);
+for (const [name, hits] of Object.entries(NEXT)) { PAGES[`/next-${name}`] = nextPage(hits, page(`${banner()}${GO}`)); PAGES[`/next-rule-${name}`] = nextPage(hits, PAGES['/onetrust']); }
+// skillspass.org.mt (gdprcookienotice): the answer is stored, but neither the dialog nor the bar goes away.
+const notice = (stored) => page(`<div class="gdprcookienotice" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('settings', 'Cookie settings', 'onclick="gm.hidden=false"')}${b('accept', 'Accept cookies')}</div>
+  <div id="gm" hidden class="gdprcookienotice-modal" role="dialog" style="position:fixed;top:60px;left:300px;width:600px;background:#fff;padding:20px;z-index:100"><h2>Cookie settings</h2><p>Choose which cookies we may use on this site.</p>${['Performance cookies', 'Analytics cookies', 'Marketing cookies'].map((x) => `<label style="display:block"><input type="checkbox"> ${x}</label>`).join('')}${b('save', 'Save settings', `onclick="${stored}"`)}</div>`);
+const KEEP = (v) => `document.cookie='gdprcookienotice='+encodeURIComponent(JSON.stringify(${v}))+';path=/'`;
+PAGES['/leftover'] = notice(KEEP('{necessary:true,performance:false,analytics:false,marketing:false}'));
+PAGES['/leftover-not'] = notice(KEEP('{necessary:true,performance:false,analytics:true,marketing:false}'));
+PAGES['/leftover-none'] = notice('');
+// The misses of the fifth exam: what each is, and what must not be pressed beside it.
+const low = (html) => page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99">${html}</div>${GO}`);
+const DE = '<h3>Diese Webseite verwendet Cookies</h3><p>Wir verwenden Cookies, um Inhalte und Anzeigen zu personalisieren und die Zugriffe auf unsere Website zu analysieren.</p>', SEL = b('reject', 'Auswahl erlauben');
+const CZ = 'Tento web používá soubory cookie k poskytování služeb, personalizaci reklam a analýze návštěvnosti.', OK = b('accept', 'ROZUMÍM');
+Object.assign(READER, {
+  'exam5-only-necessary-box': [low(`${DE}<label><input type="checkbox" checked disabled> Notwendig</label>${SEL}`), 'reject'],
+  'exam5-only-necessary-box-marketing-locked': [low(`${DE}<label><input type="checkbox" checked disabled> Notwendig</label><label><input type="checkbox" checked disabled> Marketing</label>${SEL}`), ''],
+  'exam5-only-necessary-box-none': [low(`${DE}${SEL}`), ''],
+  'exam5-refuse-here': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="#" data-role="reject">zde</a>.</p>${OK}`), 'reject'],
+  'exam5-refuse-here-settings': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="#" data-role="no">zde</a>.</p>${OK}${b('settings', 'Nastavení', 'onclick="l2.hidden=false"')}<div id="l2" hidden>${b('reject', 'Odmítnout vše')}</div>`), 'settings,reject'], // the settings are the surer way
+  'exam5-refuse-here-address': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="/odmitnout-cookies" data-role="reject" onclick="event.preventDefault()">zde</a>. Více <a href="/zasady" data-role="no">zde</a>.</p>${OK}`), 'reject'],
+  'exam5-refuse-here-elsewhere': [low(`<p>${CZ} Souhlas můžete odmítnout <a href="https://tool.example/opt-out" data-role="no">zde</a>.</p>${OK}`), ''],
+  'exam5-refuse-here-policy': [low(`<p>${CZ} Jak můžete cookies odmítnout, se dozvíte <a href="#" data-role="no">zde</a>.</p>${OK}`), ''],
+  'exam5-latvian-allow-all': [low(`<p>Mēs izmantojam sīkdatnes, lai uzlabotu vietnes darbību un analizētu apmeklējumu.</p>${b('accept', 'Atļaut visu')}<a href="/privatums">Konfidencialitātes politika</a>${b('settings', 'Papildu iestatījumi', 'onclick="l2.hidden=false"')}<div id="l2" hidden>${b('reject', 'Noraidīt visu')}</div>`), 'settings,reject'],
+  'exam5-latvian-experience': [low(`<p>Mūsu interneta veikals izmanto sīkdatnes, lai nodrošinātu Jums labāku iepirkšanās pieredzi.</p>${b('accept', 'Atļaut visu')}<a href="/privatums">Konfidencialitātes politika</a>${b('settings', 'Papildu iestatījumi', 'onclick="l2.hidden=false"')}<div id="l2" hidden>${b('reject', 'Noraidīt visu')}</div>`), 'settings,reject'],
+  'exam5-french-links': [low(`<p>Nous utilisons des cookies pour réaliser des statistiques de visites. <a href="/mentions">En savoir plus</a></p>${b('accept', "J'accepte")} <a href="#" data-role="settings" onclick="l2.hidden=false">Paramétrer vos cookies</a><div id="l2" hidden>${b('reject', 'Tout refuser')}</div>`), 'settings,reject'],
+});
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -278,7 +317,7 @@ v = await visit('/wall', { until: 'wall', wait: 12000 });
 check('a pay wall no rule knows: said so, nothing pressed', !v.clicked.length && v.there && v.state.consent === 'wall', `${v.clicked} ${v.state.consent}`); await v.p.close();
 v = await visit('/hidden-wall', { wait: 9000 });
 check('a rule that would hide a pay wall and say "refused": a wall, to be seen', !v.clicked.length && v.there && v.state.consent === 'wall' && v.state.cmp === 'consentmanager.net', `${v.clicked} ${v.state.consent} ${v.state.cmp} ${v.there}`); await v.p.close();
-v = await visit('/to-wall', { until: 'wall', wait: 15000 });
+v = await visit('/to-wall', { host: 'towall.test', until: 'wall', wait: 15000 });
 check('a refusal that leads to a pay wall: a wall, not "refused"', v.clicked.join() === 'reject' && v.state.consent === 'wall', `${v.clicked} ${v.state.consent}`); await v.p.close();
 for (const path of ['/utiq', '/utiq-didomi']) {
   v = await visit(path, { until: 'wall', wait: 12000 }); await v.p.waitForTimeout(1500);
@@ -317,6 +356,34 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
+// Refused on one site, then a pay wall on another in the same tab: the first is still refused on the next visit.
+v = await visit('/plain', { host: 'free.test', until: 'done', wait: 15000 });
+await v.p.goto('http://paid.test/to-pay-now'); for (let i = 0; i < 40 && (await tabState(sw, v.p.url()))?.consent !== 'wall'; i++) await v.p.waitForTimeout(250);
+check('a pay wall right after a refusal elsewhere: a wall, nothing pressed', (await tabState(sw, v.p.url()))?.consent === 'wall' && !(await v.p.evaluate(() => window.__clicked)).length); await v.p.close();
+v = await visit('/plain', { host: 'free.test', until: 'done', wait: 15000 });
+check('… and the first site is refused as before', v.clicked.join() === 'reject' && v.state.consent === 'done', `${v.clicked} ${v.state.consent}`); await v.p.close();
+for (const [path, want] of [['/leftover', 'done'], ['/leftover-not', 'failed'], ['/leftover-none', 'failed']]) {
+  v = await visit(path, { until: want, wait: 25000 }); await v.p.waitForTimeout(3500);
+  const there = await v.p.evaluate(() => [...document.querySelectorAll('[class^=gdprcookienotice]')].some((x) => x.getClientRects().length)), st = await tabState(sw, v.url);
+  check(`settings saved, the banner stays (${path}): ${want}`, st?.consent === want && there === (want !== 'done') && !v.clicked.includes('accept'), `${v.clicked} ${st?.consent} ${st?.storedYes} ${there}`); await v.p.close();
+}
+const next = async (path) => {
+  const w = await visit(path, { host: `${path.slice(1)}.test`, until: 'done', wait: 15000 }); await w.p.waitForTimeout(1500);
+  const first = (await tabState(sw, w.url))?.consent, count = await refusedSoFar(); await w.p.reload(); await w.p.waitForTimeout(8000);
+  return { ...w, first, second: await tabState(sw, w.url), drop: count - await refusedSoFar() };
+};
+for (const kind of ['', 'rule-']) for (const name of Object.keys(NEXT)) {
+  v = await next(`/next-${kind}${name}`);
+  check(`refused${kind && ' by a rule'}, and the next page tells Google ${name}: ${name === 'yes' ? 'failed' : 'refused'}`, v.first === 'done' && v.second?.consent === (name === 'yes' ? 'failed' : 'done') && v.drop === (name === 'yes' ? 1 : 0), `${v.first} ${v.second?.consent} ${v.second?.storedYes} ${v.drop}`); await v.p.close();
+}
+function refusedSoFar() { return sw.evaluate(async () => (await chrome.storage.local.get('stats')).stats?.refused ?? 0); }
+for (const [path, press] of [['/to-pay', 'reject'], ['/to-pay-settings', 'settings'], ['/to-pay-reload', '']]) {
+  const host = `pl${path.length}.test`, before = await refusedSoFar();
+  v = await visit(path, { host, until: 'wall', wait: 20000 }); await v.p.waitForTimeout(1500);
+  check(`refusing leads to "pay or accept" (${path}): one press, a wall, not counted`, v.clicked.join() === press && (await tabState(sw, v.url))?.consent === 'wall' && v.there && await refusedSoFar() === before, `${v.clicked} ${(await tabState(sw, v.url))?.consent} ${before} ${await refusedSoFar()}`); await v.p.close();
+  v = await visit(path, { host, until: 'wall', wait: 9000 }); await v.p.waitForTimeout(1500);
+  check('… and on the next visit nothing is pressed', !v.clicked.length && v.state.consent === 'wall' && v.there, `${v.clicked} ${v.state.consent}`); await v.p.close();
+}
 v = await visit('/letter', { host: 'letter.test', wait: 9000 });
 check('a newsletter pop-up with a price is no pay wall', !v.clicked.length && !v.state.consent, `${v.clicked} ${v.state.consent}`); await v.p.close();
 PAGES['/getsbet'] = PAGES['/reader-learn-more-ro'].replace('aria-label="cookieconsent"', 'aria-label="cookieconsent" aria-describedby="cookieconsent:desc"');

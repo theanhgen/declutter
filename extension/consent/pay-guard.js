@@ -37,16 +37,38 @@ function read(button) {
   const link = button.closest('a[href]'), page = (url) => url.split('#')[0]; // "#" stays here
   return { label: labelOf(button), others, links, text: box ? wordsOf(box).slice(0, MAX) : '', goes: link && page(link.href) !== page(location.href) ? link.href : '' };
 }
-// After a refusal: what is laid over the middle of the page, if anything, read the same way.
-export function middle() {
-  let el = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-  while (el?.shadowRoot) { const inner = el.shadowRoot.elementFromPoint(innerWidth / 2, innerHeight / 2); if (!inner || inner === el) break; el = inner; }
-  let over = null;
-  for (let e = el; e && e !== document.body && e !== document.documentElement; e = parentOf(e)) if (e.matches('dialog, [role=dialog], [aria-modal=true]') || getComputedStyle(e).position === 'fixed') over = e;
-  const first = over && [...rootOf(over).querySelectorAll(BUTTONS)].find((b) => b.getClientRects().length);
-  if (!first) return null;
-  const { label, others, links, text } = read(first);
-  return { others: [label, ...others], links, text };
+// After a refusal: what is laid over the page, if anything, read the same way. Also inside a frame of the page itself, where some
+// tools draw their banner and what comes after it (AppConsent on marine.meteoconsult.fr), and with buttons that are none by their tag.
+const ANY_BUTTON = `${BUTTONS}, [onclick], [tabindex="0"], .btn, .button`;
+export function laidOver() {
+  const boxes = new Set();
+  for (const [x, y] of [[0.5, 0.5], [0.5, 0.86], [0.5, 0.14]]) {
+    let el = document.elementFromPoint(innerWidth * x, innerHeight * y), inFrame = window !== window.top;
+    for (let px = innerWidth * x, py = innerHeight * y, i = 0; el && i < 8; i++) {
+      let root = el.shadowRoot;
+      if (el.tagName === 'IFRAME') {
+        try { root = el.contentDocument; } catch { root = null; }
+        if (root) { const r = el.getBoundingClientRect(); px -= r.left + el.clientLeft; py -= r.top + el.clientTop; inFrame = true; }
+      }
+      const inner = root?.elementFromPoint?.(px, py);
+      if (!inner || inner === el) break;
+      el = inner;
+    }
+    let over = null;
+    for (let e = el; e && !/^(body|html)$/i.test(e.tagName); e = parentOf(e)) {
+      if (rootOf(e).querySelector('main, [role=main], article, header nav')) break;
+      const c = getComputedStyle(e);
+      if (e.matches('dialog, [role=dialog], [role=alertdialog], [aria-modal=true]') || /^(fixed|sticky)$/.test(c.position) || c.position === 'absolute' && Number(c.zIndex) > 0) over = e;
+    }
+    over ??= inFrame && el ? el.ownerDocument.body : null;
+    if (over) boxes.add(over);
+  }
+  return [...boxes].map((box) => {
+    const all = [...rootOf(box).querySelectorAll(ANY_BUTTON)].slice(0, 80).filter((el) => el.getClientRects().length && labelOf(el));
+    // Of a button in a button, the inner one; a wrapper of several is none.
+    const own = all.filter((el) => !all.some((x) => x !== el && el.contains(x)));
+    return { others: own.filter(isChoice).map(labelOf), links: own.filter((el) => !isChoice(el)).map(labelOf), text: wordsOf(box).slice(0, MAX) };
+  }).filter((b) => b.others.length > 1);
 }
 
 // Some rules refuse through a function of the page (Cookiebot): there is no button, so the banner is found by the rule.

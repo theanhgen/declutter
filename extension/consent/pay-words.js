@@ -1,8 +1,8 @@
 // Does this press lead to paying? Asked by pay-guard.js before a rule's refuse press; runs in the background, so that
 // the word lists (general-words.js) are not in every frame.
 import { classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
-import { COOKIE, norm, re } from './general-text.js';
-import { costsAccount, hasPrice, isPaid, isWallText, learnMore, NEWSLETTER, PAY, SUBSCRIBE, wallTopic } from './general-words.js';
+import { norm, re } from './general-text.js';
+import { costsAccount, hasPrice, isPaid, isWallText, learnMore, NEWSLETTER, paidText, PAY, PERIOD, SUBSCRIBE, wallTopic, withoutNews } from './general-words.js';
 
 // "Already a subscriber? Log in": no choice for someone who is not one.
 const MEMBER = re(`log in|login|sign in|already|einlogg|anmeld|bereits|connect|deja|identifi|accedi|acced|iniciar|ya eres|gia_|entrar|inlog|logg inn|logga in|log ind|kirjaudu|prihlas|zalog|prijav|вход|увій|войти|συνδ|conect|bejelentk|giris`);
@@ -11,12 +11,7 @@ const FREE = re(`without (?:pay|subscri|a subscri|purchas)|ohne (?:abo|zahl|beza
 const GRATIS = re(`for free|free of charge|kostenlos|kostenfrei|gratis|gratuit|zdarma|zadarmo|za darmo|bezplat|besplat|безкоштовн|безплатн|бесплат|ingyen|ilmaiseks|ucretsiz|δωρεαν`);
 // Also a button with a price on it ("without ad tracking for 3.99 € / month").
 const isPay = (label) => { const t = norm(label); return t.length < 120 && (PAY.test(t) || SUBSCRIBE.test(t) || hasPrice(label)) && !FREE.test(t) && !NEWSLETTER.test(t); };
-// Offers for a newsletter are no wall, whatever they cost.
-const withoutNews = (text) => text.split(/(?<=[.!?])\s|\n/).filter((s) => !NEWSLETTER.test(norm(s))).join('\n');
 
-// "€ 3,30 pro Monat", "29 kr/måned": a price that comes again is a subscription, whatever word the site has for it.
-const PERIOD = re(`month|monat|mois_|mes_|meses_|mensu|mese_|mesi_|mensil|mensal|maand|maned|manad|kuukau|kuussa|mesic|mesac|miesiac|miesiec|mies_|mesec|mjesec|месец|місяц|месяц|μηνα|μηνια|honap|havi_|havonta|luna_|lunar|ay_|aylik|ayda_|kuus_|menes|manud|manudi|muaj|mhi_|year|jahr|annee|annuel|ano_|anual|anno_|annual|jaar|aar_|arlig|vuosi|vuode|rok_|rocne|rocznie|roku_|leto_|letno|godis|godin|годин|рік_|год_|ετος|χρονο|ev_|evente|yil|week|woche|semaine|semana|settiman|uge_|vecka|viikko|tyden|tyzden|tydzien|tygod`);
-const paidText = (text) => withoutNews(text).split(/(?<=[.!?])\s|\n/).some((s) => hasPrice(s) && PERIOD.test(norm(s)));
 // "profil PUR": a name that says nothing by itself, but stands in the text beside the price or "without ads".
 const NEAR = 120;
 const namedPaid = (label, text) => {
@@ -70,5 +65,5 @@ const ASKS = /(?:^|[/._-])(?:log-?in|sign-?in|sign-?up|logon|register|registrati
 export function asksAccount(url) {
   try { const u = new URL(url); return ASKS.test(u.pathname) || ASKS.test(u.hostname.split('.').slice(0, -2).join('.')); } catch { return false; }
 }
-// A box in the middle of the page after a refusal: accept or pay, about cookies.
-export const isConsentWall = (box) => { const t = norm(box.text); return COOKIE.test(t) && wallTopic(t) && leadsToPay({ ...box, label: '', byFunction: true }); };
+// A box over the page after a refusal: accept or pay, about cookies or consent.
+export const isConsentWall = (box) => { const t = norm(box.text); return wallTopic(t) && leadsToPay({ ...box, label: '', byFunction: true }); };

@@ -381,6 +381,19 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **Google's requests with a yes** (pt.comprainformada.pt): they count from 2.5 seconds after the press itself, or after 1 second when
     the one before said no; only the last one counts. Before, 1 second after the refuser's claim, opening the settings included.
   - **Left alone**: edupedu.ro (a frame with "accept all" and "learn more details"): nothing there says what the second one opens.
+- *After the fifth exam* (150 new sites, `docs/live/12-exam.md`):
+  - **"I refuse and want to know more"** (www.money.pl) is a first step, not a refusal: not pressed.
+  - **Refusing leads to "pay or accept"**: after any press of the refuser, also on its way through the settings or after a reload, such a
+    box ends it: nothing more is pressed, "wall", not counted, and not pressed again on that site in this browser session.
+  - **The same after a rule's press** (marine.meteoconsult.fr): the look for a wall missed boxes inside a frame of the page (where
+    AppConsent draws), boxes placed "absolute" and buttons that are DIVs. It now sees them, up to 8 seconds after the press or the reload.
+  - **GPP strings are not read** (graspop.be): another format than the consent string, one section for each region.
+  - **The page after a refusal** (www.shl.se, divaninr1.lv): 5 seconds in, once, its requests to Google are looked at. All of them "yes":
+    "failed" (the existing words), and not counted as refused. One "no" among them (netkazan.hu), or none at all: it stays refused.
+  - **Misses**: "allow selection" beside one ticked, locked box "necessary" is a refusal (ck-sportcenter.lu); so is the link "here" in "you can
+    refuse … here", on the same page or to an address of the site that says "refuse" (dobrytextil.cz); a short notice with "allow all" and
+    the settings side by side (e-latts.lv). When the refusal is stored (two or more optional kinds, all off) and the banner stays all the
+    same, it is hidden as a leftover (gdprcookienotice, skillspass.org.mt).
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

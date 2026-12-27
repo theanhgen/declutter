@@ -164,6 +164,26 @@ if (!only || only === 'after') {
   check('refused, and the next page shows a wall: the popup says so', s?.consent === 'wall' && !(await p.evaluate(() => window.__clicked)).length && await visible(p), `${s?.consent} ${s?.cmp}`); await p.close();
   PAGES['/late'] = go(refuse, `document.querySelector('[data-box]')?.remove();setTimeout(()=>document.body.insertAdjacentHTML('beforeend',${JSON.stringify(wallBox).replace(/</g, '\\x3c')}),1500)`);
   p = await ctx.newPage(); await p.goto('http://late.pay.test/late'); await settled(p, 'done'); s = await settled(p, 'wall'); check('… or the same page does, a moment later', s?.consent === 'wall', `${s?.consent}`); await p.close();
+  // marine.meteoconsult.fr: "continue without accepting", then "you chose to refuse … subscribe or accept", in the tool's own frame, in a
+  // box of the page whose buttons are DIVs, or after a reload.
+  const FR = `<p>Vous avez choisi de refuser les cookies. Notre site est financé par la publicité : l'accès au site se fait via abonnement.</p>`;
+  const inner = `<div id="frame-root"><p>${L.fr[4]}</p>${button('button', 'class="button__skip"', 'refuse', 'Continuer sans accepter')}${button('button', 'class="button__acceptAll"', 'accept', 'Accepter')}</div>`;
+  const PAYBOX = `${FR}<div class="button" data-role="pay">Je m'abonne</div><div class="button" data-role="accept">J'accepte les cookies</div>`;
+  const appconsent = (then) => doc(`<main><h1>Météo</h1></main><script src="https://cdn.appconsent.io/tcf2/1.0/core.bundle.js"></script><iframe data-box id="ac" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99"></iframe><script>
+    const seen=(d)=>d.addEventListener('click',(e)=>{const r=e.target.closest('[data-role]')?.dataset.role;if(!r)return;__clicked.push(r);if(r==='refuse'){${then}}});
+    const box=${JSON.stringify(PAYBOX).replace(/</g, '\\x3c')},wall=()=>{const w=document.createElement('div');w.setAttribute('data-box','');w.style.cssText='position:absolute;top:150px;left:200px;width:800px;height:500px;background:#fff;z-index:50';w.innerHTML=box;document.body.append(w)};
+    if(sessionStorage.no){ac.remove();wall()}else{ac.addEventListener('load',()=>seen(ac.contentDocument));ac.srcdoc=${JSON.stringify(inner).replace(/</g, '\\x3c')}}</script>`);
+  for (const [name, then, what] of [['frame', "ac.contentDocument.getElementById('frame-root').innerHTML=box", 'in the same frame'], ['page', 'ac.remove();setTimeout(wall,600)', 'in a box of the page'], ['reload', 'sessionStorage.no=1;location.reload()', 'after a reload'], ['late', 'ac.remove();setTimeout(wall,5000)', 'five seconds later']]) {
+    PAGES[`/meteo-${name}`] = appconsent(then);
+    p = await ctx.newPage(); await p.goto(`http://${name}.meteo.test/meteo-${name}`); s = await settled(p, 'wall', 20000); await p.waitForTimeout(500);
+    const clicked = (await p.evaluate(() => window.__clicked)).join();
+    check(`a refusal answered with "subscribe or accept" ${what}: a wall`, s?.consent === 'wall' && clicked === (name === 'reload' ? '' : 'refuse'), `${clicked} ${s?.consent} ${s?.cmp}`); await p.close();
+    if (name !== 'frame') continue;
+    p = await ctx.newPage(); await p.goto(`http://${name}.meteo.test/meteo-${name}`); s = await settled(p, 'wall'); check('… and on the next visit nothing is pressed', s?.consent === 'wall' && !(await p.evaluate(() => window.__clicked)).length && await visible(p), `${s?.consent}`); await p.close();
+  }
+  // The same tool on a site that lets one in after a refusal.
+  PAGES['/meteo-fine'] = appconsent('ac.remove()');
+  p = await ctx.newPage(); await p.goto('http://fine.meteo.test/meteo-fine'); s = await settled(p, 'done'); await p.waitForTimeout(8500); s = await state(p); check('… and without that box it stays refused', s?.consent === 'done', `${s?.consent}`); await p.close();
   // A newsletter box after a refusal is no wall.
   PAGES['/letter'] = go(refuse, `document.querySelector('[data-box]')?.remove();setTimeout(()=>document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:20%;left:20%;width:60%;height:60%;background:#fff;z-index:99"><p>Suscr\\xedbete a nuestro bolet\\xedn y recibe un 10 % de descuento. Pol\\xedtica de privacidad.</p><button>Suscribirme</button><button>Acepto</button></div>'),800)`);
   p = await ctx.newPage(); await p.goto('http://letter.pay.test/letter'); await settled(p, 'done'); await p.waitForTimeout(5500); s = await state(p); check('… but a newsletter box is no wall', s?.consent === 'done', `${s?.consent}`); await p.close();

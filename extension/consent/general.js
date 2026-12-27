@@ -3,6 +3,7 @@
 // background for the tab (a rule or a wall always wins), presses the refusal, and checks that the banner went and
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
 import { allOff, classify, controls, decide, explain, labelOf, toggles } from './general-decide.js';
+import { clearLeftovers } from './leftovers.js';
 import { RULE_ENDED } from './general-gate.js';
 import { groupsNow, isScriptLink, pressLink } from './press.js';
 import { candidates, onScreen, shown } from './general-find.js';
@@ -37,15 +38,39 @@ function pressHard(el) {
 // What the site keeps about this visitor, to see whether the answer was stored (session cookies the page cannot read
 // do not show here).
 const kept = () => { try { return `${document.cookie}|${Object.keys(localStorage).map((k) => k + String(localStorage[k]).length).join()}`; } catch { return ''; } };
+// The site wrote the refusal down (one item named after consent, new since the press, two or more optional kinds in it, each off),
+// but its banner stays (gdprcookienotice on skillspass.org.mt). Then the banner is only a leftover.
+const items = () => {
+  const all = new Map();
+  const add = (k, v) => { let s = String(v).slice(0, 4000); try { s = decodeURIComponent(s); } catch { /* as it is */ } if (/cookie|consent|gdpr|cmp|privacy/i.test(k)) all.set(k, s); };
+  try { for (const c of document.cookie.split('; ')) add(c.split('=')[0], c.slice(c.indexOf('=') + 1)); } catch { /* a frame without storage */ }
+  try { for (const k of Object.keys(localStorage)) add(k, localStorage[k]); } catch { /* the same */ }
+  return all;
+};
+const OPTIONAL = /["']?\b(?:statisti\w*|analy\w*|marketing|advert\w*|ads|targeting|performance|preferences|functional\w*|personali[sz]ation|social\w*|tracking)["']?\s*[:=]\s*["']?(\w+)/gi;
+const wroteNo = (before) => {
+  const said = [...items()].filter(([k, v]) => before.get(k) !== v).map(([, v]) => [...v.matchAll(OPTIONAL)].map((m) => m[1].toLowerCase()));
+  return said.some((x) => x.length > 1) && said.flat().every((x) => /^(?:false|no|0|off|deny|denied)$/.test(x));
+};
+function hideLeftover(...boxes) {
+  for (let box of boxes) {
+    if (!box?.isConnected || box === document.body || box === document.documentElement) continue;
+    const said = box.textContent.trim();
+    while (box.parentElement && box.parentElement !== document.body && box.parentElement !== document.documentElement && box.parentElement.textContent.trim() === said) box = box.parentElement;
+    box.style.setProperty('display', 'none', 'important');
+  }
+  clearLeftovers().catch(() => {});
+}
 // In a frame the page may hide the frame, not the banner.
 const frameGone = () => window !== window.top && (innerWidth < 2 || innerHeight < 2);
 const isGone = (d) => frameGone() || !d.box.isConnected || !onScreen(d.box) && !onScreen(d.el) || (!d.el.isConnected || !shown(d.el)) && !decide().act && !decide(2).act;
 
-// After a refusal: true once the banner is gone. A layer that only switched everything off is saved.
+// After a refusal: true once the banner is gone, 'wall' when it leads to "pay or accept". A layer that only switched everything off is saved.
 async function goes(d) {
   let saved = false, pressedAgain = false;
   for (const ms of [150, 250, 400, 500, 700, 1000, 1200]) {
     await wait(ms);
+    if (toWall()) return 'wall';
     if (isGone(d)) return true;
     if (!saved && ms >= 400 && d.act === 'reject') {
       const save = controls(d.box).find((b) => b.kind === 'save' && !b.leaves);
@@ -63,7 +88,9 @@ async function goes(d) {
 const look = (box, el) => JSON.stringify([location.href, box.isConnected && onScreen(box), box.getBoundingClientRect().height | 0, box.innerText?.length, el.getAttribute('aria-expanded'), el.getAttribute('class'),
   candidates(2).map((c) => [c.el.id, c.el.tagName, c.el.innerText?.length]), [...document.querySelectorAll('input[type=checkbox],[role=switch],[role=dialog],dialog,iframe')].filter(shown).length]);
 
-// One banner, start to finish. Returns 'gone' | 'stayed' | 'no'.
+// A press led to "pay or accept" (www.money.pl): nothing more is pressed.
+const toWall = () => decide().sure === true;
+// One banner, start to finish. Returns 'gone' | 'stayed' | 'wall'.
 async function answer(first) {
   let d = first;
   if (d.act === 'settings') {
@@ -76,6 +103,7 @@ async function answer(first) {
       await wait(ms);
       waited += ms;
       const next = decide(2, box);
+      if (toWall()) return 'wall';
       if (next.act === 'reject' || next.act === 'save') { d = next; break; }
       // Nothing at all happened: the button may listen for the pointer. Not when something did, as that would close it again.
       if (!hard && waited >= 900) {
@@ -96,8 +124,11 @@ async function answer(first) {
   if (!d.el.isConnected || kind === 'accept' || kind === 'pay') return 'stayed';
   await say('pressed', { label: d.label.slice(0, 60) });
   globalThis.__declutterRefusedAt = performance.now(); // for outcome.js
+  const before = items();
   await press(d.el);
-  return (await goes(d)) ? 'gone' : 'stayed';
+  let result = await goes(d);
+  if (!result && wroteNo(before)) { debug('the refusal is stored, the banner stays: hidden'); hideLeftover(d.box, first.box); result = true; }
+  return result === 'wall' ? result : result ? 'gone' : 'stayed';
 }
 
 async function run() {
@@ -140,6 +171,7 @@ async function run() {
     if (d.act === 'settings') opener = d.label;
     const result = await answer(d);
     debug(`pressed, the banner is ${result === 'gone' ? 'gone' : 'still there'}`, clicks);
+    if (result === 'wall') { await say('wall', { led: true, clicks }); return stop(); }
     if (result === 'stayed') { await say('failed', { clicks }); return stop(); }
     refusals++;
     // Gone, and it has to stay gone: a page that draws it again gets the same answer again, up to a limit.
@@ -149,12 +181,13 @@ async function run() {
       back = decide();
       if (back.act) break;
     }
-    if (back?.sure) { await say('wall'); return stop(); } // refusing led to a wall
+    if (back?.sure) { await say('wall', { led: true, clicks }); return stop(); } // refusing led to a wall
     if (!back?.act) {
       if (!(await say('done', { clicks, how: first(d), saved: kept() !== before }))) return stop(); // the page stored a yes
       await wait(2500);
       if (!(await say('check'))) return stop();
       back = decide();
+      if (back.sure) { await say('wall', { led: true, clicks }); return stop(); }
       if (!back.act) return stop();
     }
     if (refusals >= MAX_REFUSALS) { await say('failed', { clicks }); return stop(); }

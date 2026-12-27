@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { optionalGranted } from '../extension/consent/outcome.js';
+import { optionalGranted, stillGranted } from '../extension/consent/outcome.js';
 import { LISTS, listLabels } from './general/lists.mjs';
 import { classify, freeRefusal } from '../extension/consent/general-decide.js';
 import { DISAGREE, forms } from './general/disagree.mjs';
@@ -13,7 +13,7 @@ import { ABOUT_THEM, ELSEWHERE, isWallText, viewsCookies } from '../extension/co
 import { chipFor, badgeFor, outcomeDetail, statusKey, FRESH_OUTCOME } from '../extension/lib.js';
 import { useTable } from '../extension/i18n.js';
 import { LANGS } from './general/langs.mjs';
-import { MORE, MORE_ABOUT, MORE_AND } from './general/more.mjs';
+import { MORE, MORE_ABOUT, MORE_AND, NOT_PAY_ACCEPT, REFUSE_MORE } from './general/more.mjs';
 import { LOOKALIKES } from './general/lookalikes.mjs';
 import { score } from './general/labels.mjs';
 
@@ -38,6 +38,9 @@ test('general refuser: buttons mean the same in every language', () => {
 test('general refuser: "learn more" is never an answer', () => {
   for (const [lang, list] of Object.entries(MORE)) for (const x of [...list, ...list.map((l) => l.toUpperCase()), ...list.map((l) => `${l} »`)]) assert.equal(classify(x), 'other', `${lang} ${x}`);
   for (const x of MORE_ABOUT) assert.equal(classify(x), 'other', x);
+  for (const x of REFUSE_MORE) assert.equal(classify(x), 'other', x);
+  for (const x of NOT_PAY_ACCEPT) assert.equal(classify(x), 'accept', x);
+  for (const x of ['Refuser et continuer', 'Odrzucam wszystko i przechodzę do serwisu', 'Odrzuć i zamknij']) assert.equal(classify(x), 'reject', x);
   for (const [kind, list] of Object.entries(MORE_AND)) for (const x of list) assert.equal(classify(x), kind, x);
 });
 test('general refuser: labels that flip the meaning are never a refusal', () => {
@@ -149,6 +152,12 @@ test('general refuser: a yes in Google\'s requests counts only when it came well
   assert.equal(said([[7600, 'G110']]), 'consent mode');
   assert.equal(said([[7600, 'G101']]), '');
 });
+test('general refuser: what the page after a refusal tells Google', () => {
+  const said = (...x) => stillGranted(x.map((g) => `https://www.google-analytics.com/g/collect?v=2&tid=G-1&gcs=${g}&x=1`));
+  assert.ok(said('G111') && said('G110', 'G111'));
+  for (const x of [[], ['G100'], ['G111', 'G100'], ['G100', 'G111'], ['G101'], ['G1--']]) assert.equal(said(...x), '', x.join());
+  assert.equal(stillGranted(['https://x.test/a.js', 'https://x.test/b?gcs=1']), '');
+});
 test('general refuser: what counts as a stored yes', () => {
   const read = (cookie, before) => {
     const was = { document: globalThis.document, localStorage: globalThis.localStorage };
@@ -168,6 +177,8 @@ test('general refuser: what counts as a stored yes', () => {
   const no = [`euconsent-v2=${tcf()}`, `euconsent-v2=${tcf(1)}`, `OptanonConsent=${encodeURIComponent('groups=C0001:1,C0002:0,C0003:0,C0004:0')}`, `OptanonConsent=${encodeURIComponent('groups=1:1,2:0,3:0,4:0')}`, `CookieConsent=${encodeURIComponent('{necessary:true,preferences:false,statistics:false,marketing:false}')}`, 'a=b', 'cookieconsent_x=marketing:true'];
   // Packed data (gzip in base64) that happens to hold something shaped like a consent string.
   no.push(`cookie_consent_data=H4sIAAAA/${tcf(1, 2, 3, 4)}+Zm9v/w==`, `cookie_consent_data=H4sIAAAA+${tcf(1, 2, 3, 4)}/AA`);
+  // GPP strings hold sections of other formats (graspop.be).
+  no.push(`au/consent_gpp=DBABMA~${tcf(1, 2, 3, 4)}`, `au/consent_gpp=${encodeURIComponent(JSON.stringify({ gpp: `DBACNYA~${tcf(1, 2, 3, 4)}~1YNN` }))}`, `cmp=DBABMA~${tcf(1, 2, 3, 4)}`);
   for (const c of yes) assert.ok(read(c), c);
   for (const c of no) assert.equal(read(c), '', c);
   // Everybody else's own form: only when written since the press.

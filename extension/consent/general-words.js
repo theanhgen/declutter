@@ -113,8 +113,14 @@ export const OR = / (?:or|oder|ou|o|oppure|of|eller|tai|nebo|alebo|anebo|lub|alb
 export const PRICE = /\d\s?(?:€|eur\b|kč|czk|zł|pln|£|\$|kr\b|kr\.|ft\b|huf|lei\b|ron\b|лв|₺|tl\b|rsd|ден|₴|грн|chf|lek\b)|(?:€|£|\$|₺|eur|chf)\s?\d/i;
 // raw: the text as shown (prices need their signs), t: norm(raw).
 export const hasPrice = (raw) => PRICE.test(raw);
-export const isWallText = (raw, t) => PAY_TEXT.test(t) && (PRICE.test(raw) || AD_FREE.test(t));
+
 export const NEWSLETTER = re(`~newsletter|~nieuwsbrief|~nyhedsbrev|~nyhetsbrev|uutiskirj|frettabref|uudiskirj|jaunumu|naujienlaisk|zpravodaj|spravodaj|hirlevel|infolettre|lettre d info|boletin|bulten|buletin|bilten|бюлетин|билтен|розсилк|ενημερωτικ|nuachtlitir|podcast|push`);
+// Offers for a newsletter are no wall, whatever they cost.
+export const withoutNews = (text) => text.split(/(?<=[.!?])\s|\n/).filter((s) => !NEWSLETTER.test(norm(s))).join('\n');
+// "€ 3,30 pro Monat", "29 kr/måned": a price that comes again is a subscription, whatever word the site has for it.
+export const PERIOD = re(`month|monat|mois_|mes_|meses_|mensu|mese_|mesi_|mensil|mensal|maand|maned|manad|kuukau|kuussa|mesic|mesac|miesiac|miesiec|mies_|mesec|mjesec|месец|місяц|месяц|μηνα|μηνια|honap|havi_|havonta|luna_|lunar|ay_|aylik|ayda_|kuus_|menes|manud|manudi|muaj|mhi_|year|jahr|annee|annuel|ano_|anual|anno_|annual|jaar|aar_|arlig|vuosi|vuode|rok_|rocne|rocznie|roku_|leto_|letno|godis|godin|годин|рік_|год_|ετος|χρονο|ev_|evente|yil|week|woche|semaine|semana|settiman|uge_|vecka|viikko|tyden|tyzden|tydzien|tygod`);
+export const paidText = (text) => withoutNews(text).split(/(?<=[.!?])\s|\n/).some((s) => hasPrice(s) && PERIOD.test(norm(s)));
+export const isWallText = (raw, t) => PAY_TEXT.test(t) && (PRICE.test(raw) || AD_FREE.test(t)) || PRICE.test(raw) && paidText(raw);
 // Is an "accept or pay" box about cookies or data at all? A link to the privacy policy under a form does not make it one, nor does a
 // "consent" to a newsletter.
 const POLICY_NAME = new RegExp(`(?:${POLICY})\\p{L}*(?: \\p{L}+){0,3}?(?:${PRIVACY.source})\\p{L}*|(?:${PRIVACY.source})\\p{L}*(?: \\p{L}+){0,1}?(?:${POLICY})\\p{L}*| (?:datenschutz|privacy|personvern|integritets|tietosuoja|personuvernd\\p{L}*)(?:erkl|bestimm|richtl|hinw|verkl|pol|bel|state|selost|kaytan|stefn)\\p{L}*`, 'gu');
@@ -323,8 +329,8 @@ const MORE = words(`more mehr plus más più mais máis mai meer więcej více v
 περισσότερα περισσότερες περισσότερο mere mer meir meira flere fler yderligere ytterligare ytterligere nánari frekari lisää lisä rohkem lähemalt edasi vairāk vairak plašāk plašāka papildu daugiau plačiau papildoma daha més gehiago tuilleadh mwy rhagor aktar më shumë tepër
 méi weitere weiter weider maggiori ulteriori altre další ďalšie dodatne додаткова дополнительная подробнее`);
 const LEARN = words(`learn find read know see show discover tell get view erfahren erfahre erfahr lesen lies wissen anzeigen ansehen zeigen savoir lire lisez découvrir découvrez voir afficher apprendre apprenez saber leer lee ver conocer conoce conozca descubre descubrir descubra aprende aprender aprenda
-scopri scoprire saperne sapere leggi leggere mostra vedi saiba ler leia conheça află aflați aflu afla aflam citește citiți citesc vezi vedeți arată afișează lees lezen weten ontdek ontdekken bekijk toon dowiedz czytaj przeczytaj zobacz pokaż sprawdź poznaj
-zjistit zjistěte zjisti číst čtěte přečíst přečtěte dozvědět vědět zobrazit zistiť zistite čítať prečítať prečítajte dozvedieť dozviete zobraziť tudjon tudj tudok tudja megtudom megtudni olvass olvasson olvasom olvasás mutass izvedite izvedi izvem preberi preberite pokaži
+scopri scoprire saperne sapere leggi leggere mostra vedi saiba ler leia conheça află aflați aflu afla aflam citește citiți citesc vezi vedeți arată afișează lees lezen weten ontdek ontdekken bekijk toon dowiedz dowiedzieć czytaj przeczytaj zobacz pokaż sprawdź poznaj
+zjistit zjistěte zjisti číst čtěte přečíst přečtěte dozvědět vědět zobrazit zistiť zistite čítať prečítať prečítajte dozvedieť dozviete zobraziť tudjon tudj tudok tudja tudni megtudni megtudom megtudni olvass olvasson olvasom olvasás mutass izvedite izvedi izvem preberi preberite pokaži
 saznaj saznajte saznati pročitaj pročitajte čitaj prikaži pogledaj сазнај сазнајте прочитај прочитајте прикажи дознај дознајте научете научи прочетете прочети виж вижте разберете разбери дізнатися дізнайтеся читати прочитати показати узнать узнайте читать прочитать показать даведацца чытаць
 μάθετε μάθε διαβάστε διάβασε δείτε δες læs læse få se vis vise find läs läsa lär lära visa ta reda veta les lese finn lær lære vite lesa sjá sjáðu læra fræðast lue lukea näytä katso tutustu selvitä loe lugeda uuri saa näita teada
 uzzināt uzzini uzziniet lasīt lasi lasiet skatīt sužinoti sužinokite sužinok skaityti skaitykite skaityk rodyti oku okuyun okumak öğren öğrenin öğrenmek göster edinin llegir llegeix llegiu aprèn descobreix veure jakin irakurri ikusi ikasi
@@ -334,7 +340,7 @@ const INFO = words(`info infos infot information informations informationen info
 const BOTH = words(`weiterlesen lisätietoja lisätietoa lisätiedot lisateave lisateavet lisainfo lisainfot bővebben подробнее подробно докладніше детальніше падрабязней`);
 const TURKISH = / (?:devamini oku\p{L}*|(?:detayli|ayrintili) bilgi\p{L}*) /u;
 // Small words between them, and those after which the label only names what there is to read.
-const FILLER = words(`the to out me i you want click here for en di te da sa se sie hier vom de pour per d vreau să ne aan kom krijg ud ud af om at på vide mig lär dig få vet reda eg meg ut ginn si chci chcem chcę się hogy meg voglio quiero quero vull fazla fazlasini mult multe shume edinin bilgi o a na`);
+const FILLER = words(`the to out me i you want click here for en di te da sa se sie hier vom de pour per d vreau să ne aan kom krijg ud ud af om at på vide mig lär dig få vet reda eg meg ut ginn si chci chcem chcę się hogy meg voglio quiero quero vull szeretnék szeretném fazla fazlasini mult multe shume edinin bilgi o a na`);
 const ABOUT = words(`about on how why what in at from over hoe waarom om über wie warum in im zu zum zur sur comment dans sobre acerca cómo su sui sulle sugli sull come nel como no na despre cum în la o ob jak w v ve vo ako k u az kako za про о об в для относно за how hvordan hvorfor i hur varför hvernig um miten kohta kuidas par kā apie kaip hakkında për maidir faoi am dwar για σχετικά στο στην`);
 export const learnMore = (raw) => {
   const t = norm(raw);
@@ -356,3 +362,27 @@ export const learnMore = (raw) => {
 };
 const AND = / (?:and|und|et|og|och|ja|un|ir|ve|si|και|та|es|ter|dhe) /u;
 const ACTS = [ACCEPT, new RegExp(REJECT.source, 'u'), WITHOUT_CONSENT, SAVE_VERB, SETTINGS, CHOOSE, ONLY, NECESSARY, PAY];
+// "I refuse and want to know more" (www.money.pl): a first step, what refusing costs comes after it. "Refuse and read on" is not this.
+const JOINS = new RegExp(`^(?:${JOIN})$`, 'u'), READ_ON = / (?:weiterles|verder lez|lees verder)/;
+export const refusesToLearn = (raw) => {
+  const all = norm(String(raw).replace(/[&+,;–—]/g, ' and ')).trim().split(' ');
+  if (all.length > 14) return false;
+  return all.some((x, i) => i > 0 && JOINS.test(x) && ACTS[1].test(` ${all.slice(0, i).join(' ')} `) && !READ_ON.test(` ${all.slice(i).join(' ')}`) && learnMore(all.slice(i + 1).join(' ')));
+};
+// "I do not want to pay, but I accept the consents": accepts.
+const PAYS = re('pay_|paying|subscri|zahl|bezahl|payer|pagar|pagare|betal|platit|placic|zaplacic|maksa|fizet|plati|плат|abon|subskr|suscri|abbon|predplat|prenumer');
+export const acceptsInstead = (raw) => {
+  const parts = String(raw).split(/[,;–—]| - /).map(norm);
+  return parts.length > 1 && PAYS.test(parts[0]) && parts[0].trim().split(' ').some((x) => NEGATION.test(x)) && ACCEPT.test(parts.slice(1).join(' ')) && !ACTS[1].test(parts.slice(1).join(' ')) && !WITHOUT_CONSENT.test(parts.slice(1).join(' '));
+};
+// "You can refuse … here", with the link on the last word only (dobrytextil.cz). said: the sentence up to the link.
+export const HERE = words(`here hier ici aquí aqui qui zde tu tutaj tady ovdje ovde tukaj itt ide aici her här hér tästä täällä siin šeit čia εδώ тук тут здесь овде овдје buradan burada aquí hemen anseo yma hawn këtu`);
+const MAY = re(`can_|may_|kann_|kannst|konnen|pouvez|peux|puedes|puede|podes|pots_|podeu|puoi|puo_|potete|pode_|podem|kunt_|kan_|kunnen|mozete|mozes|mozesz|mozna|mozno|muzete|muzes|lze_|lahko|можете|можеш|можна|можно|μπορειτε|μπορεις|puteti|poti_|lehet|saat_|voit_|voitte|voite|varat|galite|getur|getið|mund_|mundeni|ahal`);
+const REFUSE_VERB = new RegExp(`(?:${source(REJ_VERB)})`, 'u');
+export const refusesHere = (said) => {
+  const t = norm(said);
+  return t.length < 160 && MAY.test(t) && (REFUSE_VERB.test(t)) && !SETTINGS.test(t) && !CHANGE.test(t) && !learnMore(t) && !DOCUMENT.test(t) && !/ (?:how|jak|wie|comment|como|come|hoe|hvordan|hur|kako|как|як|πως|cum|hogyan|miten|kuidas|ka_|kaip|browser|prohlizec|prehliadac|navigateur|navegador|przegladar)(?=\p{L}* )/u.test(t);
+};
+export const REFUSE_ADDRESS = /(?:reject|refus|declin|deny|opt-?out|ablehn|verweiger|weiger|rechaz|rifiut|rejeit|recus|odmit|odmiet|odrzu|zavrn|odbij|elutas|refuz|avvis|afvis|avvisa|neka|hylka)/i;
+// "… to give you a better experience".
+export const EXPERIENCE = re(`experience|erlebnis|erfahrung|experiencia|esperienza|experiencia|ervaring|zazitek|zazitok|zkusenost|skusenost|doswiadcz|elmeny|experienta|iskustv|izkusnj|opplevelse|oplevelse|upplevelse|kokemu|kogemu|pieredz|patirt|εμπειρι|опыт|досвід|преживяв|deneyim`);
