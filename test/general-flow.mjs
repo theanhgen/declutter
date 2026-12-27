@@ -280,13 +280,14 @@ READER['groups-accept-only'] = [trio(HEARD).replace('KINNITA KÕIK', 'NÕUSTU K�
 READER['shop-header'] = [page(`<div class="header-wrapper" style="position:fixed;top:0;left:0;right:0;background:#fff;padding:10px;z-index:90"><a href="/">Shop</a><nav><ul><li><a href="/a">Žene</a></li><li><a href="/b">Tenisice do 100 €</a></li></ul></nav><a href="/n">Prijavi se na newsletter i uštedi 10 %</a> <a href="/g">Klub GOLD: besplatna dostava za 4,99 € mjesečno</a> <span>Prijavom prihvaćaš obradu osobnih podataka i kolačiće naših partnera.</span> <button data-role="news">Prihvaćam</button><button data-role="club">Pretplati se</button></div>
   <div id="b1" class="modal-consents" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>Koristimo kolačiće za analizu prometa i personalizaciju oglasa. Svoj pristanak možete promijeniti u svakom trenutku.</p>${b('settings', 'Promijeni postavke', 'onclick="w.hidden=false"')}${b('accept', 'Pristanak')}</div>
   <div id="w" hidden role="dialog" style="position:fixed;top:120px;left:300px;width:600px;background:#fff;padding:20px;z-index:100"><h2>Postavke kolačića</h2><p>Koristimo kolačiće za statistiku i marketing.</p>${b('reject', 'Odbij sve', 'onclick="w.remove();b1.remove()"')}${b('accept', 'Prihvati sve')}</div>`), 'settings,reject'];
-// www.eko.com.cy: the settings are a window with two ticked switches and one "accept", which applies them. And what must not be pressed.
+// www.eko.com.cy: the settings are a window with two ticked switches and one "accept". It may apply them, or agree to
+// everything: nobody can tell before the press. The refuser never presses a word that accepts.
 const EL = 'Χρησιμοποιούμε cookies για την ανάλυση της επισκεψιμότητας και για διαφημίσεις.';
 const window2 = ({ names = ['Στατιστικά cookies', 'Διαφημιστικά cookies'], more = '', attrs = '', on = '', stores = "JSON.stringify({necessary:true,statistics:sw[0].checked,marketing:sw[1].checked})", label = 'ΑΠΟΔΟΧΗ' } = {}) => page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${EL}</p>${b('accept', 'ΑΠΟΔΟΧΗ ΟΛΩΝ')}${b('settings', 'ΡΥΘΜΙΣΕΙΣ ΚΑΙ ΠΟΛΙΤΙΚΗ COOKIES', 'onclick="w.hidden=false"')}</div>
   <div id="w" hidden class="iziModal cookies-overlay" style="position:fixed;top:60px;left:300px;width:600px;background:#fff;padding:20px;z-index:100"><h2>Ρυθμίσεις cookies</h2><p>Επιλέξτε ποια cookies επιτρέπετε.</p>${names.map((x) => `<label style="display:block"><input type="checkbox" checked> ${x}</label>`).join('')}${b('apply', label, attrs)}${more}</div>
   <script>const sw=[...document.querySelectorAll('#w input')];${on};document.querySelector('[data-role=apply]').addEventListener('click',()=>{__clicked.push('on:'+sw.filter((x)=>x.checked).length);document.cookie='cookie_settings='+encodeURIComponent(${stores})+';path=/';b1.remove();w.remove()})</script>`);
 Object.assign(READER, {
-  'lone-accept': [window2(), 'settings,on:0,apply'],
+  'lone-accept': [window2(), 'settings'],
   'lone-accept-silent-switches': [window2({ names: ['', ''] }), 'settings'],
   'lone-accept-hidden-second': [window2({ more: `<button hidden data-role="accept">Αποδοχή όλων</button>` }), 'settings'],
   'lone-accept-named-all': [window2({ attrs: 'class="btn acceptAll"' }), 'settings'],
@@ -446,7 +447,7 @@ v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
 v = await visit('/pair-live', { host: 'pairlive.test', until: 'wall', wait: 12000 });
 check('the same with the settings as plain words in a sentence (money.pl live): a wall, nothing pressed', !v.clicked.length && v.state.consent === 'wall' && v.there, `${v.clicked} ${v.state.consent}`); await v.p.close();
-for (const [path, want] of [['/lone-ignores', 'settings,on:0,apply'], ['/lone-all', 'settings,on:0,apply'], ['/groups-ignored', 'no0,no1,no2,confirm']]) {
+for (const [path, want] of [['/lone-ignores', 'settings'], ['/lone-all', 'settings'], ['/groups-ignored', 'no0,no1,no2,confirm']]) {
   v = await visit(path, { host: `${path.slice(1)}.test`, until: 'failed', wait: 25000 }); await v.p.waitForTimeout(500);
   check(`the button that should apply the choices ignores them (${path}): said to have failed`, (await v.p.evaluate(() => window.__clicked)).join() === want && (await tabState(sw, v.url))?.consent === 'failed', `${v.clicked} ${(await tabState(sw, v.url))?.consent}`); await v.p.close();
 }

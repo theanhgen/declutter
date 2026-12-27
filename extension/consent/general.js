@@ -2,7 +2,7 @@
 // check there (general-gate.js) saw a box that mentions cookies. Reads the page (general-decide.js), asks the
 // background for the tab (a rule or a wall always wins), presses the refusal, and checks that the banner went and
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
-import { allOff, classify, controls, decide, explain, isTopic, labelOf, loneAccept, toggles } from './general-decide.js';
+import { allOff, classify, controls, decide, explain, isTopic, labelOf, toggles } from './general-decide.js';
 import { clearLeftovers } from './leftovers.js';
 import { RULE_ENDED } from './general-gate.js';
 import { groupsNow, isScriptLink, pressLink } from './press.js';
@@ -161,21 +161,6 @@ async function refuseGroups({ rejects, partners }) {
 }
 // Something named after consent that now says yes to an optional kind, or to all of it.
 const wroteYes = (before) => [...items()].some(([k, v]) => before.get(k) !== v && ([...v.matchAll(OPTIONAL)].some((m) => /^(?:true|yes|1|on|allow|allowed|granted|accept|accepted)$/i.test(m[1])) || /\ball\b|accept_?all|all_?accept/i.test(v)));
-// The one "accept" of a window whose switches are all off: it applies them. Looked at again right before the press, and after it.
-async function applyOff(lone) {
-  if (!(await allOff(lone.box))) return 'stayed';
-  await wait(700);
-  const s = toggles(lone.box), again = loneAccept();
-  if (s.unsure || !s.count || s.on || again?.el !== lone.el || again.box !== lone.box) return 'stayed'; // one turned itself on again
-  undo = null; // from here on the page has its answer
-  await say('pressed', { label: lone.label.slice(0, 60) });
-  globalThis.__declutterRefusedAt = performance.now();
-  const before = items();
-  await press(lone.el);
-  const result = await goes({ ...lone, act: 'save', once: true });
-  if (wroteYes(before) || lone.box.isConnected && toggles(lone.box).on) return 'stayed';
-  return result === 'wall' ? result : result ? 'gone' : 'stayed';
-}
 async function answer(first) {
   let d = first;
   if (d.act === 'settings') {
@@ -194,8 +179,6 @@ async function answer(first) {
       const next = withGroups(decide(2, box));
       if (toWall(box)) return 'wall';
       if (['reject', 'save', 'groups'].includes(next.act)) { d = next; break; }
-      const lone = waited >= 900 && !next.act && loneAccept(box);
-      if (lone) { debug(`only switches and “${lone.label}”: switched off, then that`); return applyOff(lone); }
       // Nothing at all happened: the button may listen for the pointer. Not when something did, as that would close it again.
       if (!hard && waited >= 900) {
         hard = true;

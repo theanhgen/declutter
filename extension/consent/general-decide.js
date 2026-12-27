@@ -613,32 +613,6 @@ export function pairsIn(box, buttons = controls(box)) {
   const last = no.length > 20 ? [] : rest.filter((b) => b.kind === 'save' || b.kind !== 'pay' && confirms(b.label));
   return { box, rejects: no.map((b) => b.el), partners: partners.map((b) => b.el), confirm: last.length === 1 ? last[0].el : null, label: last.length === 1 ? last[0].label : '' };
 }
-// The settings' window with nothing but switches and one "accept" (eko.com.cy): that button then applies the switches as they stand. Only
-// when every switch says what it is for and can be read, and nothing in the window, shown or not, or in the button's own name says
-// "all". { box, el, label } or null. The only place where a word that accepts may be pressed, by general.js and after the switches are off.
-const ALL_NAME = /(?:^|[^a-zA-Z])(?:all|alle|vse|tout|todo|tutt[ioe])(?![a-zA-Z])|[a-z]All(?![a-z])|(?:accept|allow|agree|enable)[-_]?all(?!o)|all[-_]?(?:accept|allow|agree)|ολ[αω]/;
-export function loneAccept(not = null) {
-  for (const { el: box } of candidates(2)) {
-    if (box === not || box.contains(not) || !onScreen(box) || !overlaid(box)) continue;
-    const s = toggles(box), buttons = controls(box);
-    if (s.unsure || s.fixed || !s.list.length || s.choose.length || !s.list.every((e) => seen(e) && saysWhat(e))) continue;
-    const text = norm(textOf(box, 2)), accepts = buttons.filter((b) => b.kind === 'accept');
-    if (accepts.length !== 1 || !isTopic(text) || buttons.some((b) => !['accept', 'other', 'close'].includes(b.kind) || b.kind === 'other' && b.el.matches(REAL) && !b.el.matches('a'))) continue;
-    if (W.ALL.test(text) || W.isWallText(textOf(box, 2), text) || W.hasPrice(textOf(box, 2))) continue;
-    const [one] = accepts, t = norm(one.label);
-    const names = [one.el, ...one.el.querySelectorAll('*')].flatMap((e) => [...e.attributes].filter((a) => a.name !== 'style' && !/^aria-(?:describedby|controls)$/.test(a.name)).map((a) => a.value)).join(' ');
-    if (one.leaves || t.trim().split(' ').length > 3 || W.ALL.test(t) || ALL_NAME.test(names)) continue;
-    // Buttons that are there but not shown: a second "accept" may come out later, or be what the first one presses.
-    if (deepAll(box).some((e) => e !== one.el && !one.el.contains(e) && !e.contains(one.el) && e.matches('button,input[type=button],input[type=submit],[role=button],a,[onclick]') && ['accept', 'save', 'reject'].includes(classify(labelOf(e) || e.textContent)))) continue;
-    return { box, el: one.el, label: one.label };
-  }
-  return null;
-}
-// A switch whose own words name a purpose, or that it is not needed.
-function saysWhat(el) {
-  const t = toggleText(el);
-  return W.OPTIONAL.test(t) || CATEGORY.some((i) => W.PURPOSES[i].test(t)) || W.FUNCTIONAL.test(t) || namedOptional(el);
-}
 // layer 2: after our own click on a banner's settings. Returns { act: 'reject' | 'save' | 'settings', el, box, label } or
 // { act: null, why }.
 // answered: the banner that was refused a moment ago. What stands in its place is the answer to that, in fewer words.
