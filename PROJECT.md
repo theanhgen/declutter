@@ -366,6 +366,9 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     `test/general/more.mjs`), also when they are about refusing ("En savoir plus sur le refus des cookies" was read as a refusal). The
     Romanian "mai multe" was read as "no", because "mai" is Italian for "never": on agentii.getsbet.ro the refuser pressed "Află mai
     multe" before the rule could hide the notice.
+  - **Two buttons read as one** (averto.lv, tarskereso.ctk.hu): an element that holds two buttons is none itself, "button" in names like
+    "button-info-text" or "…-buttons-wrapper" does not make one, nor does a sentence that ends in a colon or full stop. averto.lv's
+    settings open now, but its switches say nothing of on or off, so nothing is saved there: "failed", not "refused".
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

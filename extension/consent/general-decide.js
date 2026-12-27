@@ -52,7 +52,7 @@ export function classify(raw) {
   if (/^[\s×✕✖✗╳xX⨯]{1,3}$/.test(String(raw))) return 'close';
   if (t.length < 4 || t.length > 110 || words > 14 || /[?？]\s*$/.test(String(raw).trim())) return 'other';
   // Rows of a list ("13. Save privacy choices", "Necessary cookies 3") and sentences that are links are no answers.
-  if (/^\s*(?:\p{L}{1,12}\s+){0,2}\d+\s*[.):–-]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.]\s*$/.test(String(raw).trim()) || words > 4 && /\p{L}{2}[.!]\s+\p{Lu}/u.test(String(raw))) return 'other';
+  if (/^\s*(?:\p{L}{1,12}\s+){0,2}\d+\s*[.):–-]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.:]\s*$/.test(String(raw).trim()) || words > 4 && /\p{L}{2}[.!]\s+\p{Lu}/u.test(String(raw))) return 'other';
   if (has(W.PAY, t) || W.costsAccount(raw)) return 'pay';
   if (W.learnMore(raw)) return 'other';
   if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
@@ -131,6 +131,13 @@ export const saysFree = (label) => { const t = norm(label); return classify(labe
 
 const REAL = 'button,a,input[type=button],input[type=submit],[role=button],[role=link]';
 const NAMED_BUTTON = /(^|[-_ ])(btn|button|reject|decline|deny|refuse|accept|agree|allow|save|settings)/i;
+// Names of what holds buttons or stands beside them: "button-info-text", "cookie-adjust-buttons-wrapper".
+const AROUND = /buttons|btns|wrap|contain|group|holder|text|info|title|desc|content|header|footer|section|(^|[-_])(row|col|bar|area|list)([-_]|$)/i;
+const buttonNamed = (el) => NAMED_BUTTON.test(el.tagName) || `${el.getAttribute('class') ?? ''} ${el.id}`.split(/\s+/).some((w) => NAMED_BUTTON.test(w) && !AROUND.test(w));
+// Plainly a button of its own.
+const OWN = `${REAL},[tabindex="0"],[onclick],.btn,.button`;
+// What holds two buttons is none itself ("Customise Accept").
+const holdsTwo = (el) => !el.matches('button') && [...el.querySelectorAll(OWN)].filter((x) => labelOf(x) && ![...x.querySelectorAll(OWN)].some(labelOf) && shown(x)).length > 1;
 const attrText = (el) => (el.matches('input') ? el.value : '') || el.getAttribute('aria-label') || el.title || el.querySelector?.('img[alt]')?.alt || '';
 export function labelOf(el) {
   return (deepText(el).trim() || attrText(el)).replace(/\s+/g, ' ').trim();
@@ -153,22 +160,28 @@ function kindOf(el) {
   return { el, label, kind };
 }
 
+// "If you agree to these cookies, mark your choice:" on an element that is no button by its tag.
+const SENTENCE_END = /\S+\s+\S+\s+\S+\s+\S+.*[.:。]\s*$/;
 // The buttons a person sees in the box. A link to another page is no button.
 export function controls(box, all = deepAll(box)) {
   const picked = new Set();
   for (const el of all) {
-    if (el.matches(REAL)) picked.add(el);
+    if (el.matches(REAL)) { if (!holdsTwo(el)) picked.add(el); }
     else if (/^(div|span|li|p|b|strong)$/i.test(el.tagName) || el.tagName.includes('-')) {
-      if (el.childElementCount > 4 || el.textContent.length > 120 || el.closest('button,a,label,[role=button]')) continue;
-      if (el.hasAttribute('onclick') || el.getAttribute('tabindex') === '0' || NAMED_BUTTON.test(`${el.className} ${el.tagName} ${el.id}`)
-        || (el.textContent.trim() && !el.childElementCount && getComputedStyle(el).cursor === 'pointer')) picked.add(el);
+      if (el.childElementCount > 4 || el.textContent.length > 120) continue;
+      const within = el.closest('button,a,label,[role=button]');
+      if (within && (within.matches('label') || !holdsTwo(within))) continue;
+      if (el.hasAttribute('onclick') || el.getAttribute('tabindex') === '0' || buttonNamed(el)
+        || (el.textContent.trim() && !el.childElementCount && getComputedStyle(el).cursor === 'pointer')) { if (!holdsTwo(el) && !SENTENCE_END.test(labelOf(el))) picked.add(el); }
     }
   }
-  // <my-button><button>: the inner real one takes the click. <button><span class="btn">: the outer one.
+  // <my-button><button>: the inner real one takes the click. <button><span class="btn">: the outer one. Of two that are
+  // both none by their tag, the inner one if it is plainly a button and the outer one is not, or says more than it.
   for (const el of [...picked]) {
     for (let up = parentOf(el); up && up !== box; up = parentOf(up)) {
       if (!picked.has(up)) continue;
-      if (up.matches('button,a,input,[role=button],[role=link]') || !el.matches(REAL)) picked.delete(el); else picked.delete(up);
+      const inner = el.matches(REAL) || el.matches(OWN) && labelOf(el) && (!up.matches(OWN) || labelOf(el) !== labelOf(up));
+      if (up.matches('button,a,input,[role=button],[role=link]') || !inner) picked.delete(el); else picked.delete(up);
       break;
     }
   }
