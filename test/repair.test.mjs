@@ -9,6 +9,7 @@ import { alarms, canaryStopped, lineStopped } from '../repair/alarm.mjs';
 import { approve, BRANCH, serve } from '../repair/approve.mjs';
 import { copyRepo } from '../repair/copy.mjs';
 import { judge, says } from '../repair/judge.mjs';
+import { count } from '../repair/test/random.mjs';
 import { run, take, writeJson } from '../repair/line.mjs';
 import { strip } from '../repair/replay.mjs';
 import { unseen } from '../repair/page.mjs';
@@ -87,20 +88,67 @@ test('stored choice: a code counts only with tracking that starts after an accep
 });
 test('stored choice by contrast: twice each, or not at all', () => {
   const pair = (no, yes) => [v({ cookieConsent: no }), v({ cookieConsent: yes })];
-  for (const [no, yes] of [['1|0|0', '1|1|1'], ['0', '1'], ['[1,0,0]', '[1,1,1]'], ['["g1"]', '["g1","g2","g3"]'], ['0', '3'], ['{"v":1,"necessary":1,"x":0}', '{"v":1,"necessary":1,"x":1}']]) {
+  for (const [no, yes] of [['1|0|0', '1|1|1'], ['0', '1'], ['[1,0,0]', '[1,1,1]'], ['["essential"]', '["essential","g2","g3"]'], ['0', '3'], ['{"v":1,"necessary":1,"x":0}', '{"v":1,"necessary":1,"x":1}']]) {
     assert.equal(verdict(...pair(no, yes)), 'refused', no);
     const single = once(...pair(no, yes));
     assert.deepEqual([single.verdict, single.repeat], ['unclear', true], no);
   }
-  for (const [no, yes, why] of [['1|1|0', '1|1|1', 'more than the necessary one is on'], ['0|1|1', '1|1|1', 'two are on'], ['1|0|1', '0|1|1', 'both ways'], ['["g1","g2"]', '["g1","g2","g3"]', 'half'], ['["a"]', '["b","c"]', 'another list'], ['["g1"]', '["essential","g1","g2"]', 'not the necessary one'], ['{"necessary":1,"x":1,"y":0}', '{"necessary":1,"x":1,"y":1}', 'x stays on'], ['2', '3', 'the middle'], ['1', '3', 'no name for a level']]) assert.notEqual(verdict(...pair(no, yes)), 'refused', why);
+  for (const [no, yes, why] of [['1|1|0', '1|1|1', 'more than the necessary one is on'], ['0|1|0', '1|1|1', 'not the first one'], ['["g1"]', '["g1","g2","g3"]', 'a group with an unknown name'], ['0|1|1', '1|1|1', 'two are on'], ['1|0|1', '0|1|1', 'both ways'], ['["g1","g2"]', '["g1","g2","g3"]', 'half'], ['["a"]', '["b","c"]', 'another list'], ['["g1"]', '["essential","g1","g2"]', 'not the necessary one'], ['{"necessary":1,"x":1,"y":0}', '{"necessary":1,"x":1,"y":1}', 'x stays on'], ['2', '3', 'the middle'], ['1', '3', 'no name for a level']]) assert.notEqual(verdict(...pair(no, yes)), 'refused', why);
   // Names that say nothing: several of them, all one way.
   assert.equal(verdict(v({ 'xy-cm-a': '0', 'xy-cm-b': '0', 'xy-cm-c': '0' }), v({ 'xy-cm-a': '1', 'xy-cm-b': '1', 'xy-cm-c': '1' })), 'refused');
   assert.notEqual(verdict(v({ 'xy-cm-a': '0' }), v({ 'xy-cm-a': '1' })), 'refused', 'one alone');
-  assert.equal(verdict(v({ cookie_level: '1' }), v({ cookie_level: '3' })), 'refused', 'the lowest level');
   assert.notEqual(verdict(v({ 'cookie-x-a': '1', 'cookie-x-b': '1', 'cookie-x-c': '0' }), v({ 'cookie-x-a': '1', 'cookie-x-b': '1', 'cookie-x-c': '1' })), 'refused', 'two of three stay on');
   // It moved between two visits with the same answer.
   assert.notEqual(judge({ none: v(), refused: [v({ cookieConsent: '0' }), v({ cookieConsent: '1' })], accepted: [v({ cookieConsent: '1' }), v({ cookieConsent: '1' })] }).verdict, 'refused');
   assert.equal(judge({ none: v(), refused: [v({ c_consent: 'rejected' }), v({ c_consent: 'accepted' })], accepted: [v({ c_consent: 'accepted' }), v({ c_consent: 'accepted' })] }).verdict, 'allowed', 'one yes is enough');
+});
+test('stored choice: what is the same for yes and no does not outweigh what differs', () => {
+  for (const [no, yes] of [['consentid:x1,consent:no,action:yes,necessary:yes,functional:no,analytics:no,performance:no,advertisement:no,others:no', 'consentid:x2,consent:yes,action:yes,necessary:yes,functional:yes,analytics:yes,performance:yes,advertisement:yes,others:yes'], ['{"default":1,"analytics":0,"remarketing":0}', '{"default":1,"analytics":1,"remarketing":1}'],
+    ['{"default":{"value":1},"analytics":{"value":0},"remarketing":{"value":0}}', '{"default":{"value":1},"analytics":{"value":1},"remarketing":{"value":1}}'], ['default-1|analytics-0|remarketing-0', 'default-1|analytics-1|remarketing-1'], ['1', '31']]) assert.equal(verdict(v({ cookie_consent: no }), v({ cookie_consent: yes })), 'refused', no);
+  assert.equal(verdict(v({ default: '1', analytics: '0', remarketing: '0' }), v({ default: '1', analytics: '1', remarketing: '1' })), 'refused');
+  assert.equal(verdict(v({ Analytics_consent: '2', Marketing_consent: '2' }), v({ Analytics_consent: '1', Marketing_consent: '1' })), 'refused');
+  assert.equal(once(v({ __consent: '1' }), v({ __consent: '31' })).verdict, 'unclear', 'a mask needs two of each');
+  for (const [no, yes, why] of [['{"consent":"yes","x":0}', '{"consent":"yes","x":1}', 'the yes may be the answer'], ['{"consent":"yes","views":0,"tab":0}', '{"consent":"yes","views":1,"tab":1}', 'only view flags differ'], ['{"accepted":"yes","count":"1","step_a":0,"step_b":0}', '{"accepted":"yes","count":"2","step_a":1,"step_b":1}', 'counters'],
+    ['{"consent":{"enabled":"yes"},"count":{"enabled":0},"tab_open":{"enabled":0}}', '{"consent":{"enabled":"yes"},"count":{"enabled":1},"tab_open":{"enabled":1}}', 'counters one level down'], ['3', '31', 'two groups stay on'], ['2', '31', 'one, but not the first'], ['1', '3', 'too short to be sure'], ['action:yes,necessary:yes,g1:yes,g2:no,g3:no', 'action:yes,necessary:yes,g1:yes,g2:yes,g3:yes', 'g1 stays on'], ['action:yes,necessary:yes,g2:no,g3:no', 'action:yes,necessary:yes,g2:yes,g3:yes', 'no name that speaks of a purpose beside a yes'], ['action:yes,g1:yes,g2:yes,g3:no', 'action:yes,g1:yes,g2:yes,g3:yes', 'one more group stays on'], ['action:yes,necessary:yes,analytics:yes,ads:no', 'action:yes,necessary:yes,analytics:yes,ads:yes', 'analytics stays on']])
+    assert.notEqual(verdict(v({ cookie_consent: no }), v({ cookie_consent: yes })), 'refused', why);
+  assert.notEqual(verdict(v({ Analytics_consent: '1', Marketing_consent: '1' }), v({ Analytics_consent: '2', Marketing_consent: '2' })), 'refused', 'the other way round');
+});
+test('stored choice: a group that stays on is never called refused', () => {
+  const o = JSON.stringify, cc = (x) => v({ cookie_consent: o(x) });
+  for (const [no, yes, why] of [[{ google_accept: 1, g2: 0, g3: 0 }, { google_accept: 1, g2: 1, g3: 1 }, 'accept in a name'], [{ maps_consent: true, b_consent: false, ads: false }, { maps_consent: true, b_consent: true, ads: true }, 'consent in a name'],
+    [{ consent: { partners: true }, x: { ads: 0, b: 0 } }, { consent: { partners: true }, x: { ads: 1, b: 1 } }, 'inside the excused word'], [{ accepted: true, analytics: 0, stats: 1 }, { accepted: true, analytics: 1, stats: 1 }, 'a short name'],
+    [{ status: 'yes', dark: 0, compact: 0 }, { status: 'yes', dark: 1, compact: 1 }, 'the page’s own settings'], [{ status: 'yes', consent: 'yes', ads: 0 }, { status: 'yes', consent: 'yes', ads: 1 }, 'two such words'], [{ analytics: 0, non_essential: 1 }, { analytics: 1, non_essential: 1 }, 'not essential'],
+    [{ analytics: 0, no_partners: false }, { analytics: 1, no_partners: false }, 'turned round']]) assert.notEqual(verdict(cc(no), cc(yes)), 'refused', why);
+  assert.notEqual(verdict(v({ analytics_level: '2', marketing_level: '2' }), v({ analytics_level: '1', marketing_level: '1' })), 'refused', 'levels are no codes');
+  assert.notEqual(verdict(v({ maps_consent: '1', ads_consent: '0' }), v({ maps_consent: '1', ads_consent: '1' })), 'refused', 'keys of their own');
+  for (const [no, yes] of [['necessary|maps', 'necessary|maps|ads'], ['rejected_ads', 'accepted_all'], [{ ads: false, vendors: ['google'] }, { ads: true, vendors: ['google'] }], [{ status: 'rejected', legitimate_interest: true }, { status: 'accepted', legitimate_interest: true }], [{ ads: 0, maps: 100 }, { ads: 100, maps: 100 }], [{ ads: false, push: true }, { ads: true, push: true }],
+    [{ ads: 0, functional2: 1 }, { ads: 1, functional2: 1 }], [{ answered: true, likes: 0, cart: 0 }, { answered: true, likes: 1, cart: 1 }], [{ allowMaps: true, allowAds: false }, { allowMaps: true, allowAds: true }], [{ ads: null, maps: '2026-12-27T07:00:00Z' }, { ads: '2026-12-27T07:00:00Z', maps: '2026-12-27T07:00:00Z' }]]) assert.notEqual(verdict(v({ cookie_consent: typeof no === 'string' ? no : o(no) }), v({ cookie_consent: typeof yes === 'string' ? yes : o(yes) })), 'refused', o(no));
+  assert.notEqual(verdict(v({ cc: 'rejected' }, [], { player: '{"consent":true}' }), v({ cc: 'accepted' }, [], { player: '{"consent":true}' })), 'refused', 'a yes to something else');
+  assert.notEqual(verdict(v({ chat_consent: '1', chat_id: 'q', ads_consent: '0' }), v({ chat_consent: '1', chat_id: 'q', ads_consent: '1' })), 'refused', 'two keys of the same thing');
+  // What consent tools really store after a refusal is still read.
+  const ot = (n) => `isGpcEnabled=0&datestamp=Sun+Dec+27+2026&version=202401.1.0&browserGpcFlag=0&isIABGlobal=false&hosts=&consentId=ab-1&interactionCount=1&isAnonUser=1&landingPath=NotLandingPage&groups=C0001:1,C0002:${n},C0003:${n},C0004:${n}&AwaitingReconsent=false`;
+  assert.equal(verdict(v({ OptanonConsent: ot(0) }), v({ OptanonConsent: ot(1) })), 'refused');
+  const cli = (n) => ({ 'cookielawinfo-checkbox-necessary': 'yes', 'cookielawinfo-checkbox-analytics': n, 'cookielawinfo-checkbox-advertisement': n });
+  assert.equal(verdict(v(cli('no')), v(cli('yes'))), 'refused');
+  const sent = (x) => v({}, [post('https://x.cz/api/consent', o(x))]);
+  assert.notEqual(verdict(sent({ analytics: false, partners: true }), sent({ analytics: true, partners: true })), 'refused', 'sent');
+  assert.equal(verdict(sent({ analytics: false, necessary: true }), sent({ analytics: true, necessary: true })), 'refused');
+});
+test('stored choice: thousands of made-up answers, none wrongly called refused', () => {
+  for (const seed of [11, 12]) {
+    const r = count(judge, 4000, seed);
+    assert.equal(r.wrong.length, 0, JSON.stringify(r.wrong.slice(0, 3)));
+    assert.ok(r.proven > r.refusals * 0.4, `${r.proven} of ${r.refusals} real refusals proven`);
+  }
+});
+test('stored choice: a no that was there before the answer', () => {
+  const set = (on, more = {}) => v({}, [], { cookie_settings: JSON.stringify({ a: on, b: on, c: on, ...more }) });
+  const j = (none, refused, accepted, returns = true) => judge({ none, refused: [refused, refused], accepted: [accepted, accepted], returns }).verdict;
+  assert.equal(j(set(false), set(false, { answered: true }), set(true, { answered: true })), 'refused');
+  assert.notEqual(j(set(false), set(false, { answered: true }), set(true, { answered: true }), false), 'refused', 'the banner stays away by itself');
+  assert.notEqual(j(set(false), set(false), set(true)), 'refused', 'the refusal left nothing behind');
+  assert.notEqual(j(set(false), set(false, { a: true }), set(true)), 'refused', 'the refusal itself switched one on');
+  assert.notEqual(j(v({ cookie_x: '0' }), v({ cookie_x: '0', cookie_y: '1' }), v({ cookie_x: '1', cookie_y: '1' })), 'refused', 'one value without a telling name');
 });
 test('stored choice: names that turn it round, or say nothing', () => {
   for (const [key, no, yes] of [['cookie_banner', '0', '1'], ['show-cookie-layer', '0', '1'], ['cookie_ab', '0', '1'], ['cookie_optout', '0', '1'], ['cookie_block', '0', '1'], ['cookies_id', 'k3f9', 'm2x8']]) assert.notEqual(verdict(v({ [key]: no }), v({ [key]: yes })), 'refused', key);
@@ -115,7 +163,7 @@ test('stored choice: a yes that only an accept stores', () => {
 });
 test('stored choice: texts, names and earlier answers are no yes', () => {
   const no = { site_consent: '{"analytics":false}' }, yes = { site_consent: '{"analytics":true}' };
-  for (const more of [{ newsletter_consent: 'accepted' }, { shop_cookies: 'I agree to receive news and accept the terms' }, { chat_form: '{"gdpr":{"label":"I agree to all"}}' }, { cookie_settings: '{"name":"cookiesAccepted","x":1}' }, { cookie_history: '["all","accepted"]' }, { cookie_config: '{"cookiesAccepted":{"a":"x","html":"<b>accept all' }])
+  for (const more of [{ newsletter_consent: 'accepted' }, { shop_cookies: 'I agree to receive news and accept the terms' }, { chat_form: '{"gdpr":{"label":"I agree to all"}}' }, { cookie_settings: '{"name":"cookiesAccepted"}' }, { cookie_history: '["all","accepted"]' }, { cookie_config: '{"cookiesAccepted":{"a":"x","html":"<b>accept all' }])
     assert.equal(verdict(v({ ...no, ...more }), v({ ...yes, ...more })), 'refused', JSON.stringify(more));
   assert.notEqual(verdict(v({ ...no, cookie_status: 'accepted' }), v({ ...yes, cookie_status: 'accepted' })), 'refused', 'a real yes beside it');
   const sent = [post('https://x.cz/consent', '{"action":"accept"}')];
@@ -227,4 +275,8 @@ test('replay: the copy has no trace of the fixes', () => {
     assert.ok(!fs.existsSync(path.join(dir, '.git')) && !fs.existsSync(path.join(dir, 'PROJECT.md')) && !fs.existsSync(path.join(dir, 'build')));
     assert.ok(!/uloz|microsoft\.com/.test(fs.readFileSync(path.join(dir, 'canary/sites.json'), 'utf8')));
   } finally { drop(); }
+});
+test('stored choice: a question put off is no refusal', () => {
+  for (const word of ['later', 'not-now', 'pending']) assert.notEqual(verdict(v({ cookie_consent: JSON.stringify({ status: word, a: 0, b: 0 }) }), v({ cookie_consent: JSON.stringify({ status: 'accepted', a: 1, b: 1 }) })), 'refused', word);
+  assert.equal(verdict(v({ cookie_consent: JSON.stringify({ status: 'declined', a: 0, b: 0 }) }), v({ cookie_consent: JSON.stringify({ status: 'accepted', a: 1, b: 1 }) })), 'refused');
 });

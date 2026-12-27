@@ -412,13 +412,25 @@ How a stored answer is read (`repair/judge.mjs`):
 - **By its words**: "rejected", `analytics: false`, a list without the optional groups. One visit of each kind is enough.
 - **By contrast**, when it is only numbers (`1|0|0` against `1|1|1`), groups with unknown names, or a yes that exists only after an
   accept. Then the refusal and the accept are each done twice, in new profiles; what is not the same both times is no evidence.
-  At most one unnamed group may stay on after a refusal. A single 0 or 1 needs a name about consent.
-- **A code nobody can read** (2 after a no, 1 after a yes) counts only together with tracking that starts after an accept alone.
+  A single 0 or 1 needs a name about consent.
+- **Whatever is on after the refusal and is not named as necessary blocks the proof**, wherever it stands (another key, a list, a group
+  inside a group, "no_partners: false"). Names are taken apart into words, and every word has to be known. Excused is one bare word that
+  only says there was an answer (`consent`, `action`, `status`, `accepted`), once in a value; beside it, values without a telling name
+  prove nothing. In `1|0|0` the first place may be the necessary one. The page's own settings (dark, compact) count for nothing.
+- `repair/test/random.mjs` makes up tens of thousands of answers where it is known whether a group stayed on: none may be called refused.
+- One number for all groups (1 against 31) counts by contrast when the refusal leaves only the first group. Settings that are "no" from
+  the start count when an accept turns them into a yes, the banner returns for a visitor without an answer, and the refusal left a mark.
+- **A code nobody can read** (2 after a no, 1 after a yes; never a level, type or mode) counts only together with tracking that starts after an accept alone.
 - A banner that shows only once by itself proves nothing by staying away: there the stored answers must differ, twice.
 - No answer: long texts, form labels, newsletters, chats, names of settings, lists of earlier answers. A request's wording gives way
   only to a refusal the site keeps in its own words.
+- The name of a group (a tab, a row that opens, the text beside a switch) is never taken for the refusal. In the settings up to three ways
+  are tried in turn, the next one only when the banner stayed, nothing was stored, or a yes was stored. If only a real mouse press
+  works, a rule cannot do it, and the report says so.
 - Without an accept button, the visitor who accepts turns every switch on and saves. Behind a bot check, another page or a later
   reload is used; when the site cannot be seen again, nothing is proven.
+- "The banner is gone" means gone from the picture: see-through, cut off, moved off the window, behind the page, or in a frame that is.
+  Half transparent, half moved away or under another layer is still there (`repair/test/gone.mjs`, one page per way).
 - Reports never show values that could tell visitors apart; they appear as `#`.
 
 Outcomes beside "proven":

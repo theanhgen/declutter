@@ -25,7 +25,7 @@ const secondPages = (page) => page.evaluate((src) => {
     .filter((u) => u && u.host === location.host && /^http/.test(u.protocol) && u.pathname !== location.pathname && !no.test(u.pathname));
   return [...new Set(all.map((u) => u.origin + u.pathname))].slice(0, 3);
 }, LEAVE.source).catch(() => []);
-const HOLD = 2500;
+const HOLD = 2500, HOLD_LONG = 6000; // after an answer the page gets longer to take its banner away
 // Was it the site that loaded, or a bot check or an error? '' when it was the site.
 async function load(run, page, url) {
   const from = run.sent.length;
@@ -80,10 +80,11 @@ export async function visitNone(host, opts, dir) {
     }
     const found = { ...hit.value, main: hit.frame === page.mainFrame(), frameUrl: hit.frame.url() };
     Object.assign(out, { found, ms: hit.ms, health: await top(page, 'health'), seconds: await secondPages(page) });
-    out.settle = Math.min(15000, hit.ms * 1.5 + 5000); // never shorter: a banner can come back later than it first came
+    out.settle = Math.min(15000, hit.ms * 1.5 + Math.max(4000, 5000 * opts.pace)); // never shorter: a banner can come back later than it first came
     await reload(run, page, url, opts.pace);
-    out.afterReload = await bannerSeen(page, sig(found), out.settle, false, HOLD);
-    const { tab, url: second } = await another(run, out, url, opts.pace);
+    // The reloaded page and the second one side by side, for this visitor and for the one with the rule alike.
+    const [afterReload, { tab, url: second }] = await Promise.all([bannerSeen(page, sig(found), out.settle, false, HOLD), another(run, out, url, opts.pace)]);
+    out.afterReload = afterReload;
     // The page that could be seen comes first for the other visitors too.
     out.second = out.seconds.includes(second) ? second : null;
     if (out.second) out.seconds = [second, ...out.seconds.filter((u) => u !== second)];
@@ -95,26 +96,58 @@ export async function visitNone(host, opts, dir) {
 const known = async (page) => (await ask(page, 'known')).map((r) => r.value).find(Boolean) ?? '';
 const sig = (found) => ({ text: found.text, label: found.refuse.label });
 
-// Opens the banner's settings to read the second layer. { stop } when there is no refusal in it to go on with:
-// 'none' (they opened, were read, and offer none) or 'unread'.
+// Opens the banner's settings to read the second layer. -> { settings, ways, slow }, the likeliest refusal first, or
+// { stop } when there is none to go on with: 'none' (they opened, were read, and offer none) or 'unread'.
 export async function visitSettings(host, opts, none, dir) {
   const run = await open({ opts });
   try {
-    const page = await run.ctx.newPage();
-    await visit(run, page, address(host, opts));
-    if (!await waitBanner(page, none.ms + 13000 * opts.pace, 1, unsure(none))) return { stop: 'unread' };
+    const page = await run.ctx.newPage(), url = address(host, opts);
+    const first = async () => { await visit(run, page, url); return waitBanner(page, none.ms + 13000 * opts.pace, 1, unsure(none)); };
+    if (!await first()) return { stop: 'unread' };
     const settings = await firstMatch(page, none.found, none.found.refuse);
     if (!settings) return { stop: 'unread' };
-    const was = await inFrame(page, none.found, 'opened'), url = page.url();
-    await inFrame(page, none.found, 'press', settings);
-    await pause(400);
-    const hit = await waitBanner(page, 7000, 2);
+    const was = await inFrame(page, none.found, 'opened'), at = page.url();
+    // Reads what opened. The page may not have been listening: pressed once more when nothing at all changed.
+    const press = async (ms) => {
+      await ask(page, 'before');
+      await inFrame(page, none.found, 'press', settings);
+      const end = Date.now() + ms;
+      let slow = false, frame = null, ways = [];
+      for (let tick = 0; Date.now() < end; tick++) {
+        await pause(400);
+        const all = (await ask(page, 'ways')).filter((r) => r.value.length);
+        const now = await inFrame(page, none.found, 'opened');
+        const moved = now && was && now.text !== was.text || page.url() !== at;
+        const hit = all.find((r) => r.frame === frame) ?? all[0];
+        // The same answer twice: what slides in is read when it stands still.
+        if (hit && (moved || hit.frame !== page.mainFrame())) { if (frame === hit.frame && JSON.stringify(hit.value) === JSON.stringify(ways)) return { slow, frame, ways }; ({ frame, value: ways } = hit); }
+        if (!moved && !hit && !slow && tick > 5 && await inFrame(page, none.found, 'matches', settings, none.found.refuse.label)) { slow = true; await inFrame(page, none.found, 'press', settings); }
+      }
+      return { slow, frame, ways };
+    };
+    const got = await press(8000);
     await shot(page, path.join(dir, 'settings.png'));
-    // Its own refusal, or one only guessed at: the proof decides either way.
-    const got = hit?.value.act === 'guess' ? hit.value.tries.find((t) => ['reject', 'save'].includes(t.act)) : hit?.value;
-    if (got && ['reject', 'save'].includes(got.act)) return { settings, ...got, frameUrl: hit.frame.url(), main: hit.frame === page.mainFrame() };
+    if (got.ways.length) {
+      const main = got.frame === page.mainFrame(), frameUrl = got.frame.url();
+      const there = { main, frameUrl };
+      // From the start once more: a selector must find its button again, and one that already finds something on the
+      // first screen would press too early.
+      if (await first()) {
+        const all = got.ways.map((w) => w.refuse.selectors);
+        const before = await Promise.all(all.map((x) => inFrame(page, there, 'present', x)));
+        await press(8000);
+        const after = await Promise.all(got.ways.map(async (w) => { const out = []; for (const x of w.refuse.selectors) out.push(await inFrame(page, there, 'matches', x, w.refuse.label)); return out; }));
+        got.ways.forEach((w, i) => {
+          const good = w.refuse.selectors.map((x, j) => ({ x, early: (before[i]?.[j] ?? 0) > 0, ok: !!after[i][j] })).filter((x) => x.ok).sort((x, y) => Number(x.early) - Number(y.early));
+          w.refuse = { ...w.refuse, selectors: good.map((x) => x.x) };
+          w.early = !!good[0]?.early;
+        });
+      }
+      const ways = got.ways.filter((w) => w.refuse.selectors.length && !w.refuse.closed && !(w.early && !w.toggles?.length));
+      if (ways.length) return { settings, slow: got.slow, main, frameUrl, ways };
+    }
     const now = await inFrame(page, none.found, 'opened');
-    const read = was && now && page.url() === url && now.text !== was.text && now.text.length > 40 && now.roles.length > 0 && !now.switches && now.roles.every((r) => ['yes', 'close', 'leaves'].includes(r));
+    const read = was && now && page.url() === at && now.text !== was.text && now.text.length > 40 && now.roles.length > 0 && !now.switches && now.roles.every((r) => ['yes', 'close', 'leaves'].includes(r));
     return { stop: read ? 'none' : 'unread', buttons: now?.buttons ?? [] };
   } finally { await run.close().catch(() => {}); }
 }
@@ -142,22 +175,32 @@ export async function visitAccept(host, opts, none, via = null) {
     const accept = button && await firstMatch(page, found, button);
     if (!accept || !pick.accept && !(await inFrame(page, found, 'turnOn', pick.toggles.map((t) => t.selectors[0]).filter(Boolean)))) return { refuse, accept: null };
     await pause(300);
+    const before = JSON.stringify(await stored(run, page));
+    const gone = async () => !(await bannerSeen(page, sig(found), 300));
     await inFrame(page, found, 'press', accept);
     await pause(1500);
-    let gone = !(await bannerSeen(page, sig(found), 300));
-    // The page was not listening yet: once more.
-    if (!gone && await inFrame(page, found, 'matches', accept, button.label)) {
-      await inFrame(page, found, 'press', accept);
+    let away = await gone(), mouse = false;
+    // The page was not listening yet: once more. Still there: a press like a real mouse.
+    for (const how of ['press', 'mouse']) {
+      if (away || !await inFrame(page, found, 'matches', accept, button.label)) break;
+      if (how === 'press') await inFrame(page, found, 'press', accept);
+      else {
+        const at = found.main && await inFrame(page, found, 'middle', accept);
+        if (!at) break;
+        mouse = true;
+        await page.mouse.click(at.x, at.y).catch(() => {});
+      }
       await pause(1500);
-      gone = !(await bannerSeen(page, sig(found), 300));
+      away = await gone();
     }
+    // Some pages store the answer only after a while.
+    for (let i = 0; i < 8 && JSON.stringify(await stored(run, page)) === before; i++) await pause(500);
+    away ||= await gone();
     await pause(1500 * opts.pace);
     const health = await top(page, 'health');
     await reload(run, page, url, opts.pace);
-    const back = await bannerSeen(page, sig(found), none.settle, false, HOLD);
-    const { tab } = await another(run, none, url, opts.pace);
-    await pause(3000);
-    return { refuse, accept: pick.accept && !via ? accept : null, compared: true, by: pick.accept ? button.label : 'every switch on, then saved', gone, back, health, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab), known: await known(tab) };
+    const [back, { tab }] = await Promise.all([bannerSeen(page, sig(found), none.settle, false, HOLD_LONG), another(run, none, url, opts.pace).then(async (x) => { await pause(3000); return x; })]);
+    return { refuse, accept: pick.accept && !via ? accept : null, compared: true, by: pick.accept ? button.label : 'every switch on, then saved', gone: away, mouse, back, health, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab), known: await known(tab) };
   } finally { await run.close().catch(() => {}); }
 }
 
@@ -183,7 +226,7 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
       if (now?.consent) state = now;
       if (['done', 'failed', 'wall'].includes(now?.consent)) break;
       if (run.clicks.length && Date.now() - run.clicks.at(-1).at > 7000) break;
-      if (!now?.consent && !run.clicks.length && Date.now() > end - 11000) { if (++quiet > 1) break; }
+      if (!now?.consent && !run.clicks.length && Date.now() > end - 16000 + 5000 * Math.max(0.5, opts.pace)) { if (++quiet > 1) break; }
     }
     await pause(1200);
     const out = { state: state?.consent ?? 'none', by: state?.cmp ?? '', cosmetic: !!state?.cosmetic, clicks: [...run.clicks], loads: loads - began,
@@ -194,11 +237,14 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     if (!out.clicks.length || !out.gone) return { ...out, sent: run.sent, stored: [] };
     await setSettings(run.sw, { consent: false });
     out.blocked = await reload(run, page, url, opts.pace);
-    out.back = await bannerSeen(page, sig(none.found), none.settle, deep, HOLD, out);
+    const next = another(run, none, url, opts.pace);
+    const onNext = next.then(({ tab }) => bannerSeen(tab, sig(none.found), none.settle, deep, HOLD_LONG, out));
+    onNext.catch(() => {}); // told below
+    out.back = await bannerSeen(page, sig(none.found), none.settle, deep, HOLD_LONG, out);
     await shot(page, dir && path.join(dir, 'after-reload.png'));
-    const { tab, blocked } = await another(run, none, url, opts.pace);
+    const { tab, blocked } = await next;
     out.blockedSecond = blocked;
-    out.backOnSecond = await bannerSeen(tab, sig(none.found), none.settle, deep, HOLD, out);
+    out.backOnSecond = await onNext;
     await shot(tab, dir && path.join(dir, 'second-page.png'));
     out.stored = await stored(run, tab);
     out.known = await known(tab);
@@ -206,7 +252,7 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     await setSettings(run.sw, { consent: true });
     const before = run.clicks.length;
     await visit(run, page, url);
-    await pause(2500);
+    await pause(2500 * Math.max(0.6, opts.pace));
     out.again = run.clicks.slice(before).map((c) => c.label);
     // It pressed once more: then what is stored now is what counts.
     if (out.again.length) Object.assign(out, { stored: await stored(run, page), known: await known(page) });
@@ -222,7 +268,7 @@ export function checks({ none, accept, run, labels, toggles = false, off = [], n
   const returns = !!(none.afterReload && none.onSecond);
   const canCompare = [accept, more?.accept ?? accept].every((a) => a.stored && a.gone && !a.back);
   let choice = canCompare && run.stored ? judge({ none, refused: more ? [run, more.run] : run, accepted: more ? [accept, more.accept] : accept, returns })
-    : { verdict: 'unclear', sends: [], why: accept.compared ? 'accepting did not store anything to compare with' : 'the accept button was not found, so there is nothing to compare with', evidence: [], against: [], table: [] };
+    : { verdict: 'unclear', sends: [], why: accept.compared && !accept.gone ? 'the banner stayed after the accept button was pressed, so there is nothing to compare with' : accept.compared && accept.back ? 'the banner came back after an accept, so there is nothing to compare with' : accept.compared ? 'accepting did not store anything to compare with' : 'the accept button was not found, so there is nothing to compare with', evidence: [], against: [], table: [] };
   // A banner that stays away by itself proves nothing by staying away: the stored answers must tell yes from no, twice.
   if (!returns && !more && choice.verdict === 'refused') choice = { ...choice, verdict: 'unclear', repeat: true, why: `${choice.why}, but that was seen only once` };
   const known = new Set(none.clicks.map((c) => c.label));
@@ -239,9 +285,10 @@ export function checks({ none, accept, run, labels, toggles = false, off = [], n
   check('the banner is gone', run.gone);
   check('it stays gone after a reload with the extension switched off', run.back === false && !run.blocked, run.blocked ?? '');
   check('it stays gone on a second page in a new tab, extension off', run.backOnSecond === false && !run.blockedSecond, run.blockedSecond ?? '');
-  // A page that shows its banner for a moment on every load gets the same refusal again, which changes nothing.
-  const same = run.flash && run.again?.every((l) => labels.includes(l) || off.includes(l));
-  check('the rule finds nothing more to do on the next visit', run.again && (!run.again.length || same), !run.again?.length ? '' : same ? 'the page shows its banner for a moment on every load, and the rule refuses there again' : `${run.again.length} more clicks`);
+  // A page that keeps its answered banner around, for a moment or out of sight, gets the same refusal again. That changes
+  // nothing: the checks above ran without the extension, and what is stored after this press is what is judged.
+  const same = run.again?.every((l) => labels.includes(l) || off.includes(l));
+  check('the rule finds nothing more to do on the next visit, or only refuses again', run.again && same, !run.again?.length ? '' : same ? 'the answered banner is still in the page, and the rule refuses there again' : `${run.again.length} more clicks`);
   const h = run.health, usable = h && !(h.locked && !(accept.health?.locked)) && !(h.covered && !accept.health?.covered) && h.host === none.health.host && h.path === none.health.path && h.text > 0.5 * (accept.health?.text ?? none.health.text) - 200;
   check('the page still works as it does after an accept', usable, usable ? '' : JSON.stringify(h ?? null));
   check('the stored choice is a refusal, and not what an accept stores', choice.verdict === 'refused', choice.why, 'choice');
