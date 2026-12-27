@@ -369,6 +369,10 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **Two buttons read as one** (averto.lv, tarskereso.ctk.hu): an element that holds two buttons is none itself, "button" in names like
     "button-info-text" or "…-buttons-wrapper" does not make one, nor does a sentence that ends in a colon or full stop. averto.lv's
     settings open now, but its switches say nothing of on or off, so nothing is saved there: "failed", not "refused".
+- *After the fourth exam* (150 new sites, `docs/live/10-exam.md`):
+  - **"profil PUR"** (www.profil.at): Didomi's "disagree" button was the paid side under a name of its own. The guard was asked and saw
+    no price or word for paying on the button. Now a rule never presses a button we do not know as a refusal when the banner's text has a
+    price per month or year, or a subscription with a price; nor one whose name stands beside a price in the text. "Wall".
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

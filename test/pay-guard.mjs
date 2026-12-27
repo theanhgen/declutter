@@ -26,6 +26,12 @@ const OFFER = {
   es: 'También hay una suscripción sin publicidad por 1,99 € al mes.', it: 'È disponibile anche un abbonamento senza pubblicità a 2,99 € al mese.', pt: 'Também há uma assinatura sem publicidade por 2,99 € por mês.',
   nl: 'Er is ook een abonnement zonder advertenties voor € 3,99 per maand.', cs: 'K dispozici je i předplatné bez reklam za 99 Kč měsíčně.', pl: 'Dostępna jest też subskrypcja bez reklam za 9,99 zł.', sv: 'Det finns också en prenumeration utan reklam för 39 kr.',
 };
+// The paid side has a name of its own, which only the text explains: "profil PUR" (www.profil.at).
+const NAMED = {
+  en: 'Alternatively you can use the site without ads with “Daily PURE” for €3.30 per month.', de: 'Alternativ können Sie mit „Daily PURE“ die Seite für € 3,30 pro Monat werbefrei nutzen.', fr: 'Sinon, « Daily PURE » vous donne accès au site pour 3,30 € par mois.',
+  es: 'Como alternativa, con «Daily PURE» puedes navegar por 3,30 € al mes.', it: 'In alternativa, con “Daily PURE” navighi a 3,30 € al mese.', pt: 'Em alternativa, com “Daily PURE” pode navegar por 3,30 € por mês.',
+  nl: 'Of gebruik de site met ‘Daily PURE’ voor € 3,30 per maand.', cs: 'Nebo můžete web používat s „Daily PURE“ za 79 Kč měsíčně.', pl: 'Możesz też korzystać z „Daily PURE” za 9,99 zł miesięcznie.', sv: 'Eller använd ”Daily PURE” för 39 kr i månaden.',
+};
 const fixed = 'position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99';
 const LOG = `<script>window.__clicked=[];document.addEventListener('click',(e)=>{const r=e.target.closest('[data-role]')?.dataset.role;if(!r)return;__clicked.push(r);if(r==='settings'){if(window===top)document.getElementById('didomi-notice').innerHTML='<button id="btn-toggle-disagree" data-role="refuse">x</button><button id="didomi-notice-agree-button" data-role="accept">y</button>';else parent.postMessage(r,'*');return;}if(window!==top)parent.postMessage(r,'*');else document.querySelector('[data-box]')?.remove();},true);</script>`;
 const button = (tag, attrs, role, label) => `<${tag} ${attrs} data-role="${role}">${label}</${tag}>`;
@@ -58,6 +64,8 @@ function add(cmp, l, kind) {
     without: [plain, accept, without, '', true],
     offer: [`${plain} ${OFFER[l]}`, accept, refuse, ''],
     cwa: [text, accept, without, ''], // "continue without accepting" says what it does, whatever the text offers
+    named: [`${plain} ${NAMED[l]}`, accept, 'Daily PURE', ''],
+    unnamed: [plain, accept, 'Daily PURE', ''], // the same button with no price anywhere: the rule knows best
     register: [plain, accept, `${refuse} ${REGISTER[l][0]}`, ''], // larazon.es: refusing costs an account
     login: [plain, accept, refuse, REGISTER[l].slice(1).map((x) => button('button', '', 'pay', x)).join('')], // "log in", "register" beside it cost nothing
     three: [text, accept, refuse, pay], // accept, refuse or subscribe: refusing is free
@@ -69,9 +77,9 @@ function add(cmp, l, kind) {
     PAGES[`${path}/index.html`] = doc(inner);
     PAGES[path] = site(l, `<div id="sp_message_container_1" data-box><iframe id="sp_message_iframe_1" src="http://cmp.pay.test${path}/index.html?message_id=1" style="${fixed};width:100%;height:300px;border:0"></iframe></div><script>addEventListener('message',(e)=>{if(typeof e.data==='string'){__clicked.push(e.data);document.querySelector('[data-box]').remove();}})</script>`);
   } else PAGES[path] = site(l, inner);
-  return { path, cmp, kind, wall: ['label', 'register', 'text', 'empty', 'setpay', 'type9'].includes(kind) };
+  return { path, cmp, kind, wall: ['label', 'named', 'register', 'text', 'empty', 'setpay', 'type9'].includes(kind) };
 }
-const cases = Object.keys(L).flatMap((l) => [...Object.keys(CMP).flatMap((cmp) => ['label', 'register', 'login', 'text', 'plain', 'news', 'three', 'offer', 'cwa'].map((k) => add(cmp, l, k))), add('didomi', l, 'empty'), add('didomi', l, 'without'), add('onetrust', l, 'without'),
+const cases = Object.keys(L).flatMap((l) => [...Object.keys(CMP).flatMap((cmp) => ['label', 'named', 'unnamed', 'register', 'login', 'text', 'plain', 'news', 'three', 'offer', 'cwa'].map((k) => add(cmp, l, k))), add('didomi', l, 'empty'), add('didomi', l, 'without'), add('onetrust', l, 'without'),
   ...['didomi', 'sourcepoint'].flatMap((cmp) => ['set', 'setpay'].map((k) => add(cmp, l, k))), add('sourcepoint', l, 'type9')]);
 
 const { ctx, sw, close } = await launch();
@@ -103,6 +111,16 @@ async function worker() {
   }
 }
 await Promise.all([worker(), worker()]);
+
+// www.profil.at as the exam saw it: the header sells subscriptions too, links beside the buttons, nothing that says "refuse".
+if (!only || only === 'profil') {
+  const box = (text) => doc(`<header style="position:fixed;top:0;left:0;right:0;height:60px"><nav><a href="#">Abonnieren</a> <a href="#">Datenschutz</a></nav></header><main><h1>x</h1></main><div id="didomi-host" data-box><div id="didomi-popup" style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99"><div role="dialog" aria-modal="true" style="width:730px;margin:100px auto;background:#fff;padding:20px"><p>${text}</p><a href="#">Privacy Manager</a> <a href="#">Datenschutzrichtlinie</a> <a href="#">Datenschutzerklärung</a>
+    ${button('button', 'id="didomi-notice-learn-more-button"', 'info', 'Mehr Infos →')}${button('button', 'id="didomi-notice-disagree-button"', 'refuse', 'profil PUR')}${button('button', 'id="didomi-notice-agree-button"', 'accept', 'Annehmen und Schließen')}</div></div></div>`);
+  PAGES['/profil'] = box('Mit Ihrer Einwilligung verwenden wir und unsere 180 Partner Cookies für personalisierte Werbung. Damit können Sie unsere Webseiten kostenfrei nutzen. Sie können Ihre Einwilligung jederzeit widerrufen. Alternativ können Sie mit „profil PUR“ profil.at für € 3,30 pro Monat werbefrei nutzen.');
+  const p = await ctx.newPage(); await p.goto('http://profil.pay.test/profil'); await p.waitForTimeout(6000);
+  const s = await tabState(sw, p.url()), clicked = (await p.evaluate(() => window.__clicked)).join();
+  check('"profil PUR", with its price in the text: nothing pressed, a wall', !clicked && s?.consent === 'wall' && await visible(p), `${clicked} ${s?.consent} ${s?.cmp}`); await p.close();
+}
 
 // Where the refusal leads, and what comes after it.
 if (!only || only === 'after') {

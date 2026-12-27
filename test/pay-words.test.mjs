@@ -71,3 +71,17 @@ test('addresses of login and subscribe pages', () => {
   for (const u of ['https://www.larazon.es/login/', 'https://x.de/abo', 'https://id.x.com/signin', 'https://login.x.com/', 'https://x.com/abonnement/offre', 'https://x.com/registro']) assert.ok(asksAccount(u), u);
   for (const u of ['https://x.com/', 'https://x.com/about', 'https://x.com/laboratory', 'https://x.com/registry-of-ships', 'https://abo-shop.de/', 'x']) assert.ok(!asksAccount(u), u);
 });
+test('a button with a name of its own that the text puts a price on is the paid side', () => {
+  const free = 'Mit Ihrer Einwilligung können Sie unsere Webseiten kostenfrei nutzen.', alt = 'Alternativ können Sie mit „profil PUR“ profil.at für € 3,30 pro Monat werbefrei nutzen.', rest = ['Mehr Infos →', 'Annehmen und Schließen'];
+  assert.equal(leadsToPay({ label: 'profil PUR', others: rest, text: `${free} ${alt}` }), true);
+  // The settings of that banner, or a rule that refuses without a button, lead to the same place.
+  assert.equal(leadsToPay({ label: 'Einstellungen', others: ['profil PUR', 'Annehmen und Schließen'], text: `${free} ${alt}` }), true);
+  assert.equal(leadsToPay({ others: ['profil PUR', ...rest], text: `${free} ${alt}`, byFunction: true }), true);
+  // Not known, and a price that comes every month in the text, whatever the words for it.
+  for (const text of ['Czytaj za 9,99 zł miesięcznie.', 'Lees verder voor € 3 per maand.', 'Les for 39 kr i måneden.', 'Olvasson havi 990 Ft áron.', 'Διαβάστε με 3 € τον μήνα.']) assert.equal(leadsToPay({ label: 'Xyzzy', others: ['Accept all'], text }), true, text);
+  // No price, a shop's price, a newsletter, or a refusal we know: as before.
+  for (const text of ['Wir nutzen Cookies.', 'We use cookies. Orders over €50 ship free.', 'We use cookies. Get our newsletter and €5 off every month.']) assert.equal(leadsToPay({ label: 'Xyzzy', others: ['Accept all'], text }), false, text);
+  assert.equal(leadsToPay({ label: 'Weiter ohne Einwilligung', others: ['profil PUR', ...rest], text: `${free} ${alt}` }), false);
+  assert.equal(leadsToPay({ label: 'Ablehnen', others: ['profil PUR', ...rest], text: `${free} ${alt}` }), false); // three choices
+  assert.equal(leadsToPay({ label: 'Mehr Infos', others: ['Accept all', 'Reject all'], text: `${free} ${alt}` }), false);
+});
