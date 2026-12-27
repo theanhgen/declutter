@@ -113,9 +113,11 @@ function build(data) {
 
 const words = '<p>Text of the page, about the weather, sport and culture. More text of the page.</p>'.repeat(30);
 const doc = (lang, body, data) => `<!doctype html><html lang="${esc(lang || 'en')}"><head><meta charset="utf-8"><title>page</title></head><body style="margin:0">${body}<script>(${build})(${json(data)})</script></body></html>`;
+// A shop's front page (label.busy): the screen full of tiles, each a few boxes deep and with buttons.
+const tiles = `<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px">${Array.from({ length: 144 }, (_, i) => `<div><div><div><div style="height:70px"><a href="#${i}">Lamp number ${i}</a> <button>Show lamp ${i}</button></div></div></div></div>`).join('')}</div>`;
 export function pageOf(box, label, inner = false) {
   if (inner) return doc(box.lang, '', { box, label, framed: true });
-  const text = `<header><h1>News</h1></header><main>${words}</main>`;
+  const text = label?.busy ? `<header><h1>Shop</h1></header>${tiles}` : `<header><h1>News</h1></header><main>${words}</main>`;
   if (box.where === 'frame') return `<!doctype html><html lang="${esc(box.lang || 'en')}"><head><meta charset="utf-8"><title>page</title></head><body style="margin:0">${text}<iframe title="consent" src="/${box.id}.inner.html" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999"></iframe></body></html>`;
   return doc(box.lang, text, { box, label });
 }

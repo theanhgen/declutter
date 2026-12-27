@@ -4,7 +4,8 @@
 //   opened    the settings were opened, and the recording ends there
 //   left      nothing is pressed, on purpose: why stands beside it
 //   stuck     the settings were opened, and what they hold is left on purpose
-//   node test/general/exam16.mjs [--ext dir] [--fast] [--only 07]
+//   node test/general/exam16.mjs [--ext dir] [--fast] [--busy] [--only 07]
+// --busy: over a page full of buttons, such as a shop's, instead of a few lines of text.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -68,18 +69,19 @@ function rebuild(d, folded) {
     else if (gone.length && s.html.length > 15000) s.html += row.replace(/^/, `</div></div></div><div data-r="400,590,600,50" data-pos="fixed">`) + '</div>';
   }
 }
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exam16-')), labels = {}, lines = [];
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exam16-')), labels = {}, lines = [], off = new Set();
 for (const [n, [, refuse, choices, refuse2 = [], save2 = []]] of Object.entries(WANT)) {
   const nr = n.padStart(2, '0'), d = JSON.parse(fs.readFileSync(`${dir}/${nr}.json`, 'utf8'));
   if (only && !`${nr} ${d.host}`.includes(only)) continue;
+  if (d.ruleOff) off.add(d.ruleOff); // the exam tried the refuser with this rule switched off
   rebuild(d, nr === '32');
   lines.push(JSON.stringify({ ...d.first, id: `x${nr}`, host: d.host, lang: d.lang, country: d.country, kind: 'cookie', rule: null, ...(d.second && { second: d.second }) }));
-  labels[`x${nr}`] = { banner: true, refuse, choices, second: { refuse: refuse2, save: save2 } };
+  labels[`x${nr}`] = { banner: true, busy: args.includes('--busy'), refuse, choices, second: { refuse: refuse2, save: save2 } };
 }
 fs.writeFileSync(`${tmp}/a.jsonl`, lines.join('\n'));
 fs.writeFileSync(`${tmp}/l.json`, JSON.stringify(labels));
-const pass = args.filter((a, i) => a !== '--only' && args[i - 1] !== '--only');
-execFileSync(process.execPath, [`${root}/test/general/real.mjs`, `${tmp}/a.jsonl`, `${tmp}/l.json`, '--json', `${tmp}/o.json`, '--wait', '14000', ...pass], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
+const pass = args.filter((a, i) => a !== '--only' && a !== '--busy' && args[i - 1] !== '--only');
+execFileSync(process.execPath, [`${root}/test/general/real.mjs`, `${tmp}/a.jsonl`, `${tmp}/l.json`, '--json', `${tmp}/o.json`, '--wait', '14000', ...(off.size ? ['--off', [...off].join()] : []), ...pass], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
 const got = JSON.parse(fs.readFileSync(`${tmp}/o.json`, 'utf8')).sort((a, b) => a.id.localeCompare(b.id));
 const NAMES = { refused: 'refused', 'opened, end of the recording': 'opened', opened: 'stuck', alone: 'left', WRONG: 'WRONG' };
 let bad = 0;

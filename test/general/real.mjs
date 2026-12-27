@@ -106,6 +106,9 @@ if (flag('fast')) {
   const { launch, setSettings, tabState } = await import('../lib.mjs');
   const { ctx, sw, close } = await launch({ ...(opt('ext') && { ext: path.resolve(opt('ext')) }) });
   await setSettings(sw, { chip: false, general: true });
+  // --off a,b: without these rules, as on the visit the boxes were recorded on.
+  if (opt('off')) await new Promise((r) => setTimeout(r, 2500)); // the look for rule lists right after the install would undo it
+  if (opt('off')) await sw.evaluate((disabledCmps) => chrome.storage.local.set({ remoteData: { schema: 1, generated: '2000-01-01', shorts: { hide: [], cards: [] }, consent: { walls: [], rules: [], disabledCmps } } }), opt('off').split(','));
   await ctx.route((u) => !u.hostname.endsWith('.localhost') && /^http/.test(u.protocol), (r) => r.abort());
   await each(Number(opt('tabs', 10)), async (b) => {
     const page = await ctx.newPage(), url = `${own(b.id)}/${b.id}.html`;
