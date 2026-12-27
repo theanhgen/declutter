@@ -402,7 +402,7 @@ async function onConsentMessage(msg, sender) {
         // Reloaded by the site right after the general refuser pressed "refuse", before it could see the banner go:
         // the new page decides whether it held (startGate's verify).
         const pending = mode !== 'accept' && prev.general && prev.consent === 'working' && prev.host === tabHost && Date.now() - prev.pressedAt < 15000
-          ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'working', pressed: prev.pressed, clicks: 1, verify: true, since: Date.now() } : null;
+          ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'working', pressed: prev.pressed, groups: prev.groups, clicks: 1, verify: true, since: Date.now() } : null;
         if (pending) watchStuck(tabId, pending.since);
         // A Short opened in the normal player is a new page load: keep the tab's count of those on the same site.
         // Read at write time (cur), so a redirect counted while this message was being handled is not lost.
@@ -496,7 +496,7 @@ async function onConsentMessage(msg, sender) {
         : { consent: 'done', cmp: msg.cmp, doneAt: Date.now(), clicks, cosmetic: !!msg.isCosmetic }));
       if (guardedWall(now)) break;
       await bump({ clicks, ...(isWallRule(msg.cmp) ? { walls: 1 } : { refused: 1 }) }, msg.cmp, clicks);
-      if (!isWallRule(msg.cmp) && !msg.isCosmetic) setTimeout(() => recheckStored(tabId, frameId, now.doneAt), STORED_AFTER_MS);
+      if (!isWallRule(msg.cmp) && !msg.isCosmetic) setTimeout(() => recheckStored(tabId, frameId, now.doneAt, groupsOf(msg)), STORED_AFTER_MS);
       break;
     }
     case 'acceptProgress': {
@@ -582,15 +582,16 @@ async function generalAllowed(host) {
 const ruleGaveUp = (tab, msg) => !!msg.takeOver && (tab.consent === 'failed' || tab.consent === 'done' && !tab.cosmetic) && !tab.general && tab.cmp === msg.takeOver;
 // What the page stored, read in the banner's frame and in the page around it (consent/outcome.js): a stored yes is never
 // reported as a refusal.
-async function saidYes(tabId, frameId, snapshot = false) {
-  const found = await Promise.all([...new Set([0, frameId])].map((id) => api.scripting.executeScript({ target: { tabId, frameIds: [id] }, func: optionalGranted, args: [snapshot] })
+async function saidYes(tabId, frameId, snapshot = false, was = '') {
+  const found = await Promise.all([...new Set([0, frameId])].map((id) => api.scripting.executeScript({ target: { tabId, frameIds: [id] }, func: optionalGranted, args: [snapshot, was] })
     .then((r) => r?.[0]?.result ?? '', () => '')));
   return found.find(Boolean) ?? '';
 }
+const groupsOf = (msg) => (typeof msg.groups === 'string' ? msg.groups.slice(0, 2000) : '');
 // The same a while after "refused" was said, a rule's too: some tools store the answer late.
 const STORED_AFTER_MS = 3000;
-async function recheckStored(tabId, frameId, doneAt) {
-  const yes = await saidYes(tabId, frameId);
+async function recheckStored(tabId, frameId, doneAt, groups) {
+  const yes = await saidYes(tabId, frameId, false, groups);
   if (!yes) return false;
   console.warn('declutter: stored as accepted', yes);
   let was = false;
@@ -646,7 +647,7 @@ async function onGeneral(msg, sender) {
       });
       const since = Date.now();
       const mix = choiceMode((await getSettings()).categories) === 'mix';
-      const ok = await patch((cur) => (generalFree(cur) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, since, counted: !!cur.counted || cur.consent === 'done', choiceFallback: mix,
+      const ok = await patch((cur) => (generalFree(cur) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, since, groups: groupsOf(msg), counted: !!cur.counted || cur.consent === 'done', choiceFallback: mix,
         consent: count >= GENERAL_LIMIT ? 'failed' : 'working' } : null));
       if (!ok || count >= GENERAL_LIMIT) return no(count >= GENERAL_LIMIT ? 'claim, asked too often on this site' : 'claim');
       watchStuck(tabId, since);
@@ -664,7 +665,7 @@ async function onGeneral(msg, sender) {
     case 'wall': // accept or pay: nothing was pressed, or our refusal led there
       return (await generalAllowed(tab.host)) && patch((cur) => (generalFree(cur) && !cur.kept || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null));
     case 'check':
-      return !tab.general || !(await recheckStored(tabId, frameId, tab.doneAt));
+      return !tab.general || !(await recheckStored(tabId, frameId, tab.doneAt, tab.groups));
     case 'failed':
       return patch((cur) => (cur.general ? { consent: 'failed', clicks: msg.clicks ?? 0 } : null));
   }
@@ -672,7 +673,7 @@ async function onGeneral(msg, sender) {
 }
 async function generalDone(tabId, when, { clicks = 1, saved } = {}, frameId = 0) {
   let first = false;
-  const yes = await saidYes(tabId, frameId);
+  const yes = await saidYes(tabId, frameId, false, (await getTab(tabId)).groups);
   if (yes) {
     console.warn('declutter: stored as accepted', yes);
     await setTab(tabId, (cur) => (cur.general && cur.consent === 'working' && when(cur) ? { consent: 'failed', clicks, storedYes: yes, verify: false } : null));
@@ -882,6 +883,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (msg.type === 'wallAfter') { wallAfter(msg, sender).then(sendResponse, () => sendResponse(false)); return true; }
   if (msg.type === 'touched') { presses.delete(sender.tab.id); return; }
+  if (msg.type === 'answers') { sendResponse(!['other', 'settings'].includes(classify(String(msg.label)))); return; }
   if (msg.type === 'offersRefusal') { // may a rule hide this box? Not when it has a button that refuses
     const kinds = msg.labels.map((l) => classify(l));
     sendResponse(kinds.some((k) => k === 'reject' || k === 'nec' && kinds.includes('accept')) || kinds.includes('no') && kinds.includes('accept'));

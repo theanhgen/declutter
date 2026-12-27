@@ -333,7 +333,8 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (all.some((e) => e.matches('a[href]') && /cookie|privacy|datenschutz|gdpr|osobni/i.test(e.getAttribute('href')))) out.score += 1;
   if (panel) out.score += 3;
   // An element the page itself calls "cookie-…", with "no", settings and "allow all", and little else: what it says may be a joke.
-  out.byName = byName(box, buttons, cookieNamed, trio && whole);
+  // The same for an element called "cookie…" or "…consent" whose only buttons are "accept" and the settings, with a word on what is necessary or on use.
+  out.byName = byName(box, buttons, cookieNamed, trio && whole || accepts.length === 1 && kinds('settings').length === 1 && (W.NECESSARY.test(about) || W.USE.test(about)) && COOKIE.test(t));
   if (out.byName) out.score = Math.max(out.score + 3, BAR + 2);
   // Short, and every sentence of it on the subject.
   if (cookies && parts.length && parts.length < 5 && parts.every((p) => isTopic(p) || purposesIn(p) || W.GREETING.test(p) || p.length < 16)) out.score += 1;

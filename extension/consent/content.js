@@ -31,18 +31,19 @@ let general = false; // the refuser is on for this page
 const debug = (...what) => globalThis.__declutterDebug?.(...what);
 const consent = new AutoConsent((msg) => {
   if (accept?.owns(msg)) return Promise.resolve();
+  if (msg.type === 'autoconsentDone') msg = { ...msg, groups: guard.groups() };
   const sent = send(msg);
   // Failed, or says it is done, without a single press that could have been the answer.
   if (msg.type === 'optOutResult' && guard.pressed()) debug(`rule ${msg.cmp} ended, result ${msg.result}: pressed or hid something (${guard.how()})`);
   if (msg.type === 'optOutResult' && msg.result && guard.pressed()) wallAfter([1500, 2500]);
-  if (msg.type === 'optOutResult' && !guard.pressed()) {
-    guard.unanswered(msg).then((wall) => {
+  if (msg.type === 'optOutResult') {
+    (guard.pressed() ? guard.missed(msg) : Promise.resolve(true)).then((open) => open && guard.unanswered(msg).then((wall) => {
       debug(`rule ${msg.cmp} ended, result ${msg.result}:`, wall ? 'a pay wall' : guard.pressed() ? `pressed or hid something (${guard.how()})` : general ? 'pressed no answer, the reader is asked' : 'the refuser is off here');
       if (wall || !general || guard.pressed()) return;
       globalThis.__declutterTakeOver = msg.cmp;
       globalThis.__declutterOpened = guard.opened();
       takeOver({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load', takeOver: msg.cmp }), log: debug });
-    }).catch((e) => console.warn('declutter:', e));
+    })).catch((e) => console.warn('declutter:', e));
   }
   return sent;
 });

@@ -2,8 +2,8 @@
 // script world), before the press and before "refused" is said. It reads only what a content script can: cookies, local
 // storage and the addresses of requests already made. What the page keeps in its own variables (dataLayer, a consent
 // tool's functions) and cookies hidden from scripts are out of reach without page-world code (D8).
-// Self-contained: it is sent to the page as text. snapshot: only remember how things are. Returns '' or what says yes.
-export function optionalGranted(snapshot = false) {
+// Self-contained: it is sent to the page as text. snapshot: only remember how things are. was: OneTrust's groups before the press. Returns '' or what says yes.
+export function optionalGranted(snapshot = false, was = '') {
   const decode = (v) => { let s = String(v); for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(s); i++) try { s = decodeURIComponent(s); } catch { break; } return s; };
   const store = new Map();
   try { for (const c of document.cookie.split('; ')) { const i = c.indexOf('='); if (i > 0) store.set(c.slice(0, i), decode(c.slice(i + 1)).slice(0, 20000)); } } catch { /* a frame without storage */ }
@@ -27,8 +27,13 @@ export function optionalGranted(snapshot = false) {
   for (const [key, value] of store) {
     const name = key.replace(/^ls:/, '');
     if (name === 'OptanonConsent') {
-      const groups = [...(value.match(/groups=([^&]*)/)?.[1] ?? '').matchAll(/([^,:]+):([01])/g)].filter(([, id]) => /^C?0*[2345]$/.test(id));
-      if (groups.some(([, id, on]) => /4$/.test(id) && on === '1') || groups.filter(([, , on]) => on === '1').length > 1) return 'OptanonConsent';
+      const read = (v) => [...(decode(v).match(/groups=([^&]*)/)?.[1] ?? '').matchAll(/([^,:]+):([01])/g)].filter(([, id]) => /^C?0*[2345]$/.test(id));
+      const groups = read(value), on = groups.filter(([, , x]) => x === '1').map(([, id]) => id);
+      // Some sites keep statistics on for everybody, with no switch. Such a group was on before anything was answered too, while the
+      // refusal has the others off, targeting among them. All of them still on, or one that was off before: a yes.
+      const before = new Map(read(was).map(([, id, x]) => [id, x])), off = groups.filter(([, , x]) => x === '0');
+      const fixed = off.some(([, id]) => /4$/.test(id)) && on.every((id) => before.get(id) === '1');
+      if (on.some((id) => /4$/.test(id)) || on.length > 1 && !fixed) return 'OptanonConsent';
     } else if (name === 'CookieConsent' && /necessary:/.test(value)) {
       if (/(?:statistics|marketing):true/.test(value)) return 'Cookiebot';
     }
