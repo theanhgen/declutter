@@ -25,6 +25,9 @@ const send = (msg, retries = msg.type === 'init' ? 2 : 0) => {
     return Promise.resolve();
   }
 };
+// This page's own mark. The background sends it back with what it answers to this page: an answer that was still on its way
+// when the tab went on belongs to the page before, whose site may be set to something else (test/late-answer.mjs).
+const PAGE = crypto.getRandomValues(new Uint32Array(2)).join('-');
 let accept;
 let general = false; // the refuser is on for this page
 // The settings' "log each rule step to the page console": the refuser's decisions too. Console of this page only, sent nowhere.
@@ -32,6 +35,7 @@ const debug = (...what) => globalThis.__declutterDebug?.(...what);
 const consent = new AutoConsent((msg) => {
   if (accept?.owns(msg)) return Promise.resolve();
   if (msg.type === 'autoconsentDone') msg = { ...msg, groups: guard.groups() };
+  if (msg.type === 'init' || msg.type === 'popupFound') msg = { ...msg, page: PAGE };
   const sent = send(msg);
   // Failed, or says it is done, without a single press that could have been the answer.
   if (msg.type === 'optOutResult' && guard.pressed()) debug(`rule ${msg.cmp} ended, result ${msg.result}: pressed or hid something (${guard.how()})`);
@@ -72,6 +76,7 @@ globalThis.__declutterConsent = consent;
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // The popup asks whether this page has a live content script (tabs opened before an install or update do not).
   if (msg.type === 'ping') { sendResponse(true); return; }
+  if (msg.page && msg.page !== PAGE) return;
   if (msg.type === 'showBanner') { guard.show(); return; } // a pay wall in another frame (pay-guard.js)
   if (msg.type === 'chip') return showChip(msg);
   if (msg.type === 'accept') { accept.accept(msg); return; }

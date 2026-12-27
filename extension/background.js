@@ -434,8 +434,9 @@ async function onConsentMessage(msg, sender) {
           compact: filterCompactRules(getCompactRules(), { url: senderUrl, mainFrame: frameId === 0 }),
         };
       const general = !wall && config.enabled && settings.general && mode !== 'accept' && { verify: frameId === 0 && !!(await getTab(tabId)).verify, debug: !!settings.debug };
-      await api.tabs.sendMessage(tabId, { type: 'initResp', rules, config, general, refused }, { frameId });
-      if (recheck) api.tabs.sendMessage(tabId, { type: 'recheckAccept', cmp: recheck }, { frameId }).catch(() => { /* page gone */ });
+      // page: for that page only. By now the tab may show the next one, which must not follow this one's settings.
+      await api.tabs.sendMessage(tabId, { type: 'initResp', page: msg.page, rules, config, general, refused }, { frameId });
+      if (recheck) api.tabs.sendMessage(tabId, { type: 'recheckAccept', page: msg.page, cmp: recheck }, { frameId }).catch(() => { /* page gone */ });
       // Just switched to accept in the popup: ask the CMP's stored answer again, so autoconsent can accept it. Once.
       if (frameId === 0 && reopenPending && accepting && !wall && config.enabled) reopenBanner(tabId);
       break;
@@ -474,8 +475,8 @@ async function onConsentMessage(msg, sender) {
         watchStuck(tabId, since);
         const settings = await getSettings();
         const mode = siteMode(tabHost, settings) === 'accept' ? 'accept' : choiceMode(settings.categories);
-        if (mode === 'accept') await startAccept(tabId, frameId, msg.cmp);
-        else if (mode === 'mix') await applyChoice(tabId, frameId, msg.cmp, settings.categories);
+        if (mode === 'accept') await startAccept(tabId, frameId, msg.cmp, msg.page);
+        else if (mode === 'mix') await applyChoice(tabId, frameId, msg.cmp, settings.categories, msg.page);
       }
       break;
     case 'optOutResult':
@@ -531,7 +532,7 @@ async function onConsentMessage(msg, sender) {
 // ---- accepting (a site set to accept, or every category on); the page's side is consent/accept.js ----
 // Autoconsent found a banner and waits. Send that rule's accept steps. A rule without any (autoconsent wrote those
 // for refusing only) cannot accept, and a banner that keeps coming back is left alone: both say so.
-async function startAccept(tabId, frameId, cmp) {
+async function startAccept(tabId, frameId, cmp, page) {
   let steps = await acceptStepsFor(cmp);
   const state = await setTab(tabId, (tab) => {
     const tries = { ...tab.accept?.tries, [cmp]: (tab.accept?.tries?.[cmp] ?? 0) + 1 };
@@ -542,7 +543,7 @@ async function startAccept(tabId, frameId, cmp) {
     return { accept: { ...tab.accept, at: Date.now(), tries, pending: false, watched: [], stopped: !!why }, acceptFailed: silent ? '' : why, ...(why && { consent: silent ? '' : 'failed', cmp }) };
   });
   if (state.accept.stopped) steps = [];
-  await api.tabs.sendMessage(tabId, { type: 'accept', cmp, steps }, { frameId });
+  await api.tabs.sendMessage(tabId, { type: 'accept', page, cmp, steps }, { frameId });
 }
 async function finishAccept(tabId, frameId, msg) {
   let first = false;
@@ -711,7 +712,7 @@ async function markStuck(tabId, since) {
 
 // "Your choice" with a mix of categories: autoconsent found a banner and waits (autoAction null). Apply the mix
 // through the CMP's own API when there is an adapter; otherwise refuse everything, which is the safe side.
-async function applyChoice(tabId, frameId, cmp, categories) {
+async function applyChoice(tabId, frameId, cmp, categories, page) {
   let adapter = '';
   try {
     const [r] = await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, world: 'MAIN', func: applyCategories, args: [categories, cmp] });
@@ -724,7 +725,7 @@ async function applyChoice(tabId, frameId, cmp, categories) {
     await bump({ choice: 1 }, cmp);
   } else {
     await setTab(tabId, { choiceFallback: true });
-    await api.tabs.sendMessage(tabId, { type: 'optOut' }, { frameId });
+    await api.tabs.sendMessage(tabId, { type: 'optOut', page }, { frameId });
   }
 }
 
