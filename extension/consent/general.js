@@ -2,7 +2,7 @@
 // check there (general-gate.js) saw a box that mentions cookies. Reads the page (general-decide.js), asks the
 // background for the tab (a rule or a wall always wins), presses the refusal, and checks that the banner went and
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
-import { allOff, classify, controls, decide, explain, isTopic, labelOf, toggles } from './general-decide.js';
+import { allOff, classify, controls, decide, explain, isTopic, labelOf, loneAccept, toggles } from './general-decide.js';
 import { clearLeftovers } from './leftovers.js';
 import { RULE_ENDED } from './general-gate.js';
 import { groupsNow, isScriptLink, pressLink } from './press.js';
@@ -81,7 +81,7 @@ async function goes(d) {
       // "confirm" may mean yes on a banner that is just fading away.
       if (save && !s.unsure && !s.on && (s.count || d.inside && ms >= 1000)) { saved = true; await press(save.el); continue; }
     }
-    if (!pressedAgain && ms >= 700 && d.el.isConnected && shown(d.el) && labelOf(d.el) === d.label) { pressedAgain = true; if (!isScriptLink(d.el)) pressHard(d.el); }
+    if (!pressedAgain && !d.once && ms >= 700 && d.el.isConnected && shown(d.el) && labelOf(d.el) === d.label) { pressedAgain = true; if (!isScriptLink(d.el)) pressHard(d.el); }
   }
   return isGone(d);
 }
@@ -131,6 +131,40 @@ async function putBack(opener, box, had, changes) {
   if (cross && !panel.textContent.split(/[.!?\n]\s/).map(norm).some((x) => CLOSE.test(x) && ACCEPT.test(x))) await press(cross.el);
 }
 // One banner, start to finish. Returns 'gone' | 'stayed' | 'wall'.
+// A banner with an answer for each group is one we can press: every "refuse", then what confirms.
+const withGroups = (d) => (d.act || !d.groups ? d : { ...d.groups, act: 'groups', el: d.groups.confirm, once: true });
+const looks = (el) => { const c = getComputedStyle(el); return [el.getAttribute('aria-pressed'), el.getAttribute('aria-checked'), el.disabled, el.checked, c.backgroundColor, c.color, c.borderColor, c.opacity, c.fontWeight].join('|'); };
+const face = (el) => `${el.getAttribute('class')}|${looks(el)}`;
+async function refuseGroups({ rejects, partners }) {
+  const was = rejects.map((el, i) => face(el) + face(partners[i]));
+  for (const el of rejects) {
+    if (!el.isConnected || !['reject', 'no'].includes(classify(labelOf(el)))) return false;
+    await press(el);
+    await wait(250);
+  }
+  await wait(400); // colours fade
+  if (![...rejects, ...partners].every((el) => el.isConnected)) return false;
+  // The page has to show that each was heard. One that was the chosen one before looks like those that are now.
+  const heard = rejects.map((el, i) => face(el) + face(partners[i]) !== was[i]), chosen = new Set(rejects.filter((el, i) => heard[i]).map(looks));
+  return chosen.size === 1 && rejects.every((el) => chosen.has(looks(el)));
+}
+// Something named after consent that now says yes to an optional kind, or to all of it.
+const wroteYes = (before) => [...items()].some(([k, v]) => before.get(k) !== v && ([...v.matchAll(OPTIONAL)].some((m) => /^(?:true|yes|1|on|allow|allowed|granted|accept|accepted)$/i.test(m[1])) || /\ball\b|accept_?all|all_?accept/i.test(v)));
+// The one "accept" of a window whose switches are all off: it applies them. Looked at again right before the press, and after it.
+async function applyOff(lone) {
+  if (!(await allOff(lone.box))) return 'stayed';
+  await wait(700);
+  const s = toggles(lone.box), again = loneAccept();
+  if (s.unsure || !s.count || s.on || again?.el !== lone.el || again.box !== lone.box) return 'stayed'; // one turned itself on again
+  undo = null; // from here on the page has its answer
+  await say('pressed', { label: lone.label.slice(0, 60) });
+  globalThis.__declutterRefusedAt = performance.now();
+  const before = items();
+  await press(lone.el);
+  const result = await goes({ ...lone, act: 'save', once: true });
+  if (wroteYes(before) || lone.box.isConnected && toggles(lone.box).on) return 'stayed';
+  return result === 'wall' ? result : result ? 'gone' : 'stayed';
+}
 async function answer(first) {
   let d = first;
   if (d.act === 'settings') {
@@ -146,9 +180,11 @@ async function answer(first) {
     for (const ms of [200, 300, 400, 500, 700, 900, 1000, 1500, 1500]) {
       await wait(ms);
       waited += ms;
-      const next = decide(2, box);
+      const next = withGroups(decide(2, box));
       if (toWall(box)) return 'wall';
-      if (next.act === 'reject' || next.act === 'save') { d = next; break; }
+      if (['reject', 'save', 'groups'].includes(next.act)) { d = next; break; }
+      const lone = waited >= 900 && !next.act && loneAccept(box);
+      if (lone) { debug(`only switches and “${lone.label}”: switched off, then that`); return applyOff(lone); }
       // Nothing at all happened: the button may listen for the pointer. Not when something did, as that would close it again.
       if (!hard && waited >= 900) {
         hard = true;
@@ -160,17 +196,19 @@ async function answer(first) {
     if (globalThis.__declutterDebug) debug(d ? `the settings show “${d.label}” (${d.act})` : `nothing to press in the settings: ${decide(2, box).why}`, ...explain(2, box));
     if (!d) return 'stayed';
     await wait(150); // a panel sliding in
-    d = { ...([decide(2, box)].find((x) => x.act === d.act) ?? d), inside: true };
+    d = { ...([withGroups(decide(2, box))].find((x) => x.act === d.act) ?? d), inside: true };
   }
   if (d.act === 'save' && !(await allOff(d.box))) return 'stayed';
-  // Last look before the press: still the same button, still a refusal.
+  if (d.act === 'groups' && !(await refuseGroups(d))) return 'stayed';
+  // Last look before the press: still the same button, still a refusal (or what confirms the refused groups).
   const kind = classify(labelOf(d.el) || d.label);
-  if (!d.el.isConnected || kind === 'accept' || kind === 'pay') return 'stayed';
+  if (!d.el.isConnected || kind === 'accept' && d.act !== 'groups' || kind === 'pay' || labelOf(d.el) !== d.label && d.act === 'groups') return 'stayed';
   await say('pressed', { label: d.label.slice(0, 60) });
   globalThis.__declutterRefusedAt = performance.now(); // for outcome.js
   const before = items();
   await press(d.el);
   let result = await goes(d);
+  if (d.act === 'groups' && wroteYes(before)) return 'stayed'; // it confirmed something else
   if (!result && wroteNo(before)) { debug('the refusal is stored, the banner stays: hidden'); hideLeftover(d.box, first.box); result = true; }
   return result === 'wall' ? result : result ? 'gone' : 'stayed';
 }
@@ -194,8 +232,8 @@ async function run() {
     if (!changed && !seen && !wallSince && (told || Date.now() < end - WINDOW_MS + 4000)) continue;
     changed = false;
     // The rule may have left the settings open.
-    const inside = takeOver && globalThis.__declutterOpened ? decide(2) : null;
-    const d = ['reject', 'save'].includes(inside?.act) ? inside : decide();
+    const inside = takeOver && globalThis.__declutterOpened ? withGroups(decide(2)) : null;
+    const d = ['reject', 'save', 'groups'].includes(inside?.act) ? inside : withGroups(decide());
     if (globalThis.__declutterDebug) { const now = d.act ? `${d.act} “${d.label}”` : d.why; if (now !== logged) { logged = now; debug(now, ...explain()); } }
     if (d.sure) {
       wallSince ||= Date.now();
@@ -211,7 +249,7 @@ async function run() {
     if (!(await say('claim', { takeOver, groups: groupsNow() }))) { debug('the background said no to the press'); return stop(); }
     if (ruleBusy()) { await say('failed', { clicks }); return stop(); }
     // After a refusal: the same banner drawn again gets the same answer. Anything else there now ("more information") is left.
-    if (refusals && d.act !== 'reject' && d.act !== 'save' && d.label !== opener) { await say('failed', { clicks }); return stop(); }
+    if (refusals && !['reject', 'save', 'groups'].includes(d.act) && d.label !== opener) { await say('failed', { clicks }); return stop(); }
     if (d.act === 'settings') opener = d.label;
     const result = await answer(d);
     debug(`pressed, the banner is ${result === 'gone' ? 'gone' : 'still there'}`, clicks);
@@ -224,7 +262,7 @@ async function run() {
     let back = null;
     for (const ms of refusals > 1 ? [500, 900, 1600] : [400, 900]) {
       await wait(ms);
-      back = decide(1, null, d.box);
+      back = withGroups(decide(1, null, d.box));
       if (back.act) break;
     }
     if (back?.sure) { await say('wall', { led: true, clicks }); return stop(); } // refusing led to a wall

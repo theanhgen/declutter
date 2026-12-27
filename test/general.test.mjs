@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { optionalGranted, stillGranted } from '../extension/consent/outcome.js';
 import { LISTS, listLabels } from './general/lists.mjs';
-import { classify, freeRefusal } from '../extension/consent/general-decide.js';
+import { classify, freeRefusal, namesOne } from '../extension/consent/general-decide.js';
 import { DISAGREE, forms } from './general/disagree.mjs';
 import { noticeRules, quietNotices } from '../extension/consent/notices.js';
 import { COOKIE, norm } from '../extension/consent/general-text.js';
@@ -198,4 +198,13 @@ test('general refuser: sentences, categories, purposes and states are no buttons
   for (const x of ['Continue without ads by accepting cookies', 'Neka alla kategorier?', 'Accept without changes', 'Weiter ohne Umwege, alles akzeptieren']) assert.ok(!['reject', 'no', 'nec'].includes(classify(x)), `${x}: ${classify(x)}`);
   for (const x of ['Neka', 'Neka alla', 'Neka alla kategorier', 'Avvis', 'Wyłącz wszystkie']) assert.equal(classify(x), 'reject', x);
   for (const x of ['Speichern', 'Beállítások mentése', 'Save my choices', 'Enregistrer mes choix', 'Zapisz ustawienia']) assert.equal(classify(x), 'save', x);
+});
+
+const GO_ON = {bg:'Продължете да разглеждате без да приемате',hr:'Nastavite pregledavati bez prihvaćanja >',cs:'Pokračovat v prohlížení bez přijetí',da:'Fortsæt med at browse uden at acceptere',nl:'Verder surfen zonder te accepteren',en:'Continue browsing without accepting >',et:'Jätka sirvimist ilma nõustumata',fi:'Jatka selaamista hyväksymättä',fr:'Continuer à naviguer sans accepter',de:'Ohne Zustimmung weitersurfen',de2:'Weiter surfen ohne zu akzeptieren',el:'Συνεχίστε την περιήγηση χωρίς αποδοχή',hu:'Böngészés folytatása elfogadás nélkül',ga:'Lean ar aghaidh ag brabhsáil gan glacadh',it:'Continua a navigare senza accettare',lv:'Turpināt pārlūkošanu bez piekrišanas',lt:'Tęsti naršymą nesutinkant',lt2:'Tęsti naršymą be sutikimo',mt:'Kompli bbrawżja mingħajr ma taċċetta',pl:'Kontynuuj przeglądanie bez akceptacji',pt:'Continuar a navegar sem aceitar',ro:'Continuați navigarea fără a accepta',sk:'Pokračovať v prehliadaní bez prijatia',sl:'Nadaljujte z brskanjem brez sprejetja',es:'Seguir navegando sin aceptar',sv:'Fortsätt surfa utan att acceptera',ca:'Continua navegant sense acceptar',no:'Fortsett å surfe uten å godta'};
+test('general refuser: "go on browsing without accepting" is a refusal in every language, browsing alone is none', () => {
+  for (const [l, t] of Object.entries(GO_ON)) for (const x of [t, `${t} >`, t.toUpperCase()]) {
+    assert.equal(classify(x), 'reject', `${l}: ${x}`);
+    assert.equal(namesOne(x), false, `${l}: ${x} names nobody`);
+  }
+  for (const x of ['Nastavite pregledavati', 'Continue browsing', 'Weitersurfen', 'Seguir navegando', 'Continuer à naviguer', 'Продължете да разглеждате', 'Nastavite pregledavati i prihvatite', 'Continue browsing and accept', 'Pregled postavki', 'Přehled nastavení']) assert.notEqual(classify(x), 'reject', x);
 });

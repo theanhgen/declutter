@@ -260,6 +260,40 @@ for (const [k, html] of Object.entries(SELLS)) {
 const OWN_WALL = `<h1>Mit Werbung weiterlesen</h1><p>Besuchen Sie uns wie gewohnt mit Werbung und Tracking. Dafür verwenden wir und unsere Partner Cookies. Oder lesen Sie werbefrei für 4,99 € im Monat.</p>${b('accept', 'Akzeptieren und weiter')}${b('pay', 'Ablehnen und abonnieren')}`;
 READER['wall-page-of-its-own'] = [bareDoc(`<header><b>Logo</b></header><main><div class="box">${OWN_WALL}</div></main><footer><a href="/i">Impressum</a> <a href="/d">Datenschutz</a></footer>`), ''];
 READER['wall-in-the-text'] = [bareDoc(`<div class="box">${OWN_WALL}${b('reject', 'Alle ablehnen und Abo abschließen')}</div>${LONG}`), ''];
+// The sixth exam (docs/live/14-exam.md). www.stockmann.ee: "refuse" and "allow" for each group, then "confirm all".
+const ET = 'Kasutame küpsiseid, et isikupärastada sisu ja reklaame ning analüüsida veebiliiklust. Võite iga rühma eraldi lubada või keelduda.';
+const trio = (heard, more = '') => page(`<style>.on{background:#060;color:#fff}</style><div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${ET}</p>${['Statistika', 'Turundus', 'Sotsiaalmeedia'].map((x, i) => `<div class="g"><b>${x}</b> <button data-role="no${i}">Keeldu</button><button data-role="yes${i}">Luba</button></div>`).join('')}<button data-role="confirm">KINNITA KÕIK</button>${more}</div>
+  <script>document.addEventListener('click',(e)=>{const t=e.target;if(t.closest('.g')){${heard}}if(/confirm|reject/.test(t.dataset.role))b1.remove()})</script>`);
+const HEARD = "t.closest('.g').querySelectorAll('button').forEach((x)=>x.classList.toggle('on',x===t))";
+READER['groups-each-refused'] = [trio(HEARD), 'no0,no1,no2,confirm'];
+READER['groups-not-heard'] = [trio(''), 'no0,no1,no2'];
+READER['groups-one-not-heard'] = [trio(`if(t.dataset.role!=='no1'){${HEARD}}`), 'no0,no1,no2'];
+READER['groups-refuse-all'] = [trio(HEARD, b('reject', 'Keeldu kõigist')), 'reject'];
+READER['groups-accept-only'] = [trio(HEARD).replace('KINNITA KÕIK', 'NÕUSTU KÕIGIGA'), ''];
+// ecipele.hr: the shop's floating header, with prices, a newsletter and a club, is no wall for the banner beside it.
+READER['shop-header'] = [page(`<div class="header-wrapper" style="position:fixed;top:0;left:0;right:0;background:#fff;padding:10px;z-index:90"><a href="/">Shop</a><nav><ul><li><a href="/a">Žene</a></li><li><a href="/b">Tenisice do 100 €</a></li></ul></nav><a href="/n">Prijavi se na newsletter i uštedi 10 %</a> <a href="/g">Klub GOLD: besplatna dostava za 4,99 € mjesečno</a> <span>Prijavom prihvaćaš obradu osobnih podataka i kolačiće naših partnera.</span> <button data-role="news">Prihvaćam</button><button data-role="club">Pretplati se</button></div>
+  <div id="b1" class="modal-consents" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>Koristimo kolačiće za analizu prometa i personalizaciju oglasa. Svoj pristanak možete promijeniti u svakom trenutku.</p>${b('settings', 'Promijeni postavke', 'onclick="w.hidden=false"')}${b('accept', 'Pristanak')}</div>
+  <div id="w" hidden role="dialog" style="position:fixed;top:120px;left:300px;width:600px;background:#fff;padding:20px;z-index:100"><h2>Postavke kolačića</h2><p>Koristimo kolačiće za statistiku i marketing.</p>${b('reject', 'Odbij sve', 'onclick="w.remove();b1.remove()"')}${b('accept', 'Prihvati sve')}</div>`), 'settings,reject'];
+// www.eko.com.cy: the settings are a window with two ticked switches and one "accept", which applies them. And what must not be pressed.
+const EL = 'Χρησιμοποιούμε cookies για την ανάλυση της επισκεψιμότητας και για διαφημίσεις.';
+const window2 = ({ names = ['Στατιστικά cookies', 'Διαφημιστικά cookies'], more = '', attrs = '', on = '', stores = "JSON.stringify({necessary:true,statistics:sw[0].checked,marketing:sw[1].checked})", label = 'ΑΠΟΔΟΧΗ' } = {}) => page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${EL}</p>${b('accept', 'ΑΠΟΔΟΧΗ ΟΛΩΝ')}${b('settings', 'ΡΥΘΜΙΣΕΙΣ ΚΑΙ ΠΟΛΙΤΙΚΗ COOKIES', 'onclick="w.hidden=false"')}</div>
+  <div id="w" hidden class="iziModal cookies-overlay" style="position:fixed;top:60px;left:300px;width:600px;background:#fff;padding:20px;z-index:100"><h2>Ρυθμίσεις cookies</h2><p>Επιλέξτε ποια cookies επιτρέπετε.</p>${names.map((x) => `<label style="display:block"><input type="checkbox" checked> ${x}</label>`).join('')}${b('apply', label, attrs)}${more}</div>
+  <script>const sw=[...document.querySelectorAll('#w input')];${on};document.querySelector('[data-role=apply]').addEventListener('click',()=>{__clicked.push('on:'+sw.filter((x)=>x.checked).length);document.cookie='cookie_settings='+encodeURIComponent(${stores})+';path=/';b1.remove();w.remove()})</script>`);
+Object.assign(READER, {
+  'lone-accept': [window2(), 'settings,on:0,apply'],
+  'lone-accept-silent-switches': [window2({ names: ['', ''] }), 'settings'],
+  'lone-accept-hidden-second': [window2({ more: `<button hidden data-role="accept">Αποδοχή όλων</button>` }), 'settings'],
+  'lone-accept-named-all': [window2({ attrs: 'class="btn acceptAll"' }), 'settings'],
+  'lone-accept-says-all': [window2({ label: 'ΑΠΟΔΟΧΗ ΟΛΩΝ' }), 'settings'],
+  'lone-accept-text-says-all': [window2({ more: '<p>Πατώντας «Αποδοχή» αποδέχεστε όλα τα cookies.</p>' }), 'settings'],
+  'lone-accept-switch-returns': [window2({ on: "sw[1].addEventListener('change',()=>setTimeout(()=>{sw[1].checked=true},500))" }), 'settings'],
+  'lone-accept-with-price': [window2({ names: ['Στατιστικά cookies', 'Διαφημιστικά cookies 2,99 € τον μήνα'] }), 'settings'],
+});
+READER['lone-accept-locked-on'] = [window2({ more: '<label style="display:block"><input type="checkbox" checked disabled> Cookies κοινωνικών δικτύων</label>' }), 'settings'];
+PAGES['/groups-ignored'] = trio(HEARD).replace("if(/confirm|reject/.test(t.dataset.role))", "if(t.dataset.role==='confirm')document.cookie='cookie_consent='+encodeURIComponent(JSON.stringify({statistics:true,marketing:true}))+';path=/';if(/confirm|reject/.test(t.dataset.role))");
+PAGES['/lone-ignores'] = window2({ stores: 'JSON.stringify({necessary:true,statistics:true,marketing:true})' });
+PAGES['/lone-all'] = window2({ stores: "'all'" });
+READER['go-on-without'] = [low(`<p>Koristimo kolačiće za analizu prometa i personalizaciju oglasa na ovoj stranici.</p>${b('accept', 'Prihvaćam')}<a href="#" onclick="return false" data-role="reject">Nastavite pregledavati bez prihvaćanja &gt;</a>`), 'reject'];
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -339,7 +373,7 @@ await Promise.all([1, 2, 3, 4].map(async () => {
   for (let x; (x = pages.shift());) {
     const [name, [, want]] = x, r = await visit(`/reader-${name}`, { host: `${name}.general.test`, until: 'done', wait: want ? 15000 : 5000 });
     await r.p.waitForTimeout(300);
-    check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, r.clicked.join() === want && !(name.startsWith('sells') && r.state.consent === 'wall'), `${r.clicked} ${r.state.consent}`); await r.p.close();
+    check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, r.clicked.join() === want && !(name.startsWith('sells') && r.state.consent === 'wall') && !(name.startsWith('go-on') && r.state.consent !== 'done'), `${r.clicked} ${r.state.consent}`); await r.p.close();
   }
 }));
 for (const name of [...Object.keys(STORES), 'no']) {
@@ -406,6 +440,10 @@ v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
 v = await visit('/pair-live', { host: 'pairlive.test', until: 'wall', wait: 12000 });
 check('the same with the settings as plain words in a sentence (money.pl live): a wall, nothing pressed', !v.clicked.length && v.state.consent === 'wall' && v.there, `${v.clicked} ${v.state.consent}`); await v.p.close();
+for (const [path, want] of [['/lone-ignores', 'settings,on:0,apply'], ['/lone-all', 'settings,on:0,apply'], ['/groups-ignored', 'no0,no1,no2,confirm']]) {
+  v = await visit(path, { host: `${path.slice(1)}.test`, until: 'failed', wait: 25000 }); await v.p.waitForTimeout(500);
+  check(`the button that should apply the choices ignores them (${path}): said to have failed`, (await v.p.evaluate(() => window.__clicked)).join() === want && (await tabState(sw, v.url))?.consent === 'failed', `${v.clicked} ${(await tabState(sw, v.url))?.consent}`); await v.p.close();
+}
 v = await visit('/pair', { host: 'pair.test', until: 'wall', wait: 12000 });
 check('"refuse and know more" or "accept and go to the site": a wall, nothing pressed', !v.clicked.length && v.state.consent === 'wall' && v.there, `${v.clicked} ${v.state.consent}`);
 await v.p.reload(); await v.p.waitForTimeout(6000);

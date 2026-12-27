@@ -413,6 +413,13 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     newsletter, a club or a basket is none, floating or not. A button that refuses consent for money says as much as the word "cookies". In place of the banner just refused fewer words will do.
   - **A wall wins over a banner it lies on**, not over one beside it that is free to be pressed. `node test/general/walls.mjs`: 216 traps in ten
     languages, 60 walls.
+  - **An answer for each group** (stockmann.ee: "Keeldu"/"Luba" three times, then "Kinnita kõik"): every "refuse" is pressed, and the button
+    that confirms only when the page showed that each was heard. No single "refuse" of a group answers the banner.
+  - **The one place where a word that accepts is pressed** (eko.com.cy): in the settings the refuser opened itself, a window with nothing but
+    switches and one "accept". Every optional switch is off, looked at again right before the press; nothing in the window says "all", shown or
+    hidden. A switch that says nothing, is locked on or turns itself on again, or a yes stored afterwards: "failed". `loneAccept()` in
+    `general-decide.js`, called by `general.js` only: `decide()` never returns it.
+  - "Go on browsing without accepting" (gumelider.com.hr) is a refusal in every language, also as a link; "Pristanak" is an accept.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

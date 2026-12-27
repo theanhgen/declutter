@@ -41,7 +41,7 @@ const REFUSAL_WORDS = [...PLAIN, W.FUNCTIONAL, W.OPTIONAL, W.CONSENT_NOUN, W.TRA
   / (?:jetzt|ahora|maintenant|adesso|agora|teraz|nyni|nicht|niet|except|sauf|excepte|excepto|salvo|tranne|ausser|poursuivre|externe|inhalte|autres|toate|sale|sell|selling|share|sharing|personal|targeted|information|prefier\p{L}*|prefir\p{L}*|prefer\p{L}*|celelalte|wszystkie|dienste|extras|tools|einverstanden|datenerfassung|verarbeitungen|inutiles|innych|inne|pliki|plikow|poti|zdaj|sada|sega|now|today|zaraz|tagad|dabar|kohe|heti|nuna|simdi|τωρα|сега|сада|зараз|which|that|are|ich|bin|nie|ezeket|oket|gach|ceann|leis|lean|aghaidh|dawk|cele|urile|afram|halda|jatka|(?:strict|feltetl|noustum|glac|samth|продолж|прифа)\p{L}*) /u];
 export const namesOne = (label) => {
   const t = norm(label), known = (m) => m.replace(/[^ ]/g, '#'); // a word the lists know the beginning of is known
-  return VENDOR.test(t) || t.replace(W.WITHOUT_CONSENT, known).replace(W.REJECT, known).trim().split(' ').some((w) => w.length > 2 && !w.includes('#') && !COMMON.test(w) && !REFUSAL_WORDS.some((l) => l.test(` ${w} `)));
+  return VENDOR.test(t) || t.replace(W.WITHOUT_CONSENT, known).replace(W.REJECT, known).replace(W.BROWSE, known).trim().split(' ').some((w) => w.length > 2 && !w.includes('#') && !COMMON.test(w) && !REFUSAL_WORDS.some((l) => l.test(` ${w} `)));
 };
 const NOT_NEEDED = / \p{L}+ (?:ikke|ikkje|inte|icke|ej|niet|nicht|ekki) (?:(?:strengt|strikt|unbedingt|absolut|teknisk|technisch) )?(?:nodvend|nodvand|noodzak|notwend|erforder|essen|esent|necess|funk|paakrev|pakrev|pakrav|naudsyn|kraevd|kravd)\p{L}*/u;
 const ACCOUNT = / (?:creer un compte|creat\p{L}* (?:an )?account|sign up|register|registrier\p{L}*|registrar\p{L}*|registrat\p{L}*|registrer\p{L}*|registreer|inscri\p{L}*|iscriv\p{L}*|konto\p{L}*|soutenir|support us|unterstutzen)(?= )/u;
@@ -72,7 +72,9 @@ export function classify(raw) {
   }
   if (words > 3 && has(W.SENTENCE, t) || W.STATE.test(t)) return 'other';
   if (has(new RegExp(W.CATEGORY_WORD.source, 'u'), t) && t.replace(W.CATEGORY_WORD, '').replace(W.REJECT, '') === t.replace(W.CATEGORY_WORD, '') && t.replace(W.REJECT, '') !== t) return 'other';
-  let rest = t.replace(W.WITHOUT_CONSENT, ' ').replace(W.REJECT, ' ');
+  let rest = t.replace(W.WITHOUT_CONSENT, ' ');
+  if (rest !== t) rest = rest.replace(W.BROWSE, ' ');
+  rest = rest.replace(W.REJECT, ' ');
   const refuses = rest !== t;
   if (VENDOR.test(t) && (refuses || has(W.ONLY, t) || has(W.NECESSARY, t))) return 'other';
   const only = has(W.ONLY, t), optional = has(W.OPTIONAL, t), all = has(W.ALL, t);
@@ -465,7 +467,7 @@ export function toggles(box, all = deepAll(box)) {
     const off = group.find((r) => { const t = toggleText(r); return W.NO.test(t) || ['reject', 'nec'].includes(classify(t)) || / (?:off|vypnuto|aus|uit|0|false) /.test(t); });
     if (!off) unsure = true; else choose.push(off);
   }
-  return { list, choose, unsure, locked: fixed ? 0 : locked, count: list.length + choose.length, on: list.filter(stateOf).length + choose.filter((r) => !r.checked).length };
+  return { list, choose, unsure, fixed, locked: fixed ? 0 : locked, count: list.length + choose.length, on: list.filter(stateOf).length + choose.filter((r) => !r.checked).length };
 }
 // Switches everything optional off; true only when every switch then reads off. Some pages draw a switch anew a moment after
 // the click: a second click before that would switch it on again.
@@ -593,6 +595,50 @@ function ownPage({ raw, buttons }) {
   const around = [...document.querySelectorAll('header,footer,nav')].filter((e) => !e.parentElement?.closest('header,footer,nav')).reduce((n, e) => n + (e.innerText?.trim().length ?? 0), 0);
   return raw.length > (deepText(document.body).trim().length - around) * 0.6;
 }
+// "Refuse" and "allow" once for each group, the same two words each time, and one button under them that confirms (stockmann.ee): no
+// "refuse" there answers the whole banner. { box, rejects, confirm } or null. Not with a "refuse all" of its own beside the pairs.
+const confirms = (label) => { const t = norm(label); return W.SAVE_VERB.test(t) && !W.ACCEPT.test(t.replace(new RegExp(`(?:${W.SAVE_VERB.source})\\p{L}*`, 'gu'), ' ')) && !W.YES.test(t); };
+export function pairsIn(box, buttons = controls(box)) {
+  const no = buttons.filter((b) => ['reject', 'no'].includes(b.kind) && !b.leaves), key = (b) => norm(b.label);
+  if (no.length < 2 || no.some((b) => key(b) !== key(no[0]))) return null;
+  const partners = no.map((b) => {
+    for (let up = parentOf(b.el); up && up !== parentOf(box); up = parentOf(up)) {
+      const inside = buttons.filter((x) => x !== b && !x.leaves && up.contains(x.el) && ['accept', 'reject', 'no'].includes(x.kind));
+      if (inside.length) return inside.length === 1 && inside[0].kind === 'accept' ? inside[0] : null;
+    }
+    return null;
+  });
+  if (partners.some((b) => !b || key(b) !== key(partners[0])) || new Set(partners).size !== partners.length) return null;
+  const rest = buttons.filter((b) => !no.includes(b) && !partners.includes(b) && !b.leaves && ['accept', 'save', 'nec', 'pay'].includes(b.kind));
+  const last = no.length > 20 ? [] : rest.filter((b) => confirms(b.label) && b.kind !== 'pay');
+  return { box, rejects: no.map((b) => b.el), partners: partners.map((b) => b.el), confirm: last.length === 1 ? last[0].el : null, label: last.length === 1 ? last[0].label : '' };
+}
+// The settings' window with nothing but switches and one "accept" (eko.com.cy): that button then applies the switches as they stand. Only
+// when every switch says what it is for and can be read, and nothing in the window, shown or not, or in the button's own name says
+// "all". { box, el, label } or null. The only place where a word that accepts may be pressed, by general.js and after the switches are off.
+const ALL_NAME = /(?:^|[^a-zA-Z])(?:all|alle|vse|tout|todo|tutt[ioe])(?![a-zA-Z])|[a-z]All(?![a-z])|(?:accept|allow|agree|enable)[-_]?all(?!o)|all[-_]?(?:accept|allow|agree)|ολ[αω]/;
+export function loneAccept(not = null) {
+  for (const { el: box } of candidates(2)) {
+    if (box === not || box.contains(not) || !onScreen(box) || !overlaid(box)) continue;
+    const s = toggles(box), buttons = controls(box);
+    if (s.unsure || s.fixed || !s.list.length || s.choose.length || !s.list.every((e) => seen(e) && saysWhat(e))) continue;
+    const text = norm(textOf(box, 2)), accepts = buttons.filter((b) => b.kind === 'accept');
+    if (accepts.length !== 1 || !isTopic(text) || buttons.some((b) => !['accept', 'other', 'close'].includes(b.kind) || b.kind === 'other' && b.el.matches(REAL) && !b.el.matches('a'))) continue;
+    if (W.ALL.test(text) || W.isWallText(textOf(box, 2), text) || W.hasPrice(textOf(box, 2))) continue;
+    const [one] = accepts, t = norm(one.label);
+    const names = [one.el, ...one.el.querySelectorAll('*')].flatMap((e) => [...e.attributes].filter((a) => a.name !== 'style' && !/^aria-(?:describedby|controls)$/.test(a.name)).map((a) => a.value)).join(' ');
+    if (one.leaves || t.trim().split(' ').length > 3 || W.ALL.test(t) || ALL_NAME.test(names)) continue;
+    // Buttons that are there but not shown: a second "accept" may come out later, or be what the first one presses.
+    if (deepAll(box).some((e) => e !== one.el && !one.el.contains(e) && !e.contains(one.el) && e.matches('button,input[type=button],input[type=submit],[role=button],a,[onclick]') && ['accept', 'save', 'reject'].includes(classify(labelOf(e) || e.textContent)))) continue;
+    return { box, el: one.el, label: one.label };
+  }
+  return null;
+}
+// A switch whose own words name a purpose, or that it is not needed.
+function saysWhat(el) {
+  const t = toggleText(el);
+  return W.OPTIONAL.test(t) || CATEGORY.some((i) => W.PURPOSES[i].test(t)) || W.FUNCTIONAL.test(t) || namedOptional(el);
+}
 // layer 2: after our own click on a banner's settings. Returns { act: 'reject' | 'save' | 'settings', el, box, label } or
 // { act: null, why }.
 // answered: the banner that was refused a moment ago. What stands in its place is the answer to that, in fewer words.
@@ -609,6 +655,8 @@ export function decide(layer = 1, from = null, answered = null) {
   };
   const list = found.filter((c) => (isTopic(norm(c.el.textContent.slice(0, 20000))) || isTopic(norm(deepText(c.el).slice(0, 20000))) || layer === 2 || c.named && COOKIE_NAME.test(`${c.el.id} ${c.el.getAttribute('class') ?? ''}`)) && !holder(c));
   for (const c of list) reads.set(c.el, { ...c, r: read(c.el, { layer, from, plain: c.plain, isNamed: c.named }) });
+  const paired = [...reads.values()].map(({ el, r }) => (r.buttons ? pairsIn(el, r.buttons) : null)).filter(Boolean);
+  let groups = null;
   // A wall anywhere on the page: nothing on it is pressed. Not one: the part of a banner that only holds its words, with
   // the free refusal further out.
   const free = [...reads.values()].filter(({ r }) => r.free);
@@ -626,13 +674,20 @@ export function decide(layer = 1, from = null, answered = null) {
     // The dialog this box sits in says it is something else.
     if (vetoed(el, reads, layer)) { why = 'inside something else'; continue; }
     if (layer === 1 && r.score < BAR) { if (!best) why = `score ${r.score} below the bar`; continue; }
+    // One answer for each group: no single button of it is the banner's. general.js knows what to do with them.
+    const pairs = paired.find((x) => x.box === el);
+    if (pairs || paired.some((x) => x.box.contains(el) && !overlaid(el, x.box))) {
+      if (pairs?.confirm && belongs(pairs.confirm, el, layer) && !(groups && el.contains(groups.box))) groups = { ...pairs, score: r.score };
+      why = 'an answer for each group';
+      continue;
+    }
     const p = pick(el, r, layer);
     if (p && (!best || order(p) > order(best))) best = p; else if (!p && !best) why = `no button ${r.buttons.map((b) => `${b.label.slice(0, 20)}=${b.kind}`).join(', ')}`;
   }
   // A wall wins over a banner it lies on, not over one that stands beside it, free to be pressed.
   // sure: there to be seen, with its "accept": said to the person as a pay wall.
-  if (walls.length && !(best && uncovered(best))) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
-  return best ?? { act: null, why };
+  if (walls.length && !(best ? uncovered(best) : groups && uncovered({ el: groups.confirm, box: groups.box }))) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
+  return best ?? { act: null, why, ...(groups && { groups }) };
 }
 // Up to the first box that is laid over the page: what is around that is the page, or a popup next to the banner.
 function vetoed(el, reads, layer) {
