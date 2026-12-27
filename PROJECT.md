@@ -344,8 +344,8 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     pressed, "wall". Only both in one label: "log in" or "register" on a button of its own means nothing. Also a refusal that is a link
     to a login, registration or subscription page.
   - **A refusal that leads away**: when the page after the press (within 8 seconds, the person having touched nothing) is such a page, the
-    refusal is not counted, and in this browser session it is not pressed again on that site: "wall". The same after three page loads
-    in a minute that each came right after a press. In the released version larazon.es looped like that: 14 presses in 18 seconds.
+    refusal is not counted, and in this browser session it is not pressed again on that site: "wall". The same after three loads of
+    such a page in a minute that each came right after a press; a site that only forgets the answer is not meant. In the released version larazon.es looped like that: 14 presses in 18 seconds.
   - **A wall after the refusal**, on the same page or the next one of that site (amp. to www.), in the middle of the page: "wall", not
     "refused", also where no rule knows it.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.

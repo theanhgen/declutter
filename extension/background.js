@@ -318,9 +318,9 @@ function showWall(sender, cmp) {
 // there it is not pressed again, by a rule or by the refuser. Kept for the browser session. Not when the person did something on
 // the page in between (they may have wanted to log in), and not before the site has asked again.
 const AWAY = 'refusal-led-away', AWAY_MS = 8000;
-// The same when a page loads again and again by itself after each press, wherever it leads (www.larazon.es: /login/, every 1.2 s).
+// Pressed on such a page already, it counts when that loads again and again by itself after each press (www.larazon.es: /login/, every 1.2 s).
 const LOOP = 3, LOOP_MS = 60000;
-const reloads = new Map(); // tab -> { host, times }: page loads that came right after a press
+const reloads = new Map(); // tab -> { host, times }: loads of such a page that came right after a press
 const presses = new Map(); // tab -> { host, url, at }: the last refusal, until something else happens
 const siteOf = (host = '') => { const p = host.split('.'); return p.slice(p.length > 2 && p.at(-1).length === 2 && p.at(-2).length < 4 ? -3 : -2).join('.'); }; // amp.x.es, www.x.es
 let away = null; // hosts; loaded from session storage once
@@ -336,10 +336,11 @@ async function ledAway(tabId, url) {
   const press = presses.get(tabId);
   presses.delete(tabId);
   if (!press || Date.now() - press.at > AWAY_MS) return {};
+  if (!asksAccount(url)) return { pressed: true }; // a site that only forgets the answer is no wall
   const loop = reloads.get(tabId)?.host === press.host ? reloads.get(tabId) : { host: press.host, times: [] };
   loop.times = [...loop.times.filter((t) => Date.now() - t < LOOP_MS), Date.now()];
   reloads.set(tabId, loop);
-  if (loop.times.length < LOOP && (press.url.split('#')[0] === url.split('#')[0] || !asksAccount(url) || asksAccount(press.url))) return { pressed: true };
+  if (loop.times.length < LOOP && asksAccount(press.url)) return { pressed: true };
   (await awayHosts()).add(press.host);
   await api.storage.session.set({ [AWAY]: [...away] });
   return { pressed: true, away: true };
