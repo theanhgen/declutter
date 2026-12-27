@@ -5,8 +5,17 @@
 const MAP = { ł: 'l', ı: 'i', ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', đ: 'd', ð: 'd', þ: 'th', ħ: 'h', ŀ: 'l', ς: 'σ' };
 const fold = (s) => s.normalize('NFD').replace(/\p{M}+/gu, '').replace(/[łıøæœßđðþħŀς]/g, (c) => MAP[c]);
 // " word word " with a space at both ends, so an edge is always a space (no lookbehind: Safari before 16.4 has none).
+// A page sent in the wrong character set shows "�" for each letter with an accent ("Vain v�ltt�m�tt�m�t"). In the words a banner is
+// made of, any letter may stand there; where none of them fits, the word stays unread.
+const BROKEN = ('evaste kaytamme kaytta kayttaj kaytto hyvaksy hylkaa valttamatto valitse nayta lisatie sivusto kavija mainont saadat cookies akzeptieren fur notwendig bestatigen auswahlen wahlen andern personenbezogen datenschutzerklarung einverstandnis ablehnen necessaires parametres parametrer preferences refuser accepter donnees continuer experience configuracion unicamente rechazar politica publicidad aceptar necesarias'
+  + ' necessarios configuracoes rejeitar aceitar opcoes godkann nodvandiga installningar anpassa anvander nodvendige samtykke tillad afvis indstillinger prijmout odmitnout nezbytne nastaveni souhlasim pouzivame povolit prijat odmietnut potrebne nastavenia suhlasim odrzuc niezbedne zgadzam zaakceptuj ustawienia elfogadom elutasitom szukseges beallitasok sutiket hasznalunk piekritu nepieciesamas sikdatnes pielagot noraidit sutinku slapukus butinieji atmesti noustun kupsiseid vajalikud necesare setari accepta respinge reddet cerez zorunlu ayarlar kabul').split(' ');
+const mend = (t) => t.replace(/[\p{L}\ufffd]*\ufffd[\p{L}\ufffd]*/gu, (w) => {
+  const fits = BROKEN.filter((b) => w.length >= b.length && w.replace(/\ufffd/g, '').length > 2 && [...b].every((c, i) => w[i] === '\ufffd' || w[i] === c));
+  const best = fits.sort((a, b) => b.length - a.length)[0];
+  return best && !fits.some((f) => !best.startsWith(f)) ? best + w.slice(best.length).replace(/\ufffd/g, 'a') : w;
+});
 export function norm(s) {
-  const t = fold(String(s ?? '').slice(0, 20000).toLowerCase().replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, ''))
+  const text = String(s ?? '').slice(0, 20000), t = fold((text.includes('\ufffd') ? mend(text.toLowerCase()) : text).toLowerCase().replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, ''))
     // l'utilisation, j'accepte, dell'utente: two words. don't: one.
     .replace(/(^|[^\p{L}])(\p{L}{1,2}|dell|dall|nell|sull|all|quest)['’`´ʼ](?=\p{L})/gu, '$1$2 ')
     .replace(/['’`´ʼ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

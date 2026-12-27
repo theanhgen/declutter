@@ -339,6 +339,28 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     ibiblioteka.lt: a plain click does nothing there, these events open the panel.
   - **"A rule still keeps the banner hidden"** (gen-i.si) was no rule for that site: autoconsent hides every banner it knows for the first
     2 seconds of every page (`prehideTimeout`), and the reader waits for that. It is not why the settings there show nothing.
+- *A refusal that costs an account* (larazon.es, 27 December 2026; every rule, refuser on or off):
+  - **"Reject and register"**, "refuse and log in", "register to refuse" (all languages, `costsAccount`) is the paid side of a wall: not
+    pressed, "wall". Only both in one label: "log in" or "register" on a button of its own means nothing. Also a refusal that is a link
+    to a login, registration or subscription page.
+  - **A refusal that leads away**: when the page after the press (within 8 seconds, the person having touched nothing) is such a page, the
+    refusal is not counted, and in this browser session it is not pressed again on that site: "wall". The same after three loads of
+    such a page in a minute that each came right after a press; a site that only forgets the answer is not meant. In the released version larazon.es looped like that: 14 presses in 18 seconds.
+  - **A wall after the refusal**, on the same page or the next one of that site (amp. to www.), in the middle of the page: "wall", not
+    "refused", also where no rule knows it.
+- *After the third exam* (150 new sites, `docs/live/9-exam.md`):
+  - **The page presses things too** (a slider on stych.fr): only a press of ours, or one inside the rule's banner, counts as the rule's
+    answer. A rule that failed after pressing something that is neither yes nor no, with the banner still there, is taken over as well.
+  - **OneTrust groups that are always on** (libraccio.it): a group that stood at 1 before the press is no stored yes when the refusal has
+    targeting off. All groups still on, or one that was off before, stays "failed".
+  - **A notice a rule could not take away**, or whose hidden button it pressed, is hidden by the rule's own selectors: "banner hidden".
+    agentii.getsbet.ro itself could not be reproduced.
+  - **Broken letters** ("Vain v�ltt�m�tt�m�t"): "�" stands for any letter, in a fixed list of banner words only (`general-text.js`).
+  - **"Terms of contract"** (Hungarian and others) no longer makes a box about something else.
+  - **An element called "cookie…"** with one "accept", one way to the settings and a word on necessary or use is a banner (averto.lv; its
+    made-up copy was read before, too).
+  - **Left alone**: "Accept Cookies / Manage Cookies Policy" (electroline.cy), as the second may be a document; primorskival.si, where
+    "reject" was pressed and the box stayed.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

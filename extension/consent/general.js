@@ -4,7 +4,7 @@
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
 import { allOff, classify, controls, decide, explain, labelOf, toggles } from './general-decide.js';
 import { RULE_ENDED } from './general-gate.js';
-import { isScriptLink, pressLink } from './press.js';
+import { groupsNow, isScriptLink, pressLink } from './press.js';
 import { candidates, onScreen, shown } from './general-find.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -132,7 +132,7 @@ async function run() {
     if (auto?.state.detectedCmps.length && !takeOver) cmpSince ||= Date.now();
     const settle = cmpSince ? cmpSince + 6000 : since + SETTLE_MS;
     if (Date.now() < settle || auto?.state.prehideOn) { if (auto?.state.prehideOn) debug(`waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at ${auto.state.lifecycle}`); pause = 200; continue; }
-    if (!(await say('claim', { takeOver }))) { debug('the background said no to the press'); return stop(); }
+    if (!(await say('claim', { takeOver, groups: groupsNow() }))) { debug('the background said no to the press'); return stop(); }
     if (ruleBusy()) { await say('failed', { clicks }); return stop(); }
     // After a refusal: the same banner drawn again gets the same answer. Anything else there now ("more information") is left.
     if (refusals && d.act !== 'reject' && d.act !== 'save' && d.label !== opener) { await say('failed', { clicks }); return stop(); }

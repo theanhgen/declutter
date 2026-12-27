@@ -5,7 +5,7 @@ import { applyCategories } from './consent/categories.js';
 import { optionalGranted } from './consent/outcome.js';
 import { classify } from './consent/general-decide.js';
 import { quietNotices } from './consent/notices.js';
-import { leadsToPay } from './consent/pay-words.js';
+import { asksAccount, isConsentWall, leadsToPay } from './consent/pay-words.js';
 import { declutterSnippets } from './consent/snippets.js';
 import { i18nReady, lang } from './i18n.js';
 import { ACCEPT_LIMIT, acceptAfterReload, acceptOutcome, badgeFor, chipFor, choiceMode, STUCK_AFTER_MS, GPC_RULE_ID, gpcExcludeMatches, gpcRule, hostMatches, keepRemoteLists, mergeData, reportUrl, siteMode, validData, FRESH_OUTCOME, afterSend, expireSends, sendsDue, fetchRuleList, ruleListStatus, wallMode, REASON_WORD, reasonWord, markFixed, siteRules, bannerSuspected } from './lib.js';
@@ -314,6 +314,50 @@ function showWall(sender, cmp) {
   // A wall in a frame: the page around it may still hide that frame.
   api.tabs.sendMessage(sender.tab.id, { type: 'showBanner' }).catch(() => { /* tab closed */ });
 }
+// A refusal that takes the visitor to a page to log in, register or subscribe is none, and the site asks again on its next page:
+// there it is not pressed again, by a rule or by the refuser. Kept for the browser session. Not when the person did something on
+// the page in between (they may have wanted to log in), and not before the site has asked again.
+const AWAY = 'refusal-led-away', AWAY_MS = 8000;
+// Pressed on such a page already, it counts when that loads again and again by itself after each press (www.larazon.es: /login/, every 1.2 s).
+const LOOP = 3, LOOP_MS = 60000;
+const reloads = new Map(); // tab -> { host, times }: loads of such a page that came right after a press
+const presses = new Map(); // tab -> { host, url, at }: the last refusal, until something else happens
+const siteOf = (host = '') => { const p = host.split('.'); return p.slice(p.length > 2 && p.at(-1).length === 2 && p.at(-2).length < 4 ? -3 : -2).join('.'); }; // amp.x.es, www.x.es
+let away = null; // hosts; loaded from session storage once
+const awayHosts = async () => (away ??= new Set((await api.storage.session.get(AWAY))[AWAY] ?? []));
+awayHosts();
+function refusalPressed(sender) {
+  const url = sender.tab.url || sender.url;
+  if (!/^https?:/.test(url ?? '')) return;
+  presses.set(sender.tab.id, { host: new URL(url).hostname, url, at: Date.now() });
+  api.tabs.sendMessage(sender.tab.id, { type: 'watchTouch' }).catch(() => { /* page gone */ });
+}
+async function ledAway(tabId, url) {
+  const press = presses.get(tabId);
+  presses.delete(tabId);
+  if (!press || Date.now() - press.at > AWAY_MS) return {};
+  if (!asksAccount(url)) return { pressed: true }; // a site that only forgets the answer is no wall
+  const loop = reloads.get(tabId)?.host === press.host ? reloads.get(tabId) : { host: press.host, times: [] };
+  loop.times = [...loop.times.filter((t) => Date.now() - t < LOOP_MS), Date.now()];
+  reloads.set(tabId, loop);
+  if (loop.times.length < LOOP && asksAccount(press.url)) return { pressed: true };
+  (await awayHosts()).add(press.host);
+  await api.storage.session.set({ [AWAY]: [...away] });
+  return { pressed: true, away: true };
+}
+// After a refusal the site may put up its wall all the same, on this page or the next: then that is what the popup says.
+async function wallAfter(msg, sender) {
+  const tab = await getTab(sender.tab.id), settings = await getSettings();
+  if (!isConsentWall(msg) || !tab.host || siteMode(tab.host, settings) !== 'refuse' || choiceMode(settings.categories) === 'accept') return false;
+  let was = false, done = false;
+  await setTab(sender.tab.id, (cur) => {
+    done = !cur.consent || cur.consent === 'done';
+    was = cur.consent === 'done' && !cur.cosmetic;
+    return done ? { ...FRESH_OUTCOME, consent: 'wall', cmp: cur.cmp || GENERAL, general: true, wallFrame: 0 } : null;
+  });
+  if (was) await bump({ refused: -1 });
+  return done;
+}
 const unlessGuarded = (patch) => (tab) => (guardedWall(tab) ? null : patch);
 async function onConsentMessage(msg, sender) {
   const tabId = sender.tab.id;
@@ -344,18 +388,21 @@ async function onConsentMessage(msg, sender) {
       // popupFound then sends that rule's accept steps, or applies the mix per CMP (else refuses).
       const mode = accepting ? 'accept' : choiceMode(settings.categories);
       // Accepting is under way in this frame and it loaded again: this page tells whether the banner is gone.
-      let recheck = null;
+      let recheck = null, refused = false;
       if (frameId === 0) {
         // Many sites reload themselves after the choice is saved; keep showing that it was refused, marked as kept
         // (the popup says it happened before the reload).
         // Not after a switch to accept: that reload is meant to change the answer.
-        const kept = ['done', 'acceptedSite', 'choice', 'accepted'].includes(prev.consent) && prev.host === tabHost && Date.now() - prev.doneAt < 60000
+        const led = await ledAway(tabId, senderUrl);
+        if (led.away && prev.consent === 'done' && !prev.cosmetic) await bump({ refused: -1 });
+        refused = mode !== 'accept' && !wall && (prev.consent === 'done' && !prev.cosmetic && Date.now() - prev.doneAt < 5 * 60000 || prev.consent === 'working' && !!led.pressed) && siteOf(prev.host) === siteOf(tabHost);
+        const kept = !led.away && ['done', 'acceptedSite', 'choice', 'accepted'].includes(prev.consent) && prev.host === tabHost && Date.now() - prev.doneAt < 60000
           ? { consent: prev.consent, cmp: prev.cmp, doneAt: prev.doneAt, cosmetic: prev.cosmetic, adapter: prev.adapter,
             clicks: prev.clicks, choiceFallback: prev.choiceFallback, general: prev.general, pressed: prev.pressed, kept: true } : {};
         // Reloaded by the site right after the general refuser pressed "refuse", before it could see the banner go:
         // the new page decides whether it held (startGate's verify).
         const pending = mode !== 'accept' && prev.general && prev.consent === 'working' && prev.host === tabHost && Date.now() - prev.pressedAt < 15000
-          ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'working', pressed: prev.pressed, clicks: 1, verify: true, since: Date.now() } : null;
+          ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'working', pressed: prev.pressed, groups: prev.groups, clicks: 1, verify: true, since: Date.now() } : null;
         if (pending) watchStuck(tabId, pending.since);
         // A Short opened in the normal player is a new page load: keep the tab's count of those on the same site.
         // Read at write time (cur), so a redirect counted while this message was being handled is not lost.
@@ -387,7 +434,7 @@ async function onConsentMessage(msg, sender) {
           compact: filterCompactRules(getCompactRules(), { url: senderUrl, mainFrame: frameId === 0 }),
         };
       const general = !wall && config.enabled && settings.general && mode !== 'accept' && { verify: frameId === 0 && !!(await getTab(tabId)).verify, debug: !!settings.debug };
-      await api.tabs.sendMessage(tabId, { type: 'initResp', rules, config, general }, { frameId });
+      await api.tabs.sendMessage(tabId, { type: 'initResp', rules, config, general, refused }, { frameId });
       if (recheck) api.tabs.sendMessage(tabId, { type: 'recheckAccept', cmp: recheck }, { frameId }).catch(() => { /* page gone */ });
       // Just switched to accept in the popup: ask the CMP's stored answer again, so autoconsent can accept it. Once.
       if (frameId === 0 && reopenPending && accepting && !wall && config.enabled) reopenBanner(tabId);
@@ -449,7 +496,7 @@ async function onConsentMessage(msg, sender) {
         : { consent: 'done', cmp: msg.cmp, doneAt: Date.now(), clicks, cosmetic: !!msg.isCosmetic }));
       if (guardedWall(now)) break;
       await bump({ clicks, ...(isWallRule(msg.cmp) ? { walls: 1 } : { refused: 1 }) }, msg.cmp, clicks);
-      if (!isWallRule(msg.cmp) && !msg.isCosmetic) setTimeout(() => recheckStored(tabId, frameId, now.doneAt), STORED_AFTER_MS);
+      if (!isWallRule(msg.cmp) && !msg.isCosmetic) setTimeout(() => recheckStored(tabId, frameId, now.doneAt, groupsOf(msg)), STORED_AFTER_MS);
       break;
     }
     case 'acceptProgress': {
@@ -535,15 +582,16 @@ async function generalAllowed(host) {
 const ruleGaveUp = (tab, msg) => !!msg.takeOver && (tab.consent === 'failed' || tab.consent === 'done' && !tab.cosmetic) && !tab.general && tab.cmp === msg.takeOver;
 // What the page stored, read in the banner's frame and in the page around it (consent/outcome.js): a stored yes is never
 // reported as a refusal.
-async function saidYes(tabId, frameId, snapshot = false) {
-  const found = await Promise.all([...new Set([0, frameId])].map((id) => api.scripting.executeScript({ target: { tabId, frameIds: [id] }, func: optionalGranted, args: [snapshot] })
+async function saidYes(tabId, frameId, snapshot = false, was = '') {
+  const found = await Promise.all([...new Set([0, frameId])].map((id) => api.scripting.executeScript({ target: { tabId, frameIds: [id] }, func: optionalGranted, args: [snapshot, was] })
     .then((r) => r?.[0]?.result ?? '', () => '')));
   return found.find(Boolean) ?? '';
 }
+const groupsOf = (msg) => (typeof msg.groups === 'string' ? msg.groups.slice(0, 2000) : '');
 // The same a while after "refused" was said, a rule's too: some tools store the answer late.
 const STORED_AFTER_MS = 3000;
-async function recheckStored(tabId, frameId, doneAt) {
-  const yes = await saidYes(tabId, frameId);
+async function recheckStored(tabId, frameId, doneAt, groups) {
+  const yes = await saidYes(tabId, frameId, false, groups);
   if (!yes) return false;
   console.warn('declutter: stored as accepted', yes);
   let was = false;
@@ -587,6 +635,10 @@ async function onGeneral(msg, sender) {
       return true;
     case 'claim': {
       if (!(await generalAllowed(tab.host))) return no('claim');
+      if ((await awayHosts()).has(tab.host)) { // its refusal leads to a login or subscribe page
+        await patch((cur) => (generalFree(cur) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null));
+        return no('claim, refusing here led to a login or subscribe page');
+      }
       const key = `${GENERAL}-${tabId}`;
       const count = await serial(key, async () => {
         const log = ((await api.storage.session.get(key))[key] ?? []).filter((e) => e.host === tab.host && Date.now() - e.at < GENERAL_LIMIT_MS);
@@ -595,7 +647,7 @@ async function onGeneral(msg, sender) {
       });
       const since = Date.now();
       const mix = choiceMode((await getSettings()).categories) === 'mix';
-      const ok = await patch((cur) => (generalFree(cur) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, since, counted: !!cur.counted || cur.consent === 'done', choiceFallback: mix,
+      const ok = await patch((cur) => (generalFree(cur) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, since, groups: groupsOf(msg), counted: !!cur.counted || cur.consent === 'done', choiceFallback: mix,
         consent: count >= GENERAL_LIMIT ? 'failed' : 'working' } : null));
       if (!ok || count >= GENERAL_LIMIT) return no(count >= GENERAL_LIMIT ? 'claim, asked too often on this site' : 'claim');
       watchStuck(tabId, since);
@@ -603,6 +655,7 @@ async function onGeneral(msg, sender) {
       return true;
     }
     case 'pressed':
+      refusalPressed(sender);
       // The banner's frame usually goes away with it, and its script too: then nobody is left to say so.
       if (frameId !== 0) setTimeout(() => frameLeft(tabId, frameId).catch(() => { /* tab closed */ }), 2500);
       return patch((cur) => (cur.general && cur.consent === 'working' ? { pressed: String(msg.label ?? '').slice(0, 60), pressedAt: Date.now() } : null));
@@ -612,7 +665,7 @@ async function onGeneral(msg, sender) {
     case 'wall': // accept or pay: nothing was pressed, or our refusal led there
       return (await generalAllowed(tab.host)) && patch((cur) => (generalFree(cur) && !cur.kept || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null));
     case 'check':
-      return !tab.general || !(await recheckStored(tabId, frameId, tab.doneAt));
+      return !tab.general || !(await recheckStored(tabId, frameId, tab.doneAt, tab.groups));
     case 'failed':
       return patch((cur) => (cur.general ? { consent: 'failed', clicks: msg.clicks ?? 0 } : null));
   }
@@ -620,7 +673,7 @@ async function onGeneral(msg, sender) {
 }
 async function generalDone(tabId, when, { clicks = 1, saved } = {}, frameId = 0) {
   let first = false;
-  const yes = await saidYes(tabId, frameId);
+  const yes = await saidYes(tabId, frameId, false, (await getTab(tabId)).groups);
   if (yes) {
     console.warn('declutter: stored as accepted', yes);
     await setTab(tabId, (cur) => (cur.general && cur.consent === 'working' && when(cur) ? { consent: 'failed', clicks, storedYes: yes, verify: false } : null));
@@ -798,6 +851,13 @@ function retrySends() {
   return retrying;
 }
 
+function answerPayWall(msg, sender, sendResponse) {
+  const host = /^https?:/.test(sender.tab.url ?? '') ? new URL(sender.tab.url).hostname : '';
+  const buttons = [msg.label, ...msg.others], settings = classify(msg.label) === 'settings';
+  const wall = leadsToPay(msg) || !!msg.goes && asksAccount(msg.goes) || away.has(host);
+  if (wall) showWall(sender, msg.cmp); else if (!settings) refusalPressed(sender);
+  sendResponse({ wall, opens: buttons.filter((label) => classify(label) === 'settings'), safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
+}
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // Popup / settings requests come from extension pages only. autoconsent's content script sends its own 'report'
   // (on every state update), which must not reach the popup's handler. Extension pages can be in a tab (tests), so
@@ -816,12 +876,14 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (!sender.tab) return;
   if (msg.type === 'payWall') { // a rule is about to press its refusal (consent/pay-guard.js)
-    const wall = leadsToPay(msg);
-    if (wall) showWall(sender, msg.cmp);
-    const buttons = [msg.label, ...msg.others];
-    sendResponse({ wall, opens: buttons.filter((label) => classify(label) === 'settings'), safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
+    // Answered at once if at all possible: the banner may close while the rule waits.
+    if (!away) { awayHosts().then(() => answerPayWall(msg, sender, sendResponse)); return true; }
+    answerPayWall(msg, sender, sendResponse);
     return;
   }
+  if (msg.type === 'wallAfter') { wallAfter(msg, sender).then(sendResponse, () => sendResponse(false)); return true; }
+  if (msg.type === 'touched') { presses.delete(sender.tab.id); return; }
+  if (msg.type === 'answers') { sendResponse(!['other', 'settings'].includes(classify(String(msg.label)))); return; }
   if (msg.type === 'offersRefusal') { // may a rule hide this box? Not when it has a button that refuses
     const kinds = msg.labels.map((l) => classify(l));
     sendResponse(kinds.some((k) => k === 'reject' || k === 'nec' && kinds.includes('accept')) || kinds.includes('no') && kinds.includes('accept'));

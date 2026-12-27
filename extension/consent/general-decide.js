@@ -53,7 +53,7 @@ export function classify(raw) {
   if (t.length < 4 || t.length > 110 || words > 14 || /[?？]\s*$/.test(String(raw).trim())) return 'other';
   // Rows of a list ("13. Save privacy choices", "Necessary cookies 3") and sentences that are links are no answers.
   if (/^\s*(?:\p{L}{1,12}\s+){0,2}\d+\s*[.):–-]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.]\s*$/.test(String(raw).trim()) || words > 4 && /\p{L}{2}[.!]\s+\p{Lu}/u.test(String(raw))) return 'other';
-  if (has(W.PAY, t)) return 'pay';
+  if (has(W.PAY, t) || W.costsAccount(raw)) return 'pay';
   if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
   if (W.NO.test(t)) return 'no';
   // "No, I agree": nothing we understand.
@@ -333,7 +333,8 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (all.some((e) => e.matches('a[href]') && /cookie|privacy|datenschutz|gdpr|osobni/i.test(e.getAttribute('href')))) out.score += 1;
   if (panel) out.score += 3;
   // An element the page itself calls "cookie-…", with "no", settings and "allow all", and little else: what it says may be a joke.
-  out.byName = byName(box, buttons, cookieNamed, trio && whole);
+  // The same for an element called "cookie…" or "…consent" whose only buttons are "accept" and the settings, with a word on what is necessary or on use.
+  out.byName = byName(box, buttons, cookieNamed, trio && whole || accepts.length === 1 && kinds('settings').length === 1 && (W.NECESSARY.test(about) || W.USE.test(about)) && COOKIE.test(t));
   if (out.byName) out.score = Math.max(out.score + 3, BAR + 2);
   // Short, and every sentence of it on the subject.
   if (cookies && parts.length && parts.length < 5 && parts.every((p) => isTopic(p) || purposesIn(p) || W.GREETING.test(p) || p.length < 16)) out.score += 1;

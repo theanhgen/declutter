@@ -1,7 +1,7 @@
 // Words the general refuser (general.js) reads, as word beginnings in every language it covers: the 24 EU languages,
 // Norwegian, Icelandic, Ukrainian, Turkish, Serbian, Bosnian, Albanian, Macedonian, and Catalan, Galician, Basque.
 // How entries are written: general-text.js.
-import { COOKIE_WORDS, PRIVACY, re, source } from './general-text.js';
+import { COOKIE_WORDS, norm, PRIVACY, re, source } from './general-text.js';
 
 // ---- what the box is about ----
 // What sites say they use cookies for. Each group counts once.
@@ -85,6 +85,25 @@ export const SELECTED = re(`select|selected|selection|my choice|my choices|choic
 export const PAY = re(`subscri|abonn|sabonn|mabonn|abonam|aboneaz|abon_|abo_|abos_|suscri|abbon|assinar|assinat|subscrev|predplat|prenumer|tilaa_|tilaajaks|askrif|abonē|abone|abonne|subskryb|narocnin|narocnik|pretplat|претплат|абон|передплат|συνδρομ|elofizet|abono|sintiu|pay_|paying|payer|payez|buy_|purchase|zaplat|platit_|koupit|bezahl|kaufen|payant|pagar_|pagare|pagamento|betaal|kopen_|betal|maksa_|maksat_|borga_|greida_|maksta_|moketi|zaplac|kup_|kupuj|placaj|placilo|plati_|platite|платит|плати_|плащан|заплат|оплат|купи_|πληρωσ|αγορα|cumpar|fizet|odeme|satin al|paguaj|bli_ (?:medlem|abon)|ad free|adfree|~werbefrei|ohne werbung|reklamfri|reklamefri|bez reklam|sans pub|senza pubbl|sin publi|sem publi|zonder advert|reklamsiz|pur_ abo|premium`);
 export const PAY_TEXT = re(`subscri|abonn|sabonn|mabonn|abonam|aboneaz|predavan|abo_|suscri|abbon|assinat|assinar|predplat|prenumer|tilaaja|tilaus|askrif|abonē|abone|subskryb|telli_|tellimus|narocnin|pretplat|претплат|абонам|абонир|передплат|συνδρομ|elofizet|abono|sintius|per month|a month|mesicne|mesacne|monatlich|pro_ monat|par_ mois|al_ mes|al_ mese|per maand|miesiecznie|pur_ `);
 const AD_FREE = re(`ad free|adfree|without ads|without adv|~werbefrei|ohne werb|ohne personalisierte werb|sans pub|sans la pub|senza pub|sin publi|sem publi|zonder adv|zonder rekl|reklamfri|reklamefri|uden rekl|uten rekl|utan rekl|ilman mainok|an auglys|reklaamivaba|bez reklam|bez reklamy|be reklam|brez oglas|bez oglas|bez reklama|без реклам|без оглас|без рекл|χωρις διαφ|fara reclam|fara publi|reklammentes|reklam nelkul|reklamsiz|pa reklam|minghajr rikl|gan fogra`);
+// "Reject and register", "refuse by creating an account", "log in to reject": a refusal that costs an account. Only the two in one
+// label, joined: "log in" or "register" on a button of its own says nothing about the refusal.
+const ACCOUNT = source(`regist|registr|regjistr|rregistr|rejestr|regisztr|rekister|inregistr|irregistr|erregistr|rexistr|zaregistr|zarejestr|registre|регистр|зарегистр|реестр|зареєстр|реєстр|зареестр|регистру|sign up|signup|log in|login|sign in|log on|join_|member|membership|account_|accounts_|akkoord_konto
+anmeld|einlogg|konto_|kontos_|kundenkonto|benutzerkonto|mitglied|inscri|connecter|connectant|se connect|me connect|identifi|un compte|mon compte|votre compte|compte gratuit|cuenta_|iniciar sesion|inicia sesion|iniciando sesion|socio_|socia_|loguea
+iscriv|accedi_|accedere_|accesso_|un conto|autentic|cadastr|inscrev|iniciar sessao|fazer login|conta_|uma conta|sessio_|soci_|inlogg|aanmeld|lid word|word lid|lid te word|logga in|skapa konto|bli medlem|bliv medlem|medlem|logg inn|logge ind|log ind|tilmeld|opret|opprett
+kirjaudu|liity_|jasen|luo tili|luo tunn|nyskra|innskra|skra mig|skra inn|skraning|adgang_|logi sisse|sisselog|liikme|kontu_|pieslegt|pieslegs|ielogo|pieteik|biedr|paskyr|prisijung|uzsiregistr|nariu_|zaloz konto|zalog|czlonk|ucet_|ucet|prihlas|clenem|clenom|racun_|prijav|uclani|nalog_|clan_
+налог_|пријав|учлани|најав|зачлен|профил_|акаунт|аккаунт|учетн|вписв|впиш|вход_|влез|членств|воити|авториз|обликов|увиити|увіити|обліков|εγγραφ|λογαριασμ|συνδεθ|συνδεσ|μελος_|fiok|bejelentk|belepes|tagga|cont_|un cont|autentif|conect|membru|kayit|kaydol|uye_|uyelik|hesap|giris yap|oturum
+llogari|identifikohu|anetar|idhol_|illoggj|claraigh|cuntas|logail|kontua|saioa|bazkide`);
+const JOIN = 'and|then|by|via|with|to|und|mit|durch|um|et|en|pour|avec|puis|y|e|con|para|per|com|i|amb|per a|og|for a|och|med|ja|ning|un|ir|oraz|a|in|ter|и|та|і|і|та|за|και|με|es|si|cu|ve|icin|dhe|per te|u|agus|le|eta|by way of';
+const NO_ACCOUNT = / (?:without|no|not|ohne|kein\p{L}*|sans|sin|senza|sem|sense|zonder|uden|uten|utan|ilman|an|ilma|bez|be|brez|без|χωρις|nelkul|fara|pa|minghajr|gan) (?:\p{L}+ ){0,3}$/u;
+const JOINED = new RegExp(` (?:${JOIN})((?: \\p{L}+){0,3}?)(?:${ACCOUNT})`, 'u'), BEFORE = new RegExp(`^(?: \\p{L}+){0,2}?(?:${ACCOUNT})\\p{L}*(?: \\p{L}+){0,3} (?:to|zum|um|pour|para|per|om|for at|for a|att|zeby|aby|zum|да|щоб|чтобы|για|pentru) `, 'u');
+export const costsAccount = (raw) => {
+  const t = norm(String(raw ?? '').replace(/[&+]/g, ' and '));
+  if (t.length > 120 || t.replace(REJECT, '').replace(WITHOUT_CONSENT, '') === t && !NO_END.test(t) && !NO_START.test(t)) return false;
+  // Past the refusal itself: "continue without accepting" has a joining word of its own.
+  const m = t.match(JOINED);
+  if (m) return !NO_ACCOUNT.test(`${m[1]} `) && !/^ \p{L}* (?:data|datos|dati|dados|daten|donnees|gegevens|udaj|dane)/u.test(t.slice(m.index + m[0].trimEnd().lastIndexOf(' ')).replace(/^ /, ' '));
+  return BEFORE.test(t);
+};
 // Forms the lists above leave out: too short for them.
 export const SUBSCRIBE = re(`assine_|assina_|assinante|wykup|subscreva|subskryp`);
 // A sentence about the paid side.
@@ -117,7 +136,8 @@ data request|access request|deletion request|erasure|request_ (?:for|to|from)|co
 survey|pruzkum|prieskum|umfrage|sondage|encuesta|inquerito|sondaggi|enquete|undersogelse|undersokelse|undersokning|kysely|konnun|kusitlus|aptauj|apklaus|ankiet|anket|анкет|опитув|ερευνα|sondaj|felmeres|sondazh|stharrig|suirbhe
 workspace|the team_|zum team|teamet_|teamu_|tiimi|l equipe_|a equipa_|squadra|jobangebot|stellenang|pending|prietenie|prieteni_|draugau|draugyst|draudzib|draugu_|kutsun_|on kutsuttu|demande de (?:supp|copie|portab|rectif)|richiesta di (?:canc|acces|amic|elim|copia)|solicitud de (?:supr|acces|amis|elim|rect)|pedido de (?:apag|acess|elim|amiz|reti)|verzoek (?:tot|om)|zahtevek|zahtev_|zahtjev_|zahtjevu|tymu|arbeitsber|squadra|werkruimte|approval|job offer|offer letter|e mail|email|mejl|sahkopost|elektronsk|transfer_|download the app|install the app|nuts_|allerg|personalised icing|wants to (?!use cookies)|technician|techniker|technik_|remote session|fernzugriff|vzdalen|ingredien|icing|eat_|your child|chef_|oven_|zutat|przepis_|skladnik|ingrediens`);
 // "Nous vous invitons à lire…" is not an invitation.
-export const NOT_ELSEWHERE = /(?: vous| les| te| li| la| vi| ti)? (?:invitons a|invite a|invitamos a|invitiamo a|invita a|convidamos|invitam sa)|(?: unter| under) 1[36] (?:jahren?|years?)(?: alt| old| of age)?/gu;
+// "Terms of contract" is what a site calls its terms of use.
+export const NOT_ELSEWHERE = / (?:altalanos )?szerzodesi feltetel\p{L}*| smluvni\p{L}* podmin\p{L}*| zmluvn\p{L}* podmienk\p{L}*| vertragsbedingung\p{L}*| condizioni contrattuali| condiciones contractuales| condicoes contratuais| conditions contractuelles| conditii\p{L}* contractuale| warunk\p{L}* umowy| uvjet\p{L}* ugovora| pogodben\p{L}* pogoj\p{L}*| avtalsvillkor\p{L}*| avtalevilkar\p{L}*| sopimusehd\p{L}*| sopimusehto\p{L}*|(?: vous| les| te| li| la| vi| ti)? (?:invitons a|invite a|invitamos a|invitiamo a|invita a|convidamos|invitam sa)|(?: unter| under) 1[36] (?:jahren?|years?)(?: alt| old| of age)?/gu;
 // Terms-of-service boxes: left alone unless they also say the site uses cookies.
 export const TERMS = re(`terms of|terms and|our terms|terms_ conditions|podmink|podmienk|nutzungsbed|geschaftsbed|agb_|conditions|condiciones|condicoes|termos|termini|condizioni|voorwaarden|vilkar|villkor|kayttoeh|skilmal|tingimus|lietosanas|noteikum|salyg|regulamin|warunk|pogoj|uvjet|uslov|услов|умов|οροι|ορους|termeni|feltetel|aszf|kosul|sartlar|kusht|tearmai`);
 

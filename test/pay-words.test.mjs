@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { leadsToPay } from '../extension/consent/pay-words.js';
+import { costsAccount } from '../extension/consent/general-words.js';
+import { asksAccount, leadsToPay } from '../extension/consent/pay-words.js';
 
 const others = ['Accept all', 'Settings'];
 test('a button that means paying is the paid side', () => {
@@ -57,4 +58,16 @@ test('refusing one partner next to "refuse and pay" is no way out', () => {
     assert.equal(leadsToPay({ label: 'Configurar', others: ['Aceptar', 'Rechazar y pagar', label], text }), true, label);
   }
   assert.equal(leadsToPay({ label: 'Continuar sin aceptar', others: ['Aceptar', 'Rechazar y pagar'], text }), false);
+});
+const strip = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
+test('a refusal that costs an account is the paid side, in every language; an ordinary one, or "log in" beside it, is not', () => {
+  for (const x of ['Rechazar y Registrar','Rechazar y registrarse','Reject and register','Reject & sign up','Reject and create a free account','Decline and log in','Refuse + become a member','Continue without accepting and sign in','Log in to reject','Ablehnen und registrieren','Ablehnen und kostenloses Konto erstellen','Ablehnen und anmelden','Ablehnen und Mitglied werden',"Refuser et s'inscrire","Refuser et créer un compte","Continuer sans accepter et se connecter","S'inscrire pour refuser",'Rechazar y crear una cuenta','Rechazar e iniciar sesión','Rifiuta e registrati','Rifiuta e iscriviti','Rifiuta e accedi','Rejeitar e registar','Rejeitar e criar conta','Rebutja i registra\'t','Weigeren en registreren','Weigeren en account aanmaken','Weigeren en inloggen','Afvis og opret konto','Afvis og log ind','Avvis og registrer deg','Avvis og logg inn','Neka och logga in','Neka och skapa konto','Hylkää ja rekisteröidy','Hylkää ja kirjaudu','Hafna og skrá mig inn','Keeldu ja registreeru','Keeldu ja logi sisse','Noraidīt un reģistrēties','Atmesti ir registruotis','Atmesti ir prisijungti','Odrzuć i zarejestruj się','Odrzuć i załóż konto','Odmítnout a registrovat se','Odmítnout a přihlásit se','Odmietnuť a zaregistrovať sa','Zavrni in se registriraj','Zavrni in se prijavi','Odbij i registriraj se','Odbij i prijavi se','Одбиј и региструј се','Одбиј и пријави се','Откажи и се регистрирай','Отхвърляне и вход','Отклонить и зарегистрироваться','Отклонить и войти','Відхилити та зареєструватися','Απόρριψη και εγγραφή','Απόρριψη και σύνδεση','Elutasítás és regisztráció','Elutasítom és bejelentkezem','Refuză și înregistrează-te','Respinge și creează cont','Reddet ve kayıt ol','Reddet ve üye ol','Refuzo dhe regjistrohu','Irrifjuta u rreġistra','Diúltaigh agus cláraigh'])
+    for (const label of [x, x.toUpperCase(), strip(x)]) { assert.equal(leadsToPay({ label, others, text: '' }), true, label); assert.equal(leadsToPay({ label: 'Settings', others: ['Accept all', label], text: '' }), true, label); }
+  for (const x of ['Reject all','Rechazar','Rechazar y cerrar','Reject and continue','Reject and close','Continue without accepting','Continuer sans accepter','Ablehnen und weiter','Ablehnen und schließen','Refuser et continuer','Refuser et fermer','Rifiuta e chiudi','Rejeitar e continuar','Reject and continue without registering','Continue without an account','Rechazar y continuar sin registrarse','Odmítnout a zavřít','Odrzuć i zamknij','Nur notwendige','Log in','Register','Registrarse','Create an account','Reject analytics and marketing','Tout refuser et fermer','Weigeren en sluiten','Avvis og fortsett','Hylkää ja jatka','Reject all and save','Zavrni in zapri','Rechazar y continuar','Accept and log in','Alle ablehnen','Ablehnen und mit notwendigen fortfahren','Reject all but necessary','Odbij i zatvori','Rifiuta tutti e continua','Rechazar todas y guardar'])
+    for (const label of [x, x.toUpperCase(), strip(x)]) assert.equal(costsAccount(label), false, label);
+  assert.equal(leadsToPay({ label: 'Reject all', others: [...others, 'Log in', 'Register', 'Create an account'], text: 'We use cookies.' }), false);
+});
+test('addresses of login and subscribe pages', () => {
+  for (const u of ['https://www.larazon.es/login/', 'https://x.de/abo', 'https://id.x.com/signin', 'https://login.x.com/', 'https://x.com/abonnement/offre', 'https://x.com/registro']) assert.ok(asksAccount(u), u);
+  for (const u of ['https://x.com/', 'https://x.com/about', 'https://x.com/laboratory', 'https://x.com/registry-of-ships', 'https://abo-shop.de/', 'x']) assert.ok(!asksAccount(u), u);
 });

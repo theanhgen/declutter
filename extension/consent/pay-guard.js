@@ -3,7 +3,7 @@
 // and asks the background, which has the word lists (pay-words.js). A pay wall: nothing is pressed, the rule's run ends
 // there, and the banner is shown again for the user to decide.
 import { clearLeftovers } from './leftovers.js';
-import { isScriptLink, pressLink } from './press.js';
+import { groupsNow, isScriptLink, pressLink } from './press.js';
 
 const BUTTONS = 'button, a, [role=button], input[type=button], input[type=submit]';
 const SWITCH = 'input:not([type=button], [type=submit], [type=image]), select, option, [role=switch], [role=checkbox]';
@@ -34,7 +34,19 @@ function read(button) {
   const box = bannerOf(button);
   const more = box ? [...rootOf(box).querySelectorAll(BUTTONS)].slice(0, 60).filter((el) => !el.contains(button) && !button.contains(el) && el.getClientRects().length) : [];
   const others = more.filter(isChoice).map(labelOf).filter(Boolean), links = more.filter((el) => !isChoice(el)).map(labelOf).filter(Boolean);
-  return { label: labelOf(button), others, links, text: box ? wordsOf(box).slice(0, MAX) : '' };
+  const link = button.closest('a[href]');
+  return { label: labelOf(button), others, links, text: box ? wordsOf(box).slice(0, MAX) : '', goes: link && link.href !== location.href ? link.href : '' };
+}
+// After a refusal: what is laid over the middle of the page, if anything, read the same way.
+export function middle() {
+  let el = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+  while (el?.shadowRoot) { const inner = el.shadowRoot.elementFromPoint(innerWidth / 2, innerHeight / 2); if (!inner || inner === el) break; el = inner; }
+  let over = null;
+  for (let e = el; e && e !== document.body && e !== document.documentElement; e = parentOf(e)) if (e.matches('dialog, [role=dialog], [aria-modal=true]') || getComputedStyle(e).position === 'fixed') over = e;
+  const first = over && [...rootOf(over).querySelectorAll(BUTTONS)].find((b) => b.getClientRects().length);
+  if (!first) return null;
+  const { label, others, links, text } = read(first);
+  return { others: [label, ...others], links, text };
 }
 
 // Some rules refuse through a function of the page (Cookiebot): there is no button, so the banner is found by the rule.
@@ -77,8 +89,15 @@ export function guardPay(consent, send, hurry = () => false) {
   // or a way to the settings is none.
   let pressed = false, opened = false, waiting = 0, how = ''; // how: for the debug switch
   const opening = new WeakSet();
+  // This script world has its own click(): what is changed here, the page does not use.
+  let ours = false, last = null, hid = false, groups = '';
+  const ownClick = HTMLElement.prototype.click;
+  try { HTMLElement.prototype.click = function click() { const was = ours; ours = true; try { return ownClick.call(this); } finally { ours = was; } }; } catch { /* then the banner's selectors decide */ }
+  const inBanner = (path) => { const sel = consent.foundCmp?.prehideSelectors ?? []; return !sel.length || path.some((el) => el.nodeType === 1 && sel.some((x) => { try { return el.matches(x); } catch { return true; } })); };
   window.addEventListener('click', (e) => { // rules that press by themselves are heard here too
     if (e.isTrusted || !refusing() || e.target.matches?.(SWITCH)) return;
+    // The page presses things too (a slider, stych.fr). A press that is not ours and not in the banner is no answer.
+    if (!ours && !inBanner(e.composedPath())) return;
     if (e.composedPath().some((x) => opening.has(x))) opened = true; else { pressed = true; how ||= `a click on ${e.target.tagName}#${e.target.id}`; }
   }, true);
   // Shows the banner again. Sourcepoint's banner is in a frame, and a rule of the page around it (sourcepoint-top) hides
@@ -118,7 +137,7 @@ export function guardPay(consent, send, hurry = () => false) {
       }
       // Found no button and hides the banner instead (consentmanager.net): a pay wall is not to vanish as "refused".
       const seen = name === 'hide' && !pressed && !consent.foundCmp?.isCosmetic && reading(() => readAll(consent.foundCmp));
-      pressed = true;
+      pressed = hid = true;
       how ||= name;
       if (seen) pays(seen);
       return style.apply(domActions, args);
@@ -153,7 +172,7 @@ export function guardPay(consent, send, hurry = () => false) {
       if (seen && await (asked ??= ask(seen.text))) { waiting--; return never(); }
       // Gone while the background answered: the press still counts, as it did when it came at once.
       if (button && !button.matches(SWITCH)) {
-        if (cleared.opens.includes(labelOf(button))) opening.add(button); else { pressed = true; how ||= `the rule's click on “${labelOf(button).slice(0, 40)}”`; }
+        if (cleared.opens.includes(labelOf(button))) opening.add(button); else { last = button; pressed = true; how ||= `the rule's click on “${labelOf(button).slice(0, 40)}”`; }
       }
       waiting--;
       if (button && !rest[0] && isScriptLink(button)) { await pressLink(button); return true; }
@@ -166,11 +185,19 @@ export function guardPay(consent, send, hurry = () => false) {
     asked = undefined;
     offers = null;
     kept = false;
+    groups = groupsNow();
     const cmp = consent.foundCmp;
     if (cmp) {
       // Its steps may be optional: the box stays all the same, so it has not refused.
       const { optOut } = Object.getPrototypeOf(cmp);
-      cmp.optOut = async (...args) => { const did = await optOut.apply(cmp, args); return kept ? false : did; };
+      cmp.optOut = async (...args) => { 
+        const did = await optOut.apply(cmp, args);
+        if (kept) return false;
+        // A notice its rule could not take away, or pressed a hidden button of: hidden here, by the same rules as above.
+        const sel = cmp.isCosmetic && !wall && refusing() ? (cmp.prehideSelectors ?? []).filter((x) => { try { return !x.includes('body') && domActions.elementVisible(x, 'any'); } catch { return false; } }) : [];
+        if (sel.length && await domActions.hide(sel.join(','))) return true;
+        return kept ? false : did;
+      };
       const { mainWorldEval } = Object.getPrototypeOf(cmp);
       cmp.mainWorldEval = async (...args) => {
         if (refusing() && await (asked ??= ask())) return never();
@@ -210,5 +237,16 @@ export function guardPay(consent, send, hurry = () => false) {
     if (msg.result) await send({ type: 'notAnswered', cmp: msg.cmp });
     return false;
   }
-  return { show, how: () => how, pressed: () => pressed, opened: () => opened, unanswered };
+  // The rule failed, and all it pressed was no button that answers; the banner stands as before: nothing was answered.
+  async function missed(msg) {
+    const { foundCmp } = consent;
+    if (msg.result || hid || !last || wall) return false;
+    const label = labelOf(last);
+    await new Promise((r) => setTimeout(r, 1200));
+    if (label && await send({ type: 'answers', label })) return false;
+    if (!(await foundCmp?.detectPopup?.().catch(() => false))) return false;
+    pressed = false;
+    return true;
+  }
+  return { show, missed, groups: () => groups, how: () => how, pressed: () => pressed, opened: () => opened, unanswered };
 }
