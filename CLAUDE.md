@@ -40,7 +40,7 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
 - Repair line: `node repair/fix.mjs <host>` (one site; writes `repair/out/…/report.html` and `change/`) · `node repair/line.mjs run
   --from <reports.json> [--watch 10]` · `serve` (approve or turn down; approving only commits to the local branch `repair/approved`) ·
   `check` (alarm) · `list` · `node repair/replay.mjs <reports.json>` replays past reports with their fixes removed
-- Repair line tests: `node repair/test/run.mjs [name …]` (122 made-up sites, about an hour; "proven but wrong" must be 0) ·
+- Repair line tests: `node repair/test/run.mjs [name …]` (123 made-up sites, about an hour; "proven but wrong" must be 0) ·
   `node repair/test/flow.mjs` (queue and replay)
 - Canary: `npm run canary` (all) · `node canary/run.mjs <host> …` (subset, no alert)
 - Xcode: `safari.sh`/`ios.sh` use 27.2 beta; `scripts/archive.sh` (App Store) uses release Xcode, since beta builds are rejected

@@ -194,11 +194,11 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     if (!out.clicks.length || !out.gone) return { ...out, sent: run.sent, stored: [] };
     await setSettings(run.sw, { consent: false });
     out.blocked = await reload(run, page, url, opts.pace);
-    out.back = await bannerSeen(page, sig(none.found), none.settle, deep, HOLD);
+    out.back = await bannerSeen(page, sig(none.found), none.settle, deep, HOLD, out);
     await shot(page, dir && path.join(dir, 'after-reload.png'));
     const { tab, blocked } = await another(run, none, url, opts.pace);
     out.blockedSecond = blocked;
-    out.backOnSecond = await bannerSeen(tab, sig(none.found), none.settle, deep, HOLD);
+    out.backOnSecond = await bannerSeen(tab, sig(none.found), none.settle, deep, HOLD, out);
     await shot(tab, dir && path.join(dir, 'second-page.png'));
     out.stored = await stored(run, tab);
     out.known = await known(tab);
@@ -207,7 +207,9 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     const before = run.clicks.length;
     await visit(run, page, url);
     await pause(2500);
-    out.again = run.clicks.slice(before).length;
+    out.again = run.clicks.slice(before).map((c) => c.label);
+    // It pressed once more: then what is stored now is what counts.
+    if (out.again.length) Object.assign(out, { stored: await stored(run, page), known: await known(page) });
     return { ...out, sent: run.sent };
   } finally { await run.close().catch(() => {}); }
 }
@@ -237,7 +239,9 @@ export function checks({ none, accept, run, labels, toggles = false, off = [], n
   check('the banner is gone', run.gone);
   check('it stays gone after a reload with the extension switched off', run.back === false && !run.blocked, run.blocked ?? '');
   check('it stays gone on a second page in a new tab, extension off', run.backOnSecond === false && !run.blockedSecond, run.blockedSecond ?? '');
-  check('the rule finds nothing more to do on the next visit', run.again === 0, run.again ? `${run.again} more clicks` : '');
+  // A page that shows its banner for a moment on every load gets the same refusal again, which changes nothing.
+  const same = run.flash && run.again?.every((l) => labels.includes(l) || off.includes(l));
+  check('the rule finds nothing more to do on the next visit', run.again && (!run.again.length || same), !run.again?.length ? '' : same ? 'the page shows its banner for a moment on every load, and the rule refuses there again' : `${run.again.length} more clicks`);
   const h = run.health, usable = h && !(h.locked && !(accept.health?.locked)) && !(h.covered && !accept.health?.covered) && h.host === none.health.host && h.path === none.health.path && h.text > 0.5 * (accept.health?.text ?? none.health.text) - 200;
   check('the page still works as it does after an accept', usable, usable ? '' : JSON.stringify(h ?? null));
   check('the stored choice is a refusal, and not what an accept stores', choice.verdict === 'refused', choice.why, 'choice');
