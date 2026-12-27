@@ -1,0 +1,100 @@
+{
+ "before": {
+  "local __EOBUWIE__consents_accepted": "false",
+  "local __EOBUWIE__hide_modal_consents": "false",
+  "local __EOBUWIE__items_consents_codes": "[\"<long>\",\"category_processes\",\"category_advertisement\",\"category_location\",\"<long>\",\"Adhydra\",\"Criteo\",\"DoubleClick Floodlight\",\"Facebook\",\"Glami\",\"Google Ads\",\"Google Analytics\",\"RTB House\",\"Synerise\",\"Yahoo\",\"Skroutz\"]"
+ },
+ "text": "Postavke kolačića\nOdaberi sve\n\nNužni kolačići\n\nUključi\nPogledaj opis i popis partnera\n\nFunkcionalni kolačići\n\nIsključi\nPogledaj opis i popis partnera\n\nOglašivački kolačići\n\nIsključi\nPogledaj opis i popis partnera\n\nLokacijski kolačići\n\nIsključi\nPogledaj opis i popis partnera\n\nAnalitički kolačići\n\nIsključi\nPogledaj opis i popis partnera\nPrihvati promjene",
+ "html": "<div data-v-23a57626=\"\" class=\"consents\"></div>",
+ "parts": [
+  "<button data-v-5b3c26b0=\"\" data-v-cb35eede=\"\" data-v-3c66caf5=\"\" type=\"button\" tabindex=\"0\" class=\"button-icon s tertiary\" aria-label=\"Zatvori\"><span data-v-5b3c26b0=\"\" class=\"icon\"><svg data-v-37c5a5b2=\"\" data-v-571394a9=\"\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"none\" xmlns=\"http://www.w3.org/2000/svg\" width= | text:  | visible true checked null",
+  "<input data-v-973d714e=\"\" id=\"select-all\" name=\"select-all\" role=\"switch\" type=\"checkbox\" class=\"input\"> | text:  | visible true checked false",
+  "<label data-v-973d714e=\"\" for=\"select-all\" class=\"label\"><span data-v-9c26dadc=\"\" data-v-973d714e=\"\" class=\"toggle-icon icon\"><svg data-v-37c5a5b2=\"\" data-v-9c26dadc=\"\" viewBox=\"0 0 40 24\" fill=\"currentColor\" stroke=\"none\" xmlns=\"http://www.w3.org/2000/svg\" width=\"40px\" height=\"24px\" aria-hidden=\"true\" class=\"selected- | text: Odaberi sve | visible true checked null",
+  "<input data-v-973d714e=\"\" id=\"category_service_configuration\" name=\"Nužni kolačići\" disabled=\"disabled\" role=\"switch\" type=\"checkbox\" aria-labelledby=\"category_service_configuration-title\" class=\"input\"> | text:  | visible true checked true",
+  "<label data-v-973d714e=\"\" for=\"category_service_configuration\" class=\"label\"><span data-v-9c26dadc=\"\" data-v-973d714e=\"\" class=\"toggle-icon icon disabled checked\"><svg data-v-37c5a5b2=\"\" data-v-9c26dadc=\"\" viewBox=\"0 0 40 24\" fill=\"currentColor\" stroke=\"none\" xmlns=\"http://www.w3.org/2000/svg\" width=\"40px\" height=\"24px | text: Uključi | visible true checked null",
+  "<button data-v-ec5048d9=\"\" data-v-4bc0f173=\"\" type=\"button\" tabindex=\"0\" class=\"button-small button-icon primary-alternative\"><span data-v-ec5048d9=\"\" class=\"label\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"label-content\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"button-title\">Pogledaj opis i popis pa | text: Pogledaj opis i popis partnera | visible true checked null",
+  "<input data-v-973d714e=\"\" id=\"category_processes\" name=\"Funkcionalni kolačići\" role=\"switch\" type=\"checkbox\" aria-labelledby=\"category_processes-title\" class=\"input\"> | text:  | visible true checked false",
+  "<label data-v-973d714e=\"\" for=\"category_processes\" class=\"label\"><span data-v-9c26dadc=\"\" data-v-973d714e=\"\" class=\"toggle-icon icon\"><svg data-v-37c5a5b2=\"\" data-v-9c26dadc=\"\" viewBox=\"0 0 40 24\" fill=\"currentColor\" stroke=\"none\" xmlns=\"http://www.w3.org/2000/svg\" width=\"40px\" height=\"24px\" aria-hidden=\"true\" class=\"s | text: Isključi | visible true checked null",
+  "<button data-v-ec5048d9=\"\" data-v-4bc0f173=\"\" type=\"button\" tabindex=\"0\" class=\"button-small button-icon primary-alternative\"><span data-v-ec5048d9=\"\" class=\"label\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"label-content\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"button-title\">Pogledaj opis i popis pa | text: Pogledaj opis i popis partnera | visible true checked null",
+  "<input data-v-973d714e=\"\" id=\"category_advertisement\" name=\"Oglašivački kolačići\" role=\"switch\" type=\"checkbox\" aria-labelledby=\"category_advertisement-title\" class=\"input\"> | text:  | visible true checked false",
+  "<label data-v-973d714e=\"\" for=\"category_advertisement\" class=\"label\"><span data-v-9c26dadc=\"\" data-v-973d714e=\"\" class=\"toggle-icon icon\"><svg data-v-37c5a5b2=\"\" data-v-9c26dadc=\"\" viewBox=\"0 0 40 24\" fill=\"currentColor\" stroke=\"none\" xmlns=\"http://www.w3.org/2000/svg\" width=\"40px\" height=\"24px\" aria-hidden=\"true\" clas | text: Isključi | visible true checked null",
+  "<button data-v-ec5048d9=\"\" data-v-4bc0f173=\"\" type=\"button\" tabindex=\"0\" class=\"button-small button-icon primary-alternative\"><span data-v-ec5048d9=\"\" class=\"label\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"label-content\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"button-title\">Pogledaj opis i popis pa | text: Pogledaj opis i popis partnera | visible true checked null",
+  "<input data-v-973d714e=\"\" id=\"category_location\" name=\"Lokacijski kolačići\" role=\"switch\" type=\"checkbox\" aria-labelledby=\"category_location-title\" class=\"input\"> | text:  | visible true checked false",
+  "<label data-v-973d714e=\"\" for=\"category_location\" class=\"label\"><span data-v-9c26dadc=\"\" data-v-973d714e=\"\" class=\"toggle-icon icon\"><svg data-v-37c5a5b2=\"\" data-v-9c26dadc=\"\" viewBox=\"0 0 40 24\" fill=\"currentColor\" stroke=\"none\" xmlns=\"http://www.w3.org/2000/svg\" width=\"40px\" height=\"24px\" aria-hidden=\"true\" class=\"se | text: Isključi | visible true checked null",
+  "<button data-v-ec5048d9=\"\" data-v-4bc0f173=\"\" type=\"button\" tabindex=\"0\" class=\"button-small button-icon primary-alternative\"><span data-v-ec5048d9=\"\" class=\"label\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"label-content\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"button-title\">Pogledaj opis i popis pa | text: Pogledaj opis i popis partnera | visible true checked null",
+  "<input data-v-973d714e=\"\" id=\"category_analysis_and_research\" name=\"Analitički kolačići\" role=\"switch\" type=\"checkbox\" aria-labelledby=\"category_analysis_and_research-title\" class=\"input\"> | text:  | visible true checked false",
+  "<label data-v-973d714e=\"\" for=\"category_analysis_and_research\" class=\"label\"><span data-v-9c26dadc=\"\" data-v-973d714e=\"\" class=\"toggle-icon icon\"><svg data-v-37c5a5b2=\"\" data-v-9c26dadc=\"\" viewBox=\"0 0 40 24\" fill=\"currentColor\" stroke=\"none\" xmlns=\"http://www.w3.org/2000/svg\" width=\"40px\" height=\"24px\" aria-hidden=\"tr | text: Isključi | visible true checked null",
+  "<button data-v-ec5048d9=\"\" data-v-4bc0f173=\"\" type=\"button\" tabindex=\"0\" class=\"button-small button-icon primary-alternative\"><span data-v-ec5048d9=\"\" class=\"label\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"label-content\"><span data-v-4bc0f173=\"\" data-v-ec5048d9=\"\" class=\"button-title\">Pogledaj opis i popis pa | text: Pogledaj opis i popis partnera | visible true checked null",
+  "<button data-v-a5267ddd=\"\" data-v-821f2666=\"\" data-v-ec4c664a=\"\" type=\"submit\" tabindex=\"0\" class=\"button-large button primary-accent\"><!----><span data-v-a5267ddd=\"\" class=\"label\"> Prihvati promjene </span><!----></button> | text: Prihvati promjene | visible true checked null"
+ ],
+ "chain": [
+  {
+   "tag": "DIV",
+   "id": "",
+   "class": "consents",
+   "position": "static",
+   "zIndex": "auto",
+   "textLength": 354,
+   "selling": null
+  },
+  {
+   "tag": "FOOTER",
+   "id": "",
+   "class": "base-footer",
+   "position": "static",
+   "zIndex": "auto",
+   "textLength": 1386,
+   "selling": "Popusti samo za članove Kluba, produženo vrije"
+  },
+  {
+   "tag": "DIV",
+   "id": "",
+   "class": "main home",
+   "position": "static",
+   "zIndex": "auto",
+   "textLength": 3913,
+   "selling": "Popusti do -45%! Više izbora. Više pogodnosti."
+  },
+  {
+   "tag": "DIV",
+   "id": "__layout",
+   "class": "",
+   "position": "static",
+   "zIndex": "auto",
+   "textLength": 3913,
+   "selling": "Popusti do -45%! Više izbora. Više pogodnosti."
+  },
+  {
+   "tag": "DIV",
+   "id": "__nuxt",
+   "class": "",
+   "position": "static",
+   "zIndex": "auto",
+   "textLength": 3913,
+   "selling": "Popusti do -45%! Više izbora. Više pogodnosti."
+  },
+  {
+   "tag": "BODY",
+   "id": "",
+   "class": "",
+   "position": "static",
+   "zIndex": "auto",
+   "textLength": 3913,
+   "selling": "Popusti do -45%! Više izbora. Više pogodnosti."
+  },
+  {
+   "tag": "HTML",
+   "id": "",
+   "class": "_no-scroll",
+   "position": "static",
+   "zIndex": "auto",
+   "textLength": 3913,
+   "selling": "Popusti do -45%! Više izbora. Više pogodnosti."
+  }
+ ],
+ "after": {
+  "local __EOBUWIE__consents_accepted": "false",
+  "local __EOBUWIE__hide_modal_consents": "false",
+  "local __EOBUWIE__items_consents_codes": "[\"<long>\",\"category_processes\",\"category_advertisement\",\"category_location\",\"<long>\",\"Adhydra\",\"Criteo\",\"DoubleClick Floodlight\",\"Facebook\",\"Glami\",\"Google Ads\",\"Google Analytics\",\"RTB House\",\"Synerise\",\"Yahoo\",\"Skroutz\"]"
+ }
+}

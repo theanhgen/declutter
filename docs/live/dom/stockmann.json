@@ -1,0 +1,623 @@
+{
+ "steps": [
+  {
+   "after": "nothing pressed",
+   "visible": true,
+   "buttons": [
+    {
+     "text": "Privaatsuspoliitika",
+     "html": "<a class=\"sf-privacy-link\" href=\"https://info.stockmann.ee/content/privaatsuspoliitika/\">Privaatsuspoliitika</a>",
+     "disabled": false,
+     "aria": {},
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nVajalikud küpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Vajalikud küpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Vajalikud küpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Vajalikud küpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nEelistusküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Eelistusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Eelistusküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Eelistusküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 1)\" onclick=\"sf_cc.disagreeCookie(this,1)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"preferences\" class=\"sf-cookie-button sf-cookie-allow \" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 1)\" onclick=\"sf_cc.agreeCookie(this,1)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nTurundusküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Turundusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Turundusküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Turundusküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 2)\" onclick=\"sf_cc.disagreeCookie(this,2)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"marketing\" class=\"sf-cookie-button sf-cookie-allow \" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 2)\" onclick=\"sf_cc.agreeCookie(this,2)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nStatistikaküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Statistikaküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Statistikaküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Statistikaküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 3)\" onclick=\"sf_cc.disagreeCookie(this,3)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"statistics\" class=\"sf-cookie-button sf-cookie-allow \" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 3)\" onclick=\"sf_cc.agreeCookie(this,3)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "KINNITA KÕIK",
+     "html": "<div class=\"sf-cookie-button sf-cookie-disable\" role=\"button\" tabindex=\"1\" aria-label=\"Kinnita kõik\" onclick=\"sf_cc.blockAll();\" onkeydown=\"sf_cc.helper(event,sf_cc.blockAll, '', '');\">\nKinnita kõik                    </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Kinnita kõik"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "LUBA KÕIK",
+     "html": "<div role=\"button\" tabindex=\"1\" aria-label=\"Luba kõik\" class=\"sf-cookie-button sf-cookie-allow\" onclick=\"sf_cc.allowAll();\" onkeydown=\"sf_cc.helper(event,sf_cc.allowAll, '', '');\">\nLuba kõik                    </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba kõik"
+     },
+     "background": "rgb(72, 160, 126)",
+     "color": "rgb(255, 255, 255)",
+     "border": "0px none rgb(255, 255, 255)",
+     "opacity": "1"
+    }
+   ],
+   "inputs": [],
+   "stored": {}
+  },
+  {
+   "after": "\"Keeldu\" number 1 pressed (found: true)",
+   "visible": true,
+   "buttons": [
+    {
+     "text": "Privaatsuspoliitika",
+     "html": "<a class=\"sf-privacy-link\" href=\"https://info.stockmann.ee/content/privaatsuspoliitika/\">Privaatsuspoliitika</a>",
+     "disabled": false,
+     "aria": {},
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nVajalikud küpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Vajalikud küpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Vajalikud küpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Vajalikud küpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nEelistusküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Eelistusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Eelistusküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Eelistusküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 1)\" onclick=\"sf_cc.disagreeCookie(this,1)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"preferences\" class=\"sf-cookie-button sf-cookie-allow\" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 1)\" onclick=\"sf_cc.agreeCookie(this,1)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nTurundusküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Turundusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Turundusküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Turundusküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 2)\" onclick=\"sf_cc.disagreeCookie(this,2)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"marketing\" class=\"sf-cookie-button sf-cookie-allow \" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 2)\" onclick=\"sf_cc.agreeCookie(this,2)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nStatistikaküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Statistikaküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Statistikaküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Statistikaküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 3)\" onclick=\"sf_cc.disagreeCookie(this,3)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"statistics\" class=\"sf-cookie-button sf-cookie-allow \" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 3)\" onclick=\"sf_cc.agreeCookie(this,3)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "KINNITA",
+     "html": "<div class=\"sf-cookie-button sf-cookie-allow\" role=\"button\" tabindex=\"2\" aria-label=\"Kinnita\" onkeydown=\"sf_cc.helper(event, sf_cc.saveSettings)\" onclick=\"sf_cc.saveSettings();\">\nKinnita</div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Kinnita"
+     },
+     "background": "rgb(72, 160, 126)",
+     "color": "rgb(255, 255, 255)",
+     "border": "0px none rgb(255, 255, 255)",
+     "opacity": "1"
+    }
+   ],
+   "inputs": [],
+   "stored": {}
+  },
+  {
+   "after": "\"Keeldu\" number 2 pressed (found: true)",
+   "visible": true,
+   "buttons": [
+    {
+     "text": "Privaatsuspoliitika",
+     "html": "<a class=\"sf-privacy-link\" href=\"https://info.stockmann.ee/content/privaatsuspoliitika/\">Privaatsuspoliitika</a>",
+     "disabled": false,
+     "aria": {},
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nVajalikud küpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Vajalikud küpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Vajalikud küpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Vajalikud küpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nEelistusküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Eelistusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Eelistusküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Eelistusküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 1)\" onclick=\"sf_cc.disagreeCookie(this,1)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"preferences\" class=\"sf-cookie-button sf-cookie-allow\" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 1)\" onclick=\"sf_cc.agreeCookie(this,1)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nTurundusküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Turundusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Turundusküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Turundusküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 2)\" onclick=\"sf_cc.disagreeCookie(this,2)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"marketing\" class=\"sf-cookie-button sf-cookie-allow\" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 2)\" onclick=\"sf_cc.agreeCookie(this,2)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nStatistikaküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Statistikaküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Statistikaküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Statistikaküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 3)\" onclick=\"sf_cc.disagreeCookie(this,3)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"statistics\" class=\"sf-cookie-button sf-cookie-allow \" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 3)\" onclick=\"sf_cc.agreeCookie(this,3)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "KINNITA",
+     "html": "<div class=\"sf-cookie-button sf-cookie-allow\" role=\"button\" tabindex=\"2\" aria-label=\"Kinnita\" onkeydown=\"sf_cc.helper(event, sf_cc.saveSettings)\" onclick=\"sf_cc.saveSettings();\">\nKinnita</div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Kinnita"
+     },
+     "background": "rgb(72, 160, 126)",
+     "color": "rgb(255, 255, 255)",
+     "border": "0px none rgb(255, 255, 255)",
+     "opacity": "1"
+    }
+   ],
+   "inputs": [],
+   "stored": {}
+  },
+  {
+   "after": "\"Keeldu\" number 3 pressed (found: true)",
+   "visible": true,
+   "buttons": [
+    {
+     "text": "Privaatsuspoliitika",
+     "html": "<a class=\"sf-privacy-link\" href=\"https://info.stockmann.ee/content/privaatsuspoliitika/\">Privaatsuspoliitika</a>",
+     "disabled": false,
+     "aria": {},
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nVajalikud küpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Vajalikud küpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Vajalikud küpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Vajalikud küpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nEelistusküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Eelistusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Eelistusküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Eelistusküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 1)\" onclick=\"sf_cc.disagreeCookie(this,1)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"preferences\" class=\"sf-cookie-button sf-cookie-allow\" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 1)\" onclick=\"sf_cc.agreeCookie(this,1)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nTurundusküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Turundusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Turundusküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Turundusküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 2)\" onclick=\"sf_cc.disagreeCookie(this,2)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"marketing\" class=\"sf-cookie-button sf-cookie-allow\" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 2)\" onclick=\"sf_cc.agreeCookie(this,2)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "+\nStatistikaküpsised",
+     "html": "<div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Statistikaküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\">\n                               <span class=\"sf-cookie-plus\">+</span> Statistikaküpsised                            </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Statistikaküpsised"
+     },
+     "background": "rgba(0, 0, 0, 0)",
+     "color": "rgb(0, 0, 0)",
+     "border": "0px none rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Keeldu",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 3)\" onclick=\"sf_cc.disagreeCookie(this,3)\">\nKeeldu                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Keeldu"
+     },
+     "background": "rgb(0, 0, 0)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "Luba",
+     "html": "<div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"statistics\" class=\"sf-cookie-button sf-cookie-allow\" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 3)\" onclick=\"sf_cc.agreeCookie(this,3)\">\nLuba                                </div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Luba"
+     },
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "border": "1px solid rgb(0, 0, 0)",
+     "opacity": "1"
+    },
+    {
+     "text": "KINNITA",
+     "html": "<div class=\"sf-cookie-button sf-cookie-allow\" role=\"button\" tabindex=\"2\" aria-label=\"Kinnita\" onkeydown=\"sf_cc.helper(event, sf_cc.saveSettings)\" onclick=\"sf_cc.saveSettings();\">\nKinnita</div>",
+     "disabled": false,
+     "aria": {
+      "aria-label": "Kinnita"
+     },
+     "background": "rgb(72, 160, 126)",
+     "color": "rgb(255, 255, 255)",
+     "border": "0px none rgb(255, 255, 255)",
+     "opacity": "1"
+    }
+   ],
+   "inputs": [],
+   "stored": {}
+  },
+  {
+   "after": "confirm pressed: <div class=\"sf-cookie-button sf-cookie-allow\" role=\"button\" tabindex=\"2\" aria-label=\"Kinnita\" onkeydown=\"sf_cc.helper(event, sf_cc.saveSettings)\" onclick=\"sf_cc.saveSettings();\">\nKinnita</div>",
+   "stored": {
+    "cookie cookie_consent_preferences": "necessary"
+   }
+  }
+ ],
+ "html": "<div id=\"sf-cookie-settings\"> <div class=\"sf-cookie-settings-wrapper\"> <div class=\"sf-cookie-top\" style=\"background-color: #f1f1f1\"> <div class=\"sf-cookie-settings-header\">Lisateave küpsiste ja andmekaitse kohta</div> <div class=\"sf-cookie-settings-description\"> Klõpsates \"Luba kõik\", nõustute sellega, et küpsiseid võib teie seadmesse salvestada erinevatel eesmärkidel, nt. B. et tagada veebisaidi nõuetekohane toimimine. Saate oma küpsiste seadeid igal ajal muuta selle lehe allosas. </div> <div class=\"sf-cookie-settings-privacy-link\"> <a class=\"sf-privacy-link\" href=\"https://info.stockmann.ee/content/privaatsuspoliitika/\">Privaatsuspoliitika</a> </div> </div> <div class=\"sf-cookie-bottom\"> <div class=\"sf-cookie-settings-accordion-wrapper\"> <div class=\"sf-cookie-settings-sub-header\"> Küpsiste rühmade haldamine </div> <div class=\"cookie-types\"><div class=\"sf-cookie-settings-accordion\"> <div class=\"sf-cookie-accordion-header\"> <div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Vajalikud küpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\"> <span class=\"sf-cookie-plus\">+</span> Vajalikud küpsised </div> <div class=\"sf-cookie-buttons always-active\">Alati aktiivne</div> </div> <div class=\"sf-cookie-accordion-body\"> Need küpsised on vajalikud meie veebisaidi nõuetekohaseks toimimiseks. See võib hõlmata näiteks küpsiseid, mis võimaldavad meil hallata teie kasutajaseanssi või pakkuda teile soovitud teenust.<div class=\"sf-cookie-deep-dive\"><div class=\"sf-cookie-list\"><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">cookie_consent_preferences</span><span class=\"sf-cookie-ind-name\">Cookie Controller</span></span></span><span class=\"sf-cookie-ind-name\">30 päeva</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">__cq_dnt</span><span class=\"sf-cookie-ind-name\">Salesforce</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Salesforce</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">Session</span></div></div></div> </div> </div><div class=\"sf-cookie-settings-accordion\"> <div class=\"sf-cookie-accordion-header\"> <div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Eelistusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\"> <span class=\"sf-cookie-plus\">+</span> Eelistusküpsised </div> <div class=\"sf-cookie-buttons\"> <div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 1)\" onclick=\"sf_cc.disagreeCookie(this,1)\"> Keeldu </div> <div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"preferences\" class=\"sf-cookie-button sf-cookie-allow \" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 1)\" onclick=\"sf_cc.agreeCookie(this,1)\"> Luba </div> </div> </div> <div class=\"sf-cookie-accordion-body\"> Need küpsised võimaldavad meil teie eelistusi meeles pidada või veebisaiti muul viisil teie jaoks kohandada.<div class=\"sf-cookie-deep-dive\"><div class=\"sf-cookie-list\"></div></div> </div> </div><div class=\"sf-cookie-settings-accordion\"> <div class=\"sf-cookie-accordion-header\"> <div class=\"sf-cookie-type\" role=\"button\" tabindex=\"2\" aria-label=\"Turundusküpsised\" onclick=\"sf_cc.openAccordion(this)\" onkeydown=\"sf_cc.helper(event, sf_cc.openAccordion, this, '')\"> <span class=\"sf-cookie-plus\">+</span> Turundusküpsised </div> <div class=\"sf-cookie-buttons\"> <div role=\"button\" tabindex=\"2\" aria-label=\"Keeldu\" class=\"sf-cookie-button sf-cookie-disagree sf-cc-active\" onkeydown=\"sf_cc.helper(event,sf_cc.disagreeCookie, this, 2)\" onclick=\"sf_cc.disagreeCookie(this,2)\"> Keeldu </div> <div role=\"button\" tabindex=\"2\" aria-label=\"Luba\" cookie=\"marketing\" class=\"sf-cookie-button sf-cookie-allow \" onkeydown=\"sf_cc.helper(event,sf_cc.agreeCookie, this, 2)\" onclick=\"sf_cc.agreeCookie(this,2)\"> Luba </div> </div> </div> <div class=\"sf-cookie-accordion-body\"> Need küpsised võimaldavad meil teile kuvatavaid reklaame paremini teie huvidele vastavaks kohandada. Võime jagada mitteisikut tuvastavat teavet saidi kasutamise kohta kolmandate osapooltega sarnastel turunduseesmärkidel.<div class=\"sf-cookie-deep-dive\"><div class=\"sf-cookie-list\"><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">_fbp</span><span class=\"sf-cookie-ind-name\">Facebook</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Kasutab Facebook reklaamitoodete seeria tarnimiseks näiteks reaalajas pakkumised kolmandate osapoolte reklaamijatelt </span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">90 päeva</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">_pin_unauth</span><span class=\"sf-cookie-ind-name\">Pinterest</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Pinterest</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">1 year</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">IDE</span><span class=\"sf-cookie-ind-name\">Google</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Kolmanda osapoole (Google'i) küpsis, mida kasutatakse Google'i reklaamide kuvamiseks mitte-Google'i veebisaitidel.</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">1 aasta</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">CM</span><span class=\"sf-cookie-ind-name\">Adform</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Tuvastab, kas on vaja uuesti kontrollida partneri küpsiste vastavust. Kasutatakse ka selleks, et kontrollida, kas kasutaja brauser toetab küpsiseid.</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">1 päev</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">CM14</span><span class=\"sf-cookie-ind-name\">Adform</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Tuvastab, kas on vaja uuesti kontrollida partneri küpsiste vastavust. Registreerib kasutaja käitumise ja navigeerimise veebilehel ning igasuguse koostoime aktiivsete kampaaniatega. Seda kasutatakse reklaami optimeerimiseks ja tõhusaks sihtimiseks.</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">14 päeva</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">uid</span><span class=\"sf-cookie-ind-name\">Adform</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Unikaalne identifikaator. Registreerib unikaalse kasutajatunnuse, mis tunneb kasutaja brauseri ära, kui ta külastab sama reklaamivõrku kasutavaid veebilehti. Eesmärk on optimeerida reklaami kuvamist sõltuvalt kasutaja liikumisest ja erinevate reklaamipakkujate hinnapakkumisest reklaami kuvamiseks.</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">2 kuud</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">C</span><span class=\"sf-cookie-ind-name\">Adform</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Kasutatakse ka selleks, et kontrollida, kas kasutaja brauser toetab küpsiseid.</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">1 kuu</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">_gcl_au</span><span class=\"sf-cookie-ind-name\">Google Ads</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Seda küpsist kasutab Google AdWords konversioonide jälgimiseks ja kasutaja teekonna jälgimiseks erinevatel veebisaitidel.</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">90 päeva</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">_gcl_aw</span><span class=\"sf-cookie-ind-name\">Google Ads</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Kasutatakse Google Adsi reklaamiklõpsude teabe salvestamiseks ja konversioonide seostamiseks Google Adsi kampaaniatega.</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-time\">90 päeva</span></div><div class=\"sf-cookie-deep\"><span class=\"sf-cookie-left\"><span class=\"sf-cookie-ind-first\"><span class=\"sf-cookie-ind-name\">_gcl_dc</span><span class=\"sf-cookie-ind-name\">Google Marketing Platform (Floodlight)</span></span><span class=\"sf-cookie-ind-name sf-cookie-ind-descr\">Kasutatakse Floodlighti konversioonide mõõtmiseks ja uuesti turundamise toetamiseks.</span></span><span clas"
+}
