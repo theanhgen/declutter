@@ -51,7 +51,8 @@ const items = () => {
 };
 const OPTIONAL = /["']?\b(?:statisti\w*|analy\w*|marketing|advert\w*|ads|targeting|performance|preferences|functional\w*|personali[sz]ation|social\w*|tracking)["']?\s*[:=]\s*["']?(\w+)/gi;
 // Or "rejected", "necessary" and nothing else; or a list of what was accepted with only the necessary ones in it; or Shopify's four zeros.
-const NO_WORD = /^["']?(?:reject(?:ed)?(?:[-_ ]?all)?|refused?|declined?|deny|denied|(?:only[-_ ]?)?(?:strictly[-_ ]?)?(?:necessary|essential|required|mandatory)(?:[-_ ]?(?:only|cookies))?|opt-?out|disallow(?:ed)?)["']?$/i;
+// "required" alone may say that the page still needs an answer.
+const NO_WORD = /^["']?(?:reject(?:ed)?(?:[-_ ]?all)?|refused?|declined?|deny|denied|(?:only[-_ ]?)?(?:strictly[-_ ]?)?(?:necessary|essential)(?:[-_ ]?(?:only|cookies))?|only[-_ ]?(?:required|mandatory)|(?:required|mandatory)[-_ ]?(?:only|cookies)|opt-?out|disallow(?:ed)?)["']?$/i;
 const saysNo = (v, kinds) => kinds.length > 1 || !kinds.length && (NO_WORD.test(v.trim()) || noPurpose(v)
   || [...v.matchAll(/"(?:accepted_?)?(?:categories|levels?|groups|consents?|services)"\s*:\s*\[([^\]]+)\]/gi)].some(([, list]) => list.split(',').every((x) => NO_WORD.test(x.trim())))
   || [...v.matchAll(/"CMP"\s*:\s*\{([^}]+)\}/g)].some(([, list]) => list.split(',').every((x) => /:\s*"0"\s*$/.test(x)))

@@ -425,6 +425,12 @@ v = await visit('/frame', { until: 'done', wait: 20000 });
 check('a banner in a frame from another site, removed with its frame', v.state.consent === 'done' && !v.there, JSON.stringify(v.state)); await v.p.close();
 
 await sw.evaluate(() => chrome.storage.session.clear());
+// The banner stays after "refuse": over only if what the page stored is a no.
+for (const [name, value, want] of [['no', '{"status":"denied"}', 'done'], ['necessary', '{"categories":["necessary"]}', 'done'], ['required', '{"status":"required"}', 'failed'], ['pending', '{"status":"pending"}', 'failed'], ['yes', '{"status":"denied","categories":{"marketing":true}}', 'failed']]) {
+  PAGES[`/stays-${name}`] = page(`${banner()}<script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]'))localStorage.setItem('site_consent',${JSON.stringify(value)});});</script>`);
+  const r = await visit(`/stays-${name}`, { host: `${name}.stays.test`, until: want, wait: 20000 });
+  check(`the banner stays, the page stored ${value}: ${want}`, r.state.consent === want && !r.clicked.includes('accept'), `${r.clicked} ${r.state.consent}`); await r.p.close();
+}
 const pages = Object.entries(READER).filter(([name]) => name.includes(process.argv[2] ?? ''));
 await Promise.all([1, 2, 3, 4].map(async () => {
   for (let x; (x = pages.shift());) {
