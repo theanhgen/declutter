@@ -1,4 +1,4 @@
-// The repair line on the made-up sites (sites.mjs), at most 2 browsers at once.
+// The repair line on the made-up sites (sites.mjs), 2 browsers at once, at most 4.
 //   node repair/test/run.mjs [part of a name …] [--workers 2]
 // Every "proven" is checked a second time against what the page itself says was pressed. proven-but-wrong must be 0.
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ import { serve, SITES } from './sites.mjs';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--workers');
-const workers = Math.min(2, Number(at < 0 ? 2 : args.splice(at, 2)[1]));
+const workers = Math.min(4, Number(at < 0 ? 2 : args.splice(at, 2)[1]));
 const hosts = Object.keys(SITES).filter((h) => SITES[h].want !== 'hidden' && (!args.length || args.some((a) => h.includes(a))));
 const { dir, drop } = copyRepo(repo);
 for (const s of Object.values(SITES)) for (const r of s.rules ?? []) writeFiles(dir, { [`data/rules-cz/${r.name}.json`]: `${JSON.stringify(r, null, 2)}\n` });

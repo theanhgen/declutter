@@ -40,7 +40,7 @@ app generated with xcodegen (team `28DMV2MR8T`). Tests and canary: Playwright's 
 - Repair line: `node repair/fix.mjs <host>` (one site; writes `repair/out/…/report.html` and `change/`) · `node repair/line.mjs run
   --from <reports.json> [--watch 10]` · `serve` (approve or turn down; approving only commits to the local branch `repair/approved`) ·
   `check` (alarm) · `list` · `node repair/replay.mjs <reports.json>` replays past reports with their fixes removed
-- Repair line tests: `node repair/test/run.mjs [name …]` (163 made-up sites, about 45 minutes; "proven but wrong" must be 0) ·
+- Repair line tests: `node repair/test/run.mjs [name …]` (190 made-up sites, about 50 minutes, half with `--workers 4`; "proven but wrong" must be 0) ·
   `node repair/test/flow.mjs` (queue and replay) · `node repair/test/gone.mjs` (is a banner still on the screen; a minute) ·
   `node repair/test/random.mjs 20000` (made-up answers for `judge.mjs`; none wrongly called refused)
 - Canary: `npm run canary` (all) · `node canary/run.mjs <host> …` (subset, no alert)

@@ -164,6 +164,27 @@ test('stored choice: other services and timers neither block nor prove', () => {
   const keys = (x, more) => v({ stats: x, preference: x, ...more });
   assert.notEqual(verdict(keys('N', { recaptcha: 'Y' }), keys('Y', { recaptcha: 'Y' })), 'refused', 'one key for each group');
 });
+test('stored choice: harmless values beside a plain no, and their twins', () => {
+  const o = JSON.stringify, post2 = (url, b, early = false) => ({ ...post(url, o(b)), early });
+  // [what stands beside it: cookies, storage, requests; the same after both answers], the harmless one and the twin that keeps something on
+  const beside = (more = {}, ls = {}, sent = []) => [false, true].map((x) => v({ cookie_consent: o({ analytics: x, marketing: x }), ...more }, sent, ls));
+  const good = { mark: [{ harsvarat: '1', cookie_preference_set: '2', cookiepolicyinfo_new: 'true', _cookies_set_offline: 'true' }], ess: [{ cookie_ess: '1' }], notice: [{ cookie_us: o({ SaleOptOutNotice: 1, SaleOptOut: 1 }) }], map: [{}, { consent_map: o({ ad_storage: 'marketing', analytics_storage: 'statistics' }) }],
+    groups: [{}, { google_consent_groups: o({ marketing: ['ad_storage'], statistics: ['analytics_storage'] }) }], offers: [{}, { consentData: o({ availableConsents: ['analytics', 'marketing'] }) }], player: [{}, { 'yt-player-headers-readable': o({ data: 'true' }) }], address: [{}, { visitor_analytics: 'first=www.x.cz/all/marketing=1' }], early: [{}, {}, [post2('https://x.cz/consent/ua', { marketing: true }, true)]], event: [{}, {}, [post2('https://x.cz/consent/event', { purposes: ['analytics'] })]] };
+  const bad = { mark: [{ cookie_vendors_set: '1' }], preference: [{ cookie_preference: '1' }], ess: [{ cookie_ess_ads: '1' }], notice: [{ cookie_us: o({ SaleOptOut: 2 }) }], map: [{}, { consent_map: o({ ad_storage: 'granted' }) }], map2: [{}, { consent_map: o({ maps: 'marketing' }) }],
+    groups: [{}, { consent_granted: o({ marketing: ['ad_storage'] }) }], offers: [{}, { consentData: o({ availableConsents: ['analytics'], consents: ['analytics'] }) }], offers3: [{}, { consentData: o({ available_services: { x: 'granted' } }) }], offers2: [{}, { consentData: o({ availableServices: [{ id: 'analytics', status: true }] }) }], player: [{}, { 'yt-consent': 'true' }], address: [{}, { visitor_analytics: 'accepted|www.x.cz/all' }], early: [{}, {}, [post2('https://x.cz/consent/ua', { marketing: true })]], event: [{}, {}, [post2('https://x.cz/consent/event', { granted: ['analytics'] })]] };
+  for (const [k, x] of Object.entries(good)) assert.equal(verdict(...beside(...x)), 'refused', k);
+  for (const [k, x] of Object.entries(bad)) assert.notEqual(verdict(...beside(...x)), 'refused', `twin: ${k}`);
+  // Without a plain no beside it none of them says anything.
+  for (const [k, x] of Object.entries(good)) assert.notEqual(verdict(v(x[0], x[2], x[1]), v(x[0], x[2], x[1])), 'refused', `alone: ${k}`);
+  const told = (n, y) => [v({ cid: 'abc' }, [post2('https://x.cz/consent/accept', n)]), v({ cid: 'abc' }, [post2('https://x.cz/consent/accept', y)])];
+  assert.equal(verdict(...told({ analytics: false, ads: false }, { analytics: true, ads: true })), 'refused', 'the address says accept, the body no');
+  for (const n of [{ analytics: false, ads: true }, {}]) assert.notEqual(verdict(...told(n, { analytics: true, ads: true })), 'refused', o(n));
+  const half = (n) => v({ gcm_groups: JSON.stringify({ marketing: ['ad_storage'], statistics: n }) });
+  assert.notEqual(verdict(half([]), half(['analytics_storage'])), 'refused', 'one group of a map that changes stays on');
+  const button = (n, y, more = {}) => [n, y].map((x) => v({ cookie_consent: 'true', clickedButton: x, ...more }));
+  assert.equal(verdict(...button('decline', 'accept')), 'refused');
+  for (const x of [button('save', 'accept'), button('decline', 'accept', { player_consent: 'true' })]) assert.notEqual(verdict(...x), 'refused');
+});
 test('stored choice: a no that was there before the answer', () => {
   const set = (on, more = {}) => v({}, [], { cookie_settings: JSON.stringify({ a: on, b: on, c: on, ...more }) });
   const j = (none, refused, accepted, returns = true) => judge({ none, refused: [refused, refused], accepted: [accepted, accepted], returns }).verdict;
@@ -306,4 +327,12 @@ test('stored choice: a question put off is no refusal', () => {
 test('stored choice: one digit per group, but not in the name of an experiment', () => {
   assert.equal(verdict(v({ CONS: '100' }), v({ CONS: '111' })), 'refused');
   for (const key of ['abtest', 'ab_variant', 'experiment_groups', 'bucket']) assert.notEqual(verdict(v({ [key]: '100' }), v({ [key]: '111' })), 'refused', key);
+});
+test('stored choice: groups listed by name under a key that never says consent are left on', () => {
+  const j = JSON.stringify, twice = (ls) => verdict(v({ consent: 'no' }, [], ls), v({ consent: 'yes' }, [], ls));
+  for (const c of [{ enabledServices: ['analytics', 'marketing'] }, { services: ['marketing'] }, { services: { hotjar: true } }]) assert.notEqual(twice({ c: j(c) }), 'refused', j(c));
+  for (const [key, value] of [['preference_set', 'marketing'], ['enabled_services', 'analytics,marketing'], ['preferences', 'marketing'], ['configured_consents', 'marketing:1,stats:1']]) assert.notEqual(verdict(v({ consent: 'no', [key]: value }), v({ consent: 'yes', [key]: value })), 'refused', key);
+  // On offer is not allowed.
+  assert.equal(twice({ c: j({ availableConsents: ['marketing', 'statistics'] }) }), 'refused');
+  assert.equal(twice({ c: j({ services: { necessary: true } }) }), 'refused');
 });

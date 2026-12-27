@@ -133,6 +133,7 @@ export function unseen({ status = 0, challenged = false, sent = [] }, facts) {
   if (!facts) return 'the page could not be read';
   if (facts.text < 1500 && BLOCKED.test(facts.words)) return 'a bot check or an error page stood in front of the site';
   if (facts.captcha && facts.text < 1500) return 'a bot check stood in front of the site';
+  if (facts.picture && facts.controls > 2 && !facts.captcha) return '';
   if (facts.text < 900 && facts.links < 8 && !facts.password && sent.some((r) => CHALLENGE.test(r.url))) return 'a bot check without words stood in front of the site';
   if (facts.text < 200 && facts.links < 4 && !facts.password) return `the page was almost empty (${facts.text} characters)`;
   return '';

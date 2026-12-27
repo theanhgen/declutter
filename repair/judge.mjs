@@ -36,12 +36,18 @@ const SMALL = /^[1-9]\d?$/;
 
 // What may be on after a refusal. Names are taken apart into words, and every word has to be known; anything else that is on
 // may be a group that was left on, and then a person decides.
-const wordsOf = (name) => name.normalize('NFD').replace(/\p{M}/gu, '').replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z\d]+/).filter(Boolean);
-const GENERIC = /^(checkbox|cookielawinfo|cookies?|consents?|gdpr|dsgvo|rgpd|privacy|souhlas|cc|cmp|ccm|tcf|storage|policy|settings?|categor(y|ies)|groups?|types?|enabled|allowed|is|has|the|only|value|site|web|user|law|eu)$/;
+const LETTERS = { ø: 'o', æ: 'ae', å: 'a', ł: 'l', ß: 'ss', đ: 'd', ð: 'd', ı: 'i', œ: 'oe', þ: 'th' };
+// "cookiepolicyinfo", "harsvarat": taken apart only when every part of it is one of these.
+const PART = 'cookies|cookie|policy|consent|preferences|preference|settings|setting|privacy|gdpr|answered|besvarat|besvarad|svarat|svarad|beantwortet|geantwortet|beantwoord|repondu|necessary|required|notice|banner|choice|check|saved|info|user|made|done|seen|has|har|set';
+const PARTS = new RegExp(`^(?:${PART}){2,}$`), EACH = new RegExp(PART, 'g');
+const latin = (t) => (/[^\x00-\x7f]/.test(t) ? t.replace(/[øæåłßđðıœþ]/gi, (c) => LETTERS[c.toLowerCase()] ?? c).normalize('NFD').replace(/\p{M}/gu, '') : t);
+const wordsOf = (name) => latin(name).replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z\d]+/).filter(Boolean)
+  .flatMap((w) => { const all = PARTS.test(w) ? w.match(EACH) : null; return all?.join('') === w ? all : [w]; });
+const GENERIC = /^(check|har|checkbox|cookielawinfo|cookies?|consents?|gdpr|dsgvo|rgpd|privacy|souhlas|cc|cmp|ccm|tcf|storage|policy|settings?|categor(y|ies)|groups?|types?|enabled|allowed|is|has|the|only|value|site|web|user|law|eu)$/;
 // "necessary_status", "accept_necessary"
 const OF_NAMES = /^(status|state|level|accept(ed)?|allow|agreed?|granted|choice|v\d?)$/;
-const NECESSARY = /^(necessary|necessarycookies|necessaire|necesarias?|necessari[ao]?|essentials?|essenti?ell?e?|required|technical|technisch[a-z]{0,7}|technicke|strict(ly)?|nezbytn[a-z]{0,7}|nutne|notwendig[a-z]{0,7}|noodzakelijk[a-z]{0,7}|mandatory|basic|basis|base|core|default|function[a-z]{0,7}|funct[a-z]{0,7}|funkc[a-z]{0,7}|funkt[a-z]{0,7}|funzional[a-z]{0,7}|security|c0001|niezbedne)$/;
-const OF_THE_NOTICE = /^(counts?|counter|clicks?|views?|viewed|tabs?|panel|steps?|screen|scroll|seen|shown?|hidden|hide|closed?|dismiss(ed)?|visible|open|opened|ok|expanded|dates?|time|timestamp|stamp|expires?|expiry|expiration|ttl|days?|max|age|updated|created|v|ver|version|rev|revision|uuid|uid|id|hash|url|lang(uage)?|locale|region|country|method|submitted|saved|stored|asked|answered|known|done|interact(ion|ed)?|banner|bar|popup|modal|dialog|layer|overlay|notice|toast|anon|gpc|global|scope|flag|int|visits?|datestamp|landing|path|session|reload|width|height|num|set)$/;
+const NECESSARY = /^(ess|nec|necess|nodvendig[a-z]{0,7}|nodvandig[a-z]{0,7}|naudsynleg[a-z]{0,7}|valttamat[a-z]{0,7}|obligator[a-z]{0,7}|necessary|necessarycookies|necessaire|necesarias?|necessari[ao]?|essentials?|essenti?ell?e?|required|technical|technisch[a-z]{0,7}|technicke|strict(ly)?|nezbytn[a-z]{0,7}|nutne|notwendig[a-z]{0,7}|noodzakelijk[a-z]{0,7}|mandatory|basic|basis|base|core|default|function[a-z]{0,7}|funct[a-z]{0,7}|funkc[a-z]{0,7}|funkt[a-z]{0,7}|funzional[a-z]{0,7}|security|c0001|niezbedne)$/;
+const OF_THE_NOTICE = /^(svara[dt]|besvara[dt]|besvaret|beantwortet|geantwortet|beantwoord|repondu|respondido|risposto|odpovezeno|counts?|counter|clicks?|views?|viewed|tabs?|panel|steps?|screen|scroll|seen|shown?|hidden|hide|closed?|dismiss(ed)?|visible|open|opened|ok|expanded|dates?|time|timestamp|stamp|expires?|expiry|expiration|ttl|days?|max|age|updated|created|v|ver|version|rev|revision|uuid|uid|id|hash|url|lang(uage)?|locale|region|country|method|submitted|saved|stored|asked|answered|known|done|interact(ion|ed)?|banner|bar|popup|modal|dialog|layer|overlay|notice|toast|anon|gpc|global|scope|flag|int|visits?|datestamp|landing|path|session|reload|width|height|num|set)$/;
 const TURNED = /^(reject(ed)?|refused?|denied|declined|opt|optout|out|disabled|withdrawn|revoked|blocked)$/;
 // The page's own settings, beside the answer: neither a no nor a yes.
 const OF_THE_PAGE = /^(dark|light|theme|mode|compact|dense|sound|audio|volume|muted?|autoplay|sidebar|menu|nav|contrast|font|size|motion|animations?|wide|grid|beta|currency|sticky|zoom|sort|filters?|tour|onboarding|hints?|tips?)$/;
@@ -56,6 +62,15 @@ const LATER = /^(later|not[-_ ]?now|remind(er|[-_ ]?me([-_ ]?later)?)?|postponed
 const LIKE_CONSENT = /(^|[^a-z])(cons|consents?|cookies?|cc|ck|cm|gdpr|rgpd|dsgvo|privacy|cmp|ccm|choices?)([^a-z]|$)|consent|cookie/i;
 // One digit or bit for each group, more than the first of them on: that can be read, and it is no refusal.
 const partly = (R, A) => /^[01]{3,8}$/.test(R) && /^[01]{3,8}$/.test(A) || /^(7|15|31|63|127|255)$/.test(A) && /^\d+$/.test(R) && Number(R) > 1;
+// "preference_set = 2", "choice_made": that there is an answer, not which one.
+const THE_CHOICE = /^(preferences?|prefs|choices?|options?|decision)$/, TAKEN = /^(set|saved|stored|submitted|made|done|answered|svara[dt]|besvara[dt]|besvaret|beantwortet|geantwortet|beantwoord|repondu)$/;
+// What the site offers, not what was allowed.
+const OFFERED = /^(available|offered|offerable|supported) (consents|services|purposes|categories|cookies|groups|vendors|partners|types|options)$/;
+// "ad_storage: marketing": which group a Google setting belongs to.
+const GOOGLES = /^(ad|analytics|functionality|personalization|security)_storage$|^ad_(user_data|personalization)$/;
+// What YouTube's player keeps for itself (volume, captions).
+const PLAYER = /^yt[-.:]+(player|html5|remote|innertube|icons?|idb|captions?)/;
+const ADDRESS = /(?:https?:)?\/\/[a-z\d-]+(?:\.[a-z\d-]+)+[^\s|"',;<>]*|\bwww\.[a-z\d.-]+\/[^\s|"',;<>]*/gi;
 const VALUE_OF = /^(value|status|state|enabled|allowed|active|checked|granted|consent|selected|given|accepted|on|answer|choice|v)$/i;
 
 const decode = (s) => { let v = s; for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(v); i++) { try { v = decodeURIComponent(v); } catch { break; } } return v; };
@@ -65,7 +80,7 @@ function inside(value) {
   const said = [...value.matchAll(INSIDE)].map((m) => /^(1|true|yes|on|granted|allow|accept)/i.test(m[1]));
   return !said.length ? '' : said.some(Boolean) ? 'yes' : 'no';
 }
-const mask = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f-]{20,}/gi, '#').replace(/\d{4}-\d\d-\d\d[T ][\d:.]+Z?/g, '#').replace(/\d{5,}/g, '#').replace(/\b(?=[a-z0-9_-]*\d)(?=[a-z0-9_-]*[a-z])[a-z0-9_-]{16,}\b/gi, (id) => (inside(id) ? id : '#'));
+const mask = (s) => s.replace(ADDRESS, '#').replace(/[0-9a-f]{8}-[0-9a-f-]{20,}/gi, '#').replace(/\d{4}-\d\d-\d\d[T ][\d:.]+Z?/g, '#').replace(/\d{5,}/g, '#').replace(/\b(?=[a-z0-9_-]*\d)(?=[a-z0-9_-]*[a-z])[a-z0-9_-]{16,}\b/gi, (id) => (inside(id) ? id : '#'));
 
 const prose = (v) => v.split(/[,;|]/).some((p) => p.trim().split(/\s+/).length > 4) || /^https?:|^\//.test(v);
 // JSON that was cut off, markup, sentences: words in it are nobody's answer. Purposes with a value still are (inside).
@@ -74,7 +89,7 @@ const blob = (v) => v.length > 80 || /[{}<>]|":/.test(v) || prose(v);
 // Any stored value as path -> plain value pairs: JSON, query strings, "a:1,b:0" lists and base64 of these.
 export function flatten(key, raw, out = [], depth = 0) {
   if (raw === null || typeof raw !== 'object') {
-    const v = decode(String(raw ?? '')).trim().replace(/^"(.*)"$/s, '$1');
+    const v = latin(decode(String(raw ?? ''))).trim().replace(/^"(.*)"$/s, '$1');
     if (depth < 6) {
       if (/^[[{]/.test(v)) { try { return flatten(key, JSON.parse(v), out, depth + 1); } catch { /* cut or not JSON */ } }
       if (/^[A-Za-z0-9+/_-]{12,}={0,2}$/.test(v) && /^(ey|W[yw])/.test(v)) { try { return flatten(key, JSON.parse(Buffer.from(v, 'base64').toString('utf8')), out, depth + 1); } catch { /* no */ } }
@@ -131,6 +146,11 @@ function leftOn(p, shared, mixed = () => false) {
   if (OPTIONAL.test(name)) return 'group';
   if (needed(ws)) return 'fine';
   const own = ws.filter((w) => !shared.has(w) && !GENERIC.test(w));
+  if (at.length < 2 && own.some((w) => TAKEN.test(w)) && (own.some((w) => THE_CHOICE.test(w)) || !own.includes('made')) && own.every((w) => TAKEN.test(w) || THE_CHOICE.test(w) || w === 'offline')) return 'fine';
+  // "cookiepolicyinfo_new": about the text of the policy.
+  if (at.length < 2 && ws.includes('policy') && own.length && own.every((w) => /^(info|new|old|link|text)$/.test(w))) return 'fine';
+  // "SaleOptOutNotice": that a notice was given.
+  if (ws.length > 1 && ws.at(-1) === 'notice') return 'fine';
   // Beside another name on the way to it ("partners.saved") the outer one counts too.
   if (at.slice(0, -1).some((x) => wordsOf(x).some((w) => !GENERIC.test(w) && !NECESSARY.test(w) && !OF_THE_NOTICE.test(w) && !OF_THE_PAGE.test(w)))) return 'group';
   if (own.length && own.every((w) => OF_THE_NOTICE.test(w) || TURNED.test(w) || OF_THE_PAGE.test(w))) return 'fine';
@@ -165,11 +185,11 @@ const isTracker = (e) => (e.where === 'cookie' || e.where === 'localStorage') &&
 function pairs(entries) {
   const out = new Map();
   for (const e of entries) {
-    if (isTracker(e)) continue;
+    if (isTracker(e) || PLAYER.test(e.key)) continue;
     for (const p of flatten(e.key, e.value)) {
       // A 1 for "chat" is a group of its own; its texts are not. Inside a value about consent all of it is about consent.
       if (ASIDE(p.path) && !(BARE.test(p.value) || (p.path === e.key || !ASIDE(e.key)) && !/newsletter|survey/i.test(p.path) && AN_ANSWER.test(p.value)) && !(CONSENTISH.test(e.key) && !ASIDE(e.key) && !EARLIER.test(p.path))) continue;
-      const about = CONSENTISH.test(e.key) || CONSENTISH.test(p.path) || OPTIONAL.test(whose(p.path)) || e.where === 'tcf';
+      const about = /click(ed)?[-_]?button|button[-_]?click|user[-_]?(action|choice|decision)$/i.test(whose(p.path)) && !BARE.test(p.value) || CONSENTISH.test(e.key) || CONSENTISH.test(p.path) || OPTIONAL.test(whose(p.path)) || e.where === 'tcf';
       const k = `${e.where}|${p.path}|${p.list ? p.value : ''}`;
       if (!out.has(k)) out.set(k, { ...p, where: e.where, about, key: e.key, session: e.session });
     }
@@ -180,6 +200,7 @@ function pairs(entries) {
 function asked(requests) {
   const out = [];
   for (const r of requests) {
+    if (r.early) continue; // sent before anybody answered
     let u;
     try { u = new URL(r.url); } catch { continue; }
     if (/^(image|font|stylesheet|media|script)$/.test(r.type) && r.method === 'GET') continue;
@@ -188,7 +209,9 @@ function asked(requests) {
     if (!CONSENTISH.test(u.hostname + u.pathname) || TRACKER_HOST.test(u.hostname)) continue;
     // /cookies/reject against /cookies/accept: the last part of the path is the value.
     const bits = u.pathname.split('/').filter(Boolean);
-    if (r.method !== 'GET' || NO.test(bits.at(-1) ?? '') || YES.test(bits.at(-1) ?? '')) out.push({ where: 'sent', key: `${u.hostname}/${bits.slice(0, -1).join('/')}.path`, value: bits.at(-1) ?? '' });
+    // "/consent/accept" with every group in it off: the address names the deed, the body says what was chosen.
+    const groups = r.body ? flatten(at, r.body).filter((p) => !p.list && OPTIONAL.test(whose(p.path))) : [];
+    if (groups.length && groups.every((p) => says(p) === 'no') && !NO.test(bits.at(-1) ?? '')) { /* the body below */ } else if (r.method !== 'GET' || NO.test(bits.at(-1) ?? '') || YES.test(bits.at(-1) ?? '')) out.push({ where: 'sent', key: `${u.hostname}/${bits.slice(0, -1).join('/')}.path`, value: bits.at(-1) ?? '' });
     if (u.search.length > 1) out.push({ where: 'sent', key: `${at}?`, value: decode(u.search.slice(1)) });
     if (r.body) out.push({ where: 'sent', key: at, value: r.body });
   }
@@ -229,13 +252,30 @@ export function judge({ none, refused, accepted, returns = false }) {
   const same = (x, y) => !!x && !!y && x.value === y.value;
   const fresh = (p, k) => p && !same(p, n.get(k)); // this answer put it there
   const table = [], good = [], allowed = [], told = [], differs = [], mute = [], kept0 = [], codes = [], places = new Map(), lists = new Map(), later = [];
+  // The same after both answers, all of it, and by its name (or as a map from settings to groups) no answer at all.
+  const under = (m, top) => [...m].filter(([, p]) => p.path === top || p.path.startsWith(`${top}.`) || p.path.startsWith(`${top}[`)).map(([k, p]) => `${k}=${p.value}`).sort().join('\n');
+  const alike = new Map();
+  const sameAll = (m, where, top) => { const at = `${each.indexOf(m)}|${where}|${top}`; if (!alike.has(at)) alike.set(at, under(new Map([...m].filter(([, p]) => p.where === where)), top) === under(new Map([...a].filter(([, p]) => p.where === where)), top)); return alike.get(at); };
+  const noAnswer = (m, k, p) => {
+    if (GOOGLES.test(last(p.path)) && !p.list) return same(p, a.get(k)) && !YES.test(p.value) && !NO.test(p.value) && wordsOf(p.value).length > 0 && wordsOf(p.value).every((w) => OPTIONAL.test(w) || PURPOSE.test(w) || NECESSARY.test(w));
+    // The other way round: { marketing: ["ad_storage", "ad_user_data"], statistics: [...] }, all of it the same.
+    const up = p.path.replace(/\[\]$/, '').split('.');
+    if (GOOGLES.test(p.value) && up.length > 1) return (OPTIONAL.test(up.at(-1)) || NEEDED.test(up.at(-1)) || PURPOSE.test(up.at(-1))) && !up.some((x) => SAYS_YES.test(x)) && sameAll(m, p.where, up.slice(0, -1).join('.'));
+    const parts = p.path.replace(/\[\]$/, '').split('.'), i = parts.findIndex((x) => OFFERED.test(wordsOf(x).join(' ')));
+    // A name on offer, not { availableServices: { x: "granted" } }.
+    if (!p.list && (i === parts.length - 1 || !BARE.test(p.value) || ![OPTIONAL, PURPOSE, NEEDED].some((x) => x.test(parts.at(-1))))) return false;
+    // [{ id: "ads", status: true }] under it says more than that it is offered.
+    return i >= 0 && !parts.slice(i).some((x, j) => SAYS_YES.test(x) || j > 0 && VALUE_OF.test(x)) && sameAll(m, p.where, parts.slice(0, i + 1).join('.'));
+  };
   // A yes in either refusal counts against it.
   for (const m of each) for (const [k, R] of m) {
     const A = a.get(k);
-    if (!R.about || R.where === 'tcf' || !fresh(R, k)) continue;
+    if (!R.about || R.where === 'tcf' || !fresh(R, k) || noAnswer(m, k, R)) continue;
     const optional = OPTIONAL.test(whose(R.path)) || OPTIONAL.test(R.value);
     if (says(R) !== 'yes' || !(optional || (A ? same(R, A) && !ON.test(R.value) || says(A) === 'no' : false))) continue;
-    (R.where === 'sent' && !optional ? told : allowed).push(show(R));
+    // An event that names purposes, the same for a yes and a no, and none of its words says that they were allowed.
+    const names = R.where === 'sent' && R.list && A && wordsOf(last(R.path.replace(/\[\]$/, ''))).every((w) => /^(purposes?|categor(y|ies)|services?|groups?|types?|cookies?)$/.test(w)) && !SAYS_YES.test(R.path.slice(R.key.length)) && !/(^|\/)(accept|allow|grant|agree)/i.test(R.key);
+    (R.where === 'sent' && (!optional || names) ? told : allowed).push(show(R));
   }
   for (const k of new Set([...r.keys(), ...a.keys()])) {
     const R = r.get(k), A = a.get(k), N = n.get(k), p = R ?? A;
@@ -331,21 +371,35 @@ export function judge({ none, refused, accepted, returns = false }) {
   for (const [k, R] of r) { const A = a.get(k); if (A && R.path === R.key && !CONSENTISH.test(R.key) && fresh(R, k) && /^(0|-1|2)$/.test(R.value) && A.value === '1' && /^[a-z]/i.test(R.key)) plainYes.add('1'); }
   const service = (key) => !/^_/.test(key) && (/(^|[-_.])(ok|allow(ed)?|enabled|opt-?in|granted)$/i.test(key) || wordsOf(key).every((w) => PURPOSE.test(w) || GENERIC.test(w) || /^(google|youtube|yt|facebook|fb|meta|matomo|vimeo|hotjar|clarity|ga|gtm)$/.test(w)));
   const belongs = (p, bare) => bare && service(p.key) || /^(allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?|opt(ed)?[-_ ]?(in|out)|consent(ed)?|agreed?|declined)$/i.test(p.value) || !/^_/.test(p.key) && stems.has(stem(p.key)) || !bare && purpose(p) || bare && plainYes.has(p.value) && /^[a-z][a-z\d]*([-_][a-z\d]+)*$/i.test(p.key);
+  // Groups or services by name under a key that never says consent: { enabledServices: ["analytics"] }, "preference_set = marketing",
+  // { services: { hotjar: true } }.
+  const HOLDS = /^(enabled|active|activated|allowed|accepted|selected|chosen|services?|groups?|categor(y|ies)|preferences?|prefs|purposes?|vendors?|choices?|selection|settings?|options?|consents?|cookies?|scripts?)$/;
+  const SERVICE = /^(ga|ga4|gtm|gtag|googleanalytics|googleads|adwords|doubleclick|facebook|fb|fbq|metapixel|hotjar|clarity|matomo|criteo|tiktok|linkedin|pinterest|bing|mixpanel|segment|amplitude)$/;
+  const namesGroups = (p) => {
+    const at = p.path.replace(/\[\]$/, ''), over = wordsOf(p.path.length === p.key.length || at === p.key ? p.key : at.slice(p.key.length));
+    if (INVERTED.test(at) || OFFERED.test(over.join(' ')) && p.list || LABEL.test(last(at))) return false;
+    if (SERVICE.test(wordsOf(last(at)).join(''))) return ON.test(p.value) && over.some((w) => HOLDS.test(w)) && !at.split('.').some((x) => OFFERED.test(wordsOf(x).join(' ')));
+    const ws = wordsOf(p.value);
+    return over.some((w) => HOLDS.test(w)) && ws.some((w) => OPTIONAL.test(w)) && ws.every((w) => OPTIONAL.test(w) || PURPOSE.test(w) || NECESSARY.test(w) || SERVICE.test(w) || /^(1|true|on|yes|stats?)$/.test(w));
+  };
   for (const m of each) for (const [k, p] of m) {
     // What was sent counts when the proof rests on it alone.
     if (p.where === 'tcf' || p.where === 'sent' && (!p.about || told0.some((g) => g.p.where !== 'sent'))) continue;
-    if (!p.list && NAMES.test(last(p.path)) && /cookie|consent/i.test(p.value)) continue;
+    if (!p.list && NAMES.test(last(p.path)) && /cookie|consent/i.test(p.value) || noAnswer(m, k, p)) continue;
+    if (p.where !== 'sent' && fresh(p, k) && namesGroups(p)) { stay.push(p); continue; }
     const bare = p.path.length === p.key.length, here = p.about || told0.some((g) => g.p.where === p.where && g.p.key === p.key);
     // Also what is not called consent, when it came with the answer and belongs to it: "recaptcha=Y" beside "stats=N", { d: "granted" }.
     // Another service's cookie or a timer ("_is_str = 1", "visitSeconds = 5") does not.
-    if (!here && !(fresh(p, k) && a.has(k) && belongs(p, bare))) continue;
+    if (!here && !(a.has(k) && (fresh(p, k) ? belongs(p, bare) : bare && service(p.key) && !/^\d{3,}$|#/.test(p.value)))) continue;
     const add = (q, is = leftOn(q, shared, (at) => told0.some((g) => g.p.where === p.where && g.p.path.startsWith(`${p.key}.${at}`)))) => {
       // { consent: true } kept for something else ("player") is a yes to that.
       if (is === 'answer' && !bare && !told0.some((g) => g.p.where === p.where && g.p.key === p.key) && wordsOf(p.key).some((w) => !GENERIC.test(w) && !OF_NAMES.test(w) && !shared.has(w))) is = 'group';
       if (is === 'group') stay.push(q);
-      if (is === 'fine' && wordsOf(whose(q.path)).some((w) => /^(answered|submitted|saved|stored|done|set|known|interact(ed|ion)?|asked|closed?|dismissed)$/.test(w))) answered.add(bare ? 'keys' : `${p.where}|${p.key}`);
+      if (is === 'fine' && wordsOf(whose(q.path)).some((w) => /^(svara[dt]|besvara[dt]|besvaret|beantwortet|geantwortet|beantwoord|repondu|made|answered|submitted|saved|stored|done|set|known|interact(ed|ion)?|asked|closed?|dismissed)$/.test(w))) answered.add(bare ? 'keys' : `${p.where}|${p.key}`);
       if (is === 'answer') { const f = bare ? 'keys' : `${p.where}|${p.key}`; answers.set(f, new Set([...(answers.get(f) ?? []), q.path])); }
     };
+    // "SaleOptOut: 1" is a no.
+    if (!p.list && /opt[-_]?out$/i.test(whose(p.path)) && ON.test(p.value)) continue;
     // "no_partners: false" leaves the partners on.
     const about = wordsOf(whose(p.path)), turned = about.filter((w) => TURNED.test(w) || /^(no|not|dont|without)$/.test(w));
     if (!p.list && turned.length && /^(0|n|no|false|off|deny|denied|reject(ed)?|-1)$/i.test(p.value) && about.some((w) => !turned.includes(w) && !GENERIC.test(w) && !OF_NAMES.test(w) && !NECESSARY.test(w) && !OF_THE_NOTICE.test(w) && !shared.has(w))) { stay.push(p); continue; }
