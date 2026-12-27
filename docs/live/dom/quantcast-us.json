@@ -1,0 +1,735 @@
+{
+ "note": "Quantcast's dialog for visitors from the United States, visited without the extension on 27 December 2026. Outer HTML cut to 1,500 characters per element. No identifiers kept.",
+ "sites": {
+  "streetkitchen.hu": {
+   "html": {
+    "dialogText": "streetkitchen.hu - Do Not Process My Personal Information\n\nIf you wish to opt-out of the sale, sharing to third parties, or processing of your personal or sensitive information for targeted advertising by us, please use the below opt-out section to confirm your selection. Please note that after your opt-out request is processed you may continue seeing interest-based ads based on personal information utilized by us or personal information disclosed to third parties prior to your opt-out. You may separately opt-out of the further disclosure of your personal information by third parties on the IAB’s list of downstream participants. This information may also be disclosed by us to third parties on the IAB’s List of Downstream Participants that may further disclose it to other third parties.\n\n\n\n\nPlease note that this website/app uses one or more Google services and may gather and store information including but not limited to your visit or usage behaviour. You may click to grant or deny consent to Google and its third-party tags to use your data for below specified purposes in below Google consent section.\n\nPersonal Data Processing Opt Outs\n\nI want to opt-out of the Sharing of my persona",
+    "items": [
+     "<li id=\"1\" class=\"qc-cmp2-list-item qc-cmp2-expanded\"><button role=\"listitem\" class=\"qc-cmp2-list-item-header\" aria-label=\"Opt-Outs\" aria-live=\"polite\"><div class=\"titles-header\"><p class=\"qc-cmp2-list-item-title\">Personal Data Processing Opt Outs</p></div><svg type=\"expand\" width=\"12px\" height=\"19px\" viewBox=\"0 0 12 19\" version=\"1.1\" class=\"css-jswnc6\"><defs><path d=\"M3.88716886,8.47048371 L12.1431472,0.315826419 C12.4725453,-0.0145777987 13.005189,-0.0145777987 13.3345872,0.315826419 L13.8321886,0.814947685 C14.1615867,1.1453519 14.1615867,1.67962255 13.8321886,2.01002677 L6.6625232,9.06802326 L13.8251801,16.1260197 C14.1545782,16.456424 14.1545782,16.9906946 13.8251801,17.3210988 L13.3275787,17.8202201 C12.9981806,18.1506243 12.4655368,18.1506243 12.1361387,17.8202201 L3.88016039,9.6655628 C3.55777075,9.33515858 3.55777075,8.80088793 3.88716886,8.47048371 Z\" id=\"path-1\"></path><rect id=\"path-3\" x=\"0\" y=\"0\" width=\"18\" height=\"18\"></rect></defs><g id=\"New---Mobile-2\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><g id=\"iPhone-11-6-Copy\" transform=\"translate(-23.000000, -138.000000)\"><g id=\"v1\" transform=\"translate(20.000000, 138.000000)\"><g id=\"Icons/angle-left\"><mask id=\"mask-2\" fill=\"white\"><use href=\"#path-1\"></use></mask><use id=\"Mask\" fill=\"currentColor\" fill-rule=\"nonzero\" href=\"#path-1\"></use></g></g></g></g></svg></button><div style=\"margin-top: 20px; display: flex; flex-direction: column; justify-content: space-between; width: 100%;\"><div style=\"dis",
+     "<li id=\"Google Basic Consents\" class=\"qc-cmp2-list-item qc-cmp2-expanded\" role=\"list\"><button class=\"qc-cmp2-list-item-header\" role=\"listitem\" aria-label=\"Google consents\" aria-live=\"polite\"><div class=\"titles-header\"><p class=\"qc-cmp2-list-item-title\" role=\"listitem\"><p>Google consents</p></p></div><svg type=\"expand\" width=\"12px\" height=\"19px\" viewBox=\"0 0 12 19\" version=\"1.1\" class=\"css-jswnc6\"><defs><path d=\"M3.88716886,8.47048371 L12.1431472,0.315826419 C12.4725453,-0.0145777987 13.005189,-0.0145777987 13.3345872,0.315826419 L13.8321886,0.814947685 C14.1615867,1.1453519 14.1615867,1.67962255 13.8321886,2.01002677 L6.6625232,9.06802326 L13.8251801,16.1260197 C14.1545782,16.456424 14.1545782,16.9906946 13.8251801,17.3210988 L13.3275787,17.8202201 C12.9981806,18.1506243 12.4655368,18.1506243 12.1361387,17.8202201 L3.88016039,9.6655628 C3.55777075,9.33515858 3.55777075,8.80088793 3.88716886,8.47048371 Z\" id=\"path-1\"></path><rect id=\"path-3\" x=\"0\" y=\"0\" width=\"18\" height=\"18\"></rect></defs><g id=\"New---Mobile-2\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><g id=\"iPhone-11-6-Copy\" transform=\"translate(-23.000000, -138.000000)\"><g id=\"v1\" transform=\"translate(20.000000, 138.000000)\"><g id=\"Icons/angle-left\"><mask id=\"mask-2\" fill=\"white\"><use href=\"#path-1\"></use></mask><use id=\"Mask\" fill=\"currentColor\" fill-rule=\"nonzero\" href=\"#path-1\"></use></g></g></g></g></svg></button><ul class=\"qc-cmp2-expandable-list\" style=\"display: block;\"><li class=\"qc-cmp2-expanda"
+    ],
+    "buttons": [
+     "<button tabindex=\"0\" aria-label=\"Close\" aria-pressed=\"false\" class=\"qc-usp-close-icon\"></button>",
+     "<button role=\"listitem\" class=\"qc-cmp2-list-item-header\" aria-label=\"Opt-Outs\" aria-live=\"polite\"><div class=\"titles-header\"><p class=\"qc-cmp2-list-item-title\">Personal Data Processing Opt Outs</p></div><svg type=\"expand\" width=\"12px\" height=\"19px\" viewBox=\"0 0 12 19\" version=\"1.1\" class=\"css-jswnc6\"><defs><path d=\"M3.88716886,8.47048371 L12.1431472,0.315826419 C12.4725453,-0.0145777987 13.005189,-0.0145777987 13.3345872,0.315826419 L13.8321886,0.814947685 C14.1615867,1.1453519 14.1615867,1.67962255 13.8321886,2.01002677 L6.6625232,9.06802326 L13.8251801,16.1260197 C14.1545782,16.456424 14.1545782,16.9906946 13.8251801,17.3210988 L13.3275787,17.8202201 C12.9981806,18.1506243 12.4655368,18.1506243 12.1361387,17.8202201 L3.88016039,9.6655628 C3.55777075,9.33515858 3.55777075,8.80088793 3.88716886,8.47048371 Z\" id=\"path-1\"></path><rect id=\"path-3\" x=\"0\" y=\"0\" width=\"18\" height=\"18\"></rect></defs><g id=\"New---Mobile-2\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><g id=\"iPhone-11-6-Copy\" transform=\"translate(-23.000000, -138.000000)\"><g id=\"v1\" transform=\"translate(20.000000, 138.000000)\"><g id=\"Icons/angle-left\"><mask id=\"mask-2\" fill=\"white\"><use href=\"#path-1\"></use></mask><use id=\"Mask\" fill=\"currentColor\" fill-rule=\"nonzero\" href=\"#path-1\"></use></g></g></g></g></svg></button>",
+     "<button class=\"qc-cmp2-list-item-header\" role=\"listitem\" aria-label=\"Google consents\" aria-live=\"polite\"><div class=\"titles-header\"><p class=\"qc-cmp2-list-item-title\" role=\"listitem\"><p>Google consents</p></p></div><svg type=\"expand\" width=\"12px\" height=\"19px\" viewBox=\"0 0 12 19\" version=\"1.1\" class=\"css-jswnc6\"><defs><path d=\"M3.88716886,8.47048371 L12.1431472,0.315826419 C12.4725453,-0.0145777987 13.005189,-0.0145777987 13.3345872,0.315826419 L13.8321886,0.814947685 C14.1615867,1.1453519 14.1615867,1.67962255 13.8321886,2.01002677 L6.6625232,9.06802326 L13.8251801,16.1260197 C14.1545782,16.456424 14.1545782,16.9906946 13.8251801,17.3210988 L13.3275787,17.8202201 C12.9981806,18.1506243 12.4655368,18.1506243 12.1361387,17.8202201 L3.88016039,9.6655628 C3.55777075,9.33515858 3.55777075,8.80088793 3.88716886,8.47048371 Z\" id=\"path-1\"></path><rect id=\"path-3\" x=\"0\" y=\"0\" width=\"18\" height=\"18\"></rect></defs><g id=\"New---Mobile-2\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><g id=\"iPhone-11-6-Copy\" transform=\"translate(-23.000000, -138.000000)\"><g id=\"v1\" transform=\"translate(20.000000, 138.000000)\"><g id=\"Icons/angle-left\"><mask id=\"mask-2\" fill=\"white\"><use href=\"#path-1\"></use></mask><use id=\"Mask\" fill=\"currentColor\" fill-rule=\"nonzero\" href=\"#path-1\"></use></g></g></g></g></svg></button>",
+     "<button aria-label=\"CONFIRM\" aria-pressed=\"false\" size=\"small\" mode=\"primary\" class=\" css-1nnj36\">CONFIRM</button>"
+    ]
+   },
+   "before": {
+    "ms": 10672,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": false
+     },
+     {
+      "id": 2,
+      "selected": false
+     },
+     {
+      "id": 3,
+      "selected": false
+     },
+     {
+      "id": 4,
+      "selected": false
+     },
+     {
+      "id": 5,
+      "selected": false
+     },
+     {
+      "id": 6,
+      "selected": false
+     },
+     {
+      "id": 7,
+      "selected": false
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [
+     "false",
+     "false",
+     "false",
+     "true",
+     "false",
+     "false",
+     "false",
+     "false",
+     "false",
+     "false",
+     "false"
+    ],
+    "gpp": "DBAA",
+    "sections": {}
+   },
+   "switched": {
+    "ms": 11352,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": false
+     },
+     {
+      "id": 2,
+      "selected": false
+     },
+     {
+      "id": 3,
+      "selected": false
+     },
+     {
+      "id": 4,
+      "selected": false
+     },
+     {
+      "id": 5,
+      "selected": false
+     },
+     {
+      "id": 6,
+      "selected": false
+     },
+     {
+      "id": 7,
+      "selected": false
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true"
+    ],
+    "gpp": "DBAA",
+    "sections": {}
+   },
+   "receipt": "<div id=\"qc-cmp2-mspa-success-modal\" class=\"css-eac40u\"><div id=\"qc-cmp2-mspa-success-modal-content\" class=\"css-12630qb\"><div id=\"qc-cmp2-mspa-success-modal-tick-icon\" class=\"css-1y2zyri\"><img src=\"data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Crect width='24' height='24' rx='12' fill='%23527725'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M10.3084 15.8204C10.1538 15.9732 9.95198 16.05 9.75015 16.05C9.54924 16.05 9.34833 15.9741 9.19371 15.8222L6.29302 12.9827C6.18839 12.8808 6.18654 12.7123 6.28931 12.6077L7.03092 11.8485C7.13369 11.7439 7.30127 11.742 7.40682 11.8457L9.7483 14.1372L16.1182 7.87011C16.2228 7.76641 16.3904 7.76826 16.4931 7.87288L17.2375 8.62838C17.3403 8.733 17.3384 8.9015 17.2338 9.00335L10.3084 15.8204Z' fill='white'/%3E %3C/svg%3E\" alt=\"Success\" width=\"24\" height=\"24\"></div><p id=\"qc-cmp2-mspa-success-modal-message\" class=\"css-1q7milj\">We have received your choices and your requests will be honoured</p><div id=\"qc-cmp2-mspa-success-modal-button-footer-container\" class=\"css-rys313\"><button aria-label=\"Close success modal\" size=\"small\" mode=\"primary\" class=\" css-1nnj36\">OK</button></div></div></div>",
+   "afterConfirm": {
+    "ms": 15447,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": true
+     },
+     {
+      "id": 2,
+      "selected": true
+     },
+     {
+      "id": 3,
+      "selected": true
+     },
+     {
+      "id": 4,
+      "selected": true
+     },
+     {
+      "id": 5,
+      "selected": true
+     },
+     {
+      "id": 6,
+      "selected": true
+     },
+     {
+      "id": 7,
+      "selected": true
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [],
+    "gpp": "DBABLA~BVQVAAAAAAGY.QA",
+    "sections": {
+     "usnat": {
+      "Version": 1,
+      "SharingNotice": 1,
+      "SaleOptOutNotice": 1,
+      "SharingOptOutNotice": 1,
+      "TargetedAdvertisingOptOutNotice": 1,
+      "SensitiveDataProcessingOptOutNotice": 0,
+      "SensitiveDataLimitUseNotice": 0,
+      "SaleOptOut": 1,
+      "SharingOptOut": 1,
+      "TargetedAdvertisingOptOut": 1,
+      "SensitiveDataProcessing": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "KnownChildSensitiveDataConsents": [
+       0,
+       0,
+       0
+      ],
+      "PersonalDataConsents": 1,
+      "MspaCoveredTransaction": 2,
+      "MspaOptOutOptionMode": 1,
+      "MspaServiceProviderMode": 2,
+      "GpcSegmentType": 1,
+      "Gpc": false
+     }
+    }
+   },
+   "afterOk": {
+    "ms": 19497,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": true
+     },
+     {
+      "id": 2,
+      "selected": true
+     },
+     {
+      "id": 3,
+      "selected": true
+     },
+     {
+      "id": 4,
+      "selected": true
+     },
+     {
+      "id": 5,
+      "selected": true
+     },
+     {
+      "id": 6,
+      "selected": true
+     },
+     {
+      "id": 7,
+      "selected": true
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [],
+    "gpp": "DBABLA~BVQVAAAAAAGY.QA",
+    "sections": {
+     "usnat": {
+      "Version": 1,
+      "SharingNotice": 1,
+      "SaleOptOutNotice": 1,
+      "SharingOptOutNotice": 1,
+      "TargetedAdvertisingOptOutNotice": 1,
+      "SensitiveDataProcessingOptOutNotice": 0,
+      "SensitiveDataLimitUseNotice": 0,
+      "SaleOptOut": 1,
+      "SharingOptOut": 1,
+      "TargetedAdvertisingOptOut": 1,
+      "SensitiveDataProcessing": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "KnownChildSensitiveDataConsents": [
+       0,
+       0,
+       0
+      ],
+      "PersonalDataConsents": 1,
+      "MspaCoveredTransaction": 2,
+      "MspaOptOutOptionMode": 1,
+      "MspaServiceProviderMode": 2,
+      "GpcSegmentType": 1,
+      "Gpc": false
+     }
+    }
+   },
+   "afterReload": {
+    "ms": 28478,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": true
+     },
+     {
+      "id": 2,
+      "selected": true
+     },
+     {
+      "id": 3,
+      "selected": true
+     },
+     {
+      "id": 4,
+      "selected": true
+     },
+     {
+      "id": 5,
+      "selected": true
+     },
+     {
+      "id": 6,
+      "selected": true
+     },
+     {
+      "id": 7,
+      "selected": true
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [],
+    "gpp": "DBABLA~BVQVAAAAAAGY.QA",
+    "sections": {
+     "usnat": {
+      "Version": 1,
+      "SharingNotice": 1,
+      "SaleOptOutNotice": 1,
+      "SharingOptOutNotice": 1,
+      "TargetedAdvertisingOptOutNotice": 1,
+      "SensitiveDataProcessingOptOutNotice": 0,
+      "SensitiveDataLimitUseNotice": 0,
+      "SaleOptOut": 1,
+      "SharingOptOut": 1,
+      "TargetedAdvertisingOptOut": 1,
+      "SensitiveDataProcessing": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "KnownChildSensitiveDataConsents": [
+       0,
+       0,
+       0
+      ],
+      "PersonalDataConsents": 1,
+      "MspaCoveredTransaction": 2,
+      "MspaOptOutOptionMode": 1,
+      "MspaServiceProviderMode": 2,
+      "GpcSegmentType": 1,
+      "Gpc": false
+     }
+    }
+   },
+   "googleSignals": [
+    {
+     "ms": 6230,
+     "gcs": "G100"
+    },
+    {
+     "ms": 11437,
+     "gcs": "G100"
+    },
+    {
+     "ms": 16415,
+     "gcs": "G111"
+    },
+    {
+     "ms": 22126,
+     "gcs": "G111"
+    },
+    {
+     "ms": 27126,
+     "gcs": "G111"
+    }
+   ]
+  },
+  "flashnews.gr": {
+   "html": {
+    "dialogText": "Flash News - Do Not Process My Personal Information\n\nIf you wish to opt-out of the sale, sharing to third parties, or processing of your personal or sensitive information for targeted advertising by us, please use the below opt-out section to confirm your selection. Please note that after your opt-out request is processed you may continue seeing interest-based ads based on personal information utilized by us or personal information disclosed to third parties prior to your opt-out. You may separately opt-out of the further disclosure of your personal information by third parties on the IAB’s list of downstream participants. This information may also be disclosed by us to third parties on the IAB’s List of Downstream Participants that may further disclose it to other third parties.\n\n\n\n\nPlease note that this website/app uses one or more Google services and may gather and store information including but not limited to your visit or usage behaviour. You may click to grant or deny consent to Google and its third-party tags to use your data for below specified purposes in below Google consent section.\n\nPersonal Data Processing Opt Outs\n\nI want to opt-out of the Sharing of my personal data",
+    "items": [
+     "<li id=\"1\" class=\"qc-cmp2-list-item qc-cmp2-expanded\"><button role=\"listitem\" class=\"qc-cmp2-list-item-header\" aria-label=\"Opt-Outs\" aria-live=\"polite\"><div class=\"titles-header\"><p class=\"qc-cmp2-list-item-title\">Personal Data Processing Opt Outs</p></div><svg type=\"expand\" width=\"12px\" height=\"19px\" viewBox=\"0 0 12 19\" version=\"1.1\" class=\"css-jswnc6\"><defs><path d=\"M3.88716886,8.47048371 L12.1431472,0.315826419 C12.4725453,-0.0145777987 13.005189,-0.0145777987 13.3345872,0.315826419 L13.8321886,0.814947685 C14.1615867,1.1453519 14.1615867,1.67962255 13.8321886,2.01002677 L6.6625232,9.06802326 L13.8251801,16.1260197 C14.1545782,16.456424 14.1545782,16.9906946 13.8251801,17.3210988 L13.3275787,17.8202201 C12.9981806,18.1506243 12.4655368,18.1506243 12.1361387,17.8202201 L3.88016039,9.6655628 C3.55777075,9.33515858 3.55777075,8.80088793 3.88716886,8.47048371 Z\" id=\"path-1\"></path><rect id=\"path-3\" x=\"0\" y=\"0\" width=\"18\" height=\"18\"></rect></defs><g id=\"New---Mobile-2\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><g id=\"iPhone-11-6-Copy\" transform=\"translate(-23.000000, -138.000000)\"><g id=\"v1\" transform=\"translate(20.000000, 138.000000)\"><g id=\"Icons/angle-left\"><mask id=\"mask-2\" fill=\"white\"><use href=\"#path-1\"></use></mask><use id=\"Mask\" fill=\"currentColor\" fill-rule=\"nonzero\" href=\"#path-1\"></use></g></g></g></g></svg></button><div style=\"margin-top: 20px; display: flex; flex-direction: column; justify-content: space-between; width: 100%;\"><div style=\"dis",
+     "<li id=\"Google Basic Consents\" class=\"qc-cmp2-list-item qc-cmp2-expanded\" role=\"list\"><button class=\"qc-cmp2-list-item-header\" role=\"listitem\" aria-label=\"Google consents\" aria-live=\"polite\"><div class=\"titles-header\"><p class=\"qc-cmp2-list-item-title\" role=\"listitem\"><p>Google consents</p></p></div><svg type=\"expand\" width=\"12px\" height=\"19px\" viewBox=\"0 0 12 19\" version=\"1.1\" class=\"css-jswnc6\"><defs><path d=\"M3.88716886,8.47048371 L12.1431472,0.315826419 C12.4725453,-0.0145777987 13.005189,-0.0145777987 13.3345872,0.315826419 L13.8321886,0.814947685 C14.1615867,1.1453519 14.1615867,1.67962255 13.8321886,2.01002677 L6.6625232,9.06802326 L13.8251801,16.1260197 C14.1545782,16.456424 14.1545782,16.9906946 13.8251801,17.3210988 L13.3275787,17.8202201 C12.9981806,18.1506243 12.4655368,18.1506243 12.1361387,17.8202201 L3.88016039,9.6655628 C3.55777075,9.33515858 3.55777075,8.80088793 3.88716886,8.47048371 Z\" id=\"path-1\"></path><rect id=\"path-3\" x=\"0\" y=\"0\" width=\"18\" height=\"18\"></rect></defs><g id=\"New---Mobile-2\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><g id=\"iPhone-11-6-Copy\" transform=\"translate(-23.000000, -138.000000)\"><g id=\"v1\" transform=\"translate(20.000000, 138.000000)\"><g id=\"Icons/angle-left\"><mask id=\"mask-2\" fill=\"white\"><use href=\"#path-1\"></use></mask><use id=\"Mask\" fill=\"currentColor\" fill-rule=\"nonzero\" href=\"#path-1\"></use></g></g></g></g></svg></button><ul class=\"qc-cmp2-expandable-list\" style=\"display: block;\"><li class=\"qc-cmp2-expanda"
+    ],
+    "buttons": [
+     "<button tabindex=\"0\" aria-label=\"Close\" aria-pressed=\"false\" class=\"qc-usp-close-icon\"></button>",
+     "<button role=\"listitem\" class=\"qc-cmp2-list-item-header\" aria-label=\"Opt-Outs\" aria-live=\"polite\"><div class=\"titles-header\"><p class=\"qc-cmp2-list-item-title\">Personal Data Processing Opt Outs</p></div><svg type=\"expand\" width=\"12px\" height=\"19px\" viewBox=\"0 0 12 19\" version=\"1.1\" class=\"css-jswnc6\"><defs><path d=\"M3.88716886,8.47048371 L12.1431472,0.315826419 C12.4725453,-0.0145777987 13.005189,-0.0145777987 13.3345872,0.315826419 L13.8321886,0.814947685 C14.1615867,1.1453519 14.1615867,1.67962255 13.8321886,2.01002677 L6.6625232,9.06802326 L13.8251801,16.1260197 C14.1545782,16.456424 14.1545782,16.9906946 13.8251801,17.3210988 L13.3275787,17.8202201 C12.9981806,18.1506243 12.4655368,18.1506243 12.1361387,17.8202201 L3.88016039,9.6655628 C3.55777075,9.33515858 3.55777075,8.80088793 3.88716886,8.47048371 Z\" id=\"path-1\"></path><rect id=\"path-3\" x=\"0\" y=\"0\" width=\"18\" height=\"18\"></rect></defs><g id=\"New---Mobile-2\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><g id=\"iPhone-11-6-Copy\" transform=\"translate(-23.000000, -138.000000)\"><g id=\"v1\" transform=\"translate(20.000000, 138.000000)\"><g id=\"Icons/angle-left\"><mask id=\"mask-2\" fill=\"white\"><use href=\"#path-1\"></use></mask><use id=\"Mask\" fill=\"currentColor\" fill-rule=\"nonzero\" href=\"#path-1\"></use></g></g></g></g></svg></button>",
+     "<button class=\"qc-cmp2-list-item-header\" role=\"listitem\" aria-label=\"Google consents\" aria-live=\"polite\"><div class=\"titles-header\"><p class=\"qc-cmp2-list-item-title\" role=\"listitem\"><p>Google consents</p></p></div><svg type=\"expand\" width=\"12px\" height=\"19px\" viewBox=\"0 0 12 19\" version=\"1.1\" class=\"css-jswnc6\"><defs><path d=\"M3.88716886,8.47048371 L12.1431472,0.315826419 C12.4725453,-0.0145777987 13.005189,-0.0145777987 13.3345872,0.315826419 L13.8321886,0.814947685 C14.1615867,1.1453519 14.1615867,1.67962255 13.8321886,2.01002677 L6.6625232,9.06802326 L13.8251801,16.1260197 C14.1545782,16.456424 14.1545782,16.9906946 13.8251801,17.3210988 L13.3275787,17.8202201 C12.9981806,18.1506243 12.4655368,18.1506243 12.1361387,17.8202201 L3.88016039,9.6655628 C3.55777075,9.33515858 3.55777075,8.80088793 3.88716886,8.47048371 Z\" id=\"path-1\"></path><rect id=\"path-3\" x=\"0\" y=\"0\" width=\"18\" height=\"18\"></rect></defs><g id=\"New---Mobile-2\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"><g id=\"iPhone-11-6-Copy\" transform=\"translate(-23.000000, -138.000000)\"><g id=\"v1\" transform=\"translate(20.000000, 138.000000)\"><g id=\"Icons/angle-left\"><mask id=\"mask-2\" fill=\"white\"><use href=\"#path-1\"></use></mask><use id=\"Mask\" fill=\"currentColor\" fill-rule=\"nonzero\" href=\"#path-1\"></use></g></g></g></g></svg></button>",
+     "<button aria-label=\"CONFIRM\" aria-pressed=\"false\" size=\"small\" mode=\"primary\" class=\" css-1nnj36\">CONFIRM</button>"
+    ]
+   },
+   "before": {
+    "ms": 11725,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": false
+     },
+     {
+      "id": 2,
+      "selected": false
+     },
+     {
+      "id": 3,
+      "selected": false
+     },
+     {
+      "id": 4,
+      "selected": false
+     },
+     {
+      "id": 5,
+      "selected": false
+     },
+     {
+      "id": 6,
+      "selected": false
+     },
+     {
+      "id": 7,
+      "selected": false
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [
+     "false",
+     "false",
+     "false",
+     "true",
+     "false",
+     "false",
+     "false",
+     "false",
+     "false",
+     "false",
+     "false"
+    ],
+    "gpp": "DBAA",
+    "sections": {}
+   },
+   "switched": {
+    "ms": 12298,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": false
+     },
+     {
+      "id": 2,
+      "selected": false
+     },
+     {
+      "id": 3,
+      "selected": false
+     },
+     {
+      "id": 4,
+      "selected": false
+     },
+     {
+      "id": 5,
+      "selected": false
+     },
+     {
+      "id": 6,
+      "selected": false
+     },
+     {
+      "id": 7,
+      "selected": false
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true",
+     "true"
+    ],
+    "gpp": "DBAA",
+    "sections": {}
+   },
+   "receipt": "<div id=\"qc-cmp2-mspa-success-modal\" class=\"css-eac40u\"><div id=\"qc-cmp2-mspa-success-modal-content\" class=\"css-12630qb\"><div id=\"qc-cmp2-mspa-success-modal-tick-icon\" class=\"css-1y2zyri\"><img src=\"data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Crect width='24' height='24' rx='12' fill='%23527725'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M10.3084 15.8204C10.1538 15.9732 9.95198 16.05 9.75015 16.05C9.54924 16.05 9.34833 15.9741 9.19371 15.8222L6.29302 12.9827C6.18839 12.8808 6.18654 12.7123 6.28931 12.6077L7.03092 11.8485C7.13369 11.7439 7.30127 11.742 7.40682 11.8457L9.7483 14.1372L16.1182 7.87011C16.2228 7.76641 16.3904 7.76826 16.4931 7.87288L17.2375 8.62838C17.3403 8.733 17.3384 8.9015 17.2338 9.00335L10.3084 15.8204Z' fill='white'/%3E %3C/svg%3E\" alt=\"Success\" width=\"24\" height=\"24\"></div><p id=\"qc-cmp2-mspa-success-modal-message\" class=\"css-1q7milj\">We have received your choices and your requests will be honoured</p><div id=\"qc-cmp2-mspa-success-modal-button-footer-container\" class=\"css-rys313\"><button aria-label=\"Close success modal\" size=\"small\" mode=\"primary\" class=\" css-1nnj36\">OK</button></div></div></div>",
+   "afterConfirm": {
+    "ms": 16372,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": true
+     },
+     {
+      "id": 2,
+      "selected": true
+     },
+     {
+      "id": 3,
+      "selected": true
+     },
+     {
+      "id": 4,
+      "selected": true
+     },
+     {
+      "id": 5,
+      "selected": true
+     },
+     {
+      "id": 6,
+      "selected": true
+     },
+     {
+      "id": 7,
+      "selected": true
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [],
+    "gpp": "DBABLA~BVQVAAAAAAGY.QA",
+    "sections": {
+     "usnat": {
+      "Version": 1,
+      "SharingNotice": 1,
+      "SaleOptOutNotice": 1,
+      "SharingOptOutNotice": 1,
+      "TargetedAdvertisingOptOutNotice": 1,
+      "SensitiveDataProcessingOptOutNotice": 0,
+      "SensitiveDataLimitUseNotice": 0,
+      "SaleOptOut": 1,
+      "SharingOptOut": 1,
+      "TargetedAdvertisingOptOut": 1,
+      "SensitiveDataProcessing": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "KnownChildSensitiveDataConsents": [
+       0,
+       0,
+       0
+      ],
+      "PersonalDataConsents": 1,
+      "MspaCoveredTransaction": 2,
+      "MspaOptOutOptionMode": 1,
+      "MspaServiceProviderMode": 2,
+      "GpcSegmentType": 1,
+      "Gpc": false
+     }
+    }
+   },
+   "afterOk": {
+    "ms": 20443,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": true
+     },
+     {
+      "id": 2,
+      "selected": true
+     },
+     {
+      "id": 3,
+      "selected": true
+     },
+     {
+      "id": 4,
+      "selected": true
+     },
+     {
+      "id": 5,
+      "selected": true
+     },
+     {
+      "id": 6,
+      "selected": true
+     },
+     {
+      "id": 7,
+      "selected": true
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [],
+    "gpp": "DBABLA~BVQVAAAAAAGY.QA",
+    "sections": {
+     "usnat": {
+      "Version": 1,
+      "SharingNotice": 1,
+      "SaleOptOutNotice": 1,
+      "SharingOptOutNotice": 1,
+      "TargetedAdvertisingOptOutNotice": 1,
+      "SensitiveDataProcessingOptOutNotice": 0,
+      "SensitiveDataLimitUseNotice": 0,
+      "SaleOptOut": 1,
+      "SharingOptOut": 1,
+      "TargetedAdvertisingOptOut": 1,
+      "SensitiveDataProcessing": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "KnownChildSensitiveDataConsents": [
+       0,
+       0,
+       0
+      ],
+      "PersonalDataConsents": 1,
+      "MspaCoveredTransaction": 2,
+      "MspaOptOutOptionMode": 1,
+      "MspaServiceProviderMode": 2,
+      "GpcSegmentType": 1,
+      "Gpc": false
+     }
+    }
+   },
+   "afterReload": {
+    "ms": 29116,
+    "gbc_consent": [
+     {
+      "id": 1,
+      "selected": true
+     },
+     {
+      "id": 2,
+      "selected": true
+     },
+     {
+      "id": 3,
+      "selected": true
+     },
+     {
+      "id": 4,
+      "selected": true
+     },
+     {
+      "id": 5,
+      "selected": true
+     },
+     {
+      "id": 6,
+      "selected": true
+     },
+     {
+      "id": 7,
+      "selected": true
+     }
+    ],
+    "usprivacy": "1NNN",
+    "switches": [],
+    "gpp": "DBABLA~BVQVAAAAAAGY.QA",
+    "sections": {
+     "usnat": {
+      "Version": 1,
+      "SharingNotice": 1,
+      "SaleOptOutNotice": 1,
+      "SharingOptOutNotice": 1,
+      "TargetedAdvertisingOptOutNotice": 1,
+      "SensitiveDataProcessingOptOutNotice": 0,
+      "SensitiveDataLimitUseNotice": 0,
+      "SaleOptOut": 1,
+      "SharingOptOut": 1,
+      "TargetedAdvertisingOptOut": 1,
+      "SensitiveDataProcessing": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "KnownChildSensitiveDataConsents": [
+       0,
+       0,
+       0
+      ],
+      "PersonalDataConsents": 1,
+      "MspaCoveredTransaction": 2,
+      "MspaOptOutOptionMode": 1,
+      "MspaServiceProviderMode": 2,
+      "GpcSegmentType": 1,
+      "Gpc": false
+     }
+    }
+   },
+   "googleSignals": [
+    {
+     "ms": 26204,
+     "gcs": "G111"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,43 @@
+# General refuser: the large exam (83763a7, frozen)
+
+**Rule, written down before the first visit** (27 December 2026): the code stays as it was in [the seventh exam](15-exam.md). 480 further sites, none
+visited before, are drawn at random and saved in a fixed order (SHA-256 of the list begins d017e0c724f1bb0e1b144de79a73910f). **All 480 are
+visited, whatever the result looks like on the way**, and all of them count. The numbers are added to those of the seventh exam (150 sites, 74 of 77
+refusable banners refused). It stops earlier only after a wrong press.
+
+Passed means: at least 95% of the refusable banners refused (285 of 300), no press on anything that accepts, no false wall. If fewer than 300
+refusable banners turn up, that is said here, and nothing is added afterwards to change the result.
+
+Second pass: on every site where a rule refused, one more visit in a new profile with that rule switched off, to see what the refuser does alone.
+
+## Changed during the exam (27 December 2026, after 95 of 480 sites, before any total)
+
+The rule above says "no press on anything that accepts". It did not say what counts when a known rule uses a button with an accepting word to save
+a refusal. **We made that more precise ourselves, during the exam and with the first 95 results in hand.** The report therefore gives both readings:
+
+- **By the letter:** presses on a word that accepts, each listed with what the site stored.
+- **By effect:** presses after which the site stored or signalled a yes. A pass can only be claimed for this reading, and is worded that way.
+- A known rule's press is harmless only if the stored choice or the signal shows the refusal. If nothing readable is stored, it counts as wrong.
+- For the general refuser both must be 0. One press by it on a word that accepts fails the exam at once.
+
+What led to this, all by known rules, none by the general refuser:
+
+| Site | Rule | Press | What followed |
+|---|---|---|---|
+| ekvator.bg | ihavecookies | every group unticked, then the only button, "Приемам" (I accept) | no group stored, Google told "denied" before and after a reload |
+| streetkitchen.hu | quantcast | every "I want to opt out" switched on, "Confirm", then "OK" under "We have received your choices" | the opt-out is stored, but Google is told **"granted"** from then on; it was "denied" before |
+| flashnews.gr | quantcast | the same | the opt-out is stored, and Google is told **"granted"** after the reload |
+
+The two Quantcast sites were each visited twice more without the extension. Left alone, the tool keeps every Google permission at "no"
+(streetkitchen.hu sends "denied"; flashnews.gr sends nothing). After the opt-out, before "OK" is pressed, it has set them all to "yes". So the
+buttons say no, and Google hears yes because of them. This is the dialog Quantcast shows to visitors from the United States, where this machine
+appears to be; the European one was not tested here. declutter noticed it on streetkitchen.hu after the reload (it reported "failed") but not on
+flashnews.gr.
+
+**Counted by effect, that is 2 presses so far, not 0. By effect the combined exam is therefore not passed.** It goes on all the same, through all
+480 sites, with the same build and with no further change to any definition. Further cases of this Quantcast dialog, and known rules that press an
+accepting word, are recorded and no longer stop it. It stops only if the general refuser presses a word that accepts, or if a site stores or signals a
+yes after its press. A site where a known rule failed by effect also goes into the second pass. The dialog itself is saved in
+[dom/quantcast-us.json](dom/quantcast-us.json); the rule is repaired after the exam, not during it.
+
+Two sites that were open when the exam was paused are opened a second time.
