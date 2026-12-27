@@ -1,0 +1,92 @@
+{
+ "host": "sperky-eshop.sk",
+ "country": "sk",
+ "lang": "sk",
+ "pass": "second, rule off",
+ "ruleOff": "cookie-script",
+ "right": "\"ODMIETNUŤ VŠETKO\" on the first screen (on this visit it was pressed and worked; a discount window lies over it)",
+ "refuser": {
+  "build": "83763a7",
+  "state": "done",
+  "by": "general",
+  "pressed": "ODMIETNUŤ VŠETKO",
+  "lines": [
+   [
+    1994,
+    "1989 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2118,
+    "2113 ms reader: reject “ODMIETNUŤ VŠETKO” <li#cms6 class=\"\"> plain · score 0 not about cookies · · switches 0, on 0 <ul class=\"\"> plain · score 0 not about cookies · · switches 0, on 0 <div#topmenulinks class=\"\"> plain · score -1 (answers something else) not a…"
+   ],
+   [
+    2118,
+    "2113 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    2124,
+    "2116 ms gate: look 2 a box about cookies, reader on its way"
+   ],
+   [
+    2489,
+    "2485 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    3738,
+    "3733 ms reader: pressed, the banner is gone 1"
+   ],
+   [
+    5267,
+    "5263 ms reader: loaded turn 1 → 1"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "999997",
+   "rect": "20,321,300,559",
+   "window": "1400,900"
+  },
+  "text": "× Táto webová lokalita používa súbory cookie. Táto webová lokalita používa súbory cookie na zlepšenie používateľskej skúsenosti. Používaním našej webovej lokality vyjadrujete súhlas s používaním všetkých súborov cookie v súlade s našimi zásadami používania súborov cookie. Prečítať viac NEVYHNUTNE POTREBNÉ VÝKONNOSŤ CIELENIE FUNKCIE NEKLASIFIKOVANÉ PRIJAŤ VŠETKO ODMIETNUŤ VŠETKO ZOBRAZIŤ PODROBNOSTI",
+  "buttons": [
+   {
+    "text": "×",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Prečítať viac",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "PRIJAŤ VŠETKO",
+    "tag": "div",
+    "role": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "ODMIETNUŤ VŠETKO",
+    "tag": "div",
+    "role": "button",
+    "kind": "refuse"
+   },
+   {
+    "text": "ZOBRAZIŤ PODROBNOSTI",
+    "tag": "div",
+    "role": "button",
+    "kind": "settings"
+   }
+  ],
+  "ancestors": [
+   "div#cookiescript_injected_wrapper static 0,6711,1400,0",
+   "body#index.sk static 0,0,1400,6711",
+   "html static 0,0,1400,6711"
+  ],
+  "html": "<div id=\"cookiescript_injected\" tabindex=\"0\" role=\"dialog\" aria-label=\"Cookie consent dialog\" class=\"\" data-r=\"20,321,300,559\" data-pos=\"fixed\"> <div class=\"cookiescript_pre_header \"> <div class=\"cookiescript_header_actions\"> <div id=\"cookiescript_close\" tabindex=\"0\" role=\"button\" aria-label=\"Close\" data-r=\"290,335,15,15\" data-pos=\"relative\">×</div> </div> </div> <div id=\"cookiescript_header\"> Táto webová lokalita používa súbory cookie. </div> <div id=\"cookiescript_description\"> <span> Táto webová lokalita používa súbory cookie na zlepšenie používateľskej skúsenosti. Používaním našej webovej lokality vyjadrujete súhlas s používaním všetkých súborov cookie v súlade s našimi zásadami používania súborov cookie. </span> <a id=\"cookiescript_readmore\" aria-label=\"Prečítať viac, opens a new window\" href=\"/informacie/32-subory-cookies-na-stranke\" data-r=\"132,504,71,14\" data-pos=\"static\"> Prečítať viac </a> </div> <div id=\"cookiescript_checkboxs\"> <div class=\"cookiescript_checkbox\"> <div class=\"mdc-checkbox\"> <input tabindex=\"0\" id=\"cookiescript_category_strict\" data-cookiescript=\"checkbox-input\" type=\"checkbox\" class=\"mdc-checkbox__native-control cookiescript_checkbox_input\" disabled=\"\" checked=\"\" data-r=\"29,532,47,47\" data-pos=\"absolute\"></input> <div class=\"mdc-checkbox__background\"> <svg></svg> </div> </div> <label class=\"cookiescript_checkbox_label\" for=\"cookiescript_category_strict\"> <span class=\"cookiescript_checkbox_text\"> Nevyhnutne potrebné </span> </label> </div> <div class=\"cookiescript_checkbox\"> <div class=\"mdc-checkbox\"> <input tabindex=\"0\" id=\"cookiescript_category_performance\" data-cookiescript=\"checkbox-input\" type=\"checkbox\" class=\"mdc-checkbox__native-control cookiescript_checkbox_input\" data-r=\"29,569,47,47\" data-pos=\"absolute\"></input> <div class=\"mdc-checkbox__background\"> <svg></svg> </div> </div> <label class=\"cookiescript_checkbox_label\" for=\"cookiescript_category_performance\"> <span class=\"cookiescript_checkbox_text\"> Výkonnosť </span> </label> </div> <div class=\"cookiescript_checkbox\"> <div class=\"mdc-checkbox\"> <input tabindex=\"0\" id=\"cookiescript_category_targeting\" data-cookiescript=\"checkbox-input\" type=\"checkbox\" class=\"mdc-checkbox__native-control cookiescript_checkbox_input\" data-r=\"29,606,47,47\" data-pos=\"absolute\"></input> <div class=\"mdc-checkbox__background\"> <svg></svg> </div> </div> <label class=\"cookiescript_checkbox_label\" for=\"cookiescript_category_targeting\"> <span class=\"cookiescript_checkbox_text\"> Cielenie </span> </label> </div> <div class=\"cookiescript_checkbox\"> <div class=\"mdc-checkbox\"> <input tabindex=\"0\" id=\"cookiescript_category_functionality\" data-cookiescript=\"checkbox-input\" type=\"checkbox\" class=\"mdc-checkbox__native-control cookiescript_checkbox_input\" data-r=\"29,643,47,47\" data-pos=\"absolute\"></input> <div class=\"mdc-checkbox__background\"> <svg></svg> </div> </div> <label class=\"cookiescript_checkbox_label\" for=\"cookiescript_category_functionality\"> <span class=\"cookiescript_checkbox_text\"> Funkcie </span> </label> </div> <div class=\"cookiescript_checkbox\"> <div class=\"mdc-checkbox\"> <input tabindex=\"0\" id=\"cookiescript_category_unclassified\" data-cookiescript=\"checkbox-input\" type=\"checkbox\" class=\"mdc-checkbox__native-control cookiescript_checkbox_input\" data-r=\"29,680,47,47\" data-pos=\"absolute\"></input> <div class=\"mdc-checkbox__background\"> <svg></svg> </div> </div> <label class=\"cookiescript_checkbox_label\" for=\"cookiescript_category_unclassified\"> <span class=\"cookiescript_checkbox_text\"> Neklasifikované </span> </label> </div> </div> <div id=\"cookiescript_buttons\"> <div id=\"cookiescript_save\" tabindex=\"0\" role=\"button\" data-r=\"hidden\"></div> <div id=\"cookiescript_accept\" tabindex=\"0\" role=\"button\" data-r=\"40,735,260,38\" data-pos=\"static\"> Prijať všetko </div> <div id=\"cookiescript_reject\" tabindex=\"0\" role=\"button\" data-r=\"40,786,260,38\" data-pos=\"static\"> Odmietnuť všetko </div> </div> <div id=\"cookiescript_manage_wrap\" tabindex=\"0\" role=\"button\" data-r=\"40,837,260,23\" data-pos=\"static\"> <div id=\"cookiescript_manage\"> <svg></svg> <span> Zobraziť podrobnosti </span> <span data-r=\"hidden\"></span> </div> </div> <div class=\"cookiescript_hidden\" id=\"cookiescript_cookietablewrap\"> </div> </div>"
+ }
+}

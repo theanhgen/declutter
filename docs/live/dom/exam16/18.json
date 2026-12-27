@@ -1,0 +1,74 @@
+{
+ "host": "www.wielerkrant.be",
+ "country": "be",
+ "lang": "nl",
+ "pass": "second, rule off",
+ "ruleOff": "consentmanager.net",
+ "right": "\"Meer opties\", then \"Opslaan + Sluiten\" with everything off",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "",
+  "lines": [
+   [
+    7763,
+    "7750 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    7798,
+    "7793 ms reader: settings “Meer opties” <div#cmpbox2 class=\"cmpboxBG cmpstyleroot\"> floats · score 0 not about cookies · · switches 0, on 0 <div#cmpbox class=\"cmpbox cmpstyleroot cmpbox3 cmpboxWelcomeGDPR cmpBoxWelcomeO\"> floats named · score 19 · “Meer opties”…"
+   ],
+   [
+    7798,
+    "7794 ms gate: look 6 a box about cookies, reader on its way"
+   ],
+   [
+    10209,
+    "10204 ms reader: the settings button did something"
+   ],
+   [
+    16426,
+    "16421 ms reader: nothing to press in the settings: no button Terug naar hoofdpagi=other, Opslaan + Sluiten=save <div#cmpbox class=\"cmpbox cmpstyleroot cmpbox3 cmpfullscreen cmpboxCustomChoice\"> floats named · score 11 · “Informatie op een apparaat opslaan en/o…"
+   ],
+   [
+    16426,
+    "16421 ms reader: pressed, the banner is still there 1"
+   ],
+   [
+    16426,
+    "16421 ms reader: puts the settings away again"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "9999999",
+   "rect": "400,234,600,434",
+   "window": "1400,900"
+  },
+  "text": "Toestemming voor cookies Op deze website gebruiken we cookies en soortgelijke functies om informatie over het eindapparaat en persoonlijke gegevens te verwerken. De verwerking wordt onder andere gebruikt voor het integreren van inhoud, externe diensten en elementen van derden, statistische analyse/meting, gepersonaliseerde reclame en de integratie van sociale media. Deze toestemming is vrijwillig en niet vereist voor het gebruik van onze website. Informatie op een apparaat opslaan en/of openen Gepersonaliseerde advertenties en content, advertentie- en contentmetingen, doelgroepenonderzoek en ontwikkeling van diensten Meer optiesIk ga akkoord",
+  "buttons": [
+   {
+    "text": "Meer opties",
+    "tag": "a",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Ik ga akkoord",
+    "tag": "a",
+    "role": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "body static 0,0,1400,8700",
+   "html static 0,0,1400,8700"
+  ],
+  "html": "<div id=\"cmpbox\" class=\"cmpbox cmpstyleroot cmpbox3 cmpboxWelcomeGDPR cmpBoxWelcomeOI\" aria-modal=\"true\" role=\"dialog\" aria-labelledby=\"cmpboxheadline1\" data-r=\"400,234,600,434\" data-pos=\"fixed\"><div class=\"cmpboxinner\" role=\"document\"><div id=\"cmpboxcontent\" class=\"cmpboxcontent\"><div class=\"cmpboxtxtdiv \"><div class=\"cmpboxhl cmptxt_hl\" role=\"heading\" aria-level=\"1\" id=\"cmpboxheadline1\">Toestemming voor cookies</div><div class=\"cmpboxtxt cmptxt_txt\">Op deze website gebruiken we cookies en soortgelijke functies om informatie over het eindapparaat en persoonlijke gegevens te verwerken. De verwerking wordt onder andere gebruikt voor het integreren van inhoud, externe diensten en elementen van derden, statistische analyse/meting, gepersonaliseerde reclame en de integratie van sociale media. Deze toestemming is vrijwillig en niet vereist voor het gebruik van onze website.</div></div><div class=\"cmpboxwelcomeprps\" role=\"form\" title=\"Doeleinde\"><div class=\"cmpwelcomeprpsbox cmpwelcomeprpsbox1\" tabindex=\"0\"><div class=\"cmpwelcomeprpsboxinner cmpwelcomeprpsboxinner1\" id=\"cmpwelcomeprpsbox1\"><div class=\"cmpwelcomeprps\"><svg></svg><div id=\"cmppurposelabelp1\" class=\"cmpwelcomeprpstxt cmpwelcomeprpstxtnopointer\">Informatie op een apparaat opslaan en/of openen</div></div></div><div class=\"cmpwelcomeprpsdescr cmpboxtxt cmpwelcomeprpsdescrinactive cmpwelcomeprpsboxtxt1\" id=\"cmpwelcomeprpsboxtxt1\" data-r=\"hidden\"></div></div><div class=\"cmpwelcomeprpsbox cmpwelcomeprpsboxst42\" tabindex=\"0\"><div class=\"cmpwelcomeprpsboxinner cmpwelcomeprpsboxinnerst42\" id=\"cmpwelcomeprpsboxst42\"><div class=\"cmpwelcomeprps\"><svg></svg><div id=\"cmppurposelabelst42\" class=\"cmpwelcomeprpstxt cmpwelcomeprpstxtnopointer\">Gepersonaliseerde advertenties en content, advertentie- en contentmetingen, doelgroepenonderzoek en ontwikkeling van diensten</div></div></div><div class=\"cmpwelcomeprpsdescr cmpboxtxt cmpwelcomeprpsdescrinactive cmpwelcomeprpsboxtxtst42\" id=\"cmpwelcomeprpsboxtxtst42\" data-r=\"hidden\"></div></div></div></div><div class=\"cmpboxbtns\" role=\"form\"><span id=\"cmpwelcomebtncustom\" class=\"cmpboxbtnspan\"><a class=\"cmpboxbtn cmpboxbtncustom cmptxt_btn_settings\" role=\"button\" tabindex=\"0\" href=\"\" data-r=\"490,567,200,45\" data-pos=\"relative\"><span id=\"cmpbntcustomtxt\">Meer opties</span></a></span><span id=\"cmpwelcomebtnyes\" class=\"cmpboxbtnspan\"><a class=\"cmpboxbtn cmpboxbtnyes cmptxt_btn_yes\" role=\"button\" tabindex=\"0\" href=\"\" data-r=\"710,567,200,45\" data-pos=\"relative\"><span id=\"cmpbntyestxt\">Ik ga akkoord</span></a></span><span id=\"cmpwelcomebtnsave\" class=\"cmpboxbtnspan\" data-r=\"hidden\"></span></div></div><div class=\"cmplogo\" aria-hidden=\"true\"><img aria-label=\"Logo\"></img></div><div class=\"cmplogo2  cmplogoXL\" tabindex=\"-1\" data-r=\"hidden\"></div></div>"
+ }
+}

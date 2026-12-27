@@ -1,0 +1,81 @@
+{
+ "host": "sportnet.hr",
+ "country": "hr",
+ "lang": "hr",
+ "pass": "second, rule off",
+ "ruleOff": "Cybotcookiebot",
+ "right": "\"Odbij sve\" on the first screen",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    1554,
+    "1549 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1895,
+    "1891 ms reader: score 2 not about <header class=\"snet \"> floats · score 1 not about cookies · “SUPERSPORT HNL” accept leaves the page, “Prijavi se!” accept leaves the page · switches 0, on 0 <div class=\"content\"> plain · score 1 not about cookies · “SUPERSPORT…"
+   ],
+   [
+    1898,
+    "1892 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,542,1400,359",
+   "window": "1400,900"
+  },
+  "text": "Odgovorna uporaba vaših podataka Mi i naša 1093 partnera obrađujemo vaše osobne podatke (npr. vaš IP broj) koristeći se tehnološkim rješenjima poput kolačića kako bismo pohranjivali i pristupali podacima na vašem uređaju u svrhu prikazivanja vama prilagođenih oglasa i sadržaja te u svrhu mjerenja popularnosti sadržaja, trendova čitateljstva i razvoja proizvoda. Vi možete birati tko upotrebljava vaše podatke, kao i u koje svrhe. Ako nam dopustite, također bismo htjeli: Prikupljati podatke o vašoj geografskoj lokaciji, koji mogu biti precizni do radijusa od nekoliko metara Prepoznati vaš uređaj tako što ćemo aktivno skenirati njegove određene karakteristike (\"uzimanje otiska prsta uređaja\") U dijelu s pojedinostima možete saznati više o tome kako se obrađuje vaše osobne podatke te postaviti svoje preferencije. Svoju privolu možete u svakom trenutku izmijeniti ili povući u Izjavi o kolačićima. Kolačiće upotrebljavamo kako bismo personalizirali sadržaj i oglase, omogućili značajke društvenih medija i analizirali promet. Isto tako, podatke o vašoj upotrebi naše web-lokacije dijelimo s partnerima za društvene medije, oglašavanje i analizu, a oni ih mogu kombinirati s drugim podacima koje ste im pružili ili koje su prikupili dok ste upotrebljavali njihove usluge. Odabir pristanka Nužni Za postavke Statistički Marketinški Prikaži detalje Prihvati sve Prihvati odabrane Odbij sve",
+  "buttons": [
+   {
+    "text": "Cookiebot od Usercentrics - otvara se u novom prozoru",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "naša 1093 partnera",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "dijelu s pojedinostima",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Prikaži detalje",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Prihvati sve",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Prihvati odabrane",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Odbij sve",
+    "tag": "button",
+    "kind": "refuse"
+   }
+  ],
+  "ancestors": [
+   "body.fixedDesktop relative 0,0,1400,8761",
+   "html static 0,0,1400,8761"
+  ],
+  "html": "<div id=\"CybotCookiebotDialog\" name=\"CybotCookiebotDialog\" role=\"region\" aria-labelledby=\"CybotCookiebotDialogBodyContentTitle\" tabindex=\"-1\" class=\"CybotEdge CybotMultilevel CybotCookiebotDialogActive\" data-r=\"0,542,1400,359\" data-pos=\"fixed\"><div class=\"CybotCookiebotDialogContentWrapper\"><div id=\"CybotCookiebotDialogHeader\"><div id=\"CybotCookiebotDialogHeaderLogosWrapper\"><div id=\"CybotCookiebotDialogPoweredbyLink\"><img aria-label=\"logo\"></img></div><a href=\"https://www.cookiebot.com/en/what-is-behind-powered-by-cookiebot/\" id=\"CybotCookiebotDialogPoweredbyCybot\" aria-label=\"Cookiebot od Usercentrics - otvara se u novom prozoru\" data-r=\"42,846,175,30\" data-pos=\"static\"><svg></svg></a></div></div><div id=\"CybotCookiebotDialogNav\" class=\"CybotCookiebotScrollAreaSide\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogTabContent\"><div id=\"CybotCookiebotDialogBody\" class=\"CybotCookiebotDialogTabPanel\" role=\"tabpanel\" aria-labelledby=\"CybotCookiebotDialogNavDeclaration\"><div class=\"CybotCookiebotScrollContainer\"><div id=\"CybotCookiebotDialogBodyContent\" class=\"CybotCookiebotScrollArea\"><div class=\"CybotCookiebotFader CybotCookiebotDialogActive\" aria-hidden=\"true\"></div><div id=\"CybotCookiebotDialogBodyContentTitle\" class=\"CybotCookiebotDialogBodyContentHeading\" role=\"heading\" aria-level=\"2\">Odgovorna uporaba vaših podataka</div><div id=\"CybotCookiebotDialogBodyContentText\">Mi i <a id=\"CybotCookiebotDialogBodyContentTextShowIABVendors\" href=\"\" data-r=\"292,606,145,17\" data-pos=\"static\">naša 1093 partnera</a> obrađujemo vaše osobne podatke (npr. vaš IP broj) koristeći se tehnološkim rješenjima poput kolačića kako bismo pohranjivali i pristupali podacima na vašem uređaju u svrhu prikazivanja vama prilagođenih oglasa i sadržaja te u svrhu mjerenja popularnosti sadržaja, trendova čitateljstva i razvoja proizvoda. Vi možete birati tko upotrebljava vaše podatke, kao i u koje svrhe.<span id=\"CybotCookiebotDialogSpecialFeaturesText\">Ako nam dopustite, također bismo htjeli: <ul><li>Prikupljati podatke o vašoj geografskoj lokaciji, koji mogu biti precizni do radijusa od nekoliko metara</li><li>Prepoznati vaš uređaj tako što ćemo aktivno skenirati njegove određene karakteristike (\"uzimanje otiska prsta uređaja\")</li></ul></span>U <a id=\"CybotCookiebotDialogBodyContentTextToggleDetails\" href=\"\" data-r=\"278,829,169,17\" data-pos=\"static\">dijelu s pojedinostima</a> možete saznati više o tome kako se obrađuje vaše osobne podatke te postaviti svoje preferencije. Svoju privolu možete u svakom trenutku izmijeniti ili povući u Izjavi o kolačićima.Kolačiće upotrebljavamo kako bismo personalizirali sadržaj i oglase, omogućili značajke društvenih medija i analizirali promet. Isto tako, podatke o vašoj upotrebi naše web-lokacije dijelimo s partnerima za društvene medije, oglašavanje i analizu, a oni ih mogu kombinirati s drugim podacima koje ste im pružili ili koje su prikupili dok ste upotrebljavali njihove usluge.</div><button type=\"button\" id=\"CybotCookiebotDialogBodyContentTextToggle\" class=\"CybotCookiebotDialogHide\" aria-expanded=\"false\" data-r=\"hidden\"></button></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div><div class=\"CybotCookiebotDialogGpcContainer\" data-r=\"hidden\"></div><div class=\"CybotCookiebotDialogBodyBottomWrapper\"><div id=\"CybotCookiebotDialogBodyLevelWrapper\"><div id=\"CybotCookiebotDialogBodyLevelButtons\"><div id=\"CybotCookiebotDialogBodyLevelButtonsTable\"><div id=\"CybotCookiebotDialogBodyLevelButtonsRow\"><div id=\"CybotCookiebotDialogBodyLevelButtonsSelectPane\"><div role=\"group\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonsSelectPaneLegend\"><span id=\"CybotCookiebotDialogBodyLevelButtonsSelectPaneLegend\" class=\"visuallyhidden\">Odabir pristanka</span><div id=\"CybotCookiebotDialogBodyFieldsetInnerContainer\"><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper\"><label class=\"CybotCookiebotDialogBodyLevelButtonLabel\" for=\"CybotCookiebotDialogBodyLevelButtonNecessary\"><strong class=\"CybotCookiebotDialogBodyLevelButtonDescription\">Nužni</strong></label><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper CybotCookiebotDialogBodyLevelButtonSliderWrapperDis\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonNecessary\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelButtonDisabled\" disabled=\"disabled\" checked=\"checked\" data-r=\"318,844,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\"></span></div></div><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper\"><label class=\"CybotCookiebotDialogBodyLevelButtonLabel\" for=\"CybotCookiebotDialogBodyLevelButtonPreferences\"><strong class=\"CybotCookiebotDialogBodyLevelButtonDescription\">Za postavke</strong></label><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonPreferences\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"516,844,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\"></span></div></div><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper\"><label class=\"CybotCookiebotDialogBodyLevelButtonLabel\" for=\"CybotCookiebotDialogBodyLevelButtonStatistics\"><strong class=\"CybotCookiebotDialogBodyLevelButtonDescription\">Statistički</strong></label><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonStatistics\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"697,844,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\"></span></div></div><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper\"><label class=\"CybotCookiebotDialogBodyLevelButtonLabel\" for=\"CybotCookiebotDialogBodyLevelButtonMarketing\"><strong class=\"CybotCookiebotDialogBodyLevelButtonDescription\">Marketinški</strong></label><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonMarketing\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"890,844,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\"></span></div></div></div></div></div></div></div></div></div><div id=\"CybotCookiebotDialogBodyEdgeMoreDetails\"><a id=\"CybotCookiebotDialogBodyEdgeMoreDetailsLink\" href=\"\" class=\"\" data-r=\"985,846,127,30\" data-pos=\"static\">Prikaži detalje</a></div></div></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div><div id=\"CybotCookiebotDialogFooter\" class=\"CybotCookiebotScrollContainer\"><div class=\"CybotCookiebotScrollArea\"><div id=\"CybotCookiebotDialogBodyButtons\"><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper CybotCookiebotDialogBodyContentControlsWrapper CybotCooki\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyButtonsWrapper\"><button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"1090,566,286,51\" data-pos=\"static\">Prihvati sve</button><button id=\"CybotCookiebotDialogBodyLevelButtonCustomize\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button><button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"1090,624,286,51\" data-pos=\"static\">Prihvati odabrane</button><button id=\"CybotCookiebotDialogBodyButtonDecline\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"1090,683,286,51\" data-pos=\"static\">Odbij sve</button></div></div></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div></div></div>"
+ }
+}

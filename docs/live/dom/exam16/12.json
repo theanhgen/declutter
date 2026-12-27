@@ -1,0 +1,142 @@
+{
+ "host": "bowandribbon.com.mt",
+ "country": "mt",
+ "lang": "en",
+ "pass": "second, rule off",
+ "ruleOff": "rakshaos",
+ "right": "\"Manage\", then \"Reject All\" (was pressed three times; the banner came back each time)",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "Reject All",
+  "lines": [
+   [
+    2094,
+    "2085 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2233,
+    "2226 ms reader: settings “Manage” <header class=\"site-header site-header-nav--open\"> floats · score 0 not about cookies · “Search” other, “CONFIRMATION” save leaves the page · switches 0, on 0 <div class=\"small-promo\"> plain · score 0 not about cookies · · swi…"
+   ],
+   [
+    2233,
+    "2226 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    2235,
+    "2230 ms gate: look 2 a box about cookies, reader on its way"
+   ],
+   [
+    3915,
+    "3910 ms reader: the settings show “Reject All” (reject) <div#raksha-modal-overlay class=\"\"> floats · score 15 · “Settings” settings, “” other, “” other, “” other, “Save Preference” save, “Accept All” accept, “Reject All” reject · switches 2, on 0 <div class=\"\"…"
+   ],
+   [
+    4330,
+    "4326 ms reader: pressed, the banner is gone 2"
+   ],
+   [
+    6149,
+    "6145 ms reader: loaded turn 1 → 1"
+   ],
+   [
+    6675,
+    "6670 ms reader: the settings show “Reject All” (reject) <div#raksha-modal-overlay class=\"\"> floats · score 15 · “Settings” settings, “” other, “” other, “” other, “Save Preference” save, “Accept All” accept, “Reject All” reject · switches 2, on 0 <div class=\"\"…"
+   ],
+   [
+    7105,
+    "7101 ms reader: pressed, the banner is gone 4"
+   ],
+   [
+    9431,
+    "9427 ms reader: the settings show “Reject All” (reject) <div#raksha-modal-overlay class=\"\"> floats · score 15 · “Settings” settings, “” other, “” other, “” other, “Save Preference” save, “Accept All” accept, “Reject All” reject · switches 2, on 0 <div class=\"\"…"
+   ],
+   [
+    9840,
+    "9836 ms reader: pressed, the banner is gone 6"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "1020,693,360,187",
+   "window": "1400,900"
+  },
+  "text": "We respect your privacy This website uses cookies to ensure you get the best experience on our website. Learn more OK Manage",
+  "buttons": [
+   {
+    "text": "Learn more",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "OK",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Manage",
+    "tag": "button",
+    "kind": "settings"
+   }
+  ],
+  "ancestors": [
+   "body.template-index.site-header-sticky static 0,0,1400,8459",
+   "html.js.no-touch static 0,0,1400,900"
+  ],
+  "html": "<div id=\"raksha-consent-banner\" data-r=\"1020,693,360,187\" data-pos=\"fixed\"> <div> <div> <div> <h4>We respect your privacy</h4> <p> This website uses cookies to ensure you get the best experience on our website. <a href=\"https://bow-ribbon.myshopify.com/pages/privacy-policy-gdpr\" data-r=\"1045,764,279,38\" data-pos=\"static\">Learn more</a> </p> </div> <div> <button id=\"raksha-accept\" data-r=\"1045,816,150,39\" data-pos=\"static\">OK</button> <button id=\"raksha-manage\" data-r=\"1203,816,152,39\" data-pos=\"static\">Manage</button> </div> </div> </div> </div>"
+ },
+ "settingsPressed": "Manage",
+ "second": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Settings Cookie Usage We use cookies to ensure the basic functionalities of the website and to enhance your online experience. You can choose to accept cookies or opt-out whenever you want. For more details, read the full privacy policy. Marketing Essential Required Category Analytics More Information For any queries in relation to our policy on cookies and your choices, please contact us. Consent ID: <id> Save Preference Accept All Reject All",
+  "buttons": [
+   {
+    "text": "",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Save Preference",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Accept All",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Reject All",
+    "tag": "button",
+    "kind": "refuse"
+   }
+  ],
+  "ancestors": [
+   "body.template-index.site-header-sticky static 0,0,1400,8459",
+   "html.js.no-touch static 0,0,1400,900"
+  ],
+  "html": "<div id=\"raksha-modal-overlay\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div id=\"raksha-modal\">  <div> <div id=\"tab-settings\">Settings</div> <div id=\"raksha-modal-close\"> <svg></svg> </div> </div>  <div> <div> <div> <svg></svg> </div> <h2>Cookie Usage</h2> <p>We use cookies to ensure the basic functionalities of the website and to enhance your online experience. You can choose to accept cookies or opt-out whenever you want. For more details, read the full privacy policy.</p> </div> <div> <div> <div> <div> <span>Marketing</span> </div> <div> <label class=\"raksha-switch\"> <input type=\"checkbox\" id=\"raksha-chk-marketing\" data-r=\"833,401,0,0\" data-pos=\"static\"></input> <span class=\"raksha-slider\"></span> </label> <button class=\"raksha-expand-btn\" data-r=\"885,387,24,24\" data-pos=\"static\"> <svg></svg> </button> </div> </div> <div id=\"raksha-desc-marketing\" data-r=\"hidden\"></div> </div> <div> <div> <div> <span>Essential</span> <span>Required Category</span> </div> <div> <label class=\"raksha-switch\"> <input type=\"checkbox\" id=\"raksha-chk-essential\" checked=\"\" disabled=\"\" data-r=\"833,471,0,0\" data-pos=\"static\"></input> <span class=\"raksha-slider\"></span> </label> <button class=\"raksha-expand-btn\" data-r=\"885,457,24,24\" data-pos=\"static\"> <svg></svg> </button> </div> </div> <div id=\"raksha-desc-essential\" data-r=\"hidden\"></div> </div> <div> <div> <div> <span>Analytics</span> </div> <div> <label class=\"raksha-switch\"> <input type=\"checkbox\" id=\"raksha-chk-analytics\" data-r=\"833,541,0,0\" data-pos=\"static\"></input> <span class=\"raksha-slider\"></span> </label> <button class=\"raksha-expand-btn\" data-r=\"885,527,24,24\" data-pos=\"static\"> <svg></svg> </button> </div> </div> <div id=\"raksha-desc-analytics\" data-r=\"hidden\"></div> </div> </div> <div> <p><strong>More Information</strong></p> <p>For any queries in relation to our policy on cookies and your choices, please contact us.</p> <p>Consent ID: <span><id></span></p> </div> </div>  <div> <button id=\"raksha-btn-save\" data-r=\"481,726,169,41\" data-pos=\"static\">Save Preference</button> <button id=\"raksha-btn-accept\" data-r=\"662,726,125,41\" data-pos=\"static\">Accept All</button> <button id=\"raksha-btn-reject\" data-r=\"799,726,120,41\" data-pos=\"static\">Reject All</button> </div>  </div></div>"
+ }
+}

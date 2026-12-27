@@ -1,0 +1,71 @@
+{
+ "host": "www.tennisenpadelvlaanderen.be",
+ "country": "be",
+ "lang": "nl-NL",
+ "pass": "first",
+ "right": "\"Cookies beheren\", then the choice there (second screen not recorded)",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    2723,
+    "1900 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2814,
+    "1990 ms reader: form <li#layout_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_nccd_75841994 class=\"lfr-nav-item nav-item nav-trigger\"> plain · score 0 not about cookies · · switches 0, on 0 <div class=\"lfr-layout-structure-ite…"
+   ],
+   [
+    2816,
+    "1992 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    3378,
+    "2555 ms reader: score 6 not about <li#layout_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_nccd_75841994 class=\"lfr-nav-item nav-item nav-trigger\"> plain · score 0 not about cookies · · switches 0, on 0 <div class=\"lfr-layout-…"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "99",
+   "rect": "876,579,500,297",
+   "window": "1400,900"
+  },
+  "text": "Cookie-instellingen Cookies beheren Alle cookies accepteren Deze website maakt gebruik van cookies om jou een optimale surfervaring te bieden. Denk maar aan een betere online dienstverlening, het tonen van mediacontent zoals videomateriaal via Vimeo en YouTube, links naar onze socialemediatoepassingen, etc. Wens je meer uitleg over ons cookiebeleid? Klik hier .",
+  "buttons": [
+   {
+    "text": "Cookies beheren",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Alle cookies accepteren",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "hier",
+    "tag": "a",
+    "role": "button",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "div#fragment-<id> static 0,5247,1400,0",
+   "div.lfr-layout-structure-item-aca-aca-cookies-banner.lfr-layout-structure-item-<id> static 0,5247,1400,0",
+   "div#main-content.layout-content.portlet-layout static 0,16,1400,5231",
+   "section#content.flex-fill static 0,0,1400,5247",
+   "div#wrapper.d-flex.flex-column.flex-fill relative 0,0,1400,900",
+   "div.d-flex.flex-column.min-vh-100 static 0,0,1400,900",
+   "body.controls-visible.chrome.yui3-skin-sam static 0,0,1400,1110",
+   "html.context--tennis.context-switch--tennis.js relative 0,0,1400,1110"
+  ],
+  "html": "<div role=\"dialog\" aria-live=\"polite\" class=\"cookie-dialog\" data-r=\"876,579,500,297\" data-pos=\"fixed\"> <h3 class=\"cookie-title__message\"><span>Cookie-instellingen</span></h3> <h3 class=\"cookie-title__options hidden\" data-r=\"hidden\"></h3> <div class=\"cookie-actions cookie-actions__message\"><button class=\"button-rect-primary-outline cookie-button cookie-button__options\" data-r=\"900,646,162,38\" data-pos=\"static\"> <span>Cookies beheren</span> </button> <button class=\"button-rect-primary cookie-button cookie-button__all\" data-r=\"1067,646,215,38\" data-pos=\"static\"> <span>Alle cookies accepteren</span> </button> </div> <div class=\"cookie-message\"><span> Deze website maakt gebruik van cookies om jou een optimale surfervaring te bieden. Denk maar aan een betere online dienstverlening, het tonen van mediacontent zoals videomateriaal via Vimeo en YouTube, links naar onze socialemediatoepassingen, etc. Wens je meer uitleg over ons cookiebeleid? Klik </span> <a aria-label=\"learn more about cookies\" role=\"button\" tabindex=\"0\" class=\"cookie-message__link\" href=\"https://www.tennisenpadelvlaanderen.be/cookies\" data-r=\"1073,828,29,24\" data-pos=\"relative\"> <span>hier</span> </a>. </div> <div class=\"cookie-options hidden\" data-r=\"hidden\"></div> <div class=\"cookie-actions cookie-actions__options hidden\" data-r=\"hidden\"></div> </div>"
+ }
+}

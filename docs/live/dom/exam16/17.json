@@ -1,0 +1,128 @@
+{
+ "host": "carpetaciudadana.gob.es",
+ "country": "es",
+ "lang": "es",
+ "pass": "second, rule off",
+ "ruleOff": "carpetaciudadana",
+ "right": "\"Configuración de cookies\", then \"Confirmar mis preferencias\" with every group off (was pressed, the banner stayed)",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "",
+  "lines": [
+   [
+    1802,
+    "1442 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1981,
+    "1588 ms reader: answers something else:Mis escritos y solicitudes <header class=\"header\"> floats · score 0 not about cookies · “Español” other, “Català” other, “Galego” other, “Euskara” other, “Valencià” other, “English” other · switches 0, on 0 <app-header-pr…"
+   ],
+   [
+    1981,
+    "1591 ms gate: look 2 a box about cookies, reader on its way"
+   ],
+   [
+    2634,
+    "2273 ms reader: settings “Configuración de cookies” <section class=\"main\"> floats named · score 17 · “Configuración de cookies” settings, “Aceptar todas las cookies” accept · switches 0, on 0 <div class=\"cc-cookies \"> named · score 21 · “Configuración de cooki…"
+   ],
+   [
+    4393,
+    "4032 ms reader: the settings show “Confirmar mis preferencias” (save) <div#modalConfigCookies class=\"modal fade show\"> floats named · score 15 · “Close” close, “Confirmar mis preferencias” save, “Permitir todas” accept · switches 2, on 2 <div class=\"cc-cookies…"
+   ],
+   [
+    5677,
+    "5318 ms reader: pressed, the banner is still there 1"
+   ],
+   [
+    5677,
+    "5318 ms reader: puts the settings away again"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "999",
+   "rect": "0,0,1400,276",
+   "window": "1400,900"
+  },
+  "text": "Gestión de cookies Este portal web utiliza cookies propias con el fin garantizar su correcto funcionamiento y facilitarte información más personalizada. Asimismo, este portal contiene enlaces a sitios web de terceros con políticas de cookies y privacidad ajenas que podrás decidir si aceptas o no cuando accedas a ellos. Puedes obtener más información aquí , así como aceptar o rechazar las cookies de personalización: Configuración de cookies Aceptar todas las cookies",
+  "buttons": [
+   {
+    "text": "aquí",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Configuración de cookies",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Aceptar todas las cookies",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "div.cc-cookies static 0,135,1400,0",
+   "div.cookies static 0,135,1400,0",
+   "div#container-49a7419e8c.cmp-container static 0,135,1400,0",
+   "div static 0,135,1400,0",
+   "div.xfpage.page.basicpage static 0,135,1400,0",
+   "div.cmp-experiencefragment.cmp-experiencefragment-- static 0,135,1400,0",
+   "div.header-xf.experiencefragment static 0,135,1400,0",
+   "div#container-7cad89f0a5.cmp-container static 0,135,1400,4442"
+  ],
+  "html": "<section class=\"main\" role=\"dialog\" aria-labelledby=\"cookies\" aria-hidden=\"false\" tabindex=\"0\" data-r=\"0,0,1400,276\" data-pos=\"fixed\"> <div class=\"dnt-title dnt-txt-title-300\"> <div><div id=\"title-a245cfd8f3\" class=\"cmp-title\"> <h1 class=\"cmp-title__text dnt-title-default\"> Gestión de cookies </h1></div> </div> </div> <div class=\"dnt-text\"> <div><div id=\"text-7f5490be4c\" class=\"cmp-text dnt-title-default\"> <p><b>Este portal web utiliza cookies propias con el fin garantizar su correcto funcionamiento y facilitarte información más personalizada.</b></p><p><b>Asimismo, este portal contiene enlaces a sitios web de terceros con políticas de cookies y privacidad ajenas que podrás decidir si aceptas o no cuando accedas a ellos. Puedes obtener más información <a href=\"https://estaticoscarpeta.carpetaciudadana.gob.es/content/carpeta-ciudadana/es/politica-cookies\" data-r=\"237,122,36,19\" data-pos=\"static\">aquí </a>, así como aceptar o rechazar las cookies de personalización:</b></p></div> </div> </div> <div class=\"main-buttons\"> <div class=\"dnt-btn-block btn-cookies-config\"> <button type=\"button\" id=\"button-61ec9e290b\" class=\"dnt-cmp-btn dnt-btn dnt-btn-secondary dnt-btn-size-default    \" data-r=\"871,208,223,44\" data-pos=\"static\"> <span class=\"link-button-styles\"> <span class=\"cmp-button__text\">Configuración de cookies</span></span></button> </div> <div class=\"dnt-btn-block btn-cookies-accept\"> <button type=\"button\" id=\"button-b489fc9db1\" class=\"dnt-cmp-btn dnt-btn dnt-btn-primary dnt-btn-size-default    \" data-r=\"1125,208,227,44\" data-pos=\"static\"> <span class=\"link-button-styles\"> <span class=\"cmp-button__text\">Aceptar todas las cookies</span></span></button> </div> </div> </section>"
+ },
+ "settingsPressed": "Configuración de cookies",
+ "second": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "1055",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Configuración de preferencia de la privacidad Con el objetivo de que estés adecuadamente informado sobre cómo y para qué usamos las cookies ponemos a tu disposición un listado con cada una de las categorías de cookies que usamos en Mi Carpeta Ciudadana para que puedas saber más sobre cada una de ellas y cambiar su configuración. Ten en cuenta que el bloqueo de algunos tipos de cookies puede afectar tu experiencia de navegación por la web. Si no configuras tus preferencias, al estar nuestras cookies desactivadas por defecto, entenderemos que las rechazas y sólo instalaremos las necesarias para que puedas navegar correctamente. Por otro lado, si presionas el botón “Permitirlas todas” aceptas el uso de todas las cookies. Política de cookies Gestionar las preferencias de consentimiento Cookies técnicas Las cookies técnicas o necesarias son esenciales para que nuestra web pueda funcionar correctamente e incluye funcionalidades básicas como identificar la sesión. Por estos motivos las cookies técnicas no se pueden desactivar. Cookies personalización Al utilizar cookies de personalización, la página web puede recordar información durante tu tiempo de navegación asociada a la forma en que la página se comporta o el aspecto que tiene, o mejorar las consultas del Chatbot. Confirmar mis preferencias Permitir todas",
+  "buttons": [
+   {
+    "text": "Close",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Política de cookies",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Confirmar mis preferencias",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Permitir todas",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "div.cc-cookies static 0,135,1400,0",
+   "div.cookies static 0,135,1400,0",
+   "div#container-49a7419e8c.cmp-container static 0,135,1400,0",
+   "div static 0,135,1400,0",
+   "div.xfpage.page.basicpage static 0,135,1400,0",
+   "div.cmp-experiencefragment.cmp-experiencefragment-- static 0,135,1400,0",
+   "div.header-xf.experiencefragment static 0,135,1400,0",
+   "div#container-7cad89f0a5.cmp-container static 0,135,1400,4442"
+  ],
+  "html": "<div class=\"modal fade show\" id=\"modalConfigCookies\" tabindex=\"-1\" aria-labelledby=\"modalConfigCookieLabel\" aria-modal=\"true\" role=\"dialog\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"> <div> <div class=\"modal-dialog\"> <div class=\"modal-content\"> <div class=\"modal-header\"> <button type=\"button\" class=\"btn-close\" aria-label=\"Close\" data-r=\"1041,37,32,32\" data-pos=\"static\"></button> </div> <div class=\"modal-body\"> <div class=\"dnt-title dnt-txt-title-100\"> <div><div id=\"title-9d898b2d2e\" class=\"cmp-title\"> <h1 class=\"cmp-title__text dnt-title-default\"> Configuración de preferencia de la privacidad </h1></div> </div> </div> <div class=\"dnt-text\"> <div><div id=\"text-b3f021a533\" class=\"cmp-text dnt-title-default\"> <p>Con el objetivo de que estés adecuadamente informado sobre cómo y para qué usamos las cookies ponemos a tu disposición un listado con cada una de las categorías de cookies que usamos en Mi Carpeta Ciudadana para que puedas saber más sobre cada una de ellas y cambiar su configuración. Ten en cuenta que el bloqueo de algunos tipos de cookies puede afectar tu experiencia de navegación por la web.<a href=\"https://estaticoscarpeta.carpetaciudadana.gob.es/content/carpeta-ciudadana/es/politica-cooki\" data-r=\"771,207,0,19\" data-pos=\"static\"></a></p><p><b>Si no configuras tus preferencias, al estar nuestras cookies desactivadas por defecto, entenderemos que las rechazas y sólo instalaremos las necesarias para que puedas navegar correctamente.</b></p><p> </p><p>Por otro lado, si presionas el botón “Permitirlas todas” aceptas el uso de todas las cookies. <a href=\"https://estaticoscarpeta.carpetaciudadana.gob.es/content/carpeta-ciudadana/es/politica-cookies\" data-r=\"429,399,138,19\" data-pos=\"static\">Política de cookies</a></p></div> </div> </div> <div class=\"dnt-title dnt-txt-title-100\"> <div><div id=\"title-11227bbf06\" class=\"cmp-title\"> <h1 class=\"cmp-title__text dnt-title-default\"> Gestionar las preferencias de consentimiento </h1></div> </div> </div> <div class=\"configCookies\"> <div class=\"requiredCookies\"> <div class=\"dnt-text\"> <div><div id=\"text-a097706501\" class=\"cmp-text dnt-title-default\"> <p><b>Cookies técnicas</b>Las cookies técnicas o necesarias son esenciales para que nuestra web pueda funcionar correctamente e incluye funcionalidades básicas como identificar la sesión. Por estos motivos las cookies técnicas no se pueden desactivar.</p></div> </div> </div> <div class=\"form-check form-switch\"> <input class=\"form-check-input\" id=\"requiredCookies\" type=\"checkbox\" role=\"switch\" checked=\"\" data-r=\"987,496,63,31\" data-pos=\"absolute\"></input> <div id=\"cc-config-cookies_tooltip\" class=\"d-none\" data-r=\"hidden\"></div> </div> </div> <div class=\"additionalCookies\"> <div class=\"dnt-text\"> <div><div id=\"text-9bf6344789\" class=\"cmp-text dnt-title-default\"> <p><b>Cookies personalización</b>Al utilizar cookies de personalización, la página web puede recordar información durante tu tiempo de navegación asociada a la forma en que la página se comporta o el aspecto que tiene, o mejorar las consultas del Chatbot.</p></div> </div> </div> <div class=\"form-check form-switch\"> <input class=\"form-check-input\" type=\"checkbox\" role=\"switch\" id=\"acceptAdditionalCookies\" checked=\"\" data-r=\"987,650,63,31\" data-pos=\"absolute\"></input> </div> </div> </div> <div class=\"modal-buttons\"> <div class=\"dnt-btn-block\" id=\"btnConfigCookies\"> <button type=\"button\" id=\"button-89bed3ed66\" class=\"dnt-cmp-btn dnt-btn dnt-btn-secondary dnt-btn-size-default    \" data-r=\"632,823,238,44\" data-pos=\"static\"> <span class=\"link-button-styles\"> <span class=\"cmp-button__text\">Confirmar mis preferencias</span></span></button> </div> <div class=\"dnt-btn-block btn-cookies-accept\"> <button type=\"button\" id=\"button-6c685f134d\" class=\"dnt-cmp-btn dnt-btn dnt-btn-primary dnt-btn-size-default    \" data-r=\"885,823,141,44\" data-pos=\"static\"> <span class=\"link-button-styles\"> <span class=\"cmp-button__text\">Permitir todas</span></span></button> </div> </div> </div> </div> </div> </div> </div>"
+ }
+}

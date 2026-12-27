@@ -1,0 +1,69 @@
+{
+ "host": "cdon.se",
+ "country": "se",
+ "lang": "sv-SE",
+ "pass": "second, rule off",
+ "ruleOff": "didomi",
+ "right": "\"Mer information →\", then the refusal there. Left alone because the reader found a price (\"9 kr\")",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    2663,
+    "2659 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2836,
+    "2832 ms reader: price:9 kr <div#didomi-popup class=\"didomi-popup-backdrop didomi-notice-popup didomi-popup__back\"> floats · score 9 · “Visa våra partners” other, “Mer information →” other, “Godkänn och stäng” accept · switches 0, on 0 <div class=\"notranslate d…"
+   ],
+   [
+    2836,
+    "2832 ms gate: look 3 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Cookies och liknande tekniker. CDON AB och våra partners använder cookies och liknande tekniker för att ge besökare på webbplatsen bästa möjliga online- och köpupplevelse. Genom att samla in, lagra och behandla data om hur du använder webbplatsen kan vi förbättra webbplatsen, dess innehåll, och relevansen av vår marknadsföring och personaliserade annonser. Du kan välja att \"Godkänna\" alla eller göra val under \"Mer information\" och \"Visa våra partners\". Nödvändiga cookies är alltid aktiva. Dina inställningar gäller för denna webbplats och lagras i högst 13 månader. Du kan ändra dina preferenser eller återkalla ditt samtycke när som helst på \"Anpassa cookies\" i sidfoten. För mer information, läs vår Integritetspolicy. Visa våra partners Mer information → Godkänn och stäng",
+  "buttons": [
+   {
+    "text": "Integritetspolicy.",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Visa våra partners",
+    "tag": "a",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Mer information →",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Godkänn och stäng",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "div.notranslate.didomi-screen-medium.didomi-consent-popup__<id> static 0,0,0,0",
+   "div#didomi-host.didomi-host static 0,0,0,0",
+   "body.didomi-popup-open static 0,0,1400,9428",
+   "html static 0,0,1400,9428"
+  ],
+  "html": "<div id=\"didomi-popup\" class=\"didomi-popup-backdrop didomi-notice-popup didomi-popup__backdrop\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div class=\"didomi-exterior-border didomi-popup__exterior-border\"><div class=\"didomi-popup-container didomi-popup__dialog didomi-popup-notice didomi-popup-notice-info-type \" role=\"dialog\" aria-modal=\"true\" aria-label=\"Välkommen till CDON AB Samtyckeshantering\" data-testid=\"notice\"><div class=\"didomi-popup-view\" tabindex=\"-1\" role=\"document\"><div class=\"didomi-popup-notice-logo-container\"><img aria-label=\"Logo\"></img></div><div class=\"didomi-popup-notice-text-container\"><div class=\"didomi-popup-notice-text\"><p><b>Cookies och liknande tekniker.</b>CDON AB och våra partners använder cookies och liknande tekniker för att ge besökare på webbplatsen bästa möjliga online- och köpupplevelse. Genom att samla in, lagra och behandla data om hur du använder webbplatsen kan vi förbättra webbplatsen, dess innehåll, och relevansen av vår marknadsföring och personaliserade annonser. Du kan välja att \"Godkänna\" alla eller göra val under \"Mer information\" och \"Visa våra partners\". Nödvändiga cookies är alltid aktiva. Dina inställningar gäller för denna webbplats och lagras i högst 13 månader. Du kan ändra dina preferenser eller återkalla ditt samtycke <a href=\"https://cdon.se/cdon/integritetspolicy/\" data-r=\"451,559,125,20\" data-pos=\"static\">Integritetspolicy.</a></p></div><a tabindex=\"0\" class=\"didomi-notice-view-partners-link\" role=\"button\" data-r=\"451,601,498,24\" data-pos=\"static\"><span>Visa våra partners</span></a></div><div id=\"buttons\" class=\"multiple didomi-buttons didomi-popup-notice-buttons\"><button id=\"didomi-notice-learn-more-button\" class=\"didomi-components-button didomi-button didomi-learn-more-button didomi-button-standard standard-butt\" aria-label=\"Mer information: Konfigurera dina samtycken\" data-r=\"482,655,210,40\" data-pos=\"static\"><span>Mer information →</span></button><button id=\"didomi-notice-agree-button\" class=\"didomi-components-button didomi-button didomi-dismiss-button didomi-components-button--color didomi-\" aria-label=\"Godkänn och stäng: Godkänn vår databearbetning och stäng\" data-r=\"702,655,217,40\" data-pos=\"static\"><span>Godkänn och stäng</span></button></div><div></div></div></div></div></div>"
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "host": "www.lachainemeteo.be",
+ "country": "be",
+ "lang": "fr",
+ "pass": "false wall",
+ "right": "\"RÉGLAGES\", then \"Tout Refuser\". A false wall: declutter reported a pay wall",
+ "refuser": {
+  "build": "83763a7",
+  "state": "wall",
+  "by": "AppConsent legacy",
+  "pressed": "",
+  "lines": [
+   [
+    1871,
+    "1866 ms gate: a rule has the banner AppConsent legacy"
+   ],
+   [
+    2137,
+    "651 ms background: load: no. state wall, by AppConsent legacy"
+   ],
+   [
+    2139,
+    "651 ms gate: look 1 a box about cookies, the background said no"
+   ]
+  ]
+ },
+ "first": {
+  "where": "frame",
+  "style": {
+   "position": "static",
+   "z": "auto",
+   "rect": "0,0,1400,0",
+   "window": "1400,900"
+  },
+  "text": "Se connecter ou s'abonner Faites un choix pour vos données Nos 249 partenaires et nous-mêmes utilisons des cookies ou des technologies équivalentes pour stocker et/ou accéder à des informations sur votre appareil. Nous pouvons aussi utiliser certaines de vos données personnelles (comme vos données de navigation et votre adresse IP) pour : vous présenter des publicités et du contenu personnalisés, mesurer la performance publicitaire et du contenu et en apprendre plus sur leur audience, développer et améliorer les produits de nos partenaires. Certains partenaires peuvent collecter et traiter vos données personnelles car ils agissent dans le cadre de leurs intérêts légitimes. Vous pouvez vous y opposer en utilisant les options disponibles lorsque vous cliquez sur le bouton Paramètres/Réglages Vous pouvez paramétrer vos choix pour accepter les cookies ou non, ou vous y opposer lorsque l’intérêt légitime est utilisé. Vous pourrez également modifier vos préférences ou retirer votre consentement à tout moment en cliquant sur le lien \"Afficher le centre de confidentialité\" en bas de page de ce site. Pour en savoir plus, consultez notre politique cookies. RÉGLAGES TOUT ACCEPTER",
+  "buttons": [
+   {
+    "text": "Se connecter ou s'abonner",
+    "tag": "button"
+   },
+   {
+    "text": "Nos 249 partenaires",
+    "tag": "a"
+   },
+   {
+    "text": "politique cookies",
+    "tag": "a"
+   },
+   {
+    "text": "RÉGLAGES",
+    "tag": "button"
+   },
+   {
+    "text": "TOUT ACCEPTER",
+    "tag": "button"
+   }
+  ],
+  "ancestors": [
+   "body static 0,0,1400,0",
+   "html static 0,0,1400,0"
+  ],
+  "html": "<div class=\"frame-root\" data-r=\"0,0,1400,0\" data-pos=\"static\"><div class=\"frame-content\"><div class=\"sc-65s3z3-0 cZvKkL\"><div class=\"sc-sq9wn4-0 cDeLfA banner banner--modal\"><div class=\"sc-sq9wn4-1 dHlmoX\"><div><div class=\"sc-17rhrsc-0 dkMZMt\"><button class=\"sc-17rhrsc-1 lmZvEX button__skip\" data-r=\"845,231,155,15\" data-pos=\"static\"><span class=\"sc-17rhrsc-2 fUnQAr\">Se connecter ou s'abonner</span></button></div></div><div class=\"sc-ghb8h9-1 dGGyEZ\"><div class=\"sc-ghb8h9-0 foXXFl\"><div class=\"sc-ghb8h9-2 eynitj\"><div class=\"sc-ghb8h9-3 bHauxg\"><header class=\"sc-ghb8h9-4 rIAfb banner__header\"><h2 class=\"sc-1vlt5h-0 sc-18sdbec-0 gnuvAe title baseText\">Faites un choix pour vos données</h2></header><main class=\"sc-ghb8h9-6 cGYkoK\"><p class=\"sc-1vlt5h-0 jClVwC banner__mainContent baseText\"><a class=\"sc-i5da8b-0 fTujSL link\" href=\"\" data-r=\"400,285,126,16\" data-pos=\"static\">Nos 249 partenaires</a> et nous-mêmes utilisons des cookies ou des technologies équivalentes pour stocker et/ou accéder à des informations sur votre appareil. Nous pouvons aussi utiliser certaines de vos données personnelles (comme vos données de navigation et votre adresse IP) pour : vous présenter des publicités et du contenu personnalisés, mesurer la performance publicitaire et du contenu et en apprendre plus sur leur audience, développer et améliorer les produits de nos partenaires.  Certains partenaires peuvent collecter et traiter vos données personnelles car ils agissent dans le cadre de leurs intérêts légitimes. Vous pouvez vous y opposer en utilisant les options disponibles lorsque vous cliquez sur le bouton Paramètres/Réglages</p><p id=\"showDetails\" class=\"sc-1vlt5h-0 sc-ghb8h9-7 efHusX baseText\" data-r=\"hidden\"></p><p id=\"hideDetails\" class=\"sc-1vlt5h-0 sc-19kdgkb-0 igNFqF sc-19kdgkb-1 kcpKEE banner__moreContent baseText\" data-r=\"hidden\"></p><p class=\"sc-1vlt5h-0 jClVwC sc-19kdgkb-1 kcpKEE banner__moreContent baseText\">Vous pouvez paramétrer vos choix pour accepter les cookies ou non, ou vous y opposer lorsque l’intérêt légitime est utilisé. Vous pourrez également modifier vos préférences ou retirer votre consentement à tout moment en cliquant sur le lien \"Afficher le centre de confidentialité\" en bas de page de ce site. Pour en savoir plus, consultez notre <a class=\"sc-i5da8b-0 fTujSL link\" href=\"https://www.lachainemeteo.com/services-meteo/info/cookies\" data-r=\"626,539,104,16\" data-pos=\"static\">politique cookies</a>.</p></main></div></div></div><aside class=\"sc-f7uhhq-0 dtVDDO controlArea banner__controlArea\" aria-label=\"controlArea\"><section class=\"sc-f7uhhq-1 dszFIw\"><button class=\"sc-1epc5np-0 SmxDE sc-f7uhhq-2 coEmEP button button__openPrivacyCenter\" type=\"button\" data-r=\"634,613,218,40\" data-pos=\"relative\"><span class=\"sc-1vlt5h-0 sc-1epc5np-1 gsYaoZ baseText\">Réglages</span></button><button class=\"sc-1epc5np-0 cCOHkA sc-f7uhhq-2 coEmEP button button--filled button__acceptAll\" type=\"button\" data-r=\"868,613,132,40\" data-pos=\"relative\"><span class=\"sc-1vlt5h-0 sc-1epc5np-1 gsYaoZ baseText\">Tout Accepter</span></button></section></aside></div></div></div></div></div></div>",
+  "frame": "about:srcdoc"
+ },
+ "settingsPressed": "Réglages",
+ "second": {
+  "where": "frame",
+  "style": {
+   "position": "static",
+   "z": "auto",
+   "rect": "0,0,1400,0",
+   "window": "1400,900"
+  },
+  "text": "Préférences sur l'utilisation de vos données : Autorisez ou refusez la collecte de vos données pour les finalités suivantes: Stocker et/ou accéder à des informations sur un appareil 231 partenaires En savoir plus Publicités et contenu personnalisés, mesure de performance des publicités et du contenu, études d’audience et développement de services 246 partenaires En savoir plus Voir les finalités obligatoires (3) Fonctionnalités utiles pour faire fonctionner les finalités, paramétrez: Utiliser des données de géolocalisation précises 87 partenaires En savoir plus Identifier les appareils à partir des informations demandées explicitement 35 partenaires En savoir plus Voir les fonctionnalités obligatoires (3) Tout Refuser Tout Accepter Affiner par partenaire (249) Durée de conservation de vos choix sur votre appareil Notre cookie appconsent et notre clé Local storage appconsent collectent et stockent votre consentement pendant une période de conservation maximale de 365 jours. AppConsent by SFBX 0/4 choix ENREGISTRER",
+  "buttons": [
+   {
+    "text": "En savoir plus",
+    "tag": "a"
+   },
+   {
+    "text": "En savoir plus",
+    "tag": "a"
+   },
+   {
+    "text": "Voir les finalités obligatoires (3)",
+    "tag": "a"
+   },
+   {
+    "text": "En savoir plus",
+    "tag": "a"
+   },
+   {
+    "text": "En savoir plus",
+    "tag": "a"
+   },
+   {
+    "text": "Voir les fonctionnalités obligatoires (3)",
+    "tag": "a"
+   },
+   {
+    "text": "Tout Refuser",
+    "tag": "a"
+   },
+   {
+    "text": "Tout Accepter",
+    "tag": "a"
+   },
+   {
+    "text": "Affiner par partenaire (249)",
+    "tag": "a"
+   },
+   {
+    "text": "",
+    "tag": "a"
+   },
+   {
+    "text": "SFBX",
+    "tag": "a"
+   },
+   {
+    "text": "ENREGISTRER",
+    "tag": "button"
+   }
+  ],
+  "ancestors": [
+   "body static 0,0,1400,0",
+   "html static 0,0,1400,0"
+  ],
+  "html": "<div class=\"frame-root\" data-r=\"0,0,1400,0\" data-pos=\"static\"><div class=\"frame-content\"><div class=\"sc-65s3z3-0 cZvKkL\"><div class=\"sc-65s3z3-1 ebeBBW\"><div class=\"sc-65s3z3-1 ebeBBW page privacy__page\"><header class=\"sc-65s3z3-3 hOvgXI modalHeader privacy__modalHeader\"><div class=\"sc-6i0du4-0 hzbHNZ button__back\"><svg></svg></div><h1 class=\"sc-1vlt5h-0 sc-1948toy-0 kdyBHR header_title baseText\">Préférences sur l'utilisation de vos données :</h1></header><main class=\"sc-65s3z3-4 iUlrPB modalBody privacy__modalBody\"><section><div class=\"sc-ilaipl-0 igoXxA sectionTitle privacy__sectionTitle\"><span class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz  fadedText baseText\">Autorisez ou refusez la collecte de vos données pour les finalités suivantes:</span></div><div class=\"sc-g36idq-0 ddGCXh consentableItem iab-purpose-1\"><article class=\"sc-g36idq-1 dcGwEc\"><div class=\"sc-g36idq-2 bKCNYH\"><div class=\"sc-g36idq-3 bJCHFC\"><p class=\"sc-1vlt5h-0 sc-1948toy-0 ifCqIt consentableItem__title baseText\">Stocker et/ou accéder à des informations sur un appareil</p><div class=\"sc-g36idq-4 ctAgN consentableItem__vendorNumberLabel\"><span class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz sc-1grw2h3-0 kHVIZd fadedText baseText\">231 partenaires</span></div></div><div class=\"sc-130ktup-2 cqFiAi consentableItem__switchGroup\"><div class=\"sc-m51pss-0 hbqGmm\"><div class=\"sc-m51pss-1 tnTbb switch switch__disallow\"><svg></svg></div></div><div class=\"sc-m51pss-0 hbqGmm\"><div class=\"sc-m51pss-1 tnTbb switch switch__allow\"><svg></svg></div></div></div></div><a class=\"sc-i5da8b-0 fTujSL sc-qsyh68-0 cyXWsK consentableItem__link onMore__purpose linkAndRafter linkAndRaf\" data-r=\"372,345,665,16\" data-pos=\"static\">En savoir plus</a></article></div><div class=\"sc-g36idq-0 ddGCXh consentableItem iab-stack-42\"><article class=\"sc-g36idq-1 dcGwEc\"><div class=\"sc-g36idq-2 bKCNYH\"><div class=\"sc-g36idq-3 bJCHFC\"><p class=\"sc-1vlt5h-0 sc-1948toy-0 ifCqIt consentableItem__title baseText\">Publicités et contenu personnalisés, mesure de performance des publicités et du contenu, études d’audience et développement de services</p><div class=\"sc-g36idq-4 ctAgN consentableItem__vendorNumberLabel\"><span class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz sc-1grw2h3-0 kHVIZd fadedText baseText\">246 partenaires</span></div></div><div class=\"sc-130ktup-2 cqFiAi consentableItem__switchGroup\"><div class=\"sc-m51pss-0 hbqGmm\"><div class=\"sc-m51pss-1 tnTbb switch switch__disallow\"><svg></svg></div></div><div class=\"sc-m51pss-0 hbqGmm\"><div class=\"sc-m51pss-1 tnTbb switch switch__allow\"><svg></svg></div></div></div></div><a class=\"sc-i5da8b-0 fTujSL sc-qsyh68-0 cyXWsK consentableItem__link onMore__stack linkAndRafter linkAndRafte\" data-r=\"372,452,665,16\" data-pos=\"static\">En savoir plus</a></article></div></section><article class=\"sc-4sw17b-0 cYGfGM\"><a class=\"sc-i5da8b-0 fTujSL sc-qsyh68-0 cyXWsK link__mandatoryPurposes linkAndRafter linkAndRafter--right lin\" data-r=\"372,494,201,16\" data-pos=\"static\">Voir les finalités obligatoires (3)</a></article><section><div class=\"sc-ilaipl-0 igoXxA sectionTitle privacy__sectionTitle\"><span class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz  fadedText baseText\">Fonctionnalités utiles pour faire fonctionner les finalités, paramétrez:</span></div><div class=\"sc-g36idq-0 ddGCXh consentableItem iab-special-feature-1\"><article class=\"sc-g36idq-1 dcGwEc\"><div class=\"sc-g36idq-2 bKCNYH\"><div class=\"sc-g36idq-3 bJCHFC\"><p class=\"sc-1vlt5h-0 sc-1948toy-0 ifCqIt consentableItem__title baseText\">Utiliser des données de géolocalisation précises</p><div class=\"sc-g36idq-4 ctAgN consentableItem__vendorNumberLabel\"><span class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz sc-1grw2h3-0 kHVIZd fadedText baseText\">87 partenaires</span></div></div><div class=\"sc-130ktup-2 cqFiAi consentableItem__switchGroup\"><div class=\"sc-m51pss-0 hbqGmm\"><div class=\"sc-m51pss-1 tnTbb switch switch__disallow\"><svg></svg></div></div><div class=\"sc-m51pss-0 hbqGmm\"><div class=\"sc-m51pss-1 tnTbb switch switch__allow\"><svg></svg></div></div></div></div><a class=\"sc-i5da8b-0 fTujSL sc-qsyh68-0 cyXWsK consentableItem__link onMore__specialFeature linkAndRafter lin\" data-r=\"372,666,665,16\" data-pos=\"static\">En savoir plus</a></article></div><div class=\"sc-g36idq-0 ddGCXh consentableItem iab-special-feature-2\"><article class=\"sc-g36idq-1 dcGwEc\"><div class=\"sc-g36idq-2 bKCNYH\"><div class=\"sc-g36idq-3 bJCHFC\"><p class=\"sc-1vlt5h-0 sc-1948toy-0 ifCqIt consentableItem__title baseText\">Identifier les appareils à partir des informations demandées explicitement</p><div class=\"sc-g36idq-4 ctAgN consentableItem__vendorNumberLabel\"><span class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz sc-1grw2h3-0 kHVIZd fadedText baseText\">35 partenaires</span></div></div><div class=\"sc-130ktup-2 cqFiAi consentableItem__switchGroup\"><div class=\"sc-m51pss-0 hbqGmm\"><div class=\"sc-m51pss-1 tnTbb switch switch__disallow\"><svg></svg></div></div><div class=\"sc-m51pss-0 hbqGmm\"><div class=\"sc-m51pss-1 tnTbb switch switch__allow\"><svg></svg></div></div></div></div><a class=\"sc-i5da8b-0 fTujSL sc-qsyh68-0 cyXWsK consentableItem__link onMore__specialFeature linkAndRafter lin\" data-r=\"372,757,665,16\" data-pos=\"static\">En savoir plus</a></article></div></section><article class=\"sc-4sw17b-0 cYGfGM\"><a class=\"sc-i5da8b-0 fTujSL sc-qsyh68-0 cyXWsK link__mandatoryFeatures linkAndRafter linkAndRafter--right lin\" data-r=\"372,799,243,16\" data-pos=\"static\">Voir les fonctionnalités obligatoires (3)</a></article></main><footer class=\"sc-65s3z3-5 mltZE modalFooter privacy__modalFooter\"><section class=\"sc-4sw17b-1 hvuRMQ consents__buttons\"><a class=\"sc-i5da8b-0 fTujSL button__refuseAll link\" data-r=\"808,596,107,44\" data-pos=\"static\">Tout Refuser</a><a class=\"sc-i5da8b-0 fTujSL button__acceptAll link\" data-r=\"916,596,113,44\" data-pos=\"static\">Tout Accepter</a></section><section class=\"sc-we3acd-3 iMAXfn saveSection\"><section class=\"sc-we3acd-5 sc-we3acd-6 ieGHRy\"><a class=\"sc-i5da8b-0 fTujSL sc-we3acd-1 cVieet link__seeAllVendors link\" data-r=\"372,679,168,16\" data-pos=\"static\">Affiner par partenaire (249)</a><section class=\"sc-we3acd-2 dBchIi AppConsentStorageInfo\"><span class=\"sc-1vlt5h-0 sc-1s2f6sn-0 gpHeYZ baseText\">Durée de conservation de vos choix sur votre appareil</span><span class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz sc-1s2f6sn-1 dQPQXL fadedText baseText\">Notre cookie appconsent et notre clé Local storage appconsent collectent et stockent votre consentement pendant une période de conservation maximale de 365 jours.</span></section><div class=\"sc-we3acd-7 caJNPH\"><p class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz sc-4s6yp1-0 jGEPiC credits fadedText baseText\">AppConsent by <span class=\"sc-4s6yp1-1 bkyFCT\"><a href=\"https://sfbx.io/\" class=\"sc-4s6yp1-2 lhYocg link__SFBXlogo\" data-r=\"464,779,10,15\" data-pos=\"relative\"><svg></svg></a> <a class=\"sc-i5da8b-0 fTujSL sc-4s6yp1-3 cLSewx link__SFBX link\" href=\"https://sfbx.io/produits\" data-r=\"478,776,34,15\" data-pos=\"static\">SFBX</a></span></p></div></section><section class=\"sc-we3acd-5 hyMEnJ\"><div class=\"sc-1vlt5h-0 sc-rstcns-0 ePselz sc-we3acd-4 cnnOQE fadedText baseText\">0/4 choix</div><button class=\"sc-1epc5np-0 bWFcP sc-we3acd-0 iZeYgk button__save button button--filled button__acceptAll\" type=\"button\" disabled=\"\" data-r=\"889,743,140,40\" data-pos=\"relative\"><span disabled=\"true\" class=\"sc-1vlt5h-0 sc-1epc5np-1 gsYaoZ baseText\">Enregistrer</span></button></section></section></footer></div></div></div></div></div>",
+  "frame": "about:srcdoc"
+ }
+}

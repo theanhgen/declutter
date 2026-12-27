@@ -1,0 +1,232 @@
+{
+ "host": "www.weser-kurier.de",
+ "country": "de",
+ "lang": "de",
+ "pass": "second, rule off",
+ "ruleOff": "consentmanager.net",
+ "right": "\"EINSTELLUNGEN ODER ABLEHNEN\", then the refusal there. The refuser pressed \"Technisch notwendig\", the name of a group",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "Technisch notwendig",
+  "lines": [
+   [
+    1230,
+    "1225 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1365,
+    "1359 ms reader: reject “Technisch notwendig” <div#cmpbox2 class=\"cmpboxBG cmpstyleroot\"> floats · score 0 not about cookies · · switches 0, on 0 <div class=\"cmpboxinner\"> plain · score 16 · “Technisch notwendig” nec, “AKZEPTIEREN” accept, “EINSTELLUNGEN ODER A…"
+   ],
+   [
+    1365,
+    "1360 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1370,
+    "1364 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    1744,
+    "1738 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    2215,
+    "2210 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    4649,
+    "4644 ms reader: loaded turn 1 → 1"
+   ],
+   [
+    7186,
+    "7181 ms reader: pressed, the banner is still there 1"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "9999999",
+   "rect": "400,141,600,618",
+   "window": "1400,900"
+  },
+  "text": "WESER-KURIER: Einwilligung zu Cookies & Daten Wir und unsere Partner nutzen Cookies und vergleichbare Funktionen zur Verarbeitung von personenbezogenen Daten. Die Verarbeitung dient der Einbindung von Inhalten, zur Ausspielung personalisierter Werbung und der statistischen Analyse. Je nach Funktion werden dabei Daten an Dritte weitergegeben und von diesen verarbeitet. Die Verarbeitung kann auch außerhalb der EU / EWR erfolgen, wo unter Umständen kein vergleichbares Datenschutzniveau herrscht, z.B. in den USA. Mit dem Klick auf \"Akzeptieren\" willigen Sie der Datenerfassung ein. Diese Einwilligung ist freiwillig. Die Einwilligung ist für die Nutzung unserer Website und App nicht erforderlich und kann auch nachträglich jederzeit über den Menüpunkt Datenschutz-Einstellungen widerrufen werden. Sie haben das Recht der Verarbeitung zu widersprechen. Klicken Sie dazu bitte auf Einstellungen und wählen Sie dort Ihre Präferenzen zu den folgenden Bereichen oder einzelnen Anbietern: Technisch notwendig Speichern von oder Zugriff auf Informationen auf einem Endgerät Personalisierte Inhalte, Messung von Inhalten, Zielgruppenforschung und Entwicklung von Angeboten Personalisierte Werbung und Messung von Werbeleistung AKZEPTIERENEINSTELLUNGEN ODER ABLEHNEN Datenschutzerklärung | AGB | Impressum Cookie-Banner bereitgestellt von",
+  "buttons": [
+   {
+    "text": "AKZEPTIEREN",
+    "tag": "a",
+    "role": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "EINSTELLUNGEN ODER ABLEHNEN",
+    "tag": "a",
+    "role": "button",
+    "kind": "refuse"
+   },
+   {
+    "text": "Datenschutzerklärung",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "AGB",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Impressum",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Sprache: de",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "body.weser-kurier-main static 0,0,1400,12495",
+   "html static 0,0,1400,12511"
+  ],
+  "html": "<div id=\"cmpbox\" class=\"cmpbox cmpstyleroot cmpbox3 cmpboxWelcomeGDPR cmpBoxWelcomeOI\" aria-modal=\"true\" role=\"dialog\" aria-labelledby=\"cmpboxheadline1\" data-r=\"400,141,600,618\" data-pos=\"fixed\"><div class=\"cmpboxinner\" role=\"document\"><div id=\"cmpboxcontent\" class=\"cmpboxcontent\"><div class=\"cmpboxtxtdiv \"><div class=\"cmpboxhl cmptxt_hl\" role=\"heading\" aria-level=\"1\" id=\"cmpboxheadline1\">WESER-KURIER: Einwilligung zu Cookies &amp; Daten</div><div class=\"cmpboxtxt cmptxt_txt\">Wir und unsere Partner nutzen Cookies und vergleichbare Funktionen zur Verarbeitung von personenbezogenen Daten. Die Verarbeitung dient der Einbindung von Inhalten, zur Ausspielung personalisierter Werbung und der statistischen Analyse. Je nach Funktion werden dabei Daten an Dritte weitergegeben und von diesen verarbeitet. Die Verarbeitung kann auch außerhalb der EU / EWR erfolgen, wo unter Umständen kein vergleichbares Datenschutzniveau herrscht, z.B. in den USA. Mit dem Klick auf \"Akzeptieren\" willigen Sie der Datenerfassung ein. Diese Einwilligung ist freiwillig. Die Einwilligung ist für di<span>über den Menüpunkt Datenschutz-Einstellungen widerrufen werden</span>. Sie haben das Recht der Verarbeitung zu widersprechen. Klicken Sie dazu bitte auf Einstellungen und wählen Sie dort Ihre Präferenzen zu den folgenden Bereichen oder einzelnen Anbietern: </div></div><div class=\"cmpboxwelcomeprps\" role=\"form\" title=\"Zweck\"><div class=\"cmpwelcomeprpsbox cmpwelcomeprpsboxc51\" tabindex=\"0\"><div class=\"cmpwelcomeprpsboxinner cmpwelcomeprpsboxinnerc51\" id=\"cmpwelcomeprpsboxc51\"><div class=\"cmpwelcomeprps\"><svg></svg><div class=\"cmpwelcomeprpstxt cmpwelcomeprpstxtnopointer\">Technisch notwendig</div></div></div><div class=\"cmpwelcomeprpsdescr cmpboxtxt cmpwelcomeprpsdescrinactive cmpwelcomeprpsboxtxtc51\" id=\"cmpwelcomeprpsboxtxtc51\" data-r=\"hidden\"></div></div><div class=\"cmpwelcomeprpsbox cmpwelcomeprpsbox1\" tabindex=\"0\"><div class=\"cmpwelcomeprpsboxinner cmpwelcomeprpsboxinner1\" id=\"cmpwelcomeprpsbox1\"><div class=\"cmpwelcomeprps\"><svg></svg><div id=\"cmppurposelabelp1\" class=\"cmpwelcomeprpstxt cmpwelcomeprpstxtnopointer\">Speichern von oder Zugriff auf Informationen auf einem Endgerät</div></div></div><div class=\"cmpwelcomeprpsdescr cmpboxtxt cmpwelcomeprpsdescrinactive cmpwelcomeprpsboxtxt1\" id=\"cmpwelcomeprpsboxtxt1\" data-r=\"hidden\"></div></div><div class=\"cmpwelcomeprpsbox cmpwelcomeprpsboxst16\" tabindex=\"0\"><div class=\"cmpwelcomeprpsboxinner cmpwelcomeprpsboxinnerst16\" id=\"cmpwelcomeprpsboxst16\"><div class=\"cmpwelcomeprps\"><svg></svg><div id=\"cmppurposelabelst16\" class=\"cmpwelcomeprpstxt cmpwelcomeprpstxtnopointer\">Personalisierte Inhalte, Messung von Inhalten, Zielgruppenforschung und Entwicklung von Angeboten</div></div></div><div class=\"cmpwelcomeprpsdescr cmpboxtxt cmpwelcomeprpsdescrinactive cmpwelcomeprpsboxtxtst16\" id=\"cmpwelcomeprpsboxtxtst16\" data-r=\"hidden\"></div></div><div class=\"cmpwelcomeprpsbox cmpwelcomeprpsboxst8\" tabindex=\"0\"><div class=\"cmpwelcomeprpsboxinner cmpwelcomeprpsboxinnerst8\" id=\"cmpwelcomeprpsboxst8\"><div class=\"cmpwelcomeprps\"><svg></svg><div id=\"cmppurposelabelst8\" class=\"cmpwelcomeprpstxt cmpwelcomeprpstxtnopointer\">Personalisierte Werbung und Messung von Werbeleistung</div></div></div><div class=\"cmpwelcomeprpsdescr cmpboxtxt cmpwelcomeprpsdescrinactive cmpwelcomeprpsboxtxtst8\" id=\"cmpwelcomeprpsboxtxtst8\" data-r=\"hidden\"></div></div></div></div><div class=\"cmpboxbtns\" role=\"form\"><span id=\"cmpwelcomebtnyes\" class=\"cmpboxbtnspan\"><a class=\"cmpboxbtn cmpboxbtnyes cmptxt_btn_yes\" role=\"button\" tabindex=\"0\" href=\"\" data-r=\"575,594,250,36\" data-pos=\"relative\"><svg></svg> <span id=\"cmpbntyestxt\">AKZEPTIEREN</span></a></span><span id=\"cmpwelcomebtncustom\" class=\"cmpboxbtnspan\"><a class=\"cmpboxbtn cmpboxbtncustom cmptxt_btn_settings\" role=\"button\" tabindex=\"0\" href=\"\" data-r=\"575,650,250,32\" data-pos=\"relative\"><span id=\"cmpbntcustomtxt\">EINSTELLUNGEN ODER ABLEHNEN</span></a></span><span id=\"cmpwelcomebtnsave\" class=\"cmpboxbtnspan\" data-r=\"hidden\"></span><div class=\"cmpmore\"><span id=\"cmpcustomchoiceslink\" data-r=\"hidden\"></span><a class=\"cmpmorelink cmptxt_btn_more\" href=\"https://www.weser-kurier.de/datenschutz/\" tabindex=\"0\" data-r=\"547,709,149,35\" data-pos=\"static\">Datenschutzerklärung</a><span class=\"cmpmoredivider\"> | </span><a class=\"cmpmorelink cmptxt_btn_tac\" href=\"http://www.weser-kurier.de/agb/\" tabindex=\"0\" data-r=\"706,709,51,35\" data-pos=\"static\">AGB</a><span class=\"cmpmoredivider\"> | </span><a class=\"cmpmorelink cmptxt_btn_imprint\" href=\"https://www.weser-kurier.de/impressum/\" tabindex=\"0\" data-r=\"767,709,85,35\" data-pos=\"static\">Impressum</a></div></div></div><div class=\"cmplogo2  cmplogoXL\" tabindex=\"-1\"><span class=\"cmplogo2hx\">Cookie-Banner bereitgestellt von </span><a href=\"https://www.consentmanager.net/de/cookie-banner/\" data-r=\"982,743,14,14\" data-pos=\"static\"><img aria-label=\"consentmanager.net\"></img><span class=\"cmplogo2h \" data-r=\"hidden\"></span></a></div><div class=\"cmplanguage\" id=\"cmplanguage\" title=\"Sprache: de\" role=\"button\" tabindex=\"0\" data-r=\"403,731,24,25\" data-pos=\"absolute\"><img aria-label=\"Sprache: de\"></img></div></div>"
+ },
+ "settingsPressed": "Einstellungen oder ablehnen",
+ "second": {
+  "where": "page",
+  "style": {
+   "position": "static",
+   "z": "auto",
+   "rect": "300,210,800,590",
+   "window": "1400,900"
+  },
+  "text": "Technisch notwendig Speichern von oder Zugriff auf Informationen auf einem Endgerät Personalisierte Inhalte, Messung von Inhalten, Zielgruppenforschung und Entwicklung von Angeboten Personalisierte Werbung und Messung von Werbeleistung Eigenschaften Alle Anbieter Datenübertragung außerhalb der EU Datenverantwortlicher Cookie-Übersicht Technisch notwendig Für den Betrieb der Seite setzen wir erforderliche Cookies ein (z.B. Login-Cookies). Anbieter: 11 Zweck Technisch notwendig Immer an Anbieter Immer an consentmanager Immer an Cuebiq Group, LLC Inaktiv DeepIntent, Inc. Inaktiv Google Recaptcha Inaktiv Google Tag Manager Immer an Magnite CTV, Inc. Inaktiv Outbrain Inc. Inaktiv Piano Composer Immer an SpringServe, LLC Inaktiv Verasity Limited Inaktiv Weser Kurier Immer an",
+  "buttons": [
+   {
+    "text": "Technisch notwendig",
+    "tag": "div"
+   },
+   {
+    "text": "Speichern von oder Zugriff auf Informationen auf einem Endgerät",
+    "tag": "div"
+   },
+   {
+    "text": "Personalisierte Inhalte, Messung von Inhalten, Zielgruppenforschung und Entwickl",
+    "tag": "div"
+   },
+   {
+    "text": "Personalisierte Werbung und Messung von Werbeleistung",
+    "tag": "div"
+   },
+   {
+    "text": "Eigenschaften",
+    "tag": "div"
+   },
+   {
+    "text": "Alle Anbieter",
+    "tag": "div"
+   },
+   {
+    "text": "Datenübertragung außerhalb der EU",
+    "tag": "div"
+   },
+   {
+    "text": "Datenverantwortlicher",
+    "tag": "div"
+   },
+   {
+    "text": "Cookie-Übersicht",
+    "tag": "div"
+   },
+   {
+    "text": "Beschreibung: consentmanager",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: Cuebiq Group, LLC",
+    "tag": "a"
+   },
+   {
+    "text": "Inaktiv",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: DeepIntent, Inc.",
+    "tag": "a"
+   },
+   {
+    "text": "Inaktiv",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: Google Recaptcha",
+    "tag": "a"
+   },
+   {
+    "text": "Inaktiv",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: Google Tag Manager",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: Magnite CTV, Inc.",
+    "tag": "a"
+   },
+   {
+    "text": "Inaktiv",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: Outbrain Inc.",
+    "tag": "a"
+   },
+   {
+    "text": "Inaktiv",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: Piano Composer",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: SpringServe, LLC",
+    "tag": "a"
+   },
+   {
+    "text": "Inaktiv",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: Verasity Limited",
+    "tag": "a"
+   },
+   {
+    "text": "Inaktiv",
+    "tag": "a"
+   },
+   {
+    "text": "Beschreibung: Weser Kurier",
+    "tag": "a"
+   }
+  ],
+  "ancestors": [
+   "div.cmpboxinner static 32,77,1336,778",
+   "div#cmpbox.cmpbox.cmpstyleroot.cmpbox3 fixed 0,45,1400,810",
+   "body.weser-kurier-main static 0,0,1400,12495",
+   "html static 0,0,1400,12511"
+  ],
+  "html": "<div class=\"cmptblbox \" data-r=\"300,210,800,590\" data-pos=\"static\"><div class=\"cmpboxnavi \"><div class=\"cmpboxnaviitem cmpboxnaviitemactive\" role=\"button\" tabindex=\"0\" data-r=\"300,210,200,40\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlbc51\">Technisch notwendig</span></div><div class=\"cmpboxnaviitem \" role=\"button\" tabindex=\"0\" data-r=\"300,255,200,76\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlb1\">Speichern von oder Zugriff auf Informationen auf einem Endgerät</span></div><div class=\"cmpboxnaviitem \" role=\"button\" tabindex=\"0\" data-r=\"300,337,200,95\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlbst16\">Personalisierte Inhalte, Messung von Inhalten, Zielgruppenforschung und Entwicklung von Angeboten</span></div><div class=\"cmpboxnaviitem \" role=\"button\" tabindex=\"0\" data-r=\"300,436,200,58\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlbst8\">Personalisierte Werbung und Messung von Werbeleistung</span></div><div class=\"cmpboxnaviitem \" role=\"button\" tabindex=\"0\" data-r=\"300,500,200,40\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlbfeatures\">Eigenschaften</span></div><div class=\"cmpboxnaviitem \" role=\"button\" tabindex=\"0\" data-r=\"300,545,200,40\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlballvendors\">Alle Anbieter</span></div><div class=\"cmpboxnaviitem \" role=\"button\" tabindex=\"0\" data-r=\"300,590,200,58\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlbnoneu\">Datenübertragung außerhalb der EU</span></div><div class=\"cmpboxnaviitem \" role=\"button\" tabindex=\"0\" data-r=\"300,653,200,40\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlbcompanyinfo\">Datenverantwortlicher</span></div><div class=\"cmpboxnaviitem \" role=\"button\" tabindex=\"0\" data-r=\"300,698,200,40\" data-pos=\"static\"><span class=\"cmpboxnaviitemtxt\" id=\"cmppurposeidlbcookie_menu\">Cookie-Übersicht</span></div></div><div class=\"cmpboxdetailsouter cmpboxdetails \"><div class=\"cmpprpshl\" role=\"heading\" aria-level=\"1\">Technisch notwendig</div><div class=\"cmpprpsdescr\">Für den Betrieb der Seite setzen wir erforderliche Cookies ein (z.B. Login-Cookies).</div><div class=\"cmpprpsdescr cmppurposedescrtextvendorcount\">Anbieter: 11</div><div class=\"cmptblanddescrdiv\"><div class=\"cmptbldiv\"></div><table class=\"cmptbl\"><thead><tr><th class=\"cmpallprps cmpsectionheadlinecell cmptxt_purpose\" id=\"cmpboxlabelprps1\">Zweck</th><th class=\"cmpallprps cmpcenter cmpsectionheadlinecell cmptxt_all_purposes\"> </th></tr></thead><tbody><tr><td class=\"cmpvendname\" id=\"cmppurposeidlbtdc51\">Technisch notwendig</td><td class=\"cmptdchoice\"><span class=\"cmptogglelinkspan\"><span class=\"cmponofftext cmptxt_on cmpivn-1xc51\" id=\"cmpivn-1xc51\">Immer an</span><span class=\"cmptogglespan cmpvnspan-1xc51\" id=\"cmpvnspan-1xc51\"><svg aria-label=\"Technisch notwendig\"></svg></span></span></td></tr><tr><td class=\"cmptdborder cmppurposebox2\" id=\"purposeboxc51\"></td></tr><tr><th class=\"cmpallvend cmpsectionheadlinecell cmptxt_vendor\" id=\"cmpallvend1\">Anbieter</th><th class=\"cmpallvend cmpcenter cmpsectionheadlinecell\"><span id=\"cmpivnallzx-1\" class=\"cmponofftext cmponofftextA cmpivnallc51zx-1 cmptxt_on cmpivnallzx-1\">Immer an</span><span class=\"cmptogglespan cmpvnspanallzx-1\" id=\"cmpvnspanallzx-1\"><svg aria-label=\"Alle Anbieter\"></svg></span></th></tr><tr class=\"cmpvenditem cmpvendtrs23\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnames23\" class=\"\">consentmanager</span><a class=\"cmpvendurl\" id=\"cmpvendinfos23\" href=\"\" aria-label=\"Beschreibung: consentmanager\" role=\"button\" tabindex=\"0\" data-r=\"969,403,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><span id=\"cmpivn-9x-9\" class=\"cmponofftext cmponofftextA cmpivn-9x-9 cmptxt_on cmpivn-9x-9\">Immer an</span><span class=\"cmptogglespan cmpvnspan-9x-9\" id=\"cmpvnspan-9x-9\"><svg aria-label=\"consentmanager\"></svg></span></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs23\"></td></tr><tr class=\"cmpvenditem cmpvendtrs2827\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnames2827\" class=\"\">Cuebiq Group, LLC</span><a class=\"cmpvendurl\" id=\"cmpvendinfos2827\" href=\"\" aria-label=\"Beschreibung: Cuebiq Group, LLC\" role=\"button\" tabindex=\"0\" data-r=\"969,439,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><a href=\"\" aria-label=\"Cuebiq Group, LLC\" role=\"checkbox\" tabindex=\"0\" aria-checked=\"false\" data-r=\"993,432,100,27\" data-pos=\"static\"><span id=\"cmpivns2827x-1\" class=\"cmponofftext cmponofftextB cmpivns2827x-1 cmptxt_off cmpivns2827x-1\">Inaktiv</span><span class=\"cmptogglespan cmpvnspans2827x-1\" id=\"cmpvnspans2827x-1\"><svg aria-label=\"Cuebiq Group, LLC\"></svg></span></a></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs2827\"></td></tr><tr class=\"cmpvenditem cmpvendtrs2897\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><span id=\"cmpboxvendnames2897\" class=\" cmpboxnovendicon\">DeepIntent, Inc.</span><a class=\"cmpvendurl\" id=\"cmpvendinfos2897\" href=\"\" aria-label=\"Beschreibung: DeepIntent, Inc.\" role=\"button\" tabindex=\"0\" data-r=\"969,475,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><a href=\"\" aria-label=\"DeepIntent, Inc.\" role=\"checkbox\" tabindex=\"0\" aria-checked=\"false\" data-r=\"993,468,100,27\" data-pos=\"static\"><span id=\"cmpivns2897x-1\" class=\"cmponofftext cmponofftextB cmpivns2897x-1 cmptxt_off cmpivns2897x-1\">Inaktiv</span><span class=\"cmptogglespan cmpvnspans2897x-1\" id=\"cmpvnspans2897x-1\"><svg aria-label=\"DeepIntent, Inc.\"></svg></span></a></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs2897\"></td></tr><tr class=\"cmpvenditem cmpvendtrs1409\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnames1409\" class=\"\">Google Recaptcha</span><a class=\"cmpvendurl\" id=\"cmpvendinfos1409\" href=\"\" aria-label=\"Beschreibung: Google Recaptcha\" role=\"button\" tabindex=\"0\" data-r=\"969,511,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><a href=\"\" aria-label=\"Google Recaptcha\" role=\"checkbox\" tabindex=\"0\" aria-checked=\"false\" data-r=\"993,504,100,27\" data-pos=\"static\"><span id=\"cmpivns1409x-1\" class=\"cmponofftext cmponofftextB cmpivns1409x-1 cmptxt_off cmpivns1409x-1\">Inaktiv</span><span class=\"cmptogglespan cmpvnspans1409x-1\" id=\"cmpvnspans1409x-1\"><svg aria-label=\"Google Recaptcha\"></svg></span></a></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs1409\"></td></tr><tr class=\"cmpvenditem cmpvendtrs905\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnames905\" class=\"\">Google Tag Manager</span><a class=\"cmpvendurl\" id=\"cmpvendinfos905\" href=\"\" aria-label=\"Beschreibung: Google Tag Manager\" role=\"button\" tabindex=\"0\" data-r=\"969,547,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><span id=\"cmpivn-9x-9\" class=\"cmponofftext cmponofftextA cmpivn-9x-9 cmptxt_on cmpivn-9x-9\">Immer an</span><span class=\"cmptogglespan cmpvnspan-9x-9\" id=\"cmpvnspan-9x-9\"><svg aria-label=\"Google Tag Manager\"></svg></span></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs905\"></td></tr><tr class=\"cmpvenditem cmpvendtrs1219\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnames1219\" class=\"\">Magnite CTV, Inc.</span><a class=\"cmpvendurl\" id=\"cmpvendinfos1219\" href=\"\" aria-label=\"Beschreibung: Magnite CTV, Inc.\" role=\"button\" tabindex=\"0\" data-r=\"969,583,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><a href=\"\" aria-label=\"Magnite CTV, Inc.\" role=\"checkbox\" tabindex=\"0\" aria-checked=\"false\" data-r=\"993,576,100,27\" data-pos=\"static\"><span id=\"cmpivns1219x-1\" class=\"cmponofftext cmponofftextB cmpivns1219x-1 cmptxt_off cmpivns1219x-1\">Inaktiv</span><span class=\"cmptogglespan cmpvnspans1219x-1\" id=\"cmpvnspans1219x-1\"><svg aria-label=\"Magnite CTV, Inc.\"></svg></span></a></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs1219\"></td></tr><tr class=\"cmpvenditem cmpvendtrs267\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnames267\" class=\"\">Outbrain Inc.</span><a class=\"cmpvendurl\" id=\"cmpvendinfos267\" href=\"\" aria-label=\"Beschreibung: Outbrain Inc.\" role=\"button\" tabindex=\"0\" data-r=\"969,619,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><a href=\"\" aria-label=\"Outbrain Inc.\" role=\"checkbox\" tabindex=\"0\" aria-checked=\"false\" data-r=\"993,612,100,27\" data-pos=\"static\"><span id=\"cmpivns267x-1\" class=\"cmponofftext cmponofftextB cmpivns267x-1 cmptxt_off cmpivns267x-1\">Inaktiv</span><span class=\"cmptogglespan cmpvnspans267x-1\" id=\"cmpvnspans267x-1\"><svg aria-label=\"Outbrain Inc.\"></svg></span></a></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs267\"></td></tr><tr class=\"cmpvenditem cmpvendtrc42018\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnamec42018\" class=\"\">Piano Composer</span><a class=\"cmpvendurl\" id=\"cmpvendinfoc42018\" href=\"\" aria-label=\"Beschreibung: Piano Composer\" role=\"button\" tabindex=\"0\" data-r=\"969,655,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><span id=\"cmpivn-9x-9\" class=\"cmponofftext cmponofftextA cmpivn-9x-9 cmptxt_on cmpivn-9x-9\">Immer an</span><span class=\"cmptogglespan cmpvnspan-9x-9\" id=\"cmpvnspan-9x-9\"><svg aria-label=\"Piano Composer\"></svg></span></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxc42018\"></td></tr><tr class=\"cmpvenditem cmpvendtrs556\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnames556\" class=\"\">SpringServe, LLC</span><a class=\"cmpvendurl\" id=\"cmpvendinfos556\" href=\"\" aria-label=\"Beschreibung: SpringServe, LLC\" role=\"button\" tabindex=\"0\" data-r=\"969,691,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><a href=\"\" aria-label=\"SpringServe, LLC\" role=\"checkbox\" tabindex=\"0\" aria-checked=\"false\" data-r=\"993,684,100,27\" data-pos=\"static\"><span id=\"cmpivns556x-1\" class=\"cmponofftext cmponofftextB cmpivns556x-1 cmptxt_off cmpivns556x-1\">Inaktiv</span><span class=\"cmptogglespan cmpvnspans556x-1\" id=\"cmpvnspans556x-1\"><svg aria-label=\"SpringServe, LLC\"></svg></span></a></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs556\"></td></tr><tr class=\"cmpvenditem cmpvendtrs2656\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnames2656\" class=\"\">Verasity Limited</span><a class=\"cmpvendurl\" id=\"cmpvendinfos2656\" href=\"\" aria-label=\"Beschreibung: Verasity Limited\" role=\"button\" tabindex=\"0\" data-r=\"969,727,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><a href=\"\" aria-label=\"Verasity Limited\" role=\"checkbox\" tabindex=\"0\" aria-checked=\"false\" data-r=\"993,720,100,27\" data-pos=\"static\"><span id=\"cmpivns2656x-1\" class=\"cmponofftext cmponofftextB cmpivns2656x-1 cmptxt_off cmpivns2656x-1\">Inaktiv</span><span class=\"cmptogglespan cmpvnspans2656x-1\" id=\"cmpvnspans2656x-1\"><svg aria-label=\"Verasity Limited\"></svg></span></a></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxs2656\"></td></tr><tr class=\"cmpvenditem cmpvendtrc5699\"><td class=\"cmpvendname\"><div class=\"cmpvendorbox1\"></div><img aria-label=\"Icon\"></img><span id=\"cmpboxvendnamec5699\" class=\"\">Weser Kurier</span><a class=\"cmpvendurl\" id=\"cmpvendinfoc5699\" href=\"\" aria-label=\"Beschreibung: Weser Kurier\" role=\"button\" tabindex=\"0\" data-r=\"969,763,22,16\" data-pos=\"static\"><svg></svg></a></td><td class=\"cmptdchoice\"><span id=\"cmpivn-9x-9\" class=\"cmponofftext cmponofftextA cmpivn-9x-9 cmptxt_on cmpivn-9x-9\">Immer an</span><span class=\"cmptogglespan cmpvnspan-9x-9\" id=\"cmpvnspan-9x-9\"><svg aria-label=\"Weser Kurier\"></svg></span></td></tr><tr><td class=\"cmptdborder cmpvendorbox2\" id=\"vendboxc5699\"></td></tr></tbody></table></div></div></div>"
+ }
+}

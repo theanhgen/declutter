@@ -1,0 +1,90 @@
+{
+ "host": "www.forlife.bg",
+ "country": "bg",
+ "lang": "bg-BG",
+ "pass": "first",
+ "right": "\"Отказвам\" (was pressed, a refusal was stored, the banner stayed)",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "Отказвам",
+  "lines": [
+   [
+    997,
+    "992 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1139,
+    "1134 ms reader: reject “Отказвам” <div class=\"fusion-fullwidth fullwidth-box fusion-builder-row-3 fusion-f\"> plain · score -1 (elsewhere:рецепт) not about cookies · · switches 1, on 0 <div class=\"fusion-tb-header\"> plain · score -1 (elsewhere:рецепт) not about…"
+   ],
+   [
+    1139,
+    "1134 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1151,
+    "1146 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    1514,
+    "1510 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1887,
+    "1883 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    2258,
+    "2254 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    4789,
+    "4785 ms reader: loaded turn 1 → 1"
+   ],
+   [
+    7226,
+    "7222 ms reader: pressed, the banner is still there 2"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "999998",
+   "rect": "0,839,1400,61",
+   "window": "1400,900"
+  },
+  "text": "С Ваше съгласие използваме бисквитки за статистика и по-подходящи реклами. Настройки Политика за бисквитките Отказвам Приемам",
+  "buttons": [
+   {
+    "text": "Настройки",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Политика за бисквитките",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Отказвам",
+    "tag": "button",
+    "kind": "refuse"
+   },
+   {
+    "text": "Приемам",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "div#onecs-cc-root.onecs-cc.onecs-cc-has-inline-control static 0,16,1400,0",
+   "body.home.wp-singular.page-template-default static 0,16,1400,5240",
+   "html.avada-html-layout-wide.avada-html-header-position-top.onecs-cc-needs-consent static 0,0,1400,5256"
+  ],
+  "html": "<section class=\"onecs-cc__banner\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"onecs-cc-title\" aria-describedby=\"onecs-cc-description\" data-r=\"0,839,1400,61\" data-pos=\"fixed\"> <button type=\"button\" class=\"onecs-cc__close onecs-cc__dismiss\" aria-label=\"Скрий съобщението\" data-r=\"hidden\"></button> <div class=\"onecs-cc__banner-inner\"> <div class=\"onecs-cc__copy\"> <div id=\"onecs-cc-title\" class=\"onecs-cc__title\" data-r=\"hidden\"></div> <p id=\"onecs-cc-description\" data-r=\"hidden\"></p> <p class=\"onecs-cc__short\"><span class=\"onecs-cc__short-d\">С Ваше съгласие използваме бисквитки за статистика и по-подходящи реклами.</span><span class=\"onecs-cc__short-m\" data-r=\"hidden\"></span> <button type=\"button\" class=\"onecs-cc__text-action\" data-r=\"664,860,80,20\" data-pos=\"static\">Настройки</button> <a class=\"onecs-cc__short-policy\" href=\"https://www.forlife.bg/cookie-policy\" data-r=\"756,860,193,19\" data-pos=\"static\">Политика за бисквитките</a></p> <div class=\"onecs-cc__links\" data-r=\"hidden\"></div> </div> <div class=\"onecs-cc__actions\"> <button type=\"button\" class=\"onecs-cc__button onecs-cc__action-reject\" data-r=\"1042,850,124,40\" data-pos=\"static\">ОТКАЗВАМ</button> <button type=\"button\" class=\"onecs-cc__button onecs-cc__button--primary\" data-r=\"1176,850,124,40\" data-pos=\"static\">ПРИЕМАМ</button> </div> </div> </section>"
+ }
+}

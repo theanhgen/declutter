@@ -1,0 +1,93 @@
+{
+ "host": "www.stepstone.at",
+ "country": "at",
+ "lang": "de",
+ "pass": "second, rule off",
+ "ruleOff": "stepstone-ccm",
+ "right": "\"Einstellungen oder ablehnen\", then \"Speichern und Beenden\" with everything off",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "",
+  "lines": [
+   [
+    2401,
+    "2382 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2524,
+    "2505 ms reader: settings “Einstellungen oder ablehnen” <section#explicit_consent class=\"prompt-container\"> floats named · score 18 · “Einstellungen oder ablehnen” settings, “Alles akzeptieren” accept · switches 5, on 0, unsure <div#GDPRConsentManagerContainer …"
+   ],
+   [
+    2524,
+    "2505 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    2524,
+    "2506 ms gate: look 2 a box about cookies, reader on its way"
+   ],
+   [
+    4734,
+    "4716 ms reader: the settings did not open, pressed once more like a mouse"
+   ],
+   [
+    11485,
+    "11466 ms reader: nothing to press in the settings: score 6 <section#consent-preferences class=\"prompt-container\"> floats named · score 12 · “Speichern und Beenden” save, “Alles akzeptieren” accept · switches 31, on 0, unsure <div#GDPRConsentManagerContainer cl…"
+   ],
+   [
+    11485,
+    "11467 ms reader: pressed, the banner is still there 2"
+   ],
+   [
+    11485,
+    "11467 ms reader: puts the settings away again"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,901",
+   "window": "1400,900"
+  },
+  "text": "Wir verwenden Cookies Deutsch Wir übermitteln personenbezogene Daten an Drittanbieter, die uns helfen, unser Webangebot zu verbessern. In diesem Zusammenhang werden auch Nutzungsprofile (u.a. auf Basis von Cookie-IDs) gebildet und angereichert, auch außerhalb des EWR. Hierfür und um bestimmte Dienste zu nachfolgend aufgeführten Zwecken verwenden zu dürfen, benötigen wir Ihre Einwilligung. Indem Sie \"Alle akzeptieren\" klicken, stimmen Sie diesen (jederzeit widerruflich) zu. Dies umfasst auch Ihre Einwilligung in die Übermittlung bestimmter personenbezogener Daten in Drittländer, u.a. die USA*, nach Art. 49 (1) (a) DSGVO. Unter \"Einstellungen oder ablehnen\" können Sie Ihre Einstellungen ändern oder die Datenverarbeitung ablehnen. Sie können Ihre Auswahl jederzeit unter Datenschutzerklärung am Seitenende ändern. Informationen auf einem Gerät speichern und/oder abrufen Für die Ihnen angezeigten Verarbeitungszwecke können Cookies, Geräte-Kennungen oder andere Informationen auf Ihrem Gerät gespeichert oder abgerufen werden. Personalisierte Anzeigen und Inhalte, Anzeigen- und Inhaltsmessungen, Erkenntnisse über Zielgruppen und Produktentwicklungen Anzeigen und Inhalte können basierend auf einem Profil personalisiert werden. Es können mehr Daten hinzugefügt werden, um Anzeigen und Inhalte besser zu personalisieren. Die Performance von Anzeigen und Inhalten kann gemessen werden. Erkenntnisse über Zielgruppen, die die Anzeigen und Inhalte betrachtet haben, können abgeleitet werden. Dat",
+  "buttons": [
+   {
+    "text": "Datenschutzerklärung",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Einstellungen oder ablehnen",
+    "tag": "button",
+    "kind": "refuse"
+   },
+   {
+    "text": "Alles akzeptieren",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Datenschutzerklärung",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Impressum",
+    "tag": "a",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "div static 0,3495,1400,0",
+   "div#GDPRConsentManagerContainer static 0,3495,1400,0",
+   "body static 0,0,1400,3495",
+   "html static 0,0,1400,3495"
+  ],
+  "html": "<section tabindex=\"-1\" role=\"dialog\" aria-modal=\"true\" id=\"explicit_consent\" class=\"prompt-container\" data-r=\"0,0,1400,901\" data-pos=\"fixed\"><div class=\"cm-consent-prompt privacy-prompt\"><section class=\"cc-prompt-modal rebrand\"><div id=\"scrollableContent\" class=\"privacy-prompt-panel-content\"><div class=\"ccm-header ccm-row\"><div class=\"cc-icon-cookie ccm-col\"><em><svg></svg></em></div><h1 class=\"ccm-col title\">Wir verwenden Cookies</h1><div id=\"GDPRLanguageSwitcherContainer\" class=\"ccm-col switcher\"><div id=\"GDPRLanguageSwitcher\" class=\"accordion-dropdown\">  <input type=\"checkbox\" class=\"accordion-toggle\" name=\"accordion\" id=\"accordion\" data-r=\"0,0,0,0\" data-pos=\"static\"></input> <label class=\"accordion-toggle-button\" for=\"accordion\"> <span class=\"language-switcher-title\">Deutsch</span> <span class=\"cc-accordion-reveal-button ccm-icon-chevron-legacy accordion-toggle\"> <em></em> </span> </label> <div id=\"GDPRLanguageSwitcherOptions\" class=\"content drop-options\" data-r=\"hidden\"></div> </div></div></div><div class=\"cc-description\"><p class=\"cc-message-text\">Wir übermitteln personenbezogene Daten an <span class=\"vendors_link ccm-link\">Drittanbieter</span>, die uns helfen, unser Webangebot zu verbessern. In diesem Zusammenhang werden auch Nutzungsprofile (u.a. auf Basis von Cookie-IDs) gebildet und angereichert, auch außerhalb des EWR.</p><p class=\"cc-message-text\">Hierfür und um bestimmte Dienste zu nachfolgend aufgeführten Zwecken verwenden zu dürfen, benötigen wir Ihre Einwilligung. Indem Sie \"Alle akzeptieren\" klicken, stimmen Sie diesen (jederzeit widerruflich) zu. <span class=\"ccm-tooltip\">Dies umfasst auch Ihre Einwilligung in die Übermittlung bestimmter personenbezogener Daten in Drittländer, u.a. die USA<span class=\"ccm-tooltiptext\" data-r=\"hidden\"></span></span>*, nach Art. 49 (1) (a) DSGVO. Unter \"Einstellungen oder ablehnen\" können Sie Ihre Einstellungen ändern oder die Datenverarbeitung ablehnen. Sie können Ihre Auswahl jederzeit unter <a id=\"ccmgt_explicit_message_privacy\" href=\"/ueber-stepStone/rechtliche-hinweise/datenschutzerklarung/\" data-r=\"713,282,125,15\" data-pos=\"static\">Datenschutzerklärung</a> am Seitenende ändern.</p></div><div class=\"mt2\"><div class=\"cc-accordion cc-accordion-cc-ec-stk-1 stack-enable\"><input type=\"checkbox\" name=\"cc-ec-stk-1\" id=\"cc-ec-stk-1\" class=\"hide-by-default cc-accordion-header-toggle\" data-r=\"0,0,0,0\" data-pos=\"static\"></input><label for=\"cc-ec-stk-1\" class=\"cc-accordion-header\"><div class=\"cc-accordion-header-title\"><section><div><div>Informationen auf einem Gerät speichern und/oder abrufen</div></div></section></div><span class=\"cc-accordion-reveal-button cc-icon-chevron rebrand\"><em></em></span></label><div class=\"cc-accordion-content\" data-r=\"hidden\"></div></div><div class=\"cc-accordion cc-accordion-cc-ec-stk-2 stack-enable\"><input type=\"checkbox\" name=\"cc-ec-stk-2\" id=\"cc-ec-stk-2\" class=\"hide-by-default cc-accordion-header-toggle\" data-r=\"0,0,0,0\" data-pos=\"static\"></input><label for=\"cc-ec-stk-2\" class=\"cc-accordion-header\"><div class=\"cc-accordion-header-title\"><section><div><div>Personalisierte Anzeigen und Inhalte, Anzeigen- und Inhaltsmessungen, Erkenntnisse über Zielgruppen und Produktentwicklungen</div></div></section></div><span class=\"cc-accordion-reveal-button cc-icon-chevron rebrand\"><em></em></span></label><div class=\"cc-accordion-content\" data-r=\"hidden\"></div></div><div class=\"cc-accordion cc-accordion-cc-ec-stk-3 stack-enable\"><input type=\"checkbox\" name=\"cc-ec-stk-3\" id=\"cc-ec-stk-3\" class=\"hide-by-default cc-accordion-header-toggle\" data-r=\"0,0,0,0\" data-pos=\"static\"></input><label for=\"cc-ec-stk-3\" class=\"cc-accordion-header\"><div class=\"cc-accordion-header-title\"><section><div><div>Fremdinhalte anzeigen (Soziale Netzwerke, Videos)</div></div></section></div><span class=\"cc-accordion-reveal-button cc-icon-chevron rebrand\"><em></em></span></label><div class=\"cc-accordion-content\" data-r=\"hidden\"></div></div><div class=\"cc-accordion cc-accordion-cc-ec-stk-4 stack-enable\"><input type=\"checkbox\" name=\"cc-ec-stk-4\" id=\"cc-ec-stk-4\" class=\"hide-by-default cc-accordion-header-toggle\" data-r=\"0,0,0,0\" data-pos=\"static\"></input><label for=\"cc-ec-stk-4\" class=\"cc-accordion-header\"><div class=\"cc-accordion-header-title\"><section><div><div>Aus Authentifizierungen abgeleitete Kennungen</div></div></section></div><span class=\"cc-accordion-reveal-button cc-icon-chevron rebrand\"><em></em></span></label><div class=\"cc-accordion-content\" data-r=\"hidden\"></div></div></div></div><div id=\"fixedfooter\" class=\"privacy-prompt-panel-footer rebrand\"><div class=\"accept-button-container\"><button class=\"button-container\" data-r=\"422,526,278,42\" data-pos=\"static\"><div id=\"ccmgt_explicit_preferences\" class=\"privacy-prompt-button privacy-prompt-button secondary-button options-button rebrand\"><div>Einstellungen oder ablehnen</div></div></button><button class=\"button-container\" data-r=\"700,526,278,42\" data-pos=\"static\"><div id=\"ccmgt_explicit_accept\" class=\"privacy-prompt-button primary-button ccmgt_accept_button rebrand\"><div>Alles akzeptieren</div></div></button></div><div class=\"policy-links\"><div class=\"footer-note\">Widerspruchsrechte zu Datenverarbeitungen auf Grundlage von berechtigten Interessen können Sie ebenfalls unter „Datenschutzerklärung“ ausüben.</div><a id=\"ccmgt_explicit_privacy_policy\" href=\"/ueber-stepStone/rechtliche-hinweise/datenschutzerklarung/\" class=\"pl1 pr1\" data-r=\"594,630,137,15\" data-pos=\"static\">Datenschutzerklärung</a><a id=\"ccmgt_explicit_impressum\" href=\"/e-recruiting/impressum\" class=\"pl1 pr1 hide-by-default policy-link-enabled\" data-r=\"731,630,76,15\" data-pos=\"static\">Impressum</a></div></div></section></div></section>"
+ }
+}

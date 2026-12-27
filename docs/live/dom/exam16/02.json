@@ -1,0 +1,124 @@
+{
+ "host": "www.heliumking.sk",
+ "country": "sk",
+ "lang": "sk",
+ "pass": "first",
+ "right": "\"Nastavenie\", then \"Potvrdiť moje voľby\" with every group off. The link \"sem\" in the text was pressed as a no and did not close the banner",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "sem",
+  "lines": [
+   [
+    1504,
+    "1494 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1563,
+    "1553 ms reader: reject “sem” <div class=\"siteCookies siteCookies--bottom siteCookies--dark js-siteCoo\"> floats named · score 20 · “sem” no, “Nastavenie” settings, “Súhlasím” accept · switches 0, on 0 <div class=\"custom-cookies\"> named · score 12 · “sem” no · s…"
+   ],
+   [
+    1563,
+    "1554 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1563,
+    "1554 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    1936,
+    "1927 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    2315,
+    "2306 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    4827,
+    "4818 ms reader: loaded turn 1 → 1"
+   ],
+   [
+    7158,
+    "7146 ms reader: pressed, the banner is still there 2"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "100000001",
+   "rect": "0,0,1385,900",
+   "window": "1400,900"
+  },
+  "text": "COOKIE CONSENT VÁŽIME SI VAŠE SÚKROMIE HeliumKing používa súbory cookies na podporu fungovania stránky, prispôsobenie reklám a zlepšenie služieb. Používaním našej stránky súhlasíte s používaním súborov cookies. Samozrejme, môžete odmietnuť všetky voliteľné cookies kliknutím sem. Detaily o použitých cookies nájdete v sekcii Cookies. Veľmi nás poteší, keď prijmete naše cookies tlačidlom \"Súhlasím\". Ďakujeme! Nastavenie Súhlasím",
+  "buttons": [
+   {
+    "text": "sem",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Cookies",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Nastavenie",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Súhlasím",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "body.desktop.id-1.in-index static 0,0,1385,7351",
+   "html.header-background-light.external-fonts-loaded static 0,0,1385,900"
+  ],
+  "html": "<div class=\"siteCookies siteCookies--bottom siteCookies--dark js-siteCookies\" role=\"dialog\" aria-labelledby=\"siteCookiesHeading\" data-testid=\"cookiesPopup\" data-r=\"0,0,1385,900\" data-pos=\"fixed\"> <h2 id=\"siteCookiesHeading\" class=\"sr-only\">Cookie consent</h2> <div class=\"siteCookies__form\"> <div class=\"siteCookies__content\"> <div class=\"siteCookies__text\"> <div class=\"custom-cookies\"> <h3>Vážime si vaše súkromie</h3> <p><strong>HeliumKing</strong> používa súbory cookies na podporu fungovania stránky, prispôsobenie reklám a zlepšenie služieb. Používaním našej stránky súhlasíte s používaním súborov cookies. Samozrejme, môžete odmietnuť všetky voliteľné cookies kliknutím <a href=\"\" data-r=\"650,449,30,22\" data-pos=\"static\">sem</a>. Detaily o použitých cookies nájdete v sekcii <a href=\"/informacie-o-nakupe/cookies/\" data-r=\"463,471,56,22\" data-pos=\"static\">Cookies</a>. Veľmi nás poteší, keď prijmete naše cookies tlačidlom \"<strong>Súhlasím</strong>\". Ďakujeme!</p> </div> </div> <p class=\"siteCookies__links\"> <button class=\"siteCookies__link js-cookies-settings\" aria-label=\"Nastavenia cookies\" data-testid=\"cookiesSettings\" data-r=\"693,531,285,48\" data-pos=\"static\">Nastavenie</button> </p> </div> <div class=\"siteCookies__buttonWrap\"> <button class=\"siteCookies__button js-cookiesConsentSubmit\" value=\"all\" aria-label=\"Prijať cookies\" data-testid=\"buttonCookiesAccept\" data-r=\"408,531,285,48\" data-pos=\"static\">Súhlasím</button> </div> </div>  </div>"
+ },
+ "settingsPressed": "Nastavenie",
+ "second": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "absolute",
+   "z": "1002",
+   "rect": "350,169,700,562",
+   "window": "1400,900"
+  },
+  "text": "NASTAVENIA COOKIES Používame súbory cookie, aby sme vám umožnili pohodlné prehliadanie webovej stránky a vďaka analýze prevádzky webovej stránky neustále zlepšovali jej funkcie, výkon a použiteľnosť Nevyhnutné (vždy aktívne, nemožno vypnúť) Tieto cookies sú potrebné na správne fungovanie webovej stránky Analytické účely Aby sme mohli zisťovať, akým spôsobom web používate a mohli ho naďalej zlepšovať. Zapnúť Profilujúce účely (marketing) Aby sme vám mohli zobrazovať relevantný obsah a reklamy, ktoré pre vás môžu byť zaujímavé a užitočné. Zapnúť Všetko vypnuté Potvrdiť moje voľby Povoliť všetko Zavrieť",
+  "buttons": [
+   {
+    "text": "Všetko vypnuté",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Potvrdiť moje voľby",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Povoliť všetko",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Zavrieť",
+    "tag": "button",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "body.desktop.id-1.in-index static 0,0,1385,7351",
+   "html.header-background-light.external-fonts-loaded.cookies-visible static 0,0,1385,900"
+  ],
+  "html": "<div id=\"colorbox\" class=\"shoptet-modal-md\" role=\"dialog\" tabindex=\"-1\" aria-labelledby=\"cookiesSettingHeading\" data-r=\"350,169,700,562\" data-pos=\"absolute\"><div id=\"cboxWrapper\"><div><div id=\"cboxTopLeft\"></div><div id=\"cboxTopCenter\"></div><div id=\"cboxTopRight\"></div></div><div><div id=\"cboxMiddleLeft\"></div><div id=\"cboxContent\" class=\"cookiesDialog\"><div id=\"cboxLoadedContent\"><div class=\"colorbox-html-content\"> <form class=\"cookiesSetting__form js-cookiesSetting__form\"> <h2 id=\"cookiesSettingHeading\" class=\"cookiesSetting__title\">Nastavenia cookies</h2> <p class=\"cookiesSetting__perex\">Používame súbory cookie, aby sme vám umožnili pohodlné prehliadanie webovej stránky a vďaka analýze prevádzky webovej stránky neustále zlepšovali jej funkcie, výkon a použiteľnosť</p> <div class=\"cookiesSetting__data\"> <div class=\"cookiesSetting__item\"> <div class=\"cookiesSetting__item__col1\"> <div class=\"cookiesSetting__item__name\"> <strong>Nevyhnutné</strong> (vždy aktívne, nemožno vypnúť) </div> <div class=\"cookiesSetting__item__text\">Tieto cookies sú potrebné na správne fungovanie webovej stránky</div> </div> </div> <div class=\"cookiesSetting__item\"> <div class=\"cookiesSetting__item__col1\"> <div class=\"cookiesSetting__item__name\"> <strong>Analytické účely</strong> </div> <div class=\"cookiesSetting__item__text\">Aby sme mohli zisťovať, akým spôsobom web používate a mohli ho naďalej zlepšovať.</div> </div> <div class=\"cookiesSetting__item__col2\"> <label class=\"cookiesSetting__item__status\" for=\"cookiesAnalytics\"> <input type=\"checkbox\" name=\"consent\" id=\"cookiesAnalytics\" class=\"cookiesSetting__item__checkbox js-cookiesSetting__item__checkbox js-cookiesConsentOption\" data-testid=\"checkboxCookiesAnalytics\" data-r=\"890,474,1,1\" data-pos=\"absolute\"></input> <label class=\"cookiesSetting__item__state\" for=\"cookiesAnalytics\">Zapnúť</label> </label> </div> </div> <div class=\"cookiesSetting__item\"> <div class=\"cookiesSetting__item__col1\"> <div class=\"cookiesSetting__item__name\"> <strong>Profilujúce účely</strong> (marketing) </div> <div class=\"cookiesSetting__item__text\">Aby sme vám mohli zobrazovať relevantný obsah a reklamy, ktoré pre vás môžu byť zaujímavé a užitočné.</div> </div> <div class=\"cookiesSetting__item__col2\"> <label class=\"cookiesSetting__item__status\" for=\"cookiesPersonalisation\"> <input type=\"checkbox\" name=\"consent\" id=\"cookiesPersonalisation\" class=\"cookiesSetting__item__checkbox js-cookiesSetting__item__checkbox js-cookiesConsentOption\" data-testid=\"checkboxCookiesPersonalisation\" data-r=\"890,563,1,1\" data-pos=\"absolute\"></input> <label class=\"cookiesSetting__item__state\" for=\"cookiesPersonalisation\">Zapnúť</label> </label> </div> </div> </div> <div class=\"cookiesSetting__bottom\"> <span class=\"cookiesSetting__uncheck\"> <button class=\"cookiesSetting__uncheckLink js-cookiesConsentSubmit\" value=\"none\" data-testid=\"buttonCookiesTurnOff\" data-r=\"381,652,150,48\" data-pos=\"static\">Všetko vypnuté</button> </span> <button class=\"cookiesSetting__button js-cookiesConsentSubmit\" value=\"selection\" data-testid=\"cookiesConfirmSelection\" data-r=\"694,652,175,48\" data-pos=\"static\">Potvrdiť moje voľby</button> <button type=\"submit\" value=\"all\" class=\"cookiesSetting__button cookiesSetting__button--green js-cookieAccept js-cookiesConsentSubmit\" data-testid=\"buttonCookiesEnableAll\" data-r=\"884,652,135,48\" data-pos=\"static\">Povoliť všetko</button> </div> </form> </div></div><div id=\"cboxTitle\" data-r=\"hidden\"></div><div id=\"cboxCurrent\" data-r=\"hidden\"></div><button type=\"button\" id=\"cboxPrevious\" aria-label=\"Predchádzajúce\" data-r=\"hidden\"></button><button type=\"button\" id=\"cboxNext\" aria-label=\"Nasledujúce\" data-r=\"hidden\"></button><button id=\"cboxSlideshow\" aria-label=\"start slideshow\" data-r=\"hidden\"></button><div id=\"cboxLoadingOverlay\" data-r=\"hidden\"></div><div id=\"cboxLoadingGraphic\" data-r=\"hidden\"></div><button type=\"button\" id=\"cboxClose\" data-r=\"1010,201,40,40\" data-pos=\"absolute\">Zavrieť</button></div><div id=\"cboxMiddleRight\"></div></div><div><div id=\"cboxBottomLeft\"></div><div id=\"cboxBottomCenter\"></div><div id=\"cboxBottomRight\"></div></div></div><div data-r=\"hidden\"></div></div>"
+ }
+}
