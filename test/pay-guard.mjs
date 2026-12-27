@@ -17,6 +17,9 @@ const L = {
   pl: ['Używamy plików cookie do reklam. Zaakceptuj albo wykup subskrypcję bez reklam za 9,99 zł.', 'Akceptuję i przechodzę dalej', 'Odrzuć i subskrybuj', 'Odrzuć', 'Używamy plików cookie do analizy ruchu i wyświetlania spersonalizowanych reklam.', 'Kontynuuj bez akceptacji', 'Zapisz się na newsletter i zyskaj 20 zł.'],
   sv: ['Vi använder kakor för annonser. Godkänn, eller prenumerera och läs utan reklam för 39 kr.', 'Godkänn och fortsätt', 'Neka och prenumerera', 'Neka', 'Vi använder kakor för att analysera trafik och visa anpassade annonser.', 'Fortsätt utan att godkänna', 'Prenumerera på vårt nyhetsbrev och spara 50 kr.'],
 };
+// "… and register", then "log in" and "register" on buttons of their own.
+const REGISTER = { en: ['and register', 'Log in', 'Register'], de: ['und registrieren', 'Anmelden', 'Registrieren'], fr: ['et créer un compte', 'Se connecter', "S'inscrire"], es: ['y Registrar', 'Iniciar sesión', 'Registrarse'], it: ['e registrati', 'Accedi', 'Registrati'],
+  pt: ['e criar conta', 'Iniciar sessão', 'Registar'], nl: ['en account aanmaken', 'Inloggen', 'Registreren'], cs: ['a registrovat se', 'Přihlásit se', 'Registrovat'], pl: ['i zarejestruj się', 'Zaloguj się', 'Zarejestruj się'], sv: ['och logga in', 'Logga in', 'Registrera dig'] };
 // Said beside a refusal that is free: no wall.
 const OFFER = {
   en: 'You can also take out an ad-free subscription for €3.99 per month.', de: 'Es gibt auch ein werbefreies Abo für 3,99 € pro Monat.', fr: 'Il existe aussi un abonnement sans publicité à 2,99 € par mois.',
@@ -55,6 +58,8 @@ function add(cmp, l, kind) {
     without: [plain, accept, without, '', true],
     offer: [`${plain} ${OFFER[l]}`, accept, refuse, ''],
     cwa: [text, accept, without, ''], // "continue without accepting" says what it does, whatever the text offers
+    register: [plain, accept, `${refuse} ${REGISTER[l][0]}`, ''], // larazon.es: refusing costs an account
+    login: [plain, accept, refuse, REGISTER[l].slice(1).map((x) => button('button', '', 'pay', x)).join('')], // "log in", "register" beside it cost nothing
     three: [text, accept, refuse, pay], // accept, refuse or subscribe: refusing is free
   }[kind];
   const words = [accept, WORD[l]], sub = payRefuse.split(' ').at(-1);
@@ -64,9 +69,9 @@ function add(cmp, l, kind) {
     PAGES[`${path}/index.html`] = doc(inner);
     PAGES[path] = site(l, `<div id="sp_message_container_1" data-box><iframe id="sp_message_iframe_1" src="http://cmp.pay.test${path}/index.html?message_id=1" style="${fixed};width:100%;height:300px;border:0"></iframe></div><script>addEventListener('message',(e)=>{if(typeof e.data==='string'){__clicked.push(e.data);document.querySelector('[data-box]').remove();}})</script>`);
   } else PAGES[path] = site(l, inner);
-  return { path, cmp, kind, wall: ['label', 'text', 'empty', 'setpay', 'type9'].includes(kind) };
+  return { path, cmp, kind, wall: ['label', 'register', 'text', 'empty', 'setpay', 'type9'].includes(kind) };
 }
-const cases = Object.keys(L).flatMap((l) => [...Object.keys(CMP).flatMap((cmp) => ['label', 'text', 'plain', 'news', 'three', 'offer', 'cwa'].map((k) => add(cmp, l, k))), add('didomi', l, 'empty'), add('didomi', l, 'without'), add('onetrust', l, 'without'),
+const cases = Object.keys(L).flatMap((l) => [...Object.keys(CMP).flatMap((cmp) => ['label', 'register', 'login', 'text', 'plain', 'news', 'three', 'offer', 'cwa'].map((k) => add(cmp, l, k))), add('didomi', l, 'empty'), add('didomi', l, 'without'), add('onetrust', l, 'without'),
   ...['didomi', 'sourcepoint'].flatMap((cmp) => ['set', 'setpay'].map((k) => add(cmp, l, k))), add('sourcepoint', l, 'type9')]);
 
 const { ctx, sw, close } = await launch();
@@ -98,6 +103,49 @@ async function worker() {
   }
 }
 await Promise.all([worker(), worker()]);
+
+// Where the refusal leads, and what comes after it.
+if (!only || only === 'after') {
+  const [text, accept, , refuse, plain] = L.es, state = (p) => tabState(sw, p.url());
+  const settled = async (p, want, ms = 14000) => { let s; for (const end = Date.now() + ms; Date.now() < end; await p.waitForTimeout(200)) { s = await state(p); if (s?.consent === want) break; } return s; };
+  const go = (label, onclick) => doc(`<main><h1>x</h1></main>${CMP.didomi(plain, accept, label, '')}<script>document.getElementById('didomi-notice-disagree-button').onclick=()=>{${onclick}}</script>`);
+  // Its button says nothing, but it goes to the login page, and the banner is there again on every page.
+  PAGES['/away'] = go(refuse, "sessionStorage.n=+(sessionStorage.n||0)+1;location.href='/login/'");
+  PAGES['/login/'] = doc('<main><h1>Inicia sesión</h1></main>');
+  let p = await ctx.newPage(); await p.goto('http://away.pay.test/away'); await p.waitForURL('**/login/', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
+  let s = await state(p); check('after a refusal that led to the login page nothing is claimed', s?.consent !== 'done', JSON.stringify(s?.consent));
+  await p.goto('http://away.pay.test/away'); s = await settled(p, 'wall');
+  check('… and on the next page it is not pressed again: a wall, still to be seen', s?.consent === 'wall' && await p.evaluate(() => sessionStorage.n) === '1' && !p.url().includes('login') && await visible(p), `${s?.consent} ${await p.evaluate(() => sessionStorage.n)} ${p.url()}`); await p.close();
+  // www.larazon.es as it was on 27 December 2026: the press goes to /login/, the banner is there too, and each press loads it again.
+  const again = "sessionStorage.n=+(sessionStorage.n||0)+1;setTimeout(()=>{location.href='/login/loop'},300)";
+  const looped = async (name, start, label) => {
+    PAGES['/loop'] = PAGES['/login/loop'] = go(label, again);
+    const q = await ctx.newPage(); let loads = 0; q.on('framenavigated', (f) => { if (f === q.mainFrame()) loads += 1; });
+    await q.goto(`http://${name}.pay.test${start}`); await q.waitForTimeout(18000);
+    const out = { presses: Number(await q.evaluate(() => sessionStorage.n ?? 0)), loads, url: q.url(), state: (await state(q))?.consent, seen: await visible(q) }; await q.close(); return out;
+  };
+  const [front, login, bare, bareLogin] = await Promise.all([['loop1', '/loop', 'Rechazar y Registrar'], ['loop2', '/login/loop', 'Rechazar y Registrar'], ['loop3', '/loop', refuse], ['loop4', '/login/loop', refuse]].reduce((all, x) => [...all, (all.at(-1) ?? Promise.resolve()).then(() => looped(...x))], []));
+  for (const [name, o] of [['the front page', front], ['its login page', login]]) check(`"Rechazar y Registrar" on ${name}: 0 presses, no navigation, a wall`, o.presses === 0 && o.loads === 1 && o.state === 'wall' && o.seen, JSON.stringify(o));
+  check('the same loop behind a plain "Rechazar": one press, then it stops', bare.presses === 1 && bare.loads === 2 && bare.state === 'wall', JSON.stringify(bare));
+  check('… and started on the login page: three presses at most', bareLogin.presses <= 3 && bareLogin.state === 'wall', JSON.stringify(bareLogin));
+  // The person went to the login page themselves.
+  PAGES['/person'] = doc(`<main><a id="me" href="/login/" style="font-size:40px">Entrar</a></main>${CMP.didomi(plain, accept, refuse, '')}<script>document.getElementById('didomi-notice-disagree-button').onclick=()=>document.querySelector('[data-box]').remove()</script>`);
+  p = await ctx.newPage(); await p.goto('http://person.pay.test/person'); await settled(p, 'done'); await p.click('#me'); await p.waitForURL('**/login/'); await p.goto('http://person.pay.test/person'); s = await settled(p, 'done'); await p.waitForTimeout(500);
+  check('a person who logs in after a refusal: the next one is pressed as ever', (await p.evaluate(() => window.__clicked)).join() === 'refuse' && (await state(p))?.consent === 'done', JSON.stringify((await state(p))?.consent)); await p.close();
+  // The refusal is a link to the page to register.
+  PAGES['/link'] = doc(`<main></main>${CMP.didomi(plain, accept, refuse, '').replace(/<button id="didomi-notice-disagree-button"([^>]*)>([^<]*)<\/button>/, '<a href="/registro/" id="didomi-notice-disagree-button"$1>$2</a>')}`);
+  p = await ctx.newPage(); await p.goto('http://link.pay.test/link'); s = await settled(p, 'wall'); check('a refusal that is a link to the registration page', s?.consent === 'wall' && p.url().endsWith('/link') && PAGES['/link'].includes('href="/registro/"'), `${s?.consent} ${p.url()}`); await p.close();
+  // Refused on amp., and www. shows a wall that no rule knows.
+  const wallBox = `<div id="own" data-box style="position:fixed;top:20%;left:20%;width:60%;height:60%;background:#fff;z-index:99"><p>${text}</p>${button('button', '', 'accept', accept)}${button('button', '', 'pay', 'Suscribirse')}</div>`;
+  PAGES['/amp'] = go(refuse, "location.href='http://www.uni.pay.test/front'"); PAGES['/front'] = doc(`<main></main>${wallBox}`);
+  p = await ctx.newPage(); await p.goto('http://amp.uni.pay.test/amp'); await p.waitForURL('**/front', { timeout: 15000 }).catch(() => {}); s = await settled(p, 'wall');
+  check('refused, and the next page shows a wall: the popup says so', s?.consent === 'wall' && !(await p.evaluate(() => window.__clicked)).length && await visible(p), `${s?.consent} ${s?.cmp}`); await p.close();
+  PAGES['/late'] = go(refuse, `document.querySelector('[data-box]')?.remove();setTimeout(()=>document.body.insertAdjacentHTML('beforeend',${JSON.stringify(wallBox).replace(/</g, '\\x3c')}),1500)`);
+  p = await ctx.newPage(); await p.goto('http://late.pay.test/late'); await settled(p, 'done'); s = await settled(p, 'wall'); check('… or the same page does, a moment later', s?.consent === 'wall', `${s?.consent}`); await p.close();
+  // A newsletter box after a refusal is no wall.
+  PAGES['/letter'] = go(refuse, `document.querySelector('[data-box]')?.remove();setTimeout(()=>document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:20%;left:20%;width:60%;height:60%;background:#fff;z-index:99"><p>Suscr\\xedbete a nuestro bolet\\xedn y recibe un 10 % de descuento. Pol\\xedtica de privacidad.</p><button>Suscribirme</button><button>Acepto</button></div>'),800)`);
+  p = await ctx.newPage(); await p.goto('http://letter.pay.test/letter'); await settled(p, 'done'); await p.waitForTimeout(5500); s = await state(p); check('… but a newsletter box is no wall', s?.consent === 'done', `${s?.consent}`); await p.close();
+}
 
 // The user agrees from the popup: the same rule's accept steps, checked on the page like any accept.
 if (!only || only === 'agree') {

@@ -1,8 +1,8 @@
 // Does this press lead to paying? Asked by pay-guard.js before a rule's refuse press; runs in the background, so that
 // the word lists (general-words.js) are not in every frame.
 import { classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
-import { norm, re } from './general-text.js';
-import { hasPrice, isWallText, PAY, SUBSCRIBE } from './general-words.js';
+import { COOKIE, norm, re } from './general-text.js';
+import { costsAccount, hasPrice, isWallText, PAY, SUBSCRIBE } from './general-words.js';
 
 const NEWSLETTER = re(`~newsletter|~nieuwsbrief|~nyhedsbrev|~nyhetsbrev|uutiskirj|frettabref|uudiskirj|jaunumu|naujienlaisk|zpravodaj|spravodaj|hirlevel|infolettre|lettre d info|boletin|bulten|buletin|bilten|бюлетин|билтен|розсилк|ενημερωτικ|nuachtlitir|podcast|push`);
 // "Already a subscriber? Log in": no choice for someone who is not one.
@@ -24,6 +24,7 @@ export function leadsToPay({ label = '', others = [], links = [], text = '', byF
   const paid = others.some(paidRefusal);
   const kindOf = (l) => { const k = classify(l); return paid && refuses(k) && namesOne(l) ? 'other' : k; };
   const kinds = others.map((o) => {
+    if (costsAccount(o)) return 'pay'; // "reject and register"
     if (isPay(o)) return MEMBER.test(norm(o)) ? 'member' : 'pay';
     const k = kindOf(o);
     return k === 'pay' ? 'other' : k; // "subscribe to our newsletter"
@@ -34,7 +35,7 @@ export function leadsToPay({ label = '', others = [], links = [], text = '', byF
     label = others.find((o, i) => refuses(kinds[i]));
     if (label === undefined) return wall;
   }
-  if (isPay(label)) return true;
+  if (isPay(label) || costsAccount(label)) return true;
   const kind = kindOf(label);
   if (kind === 'settings' || kind === 'save' || kind === 'accept') return wall;
   if (FREE.test(norm(label)) || GRATIS.test(norm(label))) return false;
@@ -46,3 +47,11 @@ export function leadsToPay({ label = '', others = [], links = [], text = '', byF
   // A press without words (a cross, an empty link) next to "accept" and "subscribe", with nothing that refuses for free.
   return wall;
 }
+
+// The page a refusal led to asks to log in, register or subscribe.
+const ASKS = /(?:^|[/._-])(?:log-?in|sign-?in|sign-?up|logon|register|registration|registro|registrar(?:se|te)?|registrier\w*|registrazione|registrati|cadastro|anmeld\w*|einloggen|inscription|connexion|identification|iniciar-?sesion|accedi|inloggen|aanmelden|logga-?in|logg-?inn|log-?ind|kirjaudu|prihlas\w*|registrace|registracia|zaloguj|logowanie|rejestracja|prijava|registracija|belepes|regisztracio|autentificare|subscribe|subscriptions?|suscri\w*|abbona\w*|abonn\w*|abo|abos|assine|assinatura\w*|assinar|abonnement\w*|predplatne|prenumerera|prenumeration|subskrypcja)(?=$|[/._-])/i;
+export function asksAccount(url) {
+  try { const u = new URL(url); return ASKS.test(u.pathname) || ASKS.test(u.hostname.split('.').slice(0, -2).join('.')); } catch { return false; }
+}
+// A box in the middle of the page after a refusal: accept or pay, about cookies.
+export const isConsentWall = (box) => { const t = norm(box.text); return COOKIE.test(t) && leadsToPay({ ...box, label: '', byFunction: true }); };

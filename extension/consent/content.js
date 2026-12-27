@@ -4,7 +4,7 @@ import AutoConsent, { evalSnippets } from '@duckduckgo/autoconsent';
 import { createAccept } from './accept.js';
 import { showChip } from './chip.js';
 import { startGate, takeOver } from './general-gate.js';
-import { guardPay } from './pay-guard.js';
+import { guardPay, middle } from './pay-guard.js';
 import { declutterSnippets } from './snippets.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -34,6 +34,7 @@ const consent = new AutoConsent((msg) => {
   const sent = send(msg);
   // Failed, or says it is done, without a single press that could have been the answer.
   if (msg.type === 'optOutResult' && guard.pressed()) debug(`rule ${msg.cmp} ended, result ${msg.result}: pressed or hid something (${guard.how()})`);
+  if (msg.type === 'optOutResult' && msg.result && guard.pressed()) wallAfter([1500, 2500]);
   if (msg.type === 'optOutResult' && !guard.pressed()) {
     guard.unanswered(msg).then((wall) => {
       debug(`rule ${msg.cmp} ended, result ${msg.result}:`, wall ? 'a pay wall' : guard.pressed() ? `pressed or hid something (${guard.how()})` : general ? 'pressed no answer, the reader is asked' : 'the refuser is off here');
@@ -45,6 +46,24 @@ const consent = new AutoConsent((msg) => {
   }
   return sent;
 });
+// A refusal was pressed: does the person do something themselves in the seconds after it? (background.js, ledAway)
+let watching = 0;
+function watchTouch() {
+  const told = (e) => { if (e.isTrusted) { send({ type: 'touched' }); stop(); } };
+  const stop = () => { clearTimeout(watching); watching = 0; for (const t of ['pointerdown', 'keydown']) removeEventListener(t, told, true); };
+  if (watching) return;
+  watching = setTimeout(stop, 9000);
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, told, { capture: true, passive: true });
+}
+// Refused a moment ago, here or on the page before: is there a wall in the middle of the page now?
+async function wallAfter(times) {
+  if (window !== window.top) return;
+  for (const ms of times) {
+    await new Promise((r) => setTimeout(r, ms));
+    const box = document.body && !['runningOptOut', 'runningOptIn'].includes(consent.state.lifecycle) && middle();
+    if (box && await send({ type: 'wallAfter', ...box })) return;
+  }
+}
 accept = createAccept(consent, send);
 const guard = guardPay(consent, send, () => general);
 // The general refuser (general.js), if it comes, runs in this same script world and reads autoconsent's state here.
@@ -56,8 +75,10 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'chip') return showChip(msg);
   if (msg.type === 'accept') { accept.accept(msg); return; }
   if (msg.type === 'recheckAccept') { accept.recheck(msg); return; }
+  if (msg.type === 'watchTouch') { watchTouch(); return; }
   if (msg.type === 'generalLog') { debug('background:', msg.why); return; }
   consent.receiveMessageCallback(msg);
+  if (msg.type === 'initResp' && msg.refused) wallAfter([1500, 2500, 4000]);
   if (msg.type === 'initResp' && msg.general) {
     general = true;
     if (msg.general.debug) globalThis.__declutterDebug = (...what) => console.log('declutter refuser:', `${Math.round(performance.now())} ms`, ...what);

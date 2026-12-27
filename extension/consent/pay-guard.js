@@ -34,7 +34,19 @@ function read(button) {
   const box = bannerOf(button);
   const more = box ? [...rootOf(box).querySelectorAll(BUTTONS)].slice(0, 60).filter((el) => !el.contains(button) && !button.contains(el) && el.getClientRects().length) : [];
   const others = more.filter(isChoice).map(labelOf).filter(Boolean), links = more.filter((el) => !isChoice(el)).map(labelOf).filter(Boolean);
-  return { label: labelOf(button), others, links, text: box ? wordsOf(box).slice(0, MAX) : '' };
+  const link = button.closest('a[href]');
+  return { label: labelOf(button), others, links, text: box ? wordsOf(box).slice(0, MAX) : '', goes: link && link.href !== location.href ? link.href : '' };
+}
+// After a refusal: what is laid over the middle of the page, if anything, read the same way.
+export function middle() {
+  let el = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+  while (el?.shadowRoot) { const inner = el.shadowRoot.elementFromPoint(innerWidth / 2, innerHeight / 2); if (!inner || inner === el) break; el = inner; }
+  let over = null;
+  for (let e = el; e && e !== document.body && e !== document.documentElement; e = parentOf(e)) if (e.matches('dialog, [role=dialog], [aria-modal=true]') || getComputedStyle(e).position === 'fixed') over = e;
+  const first = over && [...rootOf(over).querySelectorAll(BUTTONS)].find((b) => b.getClientRects().length);
+  if (!first) return null;
+  const { label, others, links, text } = read(first);
+  return { others: [label, ...others], links, text };
 }
 
 // Some rules refuse through a function of the page (Cookiebot): there is no button, so the banner is found by the rule.
