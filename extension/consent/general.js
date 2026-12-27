@@ -72,7 +72,7 @@ async function goes(d) {
   let saved = false, pressedAgain = false;
   for (const ms of [150, 250, 400, 500, 700, 1000, 1200]) {
     await wait(ms);
-    if (toWall()) return 'wall';
+    if (toWall(d.box)) return 'wall';
     if (isGone(d)) return true;
     if (!saved && ms >= 400 && d.act === 'reject') {
       const save = controls(d.box).find((b) => b.kind === 'save' && !b.leaves);
@@ -91,7 +91,7 @@ const look = (box, el) => JSON.stringify([location.href, box.isConnected && onSc
   candidates(2).map((c) => [c.el.id, c.el.tagName, c.el.innerText?.length]), [...document.querySelectorAll('input[type=checkbox],[role=switch],[role=dialog],dialog,iframe')].filter(shown).length]);
 
 // A press led to "pay or accept" (www.money.pl): nothing more is pressed.
-const toWall = () => decide().sure === true;
+const toWall = (box) => decide(1, null, box).sure === true;
 // Everything the page changed in how it looks since a press, so that it can be taken back.
 function recorder() {
   const list = [], names = ['class', 'style', 'hidden', 'open', 'aria-hidden', 'aria-expanded', 'inert'];
@@ -147,7 +147,7 @@ async function answer(first) {
       await wait(ms);
       waited += ms;
       const next = decide(2, box);
-      if (toWall()) return 'wall';
+      if (toWall(box)) return 'wall';
       if (next.act === 'reject' || next.act === 'save') { d = next; break; }
       // Nothing at all happened: the button may listen for the pointer. Not when something did, as that would close it again.
       if (!hard && waited >= 900) {
@@ -224,7 +224,7 @@ async function run() {
     let back = null;
     for (const ms of refusals > 1 ? [500, 900, 1600] : [400, 900]) {
       await wait(ms);
-      back = decide();
+      back = decide(1, null, d.box);
       if (back.act) break;
     }
     if (back?.sure) { await say('wall', { led: true, clicks }); return stop(); } // refusing led to a wall
@@ -232,7 +232,7 @@ async function run() {
       if (!(await say('done', { clicks, how: first(d), saved: kept() !== before }))) return stop(); // the page stored a yes
       await wait(2500);
       if (!(await say('check'))) return stop();
-      back = decide();
+      back = decide(1, null, d.box);
       if (back.sure) { await say('wall', { led: true, clicks }); return stop(); }
       if (!back.act) return stop();
     }

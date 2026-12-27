@@ -407,6 +407,12 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **What a page sells in its own text is no wall** ("BUY KEY", "Direkt kaufen", "Rozpocznij subskrypcję"): it was shown as one, and kept a
     real cookie banner over it from being answered. A wall is laid over the page, or all there is on a page of its own, with words about
     cookies around its buttons. Nothing is pressed inside such an offer either.
+- *After the sixth exam* (150 new sites, `docs/live/14-exam.md`):
+  - **Only a box that asks for consent can be a wall** (ecipele.hr's floating header was one). Around the button that accepts, up to the box,
+    stand both what pays and a sentence that says cookies are used or refused; menus and lists of links do not count. A shop's header, a
+    newsletter, a club or a basket is none, floating or not. A button that refuses consent for money says as much as the word "cookies". In place of the banner just refused fewer words will do.
+  - **A wall wins over a banner it lies on**, not over one beside it that is free to be pressed. `node test/general/walls.mjs`: 216 traps in ten
+    languages, 60 walls.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

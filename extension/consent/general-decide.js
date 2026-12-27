@@ -130,6 +130,8 @@ export function freeRefusal(label, text, buttons = []) {
 }
 // "Refuse and pay", "refuse and subscribe".
 export const paidRefusal = (label) => { const t = norm(label); return (W.isPaid(label, t) || classify(label) === 'pay') && t.replace(W.REJECT, '') !== t; };
+// Does a box ask for consent? It says that cookies are used, or it has a button that refuses consent for money ("still refuse, I want to pay").
+export const asksForConsent = (text, labels) => W.tellsOfCookies(text, labels) || labels.some(paidRefusal) && W.CONSENT_NOUN.test(norm(text));
 export const saysFree = (label) => { const t = norm(label); return classify(label) === 'reject' && !W.isPaid(label, t) && t.replace(W.WITHOUT_CONSENT, '') !== t; };
 
 const REAL = 'button,a,input[type=button],input[type=submit],[role=button],[role=link]';
@@ -299,7 +301,7 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   // "I accept and go to the site" or "I refuse and want to know more" (www.money.pl, pudelek.pl), and nothing else to press: the refusal
   // does not let one in. A link to the settings in the text leads to the same pair.
   if (kinds('accept').some((b) => W.goesIn(b.label)) && buttons.some((b) => b.kind === 'other' && W.refusesToLearn(b.label))
-    && !buttons.some((b) => !b.leaves && (['reject', 'nec', 'no', 'save'].includes(b.kind) || b.kind === 'settings' && !inText(b) && !inParagraph(b)))) return bad('wall');
+    && !buttons.some((b) => !b.leaves && (['reject', 'nec', 'no', 'save'].includes(b.kind) || b.kind === 'settings' && !inText(b) && !inParagraph(b)))) { out.pair = true; return bad('wall'); }
   const saysNo = [...kinds('reject'), ...kinds('nec'), ...kinds('no')];
   const about = t.replace(W.COOKIE_POLICY, ' ');
   const labels = buttons.map((b) => norm(b.label));
@@ -554,6 +556,30 @@ function siblings(a, b) {
 const inPage = (el) => !!el.closest('header,nav,[role=banner],[role=navigation]') || !!el.querySelector('nav,[role=navigation]');
 // Laid over the page, itself or with a box around it (up to stop); in a frame, the frame is the box.
 const overlaid = (el, stop = null) => { for (let e = el; e && e !== stop && e !== document.body && e !== document.documentElement; e = parentOf(e)) if (floating(e)) return true; return !stop && window !== window.top; };
+// Is a banner's button there to be pressed, or does something lie over it?
+function uncovered({ el, box }) {
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, top = document.elementFromPoint(x, y);
+  if (!top) return false;
+  if (box.contains(top)) return true;
+  for (let up = el; up; up = parentOf(up)) if (up === top) return true;
+  return false;
+}
+// What a box says itself, without its menus and lists of links.
+const saidIn = (el) => [...el.querySelectorAll('nav,[role=navigation],ul,ol')].filter((m) => !m.parentElement?.closest('nav,[role=navigation],ul,ol') && el.contains(m)).reduce((text, m) => {
+  const own = m.innerText?.trim() ?? '', links = [...m.querySelectorAll('a')].reduce((n, a) => n + (a.innerText?.trim().length ?? 0), 0);
+  return own && links > own.length * 0.6 ? text.replace(own, '\n') : text;
+}, textOf(el, 2));
+// "Accept or pay" as one question: around the button that accepts, up to the box, stand both what pays and that cookies are used, or
+// refused. "By signing up you accept the cookies of our partners" is neither.
+function asksConsent(box, { buttons, pair }) {
+  const check = (el) => {
+    const text = saidIn(el), near = buttons.filter((b) => el.contains(b.el) || shadowOf(el)?.contains(b.el));
+    return (pair || near.some((b) => b.kind === 'pay') || W.isWallText(text, norm(text))) && asksForConsent(text, near.filter((b) => ['accept', 'reject', 'pay'].includes(b.kind)).map((b) => b.label));
+  };
+  const accepts = buttons.filter((b) => b.kind === 'accept');
+  if (!accepts.length) return check(box);
+  return accepts.some((a) => { for (let up = parentOf(a.el); up; up = parentOf(up)) { if (check(up)) return true; if (up === box) return false; } return false; });
+}
 // Without the page's head and foot there is hardly anything else, and it is one question: what agrees stands beside what pays.
 function ownPage({ raw, buttons }) {
   const accepts = buttons.filter((b) => b.kind === 'accept'), pays = buttons.filter((b) => b.kind === 'pay');
@@ -569,7 +595,8 @@ function ownPage({ raw, buttons }) {
 }
 // layer 2: after our own click on a banner's settings. Returns { act: 'reject' | 'save' | 'settings', el, box, label } or
 // { act: null, why }.
-export function decide(layer = 1, from = null) {
+// answered: the banner that was refused a moment ago. What stands in its place is the answer to that, in fewer words.
+export function decide(layer = 1, from = null, answered = null) {
   let best = null, why = 'none';
   const reads = new Map();
   const found = candidates(layer);
@@ -585,14 +612,15 @@ export function decide(layer = 1, from = null) {
   // A wall anywhere on the page: nothing on it is pressed. Not one: the part of a banner that only holds its words, with
   // the free refusal further out.
   const free = [...reads.values()].filter(({ r }) => r.free);
-  const asks = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && W.wallTopic(norm(r.raw)) && !(inPage(el) && !r.buttons.some((b) => b.kind === 'accept')) && !free.some((f) => f.el.contains(el)));
-  // Laid over the page, or all there is on a page of its own. What a page sells in its own text ("BUY KEY", "Direkt kaufen", "Rozpocznij
-  // subskrypcję") is none, and no reason to leave the banner over it alone. Its own boxes are not pressed either way.
-  const walls = asks.filter(({ el, r }) => overlaid(el) || !asks.some((a) => a.el !== el && el.contains(a.el)) && ownPage(r)), offers = asks.filter((a) => !walls.includes(a)).map(({ el }) => el);
-  // sure: there to be seen, with its "accept": said to the person as a pay wall.
-  if (walls.length) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
+  const sells = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && W.wallTopic(norm(r.raw)) && !(inPage(el) && !r.buttons.some((b) => b.kind === 'accept')) && !free.some((f) => f.el.contains(el)));
+  // It asks for consent, laid over the page or all there is on a page of its own. What a page sells, in its text or in a box over it (a
+  // shop's header, a newsletter, a club, a basket: ecipele.hr), is none, and no reason to leave the banner beside it alone. Its own
+  // boxes are not pressed either way.
+  const asks = sells.filter(({ el, r }) => asksConsent(el, r) || !!answered && (el === answered || el.contains(answered) || answered.contains(el)));
+  const walls = asks.filter(({ el, r }) => overlaid(el) || !asks.some((a) => a.el !== el && el.contains(a.el)) && ownPage(r)), offers = sells.filter((a) => !walls.includes(a)).map(({ el }) => el);
   for (const { el, edge, plain, r } of reads.values()) {
     if (offers.some((o) => o.contains(el) && !overlaid(el, o))) { why = 'sells something in the page'; continue; }
+    if (walls.some((w) => w.el.contains(el) || el.contains(w.el))) continue;
     if (r.score < 0) { why = (r.why === 'wall' ? 'sells something, not about cookies' : r.why) || why; continue; }
     if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}${onScreen(el) ? '' : ' off screen'}`; continue; }
     // The dialog this box sits in says it is something else.
@@ -601,6 +629,9 @@ export function decide(layer = 1, from = null) {
     const p = pick(el, r, layer);
     if (p && (!best || order(p) > order(best))) best = p; else if (!p && !best) why = `no button ${r.buttons.map((b) => `${b.label.slice(0, 20)}=${b.kind}`).join(', ')}`;
   }
+  // A wall wins over a banner it lies on, not over one that stands beside it, free to be pressed.
+  // sure: there to be seen, with its "accept": said to the person as a pay wall.
+  if (walls.length && !(best && uncovered(best))) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
   return best ?? { act: null, why };
 }
 // Up to the first box that is laid over the page: what is around that is the page, or a popup next to the banner.

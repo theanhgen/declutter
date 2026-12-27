@@ -1,6 +1,6 @@
 // Does this press lead to paying? Asked by pay-guard.js before a rule's refuse press; runs in the background, so that
 // the word lists (general-words.js) are not in every frame.
-import { classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
+import { asksForConsent, classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
 import { norm, re } from './general-text.js';
 import { costsAccount, hasPrice, isPaid, isWallText, learnMore, NEWSLETTER, paidText, PAY, PERIOD, SUBSCRIBE, wallTopic, withoutNews } from './general-words.js';
 
@@ -66,4 +66,4 @@ export function asksAccount(url) {
   try { const u = new URL(url); return ASKS.test(u.pathname) || ASKS.test(u.hostname.split('.').slice(0, -2).join('.')); } catch { return false; }
 }
 // A box over the page after a refusal: accept or pay, about cookies or consent.
-export const isConsentWall = (box) => { const t = norm(box.text); return wallTopic(t) && leadsToPay({ ...box, label: '', byFunction: true }); };
+export const isConsentWall = (box) => { const t = norm(box.text); return wallTopic(t) && asksForConsent(box.text, box.others.filter((x) => ['accept', 'reject', 'pay'].includes(classify(x)))) && leadsToPay({ ...box, label: '', byFunction: true }); };
