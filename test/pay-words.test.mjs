@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { costsAccount } from '../extension/consent/general-words.js';
-import { asksAccount, leadsToPay } from '../extension/consent/pay-words.js';
+import { asksAccount, isAccountButton, leadsToPay } from '../extension/consent/pay-words.js';
 
 const others = ['Accept all', 'Settings'];
 test('a button that means paying is the paid side', () => {
@@ -84,4 +84,14 @@ test('a button with a name of its own that the text puts a price on is the paid 
   assert.equal(leadsToPay({ label: 'Weiter ohne Einwilligung', others: ['profil PUR', ...rest], text: `${free} ${alt}` }), false);
   assert.equal(leadsToPay({ label: 'Ablehnen', others: ['profil PUR', ...rest], text: `${free} ${alt}` }), false); // three choices
   assert.equal(leadsToPay({ label: 'Mehr Infos', others: ['Accept all', 'Reject all'], text: `${free} ${alt}` }), false);
+});
+
+test('"log in or subscribe" is for those with an account, unless the banner asks money of the others', () => {
+  const text = "Se connecter ou s'abonner. Nos partenaires et nous-mêmes utilisons des cookies pour vous présenter des publicités personnalisées.", label = "Se connecter ou s'abonner", rest = ['Réglages', 'Tout accepter'];
+  assert.equal(isAccountButton({ label, others: rest, text }), true);
+  for (const [why, o] of Object.entries({
+    'a price': { text: `${text} Ou abonnez-vous pour 2,99 € par mois.` }, 'a word of paying': { text: `${text} Abonnez-vous pour refuser les cookies.` },
+    'a subscribe button': { others: [...rest, "S'abonner sans publicité"] }, 'a refusal that is paid': { others: [...rest, "Refuser et s'abonner"] }, 'no settings': { others: ['Tout accepter'] },
+    'no accept': { others: ['Réglages'] }, 'another button': { label: "Refuser et s'abonner" }, 'only subscribe': { label: "S'abonner" }, 'not about cookies': { text: 'Lisez nos meilleurs articles.' } }))
+    assert.equal(isAccountButton({ label, others: rest, text, ...o }), false, why);
 });

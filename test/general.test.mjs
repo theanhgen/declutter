@@ -229,3 +229,15 @@ test('general refuser: "accept, or buy access for 29 kr. a month" is a wall', ()
   for (const t of ['Accepter cookies, eller køb adgang uden annoncer for 29 kr. om måneden.', 'Aċċetta l-cookies jew ixtri aċċess mingħajr riklami għal €3.99 fix-xahar.', 'Godkänn kakor eller köp tillgång utan annonser för 39 kr i månaden.']) assert.ok(isWallText(t, norm(t)), t);
   for (const t of ['Vi bruger cookies til annoncer. Køb nu og spar 50 kr. på din første ordre.', 'We use cookies for ads. Buy now and save €5.']) assert.ok(!isWallText(t, norm(t)), t);
 });
+
+// docs/live/16-exam.md and docs/live/dom/exam16.
+test('general refuser: the labels the large exam got wrong', () => {
+  const want = {
+    reject: ['Mit erforderlichen Einstellungen fortfahren', 'Jatka välttämättömillä', 'AFSLÅ ALLE', 'Continue with necessary cookies only'],
+    settings: ['Cookies beheren', 'Haldan seadeid', 'Manage consent', 'Manage Cookie Consent', 'Spravovať súhlas', 'Mostra finalità', 'Show purposes'],
+    save: ['Позволи избора', 'Save & exit', 'Speichern & verlassen', 'Enregistrer et quitter'],
+    accept: ['Allow all and manage later', 'Save all & exit', 'Continue with all cookies', 'Mit allen Einstellungen fortfahren'],
+  };
+  for (const [kind, all] of Object.entries(want)) for (const l of all) if (kind !== 'accept') assert.equal(classify(l), kind, l); else assert.ok(!['reject', 'nec', 'no'].includes(classify(l)), l);
+  for (const l of ['Datenübertragung außerhalb der EU', 'Personalisierte Werbung und Inhalte, Messung von Werbeleistung', 'sem', 'Exit']) assert.equal(classify(l), 'other', l);
+});
