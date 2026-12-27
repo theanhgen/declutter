@@ -46,11 +46,17 @@ export function optionalGranted(snapshot = false, was = '') {
     const list = value.match(/"(?:accepted_?)?(?:categories|level|purposes)"\s*:\s*"?\[([^\]]*)\]/i)?.[1] ?? '';
     if (pair.test(value) || new RegExp(`"\\\\?(?:${OPTIONAL})\\\\?"`, 'i').test(list) || /"action"\s*:\s*"accept(?:_?all)?"/i.test(value)) return name.slice(0, 40);
   }
-  // Google's consent mode writes its state into its requests: gcs=G1, then ads and statistics, 1 is yes.
+  // Google's consent mode writes its state into its requests: gcs=G1, then ads and statistics, 1 is yes. What was already on its
+  // way when the page heard of the refusal still says yes: only the last request counts, and only one that started well after
+  // the press, or that follows one with a no.
   if (before) {
-    let gcs = '';
-    for (const e of performance.getEntriesByType('resource')) if (e.startTime > before.at + 1000) gcs = e.name.match(/[?&]gcs=(G1[01-]{2})/)?.[1] ?? gcs;
-    if (gcs === 'G111' || gcs === 'G110') return 'consent mode';
+    const from = globalThis.__declutterRefusedAt ?? before.at, yes = (x) => x === 'G111' || x === 'G110';
+    let until = '', last = '', at = 0;
+    for (const e of performance.getEntriesByType('resource').slice().sort((x, y) => x.startTime - y.startTime)) {
+      const gcs = e.name.match(/[?&]gcs=(G1[01-]{2})/)?.[1];
+      if (gcs && e.startTime <= from + 1000) until = gcs; else if (gcs) { last = gcs; at = e.startTime; }
+    }
+    if (yes(last) && (at > from + 2500 || until && !yes(until))) return 'consent mode';
   }
   return '';
 }

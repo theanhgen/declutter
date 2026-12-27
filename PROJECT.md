@@ -369,6 +369,18 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **Two buttons read as one** (averto.lv, tarskereso.ctk.hu): an element that holds two buttons is none itself, "button" in names like
     "button-info-text" or "…-buttons-wrapper" does not make one, nor does a sentence that ends in a colon or full stop. averto.lv's
     settings open now, but its switches say nothing of on or off, so nothing is saved there: "failed", not "refused".
+- *After the fourth exam* (150 new sites, `docs/live/10-exam.md`):
+  - **"profil PUR"** (www.profil.at): Didomi's "disagree" button was the paid side under a name of its own. The guard was asked and saw
+    no price or word for paying on the button. Now a rule never presses a button we do not know as a refusal when the banner's text has a
+    price per month or year, or a subscription with a price; nor one whose name stands beside a price in the text. "Wall".
+  - **Two walls that were none**: a link to "#" on a login page counted as a link to a login page (netbank.nordea.dk); on such a page a
+    link to one now says nothing. A newsletter pop-up with a price and a link to the privacy policy (kavehome.mt): a box is a wall only
+    if it is about cookies, consent or tracking itself (`wallTopic`), and the page's header with "Subscribe" is none.
+  - **"I do not agree / I agree"** under a short text that starts with what the site does with cookies (tavasriepas.lv, a made-up copy):
+    enough, and a shop's words in it (basket, order, account) no longer count against it.
+  - **Google's requests with a yes** (pt.comprainformada.pt): they count from 2.5 seconds after the press itself, or after 1 second when
+    the one before said no; only the last one counts. Before, 1 second after the refuser's claim, opening the settings included.
+  - **Left alone**: edupedu.ro (a frame with "accept all" and "learn more details"): nothing there says what the second one opens.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

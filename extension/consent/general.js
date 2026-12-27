@@ -95,6 +95,7 @@ async function answer(first) {
   const kind = classify(labelOf(d.el) || d.label);
   if (!d.el.isConnected || kind === 'accept' || kind === 'pay') return 'stayed';
   await say('pressed', { label: d.label.slice(0, 60) });
+  globalThis.__declutterRefusedAt = performance.now(); // for outcome.js
   await press(d.el);
   return (await goes(d)) ? 'gone' : 'stayed';
 }

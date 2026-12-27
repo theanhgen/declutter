@@ -854,7 +854,8 @@ function retrySends() {
 function answerPayWall(msg, sender, sendResponse) {
   const host = /^https?:/.test(sender.tab.url ?? '') ? new URL(sender.tab.url).hostname : '';
   const buttons = [msg.label, ...msg.others], settings = classify(msg.label) === 'settings';
-  const wall = leadsToPay(msg) || !!msg.goes && asksAccount(msg.goes) || away.has(host);
+  // On a page that is one to log in already, a link to such a page says nothing (netbank.nordea.dk).
+  const wall = leadsToPay(msg) || !!msg.goes && asksAccount(msg.goes) && !asksAccount(sender.url ?? '') || away.has(host);
   if (wall) showWall(sender, msg.cmp); else if (!settings) refusalPressed(sender);
   sendResponse({ wall, opens: buttons.filter((label) => classify(label) === 'settings'), safe: wall ? [] : [...new Set([...buttons, ''])].filter((label) => !leadsToPay({ label, others: buttons.filter((o) => o !== label), text: msg.text })) });
 }
