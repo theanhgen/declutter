@@ -9,6 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, checks, visitAccept, visitNone, visitRule, visitSettings } from './prove.mjs';
 import { address, ask, open, pause, top, unseen, visit } from './page.mjs';
+import { norm } from '../extension/consent/general-text.js';
+import { HERE } from '../extension/consent/general-words.js';
 import { reportPage } from './report.mjs';
 import { checkRule, cleanHost, filesOf, makeRule, onWall, read, rulesOf, writeFiles } from './rule.mjs';
 
@@ -51,6 +53,8 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
     if (onWall(landed, data)) return end('nothing', `it leads to ${landed}, a pay-or-consent wall: left alone by design (D5, D9)`, { why: 'wall' });
     // ---- a certain button, or up to three guesses, each tried from the start in profiles of its own ----
     const tries = none.found.act === 'guess' ? none.found.tries.slice(0, 3) : [...(none.found.first ?? []), none.found, ...(none.found.after ?? [])];
+    // "You can refuse them here": the link may lead to the question proper ("really refuse?"). Looked at first; the plain press follows.
+    if (none.found.act === 'reject' && HERE.test(norm(none.found.refuse.label).trim())) tries.unshift({ act: 'settings' });
     let last;
     for (const t of tries) {
       const found = t === none.found ? t : { ...none.found, ...t, unsure: true };
