@@ -17,16 +17,17 @@ export const cleanHost = (raw) => {
 const quoted = (s) => s.replace(/[.\-]/g, (c) => (c === '.' ? '\\.' : c));
 export const patternFor = (host) => `^https?://([a-z0-9-]+\\.)*${quoted(host.replace(/^www\./, ''))}/`;
 
-// found: { refuse, accept, settings?, toggles?, frameUrl? } with one selector chosen for each.
+// found: { refuse, accept, settings?, toggles?, frameUrl?, slow?, early? } with one selector chosen for each. slow: the
+// page listens late. early: the refusal's selector already finds a button on the first screen, so the switches are waited for.
 export function makeRule({ host, found, old, note, closing = true, names = [] }) {
   const base = host.replace(/^www\./, '');
   let name = old?.rule.name ?? base.replace(/\.[a-z]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   while (!old && names.includes(name)) name = `${name}-2`;
-  const { refuse, accept, settings, toggles = [], frameUrl } = found;
+  const { refuse, accept, settings, toggles = [], frameUrl, slow, early } = found;
   const firstShown = settings ?? refuse;
   const gone = (sel) => ({ waitForVisible: sel, check: 'none', timeout: 5000 });
   const off = toggles.flatMap((t) => (t.choose ? [{ waitForThenClick: t.on }] : [{ click: t.on, all: true, optional: true }]));
-  const optOut = [...(settings ? [{ waitForThenClick: settings }, { waitForVisible: refuse, timeout: 5000 }] : []), ...off, { waitForThenClick: refuse },
+  const optOut = [...(settings ? [...(slow ? [{ wait: 1500 }] : []), { waitForThenClick: settings }, ...(early ? [{ waitFor: toggles[0].any, timeout: 5000 }] : []), { waitForVisible: refuse, timeout: 5000 }] : slow ? [{ wait: 1500 }] : []), ...off, { waitForThenClick: refuse },
     ...(closing ? [gone(refuse), ...(settings ? [gone(settings)] : [])] : [])];
   return {
     name,

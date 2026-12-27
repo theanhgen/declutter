@@ -1,7 +1,7 @@
 // Bundled by page.mjs and put into every frame of a visited page (never into the extension). It reads the banner with
 // the general refuser's own reader and writes down how a rule would find its buttons. It presses nothing.
 import { classify, controls, decide, read, toggles } from '../extension/consent/general-decide.js';
-import { candidates, deepAll, deepText, floating, onScreen, parentOf, shadowOf, shown } from '../extension/consent/general-find.js';
+import { DIALOG, candidates, deepAll, deepText, floating, onScreen, parentOf, shadowOf, shown } from '../extension/consent/general-find.js';
 import { COOKIE, PRIVACY, norm } from '../extension/consent/general-text.js';
 import * as W from '../extension/consent/general-words.js';
 import { optionalGranted } from '../extension/consent/outcome.js';
@@ -23,6 +23,10 @@ function parts(el) {
     const v = el.getAttribute(a);
     if (v && v.length < 60 && !random(v)) out.push(`${tag}[${a}=${str(v)}]`);
   }
+  // "Banner_reject__a8Xk2": the part before the made-up end stays.
+  for (const c of el.classList) { const stem = c.match(/^([A-Za-z][A-Za-z-]{2,}(?:_[A-Za-z-]+)*_{1,2})[A-Za-z0-9_-]{4,8}$/)?.[1]; if (stem && random(c)) out.push(`${tag}[class*=${str(stem)}]`); }
+  if (el.id && random(el.id)) { const stem = el.id.match(/^([A-Za-z]{4,}(?:[-_][A-Za-z]{3,})*[-_])(?=.*\d)/)?.[1]; if (stem && !random(stem)) out.push(`${tag}[id^=${str(stem)}]`); }
+  if (el.getAttribute('role') && el.matches(DIALOG)) out.push(`[role=${el.getAttribute('role')}]`); else if (el.matches('dialog[open]')) out.push('dialog[open]');
   const own = [...el.classList].filter((c) => !random(c) && !/^(active|open|show|visible|is-|fade|in$|js-focus|hover)/i.test(c));
   const telling = own.filter((c) => /cookie|consent|gdpr|reject|refus|declin|deny|necess|essential|accept|agree|settings/i.test(c));
   for (const c of telling) out.push(`${tag}.${esc(c)}`);
@@ -37,7 +41,7 @@ const nth = (el) => {
 // Selectors that find only this element in its own root (document or shadow root), the sturdiest first.
 function within(el, root, few = 5) {
   const found = [];
-  const add = (s) => { try { const all = root.querySelectorAll(s); if (all.length === 1 && all[0] === el && !found.includes(s)) found.push(s); } catch { /* not a selector */ } };
+  const add = (s) => { try { const all = root.querySelectorAll(s); if (all[0] === el && [...all].every((x) => x === el || !shown(x)) && !found.includes(s)) found.push(s); } catch { /* not a selector */ } };
   const own = parts(el);
   own.forEach(add);
   let path = nth(el);
@@ -48,7 +52,9 @@ function within(el, root, few = 5) {
     }
     path = `${nth(up)} > ${path}`;
   }
-  if (root !== document && !found.length) add(path);
+  if (!found.length) {
+    if (root === document) { let up = el, all = ''; for (; up && up !== document.body; up = up.parentElement) all = all ? `${nth(up)} > ${all}` : nth(up); add(`body > ${all}`); } else add(path);
+  }
   return found.slice(0, few);
 }
 // [selector] or [host selector, …, selector]: autoconsent walks through open shadow roots with a list.
@@ -56,10 +62,11 @@ export function selectorsFor(el, label = '') {
   const root = el.getRootNode();
   if (root === document) {
     const out = within(el, document);
-    const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const text = (el.textContent ?? '').replace(/[\s\u00a0]+/g, ' ').trim();
     // The words on the button: last, because another language breaks it.
-    if (text && text.length < 60 && !text.includes("'") && /^(button|a|div|span)$/.test(el.localName)) {
-      const x = `//${el.localName}[normalize-space()='${text}']`;
+    if (text && text.length < 60 && !(text.includes("'") && text.includes('"')) && /^(button|a|div|span|p|label|li)$/.test(el.localName)) {
+      const q = text.includes("'") ? '"' : "'";
+      const x = `//${el.localName}[normalize-space(${/\u00a0/.test(el.textContent) ? "translate(., '\u00a0', ' ')" : ''})=${q}${text}${q}]`;
       try { if (document.evaluate(`count(${x})`, document, null, 1).numberValue === 1) out.push(`xpath/${x}`); } catch { /* skip */ }
     }
     return out;
@@ -84,7 +91,9 @@ export function find(selector) {
 }
 const label = (el) => (deepText(el).trim() || el.value || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
 const closedAbove = (el) => { for (let r = el.getRootNode(); r.host; r = r.host.getRootNode()) if (r.mode === 'closed') return true; return false; };
-const button = (el, kind) => ({ label: label(el), kind, selectors: selectorsFor(el), closed: closedAbove(el) });
+// inner: what the pointer would really hit, when that is not the button itself.
+const innermost = (el) => { let at = el; while (at.childElementCount === 1 && label(at.firstElementChild) === label(el) && at.firstElementChild instanceof HTMLElement) at = at.firstElementChild; return at === el ? null : at; };
+const button = (el, kind) => ({ label: label(el), kind, selectors: selectorsFor(el), closed: closedAbove(el), inner: innermost(el) ? selectorsFor(innermost(el)) : [] });
 
 // Any box laid over the page (or in its flow) that speaks of cookies: the loose look, so "no banner" is not said lightly.
 function traces() {
@@ -103,10 +112,49 @@ function traces() {
   return out;
 }
 
+// Switches drawn without a role: what says they are on is an attribute of their own (data-active="true").
+const STATE = /^(data-(active|checked|selected|on|enabled|state|value|toggled)|toggle_selected|selected|checked)$/i;
+const STATES = /^(true|false|on|off|checked|unchecked|0|1|active|inactive)$/i;
+const isOnValue = (v) => /^(true|on|checked|1|active)$/i.test(v);
+const rowText = (el) => { let up = el; for (let i = 0; up && i < 4; i++, up = parentOf(up)) { const t = deepText(up).replace(/\s+/g, ' ').trim(); if (t.length > 4 && norm(t).trim().split(' ').length > 1 || t.length > 9) return norm(t.slice(0, 400)); } return ''; };
+const necessaryRow = (t) => W.NECESSARY.test(t) && !W.OPTIONAL.test(t) && !/ (?:analy|statist|marketing|reklam|advert|werb|annonc|personal|social)/.test(t);
+function drawn(box) {
+  const out = [];
+  for (const el of deepAll(box)) {
+    if (el.matches('input,option,select,[role=switch],[role=checkbox],[role=tab],[aria-pressed]') || !shown(el) || el.querySelector('input,[role=switch]') || el.closest('[aria-disabled=true],[disabled]')) continue;
+    const a = [...el.attributes].find((x) => STATE.test(x.name) && STATES.test(x.value));
+    if (!a || getComputedStyle(el).cursor !== 'pointer' && !el.matches('button,a,[onclick]') || deepText(el).trim().length > 25) continue;
+    if (!necessaryRow(rowText(el))) out.push({ el, on: isOnValue(a.value), state: `[${CSS.escape(a.name)}=${str(a.value)}]` });
+  }
+  return out;
+}
+// Radio buttons for levels ("only functional", "also statistics", "everything"): the lowest one.
+const LOWEST = / (?:funct\p{L}*|funkt\p{L}*|funkc\p{L}*|basis|basic|minim\p{L}*|noodzak\p{L}*|notwend\p{L}*|necess\p{L}*|nezbytn\p{L}*|strikt?|strict\p{L}*|essen\p{L}*|level 1|niveau 1) /u;
+const HIGHER = / (?:analy\p{L}*|statist\p{L}*|marketing|advert\p{L}*|social\p{L}*|personal\p{L}*|all\p{L}*|optim\p{L}*|tracking|reklam\p{L}*) /u;
+function lowest(box) {
+  const groups = new Map();
+  for (const el of deepAll(box)) if (el.matches('input[type=radio]') && !el.disabled) groups.set(el.name || 'radio', [...(groups.get(el.name || 'radio') ?? []), el]);
+  const out = [];
+  for (const g of groups.values()) {
+    const text = (r) => norm(r.labels?.[0] ? deepText(r.labels[0]) : r.getAttribute('aria-label') ?? '');
+    const low = g.filter((r) => LOWEST.test(text(r)) && !HIGHER.test(text(r)));
+    if (low.length !== 1) return null;
+    out.push(low[0]);
+  }
+  return out.length ? out : null;
+}
+// Every switch of a box that this reader can set, or null when one of them cannot be read.
+function settable(box) {
+  const t = toggles(box), more = drawn(box), radios = t.unsure && !t.choose.length ? lowest(box) : null;
+  const all = [...switchesOf({ list: t.list, choose: radios ?? t.choose }), ...more.map((d) => ({ selectors: selectorsFor(d.el), label: label(d.el), type: 'drawn', state: d.on ? d.state : `${d.state.replace(/=.*$/, '')}=${str(({ false: 'true', off: 'on', 0: '1', unchecked: 'checked', inactive: 'active' })[d.state.match(/"(.*)"/)?.[1]?.toLowerCase()] ?? 'true')}]`, choose: false }))];
+  return { all, sure: !t.unsure || !!radios || more.length > 0 };
+}
 const switchesOf = (t) => [...t.list, ...t.choose].map((el) => ({ selectors: selectorsFor(el), label: el.matches('input') ? '' : label(el), type: el.matches('input') ? 'input' : el.hasAttribute('aria-checked') ? 'checked' : 'pressed', choose: t.choose.includes(el) }));
 // What this frame shows. layer 2: after the banner's settings were opened.
 export function look(layer = 1) {
-  const d = decide(layer, layer === 2 ? globalThis.__dlBox ?? null : null);
+  let d = decide(layer, layer === 2 ? globalThis.__dlBox ?? null : null);
+  // A button without a word on it, or the name of a group, is no answer.
+  if (d.act && (!label(d.el) || d.act === 'reject' && isName(d.el))) d = { ...d, act: null, why: 'a name, not a button' };
   const out = { act: d.act, why: d.why ?? '', url: location.href, traces: traces(), wall: /wall|price/.test(d.why ?? '') && suspects().some((s) => W.isWallText(s.text, norm(s.text)) || W.hasPrice(s.text)) };
   if (!d.act) {
     if (layer === 2) { const g = groups(); if (g) return { ...out, ...g }; }
@@ -124,10 +172,52 @@ export function look(layer = 1) {
   const t = d.act === 'save' ? toggles(d.box) : null;
   return { ...out, text: deepText(d.box).replace(/\s+/g, ' ').trim().slice(0, 1500), refuse: button(d.el, d.act === 'save' ? 'save' : classify(label(d.el))),
     accept: all && button(all.el, 'accept'), buttons: buttons.map((b) => `${b.label} [${b.kind}]`).slice(0, 12), box: selectorsFor(d.box)[0] ?? null, roles: pressables(d.box).map((b) => b.role),
-    toggles: t && switchesOf(t), first: layer === 1 && d.act === 'settings' ? before(d.box, all) : null };
+    toggles: t && switchesOf(t), first: layer === 1 && d.act === 'settings' ? ahead(d.box, all) : null, after: layer === 1 && d.act !== 'settings' ? behind(d.box, all) : null };
 }
+// When the first screen's refusal does nothing: the settings, if there are any.
+function behind(box, yes) {
+  const buttons = pressables(box), roles = buttons.map((b) => b.role);
+  if (roles.includes('never')) return null;
+  const out = buttons.filter((b) => b.role === 'set').slice(0, 1).map((b) => ({ act: 'settings', refuse: button(b.el, 'set'), accept: yes && button(yes.el, 'accept'), roles, toggles: null }));
+  return out.length ? out : null;
+}
+// Everything the open settings offer that could be a refusal, the likeliest first: its own refusal, all groups forbidden,
+// every switch off and saved, and a button that is only called "necessary". The proof decides.
+export function ways() {
+  const out = [], d = decide(2, globalThis.__dlBox ?? null);
+  const add = (act, el, accept, toggles, buttons) => { const b = button(el, act); if (b.label && b.selectors.length && !out.some((x) => x.act === act && x.refuse.label === b.label)) out.push({ act, refuse: b, accept: accept && button(accept, 'accept'), toggles, buttons }); };
+  const all = suspects(), panel = around();
+  if (panel && panel !== globalThis.__dlBefore && !all.some((x) => x.el === panel)) { const buttons = pressables(panel); all.push({ el: panel, buttons, roles: buttons.map((b) => b.role), no: buttons.some((b) => b.role === 'never') || deepAll(panel).some((e) => e.matches(FIELDS) && shown(e)) }); }
+  const usable = all.filter((x) => !x.no);
+  const plain = d.act === 'reject' && label(d.el) && !isName(d.el) && classify(label(d.el)) !== 'nec' ? d : null;
+  const accept = (x) => x.buttons.find((b) => b.role === 'yes')?.el ?? null;
+  if (plain) add('reject', d.el, usable.map(accept).find(Boolean) ?? null, null);
+  const g = groups(plain?.el ?? null);
+  if (g) out.push({ act: 'save', refuse: g.refuse, accept: g.accept, toggles: g.toggles });
+  for (const x of usable) {
+    const t = settable(x.el), yes = accept(x);
+    const saves = x.buttons.filter((b) => b.role === 'save').map((b) => b.el);
+    if (d.act === 'save' && x.el.contains(d.el) && !saves.includes(d.el)) saves.unshift(d.el);
+    if (t.all.length) for (const el of saves.slice(0, 2)) add('save', el, yes, t.all);
+    // "Accept" under switches saves what they say; so may the only button there is.
+    if (t.all.length && !saves.length) for (const b of x.buttons.filter((y) => ['yes', 'unknown'].includes(y.role)).slice(0, 1)) add('save', b.el, null, t.all);
+    if (!t.all.length) for (const el of saves.slice(0, 1)) add('save', el, yes, null);
+  }
+  for (const x of usable) for (const b of x.buttons.filter((y) => y.role === 'no')) add('reject', b.el, accept(x), null);
+  return out.slice(0, 4);
+}
+// The panel that holds the switches and a button to save them, when nothing in it speaks of cookies.
+function around() {
+  const first = deepAll(document).find((e) => (e.matches(SWITCH) || [...e.attributes].some((x) => /^(data-active|data-checked|toggle_selected)$/.test(x.name))) && !e.closest('header,nav,form[role=search]') && [e, parentOf(e), e.labels?.[0]].some((x) => x && x.nodeType === 1 && shown(x) && onScreen(x)));
+  for (let up = first && parentOf(first), i = 0; up && up !== document.body && i < 14; up = parentOf(up), i++) if (pressables(up).some((b) => b.role === 'save')) return up;
+  return null;
+}
+// A form with switches that was there before the settings were opened (a shop's filters) is not theirs.
+export const before = () => { globalThis.__dlBefore = around(); };
+// How often each selector finds something on the screen now.
+export const present = (selectors) => selectors.map((x) => { try { return find(x).filter(shown).length; } catch { return 0; } });
 // The extension would open the settings. A refusal the first screen itself seems to offer is tried before that.
-function before(box, yes) {
+function ahead(box, yes) {
   const buttons = pressables(box), roles = buttons.map((b) => b.role);
   if (roles.includes('never')) return null;
   const more = (b, act) => ({ act, refuse: button(b.el, b.role), accept: yes && button(yes.el, 'accept'), roles, toggles: null });
@@ -156,7 +246,8 @@ function groups(refusal = null) {
 export function turnOn(selectors) {
   let on = 0;
   for (const s of selectors) for (const el of find(s)) {
-    const is = () => (el.matches('input') ? el.checked : (el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed')) === 'true');
+    const own = [...el.attributes].find((x) => STATE.test(x.name) && STATES.test(x.value) && !el.matches('input,[aria-checked],[aria-pressed]'))?.name;
+    const is = () => (own ? isOnValue(el.getAttribute(own) ?? '') : el.matches('input') ? el.checked : (el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed')) === 'true');
     if (el.matches('input[type=radio]')) { const other = [...document.getElementsByName(el.name)].filter((r) => r !== el).at(-1); if (other && !other.checked) other.click(); on++; continue; }
     if (!is()) el.click();
     if (is()) on++;
@@ -173,6 +264,17 @@ const NEVER = /buy|purchas|order|checkout|cart|basket|kosik|koupit|objedn|\bpay|
 // "You can refuse them here": the link's own word says nothing, its sentence does.
 const HERE = /^ (?:zde|tu|tady|here|hier|ici|aqui|qui) $/;
 const pointsAtNo = (el) => { const t = norm(deepText(parentOf(el) ?? el)), at = t.indexOf(norm(label(el))); return HERE.test(norm(label(el))) && t.slice(Math.max(0, at - 90), at + 40).replace(W.REJECT, '') !== t.slice(Math.max(0, at - 90), at + 40); };
+// "Necessary cookies" as a tab, a heading, a row that opens, or the text beside a switch: the group's name, no answer.
+const SWITCH = 'input[type=checkbox],input[type=radio],[role=switch],[role=checkbox],[aria-pressed]';
+function isName(el) {
+  if (el.matches('[role=tab],[aria-expanded],[aria-selected],summary,label,h1,h2,h3,h4,h5,h6') || el.closest('summary,label,h1,h2,h3,h4,h5,h6,[role=tab],[role=heading],[role=tablist]')) return true;
+  if ([...el.attributes].some((x) => STATE.test(x.name) && STATES.test(x.value))) return true;
+  for (let up = parentOf(el), i = 0; up && up.nodeType === 1 && i < 3; up = parentOf(up), i++) {
+    const n = up.querySelectorAll(SWITCH).length + [...up.querySelectorAll('*')].filter((x) => x !== el && [...x.attributes].some((y) => STATE.test(y.name) && STATES.test(y.value))).length;
+    if (n) return n === 1 && [...up.querySelectorAll('button,a,[role=button],input[type=submit]')].every((x) => x === el || x.contains(el) || x.matches(SWITCH) || [...x.attributes].some((y) => STATE.test(y.name))) && deepText(up).trim().length < 400;
+  }
+  return false;
+}
 const attrs = (el) => `${el.id} ${[...el.attributes].filter((a) => /^(class|name|value|onclick|aria-label|data-)/.test(a.name)).map((a) => a.value).join(' ')}`.slice(0, 600);
 // Also what looks pressable but is no button: text under a pointer.
 function pressables(box) {
@@ -191,7 +293,7 @@ function pressables(box) {
     const never = b.kind === 'pay' || NEVER.test(said) || NEVER.test(own.replace(/([a-z])([A-Z])/g, '$1 $2')) || W.PAY.test(said) || NEVER.test(form);
     const role = never ? 'never' : b.leaves ? 'leaves' : pointsAtNo(b.el) ? 'here' : { reject: 'no', nec: 'no', no: 'no', accept: 'yes', settings: 'set', save: 'save', close: 'close' }[b.kind]
       ?? (W.LOOK.test(said) ? 'set' : W.OTHER.test(said) || W.DOCUMENT.test(said) || W.ANSWERS_OTHER.test(said) ? 'other' : NO_HINT.test(own) ? 'no' : SET_HINT.test(own) ? 'set' : YES_HINT.test(own) ? 'yes' : b.el.matches('button,input,[role=button]') ? 'unknown' : 'other');
-    return { ...b, role };
+    return { ...b, role: ['no', 'yes', 'unknown'].includes(role) && isName(b.el) ? 'name' : role };
   });
 }
 const FIELDS = 'input:not([type]),input[type=text],input[type=email],input[type=tel],input[type=password],input[type=number],textarea';
@@ -222,6 +324,10 @@ function guesses(layer) {
     for (const b of of('no')) add('reject', b, yes ?? (unknown.length === 1 ? unknown[0] : null));
     // The settings are open: saving with every switch off, when each switch can be read.
     if (layer === 2) { const t = toggles(el); if (t.count && !t.unsure) for (const b of of('save')) { add('save', b, yes); out.at(-1).toggles = switchesOf(t); } continue; }
+    const t = settable(el);
+    if (t.all.length && t.sure) for (const b of of('save').slice(0, 1)) { add('save', b, yes); if (out.at(-1)?.b === b) out.at(-1).toggles = t.all; }
+    // Levels to choose from and one button: that button saves.
+    if (t.all.some((x) => x.choose) && !of('save').length && buttons.filter((b) => ['yes', 'unknown'].includes(b.role)).length === 1) { const b = buttons.find((x) => ['yes', 'unknown'].includes(x.role)); add('save', b, null); if (out.at(-1)?.b === b) out.at(-1).toggles = t.all; }
     if (yes) { if (unknown.length < 3) for (const b of unknown) add('reject', b, yes); }
     // Two buttons in words we do not know: either could be the no; the stored choice tells which.
     else if (unknown.length === 2 && !of('no').length) { add('reject', unknown[1], unknown[0]); add('reject', unknown[0], unknown[1]); }
@@ -229,7 +335,7 @@ function guesses(layer) {
     for (const b of of('set')) add('settings', b, yes ?? (unknown.length === 1 ? unknown[0] : null));
     if (yes && unknown.length === 1 && !of('no').length && !of('set').length) add('settings', unknown[0], yes); // or it opens the choices
   }
-  const order = (x) => (x.b.role === 'here' ? 0.5 : x.act === 'settings' ? 1 : x.b.role === 'no' ? 0 : 2);
+  const order = (x) => (x.b.role === 'here' ? 0.5 : x.b.role === 'no' || x.act === 'save' ? 0 : x.act === 'settings' ? 1 : 2);
   out.sort((a, b) => order(a) - order(b));
   if (layer === 1 && out[0]) globalThis.__dlBox = out[0].box;
   return out.slice(0, 4).map((x) => ({ act: x.act, text: x.text, refuse: button(x.el, x.b.role), accept: x.accept && button(x.accept.el, 'accept'), buttons: x.buttons, roles: x.roles, toggles: x.toggles ?? null }));
@@ -249,16 +355,37 @@ export function opened() {
 }
 // What a consent tool's own cookie allows, read by the extension's own reader.
 export const known = () => optionalGranted();
+// Really there for the visitor: not see-through, not cut off by a box of no height, not behind the page.
+function reachable(el) {
+  const r = el.getBoundingClientRect();
+  let box = { l: r.left, t: r.top, r: r.right, b: r.bottom }, seeThrough = 1;
+  if (getComputedStyle(el).visibility !== 'visible' || getComputedStyle(el).pointerEvents === 'none') return false;
+  for (let up = el; up && up.nodeType === 1; up = parentOf(up)) {
+    const c = getComputedStyle(up);
+    seeThrough *= Number(c.opacity);
+    if (up !== el && up !== document.body && up !== document.documentElement && c.overflow !== 'visible' && c.display !== 'contents' && c.display !== 'inline') { const o = up.getBoundingClientRect(); box = { l: Math.max(box.l, o.left), t: Math.max(box.t, o.top), r: Math.min(box.r, o.right), b: Math.min(box.b, o.bottom) }; }
+    if (up.hasAttribute('inert')) return false;
+    if (c.position === 'fixed') break; // laid out against the window: what is above does not cut it (opacity still counts)
+  }
+  if (seeThrough < 0.1 || box.r - box.l < 3 || box.b - box.t < 3) return false;
+  // Behind something else is behind the page only when that is no other box laid over it.
+  const x = (box.l + box.r) / 2, y = (box.t + box.b) / 2, hit = x > 0 && y > 0 && x < innerWidth && y < innerHeight ? document.elementFromPoint(x, y) : null;
+  if (!hit || el.contains(hit) || hit.contains(el) || hit.shadowRoot) return true;
+  for (let up = hit; up; up = parentOf(up)) if (up.nodeType === 1 && floating(up)) return true;
+  return false;
+}
+// Where a real mouse would press (for the visitor who accepts).
+export const middle = (selector) => { const el = find(selector)[0], r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 // Is the banner (or any other one) on the screen, still waiting for an answer? sig: the first words of the banner and the
 // refusal's label. "You refused. Change settings" is a note, and a lone way to the settings no question.
 export function seen(sig, deep = false) {
-  const asks = (box) => !!box && pressables(box).some((b) => ['yes', 'no', 'save', 'unknown'].includes(b.role) || b.label === sig.label);
+  const asks = (box) => !!box && pressables(box).some((b) => (['yes', 'no', 'save', 'unknown'].includes(b.role) || b.label === sig.label) && reachable(b.el));
   const d = decide();
-  if (d.act && d.act !== 'settings' || d.act && asks(d.box) || d.why === 'wall') return true;
+  if (d.act && asks(d.box) || d.why === 'wall') return true;
   if (deep) { const e = decide(2); if (e.act && asks(e.box)) return true; }
   const start = norm(sig.text).slice(0, 60);
   for (const el of boxes()) if (start.trim().length > 15 && norm(deepText(el)).slice(0, 20000).includes(start) && asks(el)) return true;
-  return deepAll(document).some((el) => el.childElementCount < 3 && el.textContent.length < 90 && el.localName !== 'script' && label(el) === sig.label && shown(el) && onScreen(el) && !!sig.label
+  return deepAll(document).some((el) => el.childElementCount < 3 && el.textContent.length < 90 && el.localName !== 'script' && label(el) === sig.label && shown(el) && onScreen(el) && reachable(el) && !!sig.label
     && (() => { for (let up = parentOf(el), i = 0; up && i < 6; up = parentOf(up), i++) if (norm(deepText(up)).includes(start) && start.trim().length > 15) return true; return false; })());
 }
 // The page itself: did the answer leave it usable?
@@ -276,6 +403,8 @@ export function pageFacts() {
   const captcha = [...document.querySelectorAll('iframe')].some((f) => /captcha|challenges\.cloudflare|datadome|turnstile|arkose/i.test(f.src) && onScreen(f) && f.getBoundingClientRect().height > 60);
   return { words, captcha, text: (document.body?.innerText ?? '').trim().length, links: document.querySelectorAll('a[href]').length, password: [...document.querySelectorAll('input[type=password]')].some(shown), host: location.hostname };
 }
-export const matches = (selector, wanted) => { const f = find(selector); return f.length === 1 && shown(f[0]) && (!wanted || label(f[0]) === wanted); };
+// "Accept (324 partners)": numbers may change between visits.
+const plainLabel = (t) => t.replace(/\d+/g, '0');
+export const matches = (selector, wanted) => { const f = find(selector); return !!f[0] && shown(f[0]) && f.filter(shown).length === 1 && (!wanted || plainLabel(label(f[0])) === plainLabel(wanted)); };
 export const press = (selector) => { const f = find(selector); f[0]?.click(); return f.length; };
 export { label, shadowOf };

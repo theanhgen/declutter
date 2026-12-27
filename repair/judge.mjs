@@ -6,7 +6,7 @@
 // exist only after a yes count by contrast alone: the same in two refusals, the same in two accepts, and different
 // between them. With one visit of each the answer is then "unclear" with `repeat: true`.
 
-const NO = /reject|refus|deny|denied|declin|disagree|disallow|opt[-_ ]?out|withdraw|revok|not[-_ ]?(accept|allow|granted|given)|dont|necessary|essential|required[-_ ]?only|only[-_ ]?(required|technical|functional)|nezbytn|odmit|nesouhlas|nutne|notwendig|ablehn|refuse|minimal|^(none|no|n|0|false|off|deny|technical|negative|null|disabled|nein|non|ne)$/i;
+const NO = /reject|refus|deny|denied|declin|disagree|disallow|opt[-_ ]?out|withdraw|revok|not[-_ ]?(accept|allow|granted|given)|dont|necessary|essential|required[-_ ]?only|only[-_ ]?(required|technical|functional)|nezbytn|odmit|nesouhlas|nutne|notwendig|ablehn|refuse|minimal|^(functional|functioneel|basic|basis|mandatory|strict)([-_ ]?(only|cookies))?$|^(none|no|n|0|false|off|deny|technical|negative|null|disabled|nein|non|ne)$/i;
 const YES = /accept|allow|grant|agree|approv|consented|opt[-_ ]?in|souhlas|prijm|akzept|^(all|yes|y|1|true|on|full|any|enabled|everything|vse|ja|oui|ano)$|(^|[-_ ])all($|[-_ ])/i;
 const OPTIONAL = /enable_?gt|gt(ag|m|a)_?(enabled|consent|allowed)|analyt|statist|marketing|advert|(^|[^a-z])ads?([^a-z]|$)|target|social|personali|tracking|perform|C000[2-9]|measure|retarget|profil/i;
 // Works without a yes. "functionality_storage: granted" is Google's name for it.
