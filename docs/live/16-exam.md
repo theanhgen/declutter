@@ -39,7 +39,8 @@ it is 209 of 235, and 282 of 312 (90%) with exam 7.
 
 - **By the letter, known rules:** "Приемам" (1, ekvator.bg, see below) and "OK" under Quantcast's receipt (5: the four sites above and eduline.hu, where no
   signal was seen). **The general refuser:** 1, the button that saves the selection.
-- **By effect, a yes for ads signalled after the press:** known rules 6, of which 4 in the US dialog; the general refuser 2.
+- **By effect, a yes for ads signalled after the press:** known rules 7 (4 in the US dialog, 2 refusals, and the missed pay
+  wall hvilkenbil.dk); the general refuser 2.
 
 ## Walls
 
@@ -55,7 +56,7 @@ Of the 167, 155 showed a banner that can be refused:
 | | |
 |---|---|
 | refused | 123 (79%) |
-| left alone or not finished | 31, among them 7 with the US dialog, which the refuser does not answer |
+| left alone, not finished, or a yes signalled afterwards (1) | 31, among them 7 with the US dialog, which the refuser does not answer |
 | **wrong press** | **1** |
 
 - **Wrong press:** knjizni-sejem.si. "Izberi vse in zapri" was read as the way to the settings. Stored afterwards: Tag Manager and Analytics on. declutter
