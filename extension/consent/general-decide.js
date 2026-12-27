@@ -53,7 +53,9 @@ export function classify(raw) {
   if (t.length < 4 || t.length > 110 || words > 14 || /[?？]\s*$/.test(String(raw).trim())) return 'other';
   // Rows of a list ("13. Save privacy choices", "Necessary cookies 3") and sentences that are links are no answers.
   if (/^\s*(?:\p{L}{1,12}\s+){0,2}\d+\s*[.):–-]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.:]\s*$/.test(String(raw).trim()) || words > 4 && /\p{L}{2}[.!]\s+\p{Lu}/u.test(String(raw))) return 'other';
+  if (W.acceptsInstead(raw)) return 'accept';
   if (has(W.PAY, t) || W.costsAccount(raw)) return 'pay';
+  if (W.refusesToLearn(raw)) return 'other';
   if (W.learnMore(raw)) return 'other';
   if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
   if (W.NO.test(t)) return 'no';

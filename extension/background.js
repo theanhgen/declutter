@@ -322,6 +322,7 @@ const AWAY = 'refusal-led-away', AWAY_MS = 8000;
 const LOOP = 3, LOOP_MS = 60000;
 const reloads = new Map(); // tab -> { host, times }: loads of such a page that came right after a press
 const presses = new Map(); // tab -> { host, url, at }: the last refusal, until something else happens
+const lastPress = new Map(); // the same, kept over page loads
 const siteOf = (host = '') => { const p = host.split('.'); return p.slice(p.length > 2 && p.at(-1).length === 2 && p.at(-2).length < 4 ? -3 : -2).join('.'); }; // amp.x.es, www.x.es
 let away = null; // hosts; loaded from session storage once
 const awayHosts = async () => (away ??= new Set((await api.storage.session.get(AWAY))[AWAY] ?? []));
@@ -330,6 +331,7 @@ function refusalPressed(sender) {
   const url = sender.tab.url || sender.url;
   if (!/^https?:/.test(url ?? '')) return;
   presses.set(sender.tab.id, { host: new URL(url).hostname, url, at: Date.now() });
+  lastPress.set(sender.tab.id, presses.get(sender.tab.id));
   api.tabs.sendMessage(sender.tab.id, { type: 'watchTouch' }).catch(() => { /* page gone */ });
 }
 async function ledAway(tabId, url) {
@@ -345,6 +347,15 @@ async function ledAway(tabId, url) {
   await api.storage.session.set({ [AWAY]: [...away] });
   return { pressed: true, away: true };
 }
+// The site answered a refusal with "pay or accept": not a refusal, and in this browser session not pressed again where it was pressed.
+async function refusalLedToWall(tabId, host, counted) { // host: where, if it was the way to the settings that led there
+  const press = lastPress.get(tabId), from = press && Date.now() - press.at < 60000 ? press.host : host;
+  if (from) {
+    (await awayHosts()).add(from);
+    await api.storage.session.set({ [AWAY]: [...away] });
+  }
+  if (counted) await bump({ refused: -1 });
+}
 // After a refusal the site may put up its wall all the same, on this page or the next: then that is what the popup says.
 async function wallAfter(msg, sender) {
   const tab = await getTab(sender.tab.id), settings = await getSettings();
@@ -353,9 +364,9 @@ async function wallAfter(msg, sender) {
   await setTab(sender.tab.id, (cur) => {
     done = !cur.consent || cur.consent === 'done';
     was = cur.consent === 'done' && !cur.cosmetic;
-    return done ? { ...FRESH_OUTCOME, consent: 'wall', cmp: cur.cmp || GENERAL, general: true, wallFrame: 0 } : null;
+    return done ? { ...FRESH_OUTCOME, consent: 'wall', cmp: cur.cmp || GENERAL, general: true, wallFrame: sender.frameId ?? 0 } : null;
   });
-  if (was) await bump({ refused: -1 });
+  if (done) await refusalLedToWall(sender.tab.id, '', was);
   return done;
 }
 const unlessGuarded = (patch) => (tab) => (guardedWall(tab) ? null : patch);
@@ -663,8 +674,13 @@ async function onGeneral(msg, sender) {
     case 'done':
     case 'held': // after a reload: no banner came back
       return generalDone(tabId, (cur) => (msg.step === 'done' ? true : cur.verify), msg, frameId);
-    case 'wall': // accept or pay: nothing was pressed, or our refusal led there
-      return (await generalAllowed(tab.host)) && patch((cur) => (generalFree(cur) && !cur.kept || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null));
+    case 'wall': { // accept or pay: nothing was pressed, or a refusal led there, here or on the page before
+      const led = !!msg.led || Date.now() - (lastPress.get(tabId)?.at ?? 0) < 60000;
+      let was = '';
+      const ok = (await generalAllowed(tab.host)) && await patch((cur) => { was = cur.consent === 'done' && !cur.cosmetic; return generalFree(cur) && (led || !cur.kept) || ruleGaveUp(cur, msg) ? { ...FRESH_OUTCOME, cmp: GENERAL, general: true, consent: 'wall', wallFrame: frameId } : null; });
+      if (ok && led) await refusalLedToWall(tabId, tab.host, was);
+      return ok;
+    }
     case 'check':
       return !tab.general || !(await recheckStored(tabId, frameId, tab.doneAt, tab.groups));
     case 'failed':
@@ -884,7 +900,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return;
   }
   if (msg.type === 'wallAfter') { wallAfter(msg, sender).then(sendResponse, () => sendResponse(false)); return true; }
-  if (msg.type === 'touched') { presses.delete(sender.tab.id); return; }
+  if (msg.type === 'touched') { presses.delete(sender.tab.id); lastPress.delete(sender.tab.id); return; }
   if (msg.type === 'answers') { sendResponse(!['other', 'settings'].includes(classify(String(msg.label)))); return; }
   if (msg.type === 'offersRefusal') { // may a rule hide this box? Not when it has a button that refuses
     const kinds = msg.labels.map((l) => classify(l));
@@ -928,6 +944,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
+api.tabs.onRemoved.addListener((tabId) => { lastPress.delete(tabId); presses.delete(tabId); });
 api.tabs.onRemoved.addListener((tabId) => api.storage.session.remove([tabKey(tabId), chipKey(tabId), wallLogKey(tabId), `general-${tabId}`]));
 
 api.storage.onChanged.addListener((changes, area) => {

@@ -381,6 +381,10 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **Google's requests with a yes** (pt.comprainformada.pt): they count from 2.5 seconds after the press itself, or after 1 second when
     the one before said no; only the last one counts. Before, 1 second after the refuser's claim, opening the settings included.
   - **Left alone**: edupedu.ro (a frame with "accept all" and "learn more details"): nothing there says what the second one opens.
+- *After the fifth exam* (150 new sites, `docs/live/12-exam.md`):
+  - **"I refuse and want to know more"** (www.money.pl) is a first step, not a refusal: not pressed.
+  - **Refusing leads to "pay or accept"**: after any press of the refuser, also on its way through the settings or after a reload, such a
+    box ends it: nothing more is pressed, "wall", not counted, and not pressed again on that site in this browser session.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

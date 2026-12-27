@@ -173,6 +173,15 @@ READER['agree-or-not-shop'] = [READER['agree-or-not'][0].replace('kontā).', 'ko
 // … and the same two buttons under something else that mentions cookies.
 for (const [name, head, text] of [['orders', 'Your cookies', 'We use our website to take cookie orders. Our cookies are baked with butter. By clicking agree you place the order.'], ['nuts', 'Cookies', 'We use nuts in our cookies. This website cannot guarantee that a cookie is free of nuts.'], ['fee', 'Your order', 'Do you agree to the delivery fee? We use cookies on this website to remember your order.'],
   ['terms', 'Terms of sale', 'Please read our terms. We use cookies on this website to keep your basket.'], ['delete', 'Cookies', 'We use cookies on this website to keep you logged in. Do you agree to delete your account?']]) READER[`agree-${name}`] = [page(`<div style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1"><h3>${head}</h3><p>${text}</p>${b('other', 'I do not agree')}${b('other', 'I agree')}</div></div>`), ''];
+// The fifth exam (docs/live/12-exam.md). www.money.pl: the first refusal is only the first step, then it is "pay or accept".
+const PL = 'Cenimy Twoją prywatność. Kliknij „AKCEPTUJĘ I PRZECHODZĘ DO SERWISU”, aby wyrazić zgodę na korzystanie z plików cookie i przetwarzanie danych osobowych przez nas i naszych partnerów w celu personalizacji reklam i pomiaru ich wydajności.';
+const PAYNOW = `<p>Odrzucam zgody i płacę od 5,75 do 7,50 zł / miesiąc. Serwis finansuje się z reklam, dlatego prosimy o zgodę albo opłatę.</p>${b('pay', 'Nadal odrzucam, chcę zapłacić')}${b('accept', 'Nie chcę płacić, jednak akceptuję zgody')}`;
+const twoStep = (buttons) => page(`<div role="dialog" style="position:fixed;top:80px;left:200px;width:700px;background:#fff;padding:20px;z-index:99"><div id="b1"><div id="l1"><p>${PL}</p>${buttons}</div><div id="l2" hidden>${PAYNOW}</div></div></div><script>function next(){l1.hidden=true;l2.hidden=false}</script>`);
+const YES_PL = b('accept', 'AKCEPTUJĘ I PRZECHODZĘ DO SERWISU');
+READER['refuse-learn-more'] = [twoStep(b('reject', 'Odrzucam i chcę dowiedzieć się więcej', 'onclick="next()"') + YES_PL), ''];
+PAGES['/to-pay'] = twoStep(b('reject', 'Odrzucam', 'onclick="next()"') + YES_PL);
+PAGES['/to-pay-settings'] = twoStep(b('settings', 'Ustawienia', 'onclick="next()"') + YES_PL);
+PAGES['/to-pay-reload'] = twoStep(b('reject', 'Odrzucam', `onclick="sessionStorage.paid=1;location.reload()"`) + YES_PL).replace('<script>function', '<script>if(sessionStorage.paid)addEventListener("DOMContentLoaded",()=>next());function');
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -317,6 +326,14 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
+const refusedSoFar = () => sw.evaluate(async () => (await chrome.storage.local.get('stats')).stats?.refused ?? 0);
+for (const [path, press] of [['/to-pay', 'reject'], ['/to-pay-settings', 'settings'], ['/to-pay-reload', '']]) {
+  const host = `pl${path.length}.test`, before = await refusedSoFar();
+  v = await visit(path, { host, until: 'wall', wait: 20000 }); await v.p.waitForTimeout(1500);
+  check(`refusing leads to "pay or accept" (${path}): one press, a wall, not counted`, v.clicked.join() === press && (await tabState(sw, v.url))?.consent === 'wall' && v.there && await refusedSoFar() === before, `${v.clicked} ${(await tabState(sw, v.url))?.consent} ${before} ${await refusedSoFar()}`); await v.p.close();
+  v = await visit(path, { host, until: 'wall', wait: 9000 }); await v.p.waitForTimeout(1500);
+  check('… and on the next visit nothing is pressed', !v.clicked.length && v.state.consent === 'wall' && v.there, `${v.clicked} ${v.state.consent}`); await v.p.close();
+}
 v = await visit('/letter', { host: 'letter.test', wait: 9000 });
 check('a newsletter pop-up with a price is no pay wall', !v.clicked.length && !v.state.consent, `${v.clicked} ${v.state.consent}`); await v.p.close();
 PAGES['/getsbet'] = PAGES['/reader-learn-more-ro'].replace('aria-label="cookieconsent"', 'aria-label="cookieconsent" aria-describedby="cookieconsent:desc"');

@@ -41,11 +41,12 @@ const kept = () => { try { return `${document.cookie}|${Object.keys(localStorage
 const frameGone = () => window !== window.top && (innerWidth < 2 || innerHeight < 2);
 const isGone = (d) => frameGone() || !d.box.isConnected || !onScreen(d.box) && !onScreen(d.el) || (!d.el.isConnected || !shown(d.el)) && !decide().act && !decide(2).act;
 
-// After a refusal: true once the banner is gone. A layer that only switched everything off is saved.
+// After a refusal: true once the banner is gone, 'wall' when it leads to "pay or accept". A layer that only switched everything off is saved.
 async function goes(d) {
   let saved = false, pressedAgain = false;
   for (const ms of [150, 250, 400, 500, 700, 1000, 1200]) {
     await wait(ms);
+    if (toWall()) return 'wall';
     if (isGone(d)) return true;
     if (!saved && ms >= 400 && d.act === 'reject') {
       const save = controls(d.box).find((b) => b.kind === 'save' && !b.leaves);
@@ -63,7 +64,9 @@ async function goes(d) {
 const look = (box, el) => JSON.stringify([location.href, box.isConnected && onScreen(box), box.getBoundingClientRect().height | 0, box.innerText?.length, el.getAttribute('aria-expanded'), el.getAttribute('class'),
   candidates(2).map((c) => [c.el.id, c.el.tagName, c.el.innerText?.length]), [...document.querySelectorAll('input[type=checkbox],[role=switch],[role=dialog],dialog,iframe')].filter(shown).length]);
 
-// One banner, start to finish. Returns 'gone' | 'stayed' | 'no'.
+// A press led to "pay or accept" (www.money.pl): nothing more is pressed.
+const toWall = () => decide().sure === true;
+// One banner, start to finish. Returns 'gone' | 'stayed' | 'wall'.
 async function answer(first) {
   let d = first;
   if (d.act === 'settings') {
@@ -76,6 +79,7 @@ async function answer(first) {
       await wait(ms);
       waited += ms;
       const next = decide(2, box);
+      if (toWall()) return 'wall';
       if (next.act === 'reject' || next.act === 'save') { d = next; break; }
       // Nothing at all happened: the button may listen for the pointer. Not when something did, as that would close it again.
       if (!hard && waited >= 900) {
@@ -97,7 +101,8 @@ async function answer(first) {
   await say('pressed', { label: d.label.slice(0, 60) });
   globalThis.__declutterRefusedAt = performance.now(); // for outcome.js
   await press(d.el);
-  return (await goes(d)) ? 'gone' : 'stayed';
+  const result = await goes(d);
+  return result === 'wall' ? result : result ? 'gone' : 'stayed';
 }
 
 async function run() {
@@ -140,6 +145,7 @@ async function run() {
     if (d.act === 'settings') opener = d.label;
     const result = await answer(d);
     debug(`pressed, the banner is ${result === 'gone' ? 'gone' : 'still there'}`, clicks);
+    if (result === 'wall') { await say('wall', { led: true, clicks }); return stop(); }
     if (result === 'stayed') { await say('failed', { clicks }); return stop(); }
     refusals++;
     // Gone, and it has to stay gone: a page that draws it again gets the same answer again, up to a limit.
@@ -149,12 +155,13 @@ async function run() {
       back = decide();
       if (back.act) break;
     }
-    if (back?.sure) { await say('wall'); return stop(); } // refusing led to a wall
+    if (back?.sure) { await say('wall', { led: true, clicks }); return stop(); } // refusing led to a wall
     if (!back?.act) {
       if (!(await say('done', { clicks, how: first(d), saved: kept() !== before }))) return stop(); // the page stored a yes
       await wait(2500);
       if (!(await say('check'))) return stop();
       back = decide();
+      if (back.sure) { await say('wall', { led: true, clicks }); return stop(); }
       if (!back.act) return stop();
     }
     if (refusals >= MAX_REFUSALS) { await say('failed', { clicks }); return stop(); }
