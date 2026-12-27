@@ -400,10 +400,17 @@ How a stored answer is read (`repair/judge.mjs`):
 - **By contrast**, when it is only numbers (`1|0|0` against `1|1|1`), groups with unknown names, or a yes that exists only after an
   accept. Then the refusal and the accept are each done twice, in new profiles; what is not the same both times is no evidence.
   At most one unnamed group may stay on after a refusal. A single 0 or 1 needs a name about consent.
+- What is the same after a no and after a yes ("action: yes", the necessary group) does not outweigh what differs. But beside a "consent:
+  yes" that never changes, one other value that differs is not enough, and counters and view flags never count.
+- One number for all groups (1 against 31) counts by contrast when the refusal leaves only the first group. Settings that are "no" from
+  the start count when an accept turns them into a yes, the banner returns for a visitor without an answer, and the refusal left a mark.
 - **A code nobody can read** (2 after a no, 1 after a yes) counts only together with tracking that starts after an accept alone.
 - A banner that shows only once by itself proves nothing by staying away: there the stored answers must differ, twice.
 - No answer: long texts, form labels, newsletters, chats, names of settings, lists of earlier answers. A request's wording gives way
   only to a refusal the site keeps in its own words.
+- The name of a group (a tab, a row that opens, the text beside a switch) is never taken for the refusal. In the settings up to three ways
+  are tried in turn, the next one only when the banner stayed, nothing was stored, or a yes was stored. If only a real mouse press
+  works, a rule cannot do it, and the report says so.
 - Without an accept button, the visitor who accepts turns every switch on and saves. Behind a bot check, another page or a later
   reload is used; when the site cannot be seen again, nothing is proven.
 - Reports never show values that could tell visitors apart; they appear as `#`.

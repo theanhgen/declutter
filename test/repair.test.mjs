@@ -109,7 +109,7 @@ test('stored choice: what is the same for yes and no does not outweigh what diff
   assert.equal(verdict(v({ Analytics_consent: '2', Marketing_consent: '2' }), v({ Analytics_consent: '1', Marketing_consent: '1' })), 'refused');
   assert.equal(once(v({ __consent: '1' }), v({ __consent: '31' })).verdict, 'unclear', 'a mask needs two of each');
   for (const [no, yes, why] of [['{"consent":"yes","x":0}', '{"consent":"yes","x":1}', 'the yes may be the answer'], ['{"consent":"yes","views":0,"tab":0}', '{"consent":"yes","views":1,"tab":1}', 'only view flags differ'], ['{"accepted":"yes","count":"1","step_a":0,"step_b":0}', '{"accepted":"yes","count":"2","step_a":1,"step_b":1}', 'counters'],
-    ['3', '31', 'two groups stay on'], ['2', '31', 'one, but not the first'], ['1', '3', 'too short to be sure'], ['action:yes,g1:yes,g2:yes,g3:no', 'action:yes,g1:yes,g2:yes,g3:yes', 'one more group stays on'], ['action:yes,necessary:yes,analytics:yes,ads:no', 'action:yes,necessary:yes,analytics:yes,ads:yes', 'analytics stays on']])
+    ['{"consent":{"enabled":"yes"},"count":{"enabled":0},"tab_open":{"enabled":0}}', '{"consent":{"enabled":"yes"},"count":{"enabled":1},"tab_open":{"enabled":1}}', 'counters one level down'], ['3', '31', 'two groups stay on'], ['2', '31', 'one, but not the first'], ['1', '3', 'too short to be sure'], ['action:yes,g1:yes,g2:yes,g3:no', 'action:yes,g1:yes,g2:yes,g3:yes', 'one more group stays on'], ['action:yes,necessary:yes,analytics:yes,ads:no', 'action:yes,necessary:yes,analytics:yes,ads:yes', 'analytics stays on']])
     assert.notEqual(verdict(v({ cookie_consent: no }), v({ cookie_consent: yes })), 'refused', why);
   assert.notEqual(verdict(v({ Analytics_consent: '1', Marketing_consent: '1' }), v({ Analytics_consent: '2', Marketing_consent: '2' })), 'refused', 'the other way round');
 });
@@ -119,6 +119,7 @@ test('stored choice: a no that was there before the answer', () => {
   assert.equal(j(set(false), set(false, { answered: true }), set(true, { answered: true })), 'refused');
   assert.notEqual(j(set(false), set(false, { answered: true }), set(true, { answered: true }), false), 'refused', 'the banner stays away by itself');
   assert.notEqual(j(set(false), set(false), set(true)), 'refused', 'the refusal left nothing behind');
+  assert.notEqual(j(set(false), set(false, { a: true }), set(true)), 'refused', 'the refusal itself switched one on');
   assert.notEqual(j(v({ cookie_x: '0' }), v({ cookie_x: '0', cookie_y: '1' }), v({ cookie_x: '1', cookie_y: '1' })), 'refused', 'one value without a telling name');
 });
 test('stored choice: names that turn it round, or say nothing', () => {
