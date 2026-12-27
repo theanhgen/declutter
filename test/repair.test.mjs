@@ -303,3 +303,7 @@ test('stored choice: a question put off is no refusal', () => {
   for (const word of ['later', 'not-now', 'pending']) assert.notEqual(verdict(v({ cookie_consent: JSON.stringify({ status: word, a: 0, b: 0 }) }), v({ cookie_consent: JSON.stringify({ status: 'accepted', a: 1, b: 1 }) })), 'refused', word);
   assert.equal(verdict(v({ cookie_consent: JSON.stringify({ status: 'declined', a: 0, b: 0 }) }), v({ cookie_consent: JSON.stringify({ status: 'accepted', a: 1, b: 1 }) })), 'refused');
 });
+test('stored choice: one digit per group, but not in the name of an experiment', () => {
+  assert.equal(verdict(v({ CONS: '100' }), v({ CONS: '111' })), 'refused');
+  for (const key of ['abtest', 'ab_variant', 'experiment_groups', 'bucket']) assert.notEqual(verdict(v({ [key]: '100' }), v({ [key]: '111' })), 'refused', key);
+});

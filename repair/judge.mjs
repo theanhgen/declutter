@@ -21,7 +21,7 @@ const TRACKER_HOST = /(^|\.)(google-analytics\.com|doubleclick\.net|facebook\.(c
 const ANSWERED = /clos|seen|shown|hide|hidden|dismiss|answered|interact|display|visible|expire|date|time|stamp|version|uuid|hash|url|lang|region|country|method|step|count|submitted|saved|stored|done|status_?code/i;
 
 // Numbers and switches with these names say something about the notice or the visit, not about the answer.
-const ABOUT_NOTICE = /count|click|scroll|expand|collapse|detail|height|width|reload|(^|[^a-z])(view(s|ed)?|tab|tabs|panel|step|screen|hits|tries|times|n|num)([^a-z]|$)|banner|popup|modal|dialog|toast|notice|overlay|layer|show|visible|open|(^|[^a-z])(bar|ab|test|variant|bucket|experiment|session|visits?|page|user|login|index|order|revision)$/i;
+const ABOUT_NOTICE = /(^|[^a-z])(a[-_]?b[-_]?(test|variant|group)|experiments?|variants?|buckets?|splits?|cohorts?)|count|click|scroll|expand|collapse|detail|height|width|reload|(^|[^a-z])(view(s|ed)?|tab|tabs|panel|step|screen|hits|tries|times|n|num)([^a-z]|$)|banner|popup|modal|dialog|toast|notice|overlay|layer|show|visible|open|(^|[^a-z])(bar|ab|test|variant|bucket|experiment|session|visits?|page|user|login|index|order|revision)$/i;
 // Not the visitor's answer to the cookie question, whatever it says: a newsletter, a chat, a form's texts, earlier answers.
 const ASIDE = (path) => /newsletter|(^|[^a-z])chat|livechat|smartsupp|messenger|survey/i.test(path) && !/cookie|gdpr/i.test(path) || /(^|[^a-z])(histor(y|ie)|previous|changelog|log)([^a-z]|$)/i.test(path) || /[a-z](History|Log)(?![a-z])/.test(path);
 // A short value that can only be an answer, whatever its name is about.
@@ -300,7 +300,7 @@ export function judge({ none, refused, accepted, returns = false }) {
   // refusal left; and nothing else about consent says otherwise.
   for (const [k, R] of own) {
     const A = a.get(k);
-    if (R.path !== R.key || !A || n.has(k) || !/^10{2,7}$/.test(R.value) || !/^1+$/.test(A.value) || A.value.length !== R.value.length) continue;
+    if (ABOUT_NOTICE.test(R.key) && !LIKE_CONSENT.test(R.key) || R.path !== R.key || !A || n.has(k) || !/^10{2,7}$/.test(R.value) || !/^1+$/.test(A.value) || A.value.length !== R.value.length) continue;
     if (!(LIKE_CONSENT.test(R.key) || own.every(([, p]) => p.key === R.key))) continue;
     if (own.some(([q, p]) => p.key !== R.key && (p.about || LIKE_CONSENT.test(p.key)) && says(p) !== 'no' && !(a.get(q) && says(a.get(q)) === 'yes' && !same(p, a.get(q))))) continue;
     good.push({ p: R, bit: true, text: `${R.where} ${name(R.path)} = ${R.value}, only the first of ${R.value.length}; after an accept: ${A.value}` });
