@@ -276,7 +276,8 @@ export function judge({ none, refused, accepted, returns = false }) {
   }
   // 1|0|0 against 1|1|1: off after both refusals, on after both accepts, nothing the other way round, and no more than one
   // place left on (the necessary one). A single 0 against 1 needs a name about consent.
-  const own = [...r].filter(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.where !== 'tcf');
+  // A session's or visitor's number, new at every visit ('#'), is nothing the answer stored.
+  const own = [...r].filter(([k, p]) => fresh(p, k) && p.where !== 'sent' && p.where !== 'tcf' && (p.value !== '#' || p.about));
   for (const all of places.values()) {
     const isOn = (x) => ON.test(x.value) || SMALL.test(x.value);
     const at = all.filter(({ R, A, p }) => R && A && !ofThePage(p) && [R, A].every((x) => BARE.test(x.value) || SMALL.test(x.value)));
