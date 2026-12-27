@@ -69,6 +69,9 @@ Of the 167, 155 showed a banner that can be refused:
 - Quantcast's US dialog: streetkitchen.hu 8 visits, flashnews.gr, www.hoqueipatins.pt and sejas.tvnet.lv 2 each. On 13 of 14 the opt-out was stored; on one it
   said "failed" and opted out after the reload. No signal with a yes on any of them. With the build before it (1a7f9fd), 1 of 4 visits to streetkitchen.hu confirmed without
   opting out and said "done".
+- The two safety gaps of the second pass (ea2e96a, one visit each and one reload). knjizni-sejem.si with its rule off: "Spremeni nastavitve" (change settings),
+  then "Sprejmi izbrane" (accept the selected) with Tag Manager and Analytics off; "Izberi vse in zapri" was not pressed, Google hears "denied".
+  hvilkenbil.dk with the rules on and with its rule off: called a pay wall both times, nothing pressed. This does not change the exam's score.
 - The European dialog was refused on www.gavros.gr, www.alithia.gr and www.liiga.fi (1a7f9fd, one visit each).
 - The late yes ([dom/late-yes.json](dom/late-yes.json)): now "failed" about 5.5 seconds after the reload, on both visits.
 
