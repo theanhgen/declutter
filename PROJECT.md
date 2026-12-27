@@ -385,6 +385,8 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **"I refuse and want to know more"** (www.money.pl) is a first step, not a refusal: not pressed.
   - **Refusing leads to "pay or accept"**: after any press of the refuser, also on its way through the settings or after a reload, such a
     box ends it: nothing more is pressed, "wall", not counted, and not pressed again on that site in this browser session.
+  - **The same after a rule's press** (marine.meteoconsult.fr): the look for a wall missed boxes inside a frame of the page (where
+    AppConsent draws), boxes placed "absolute" and buttons that are DIVs. It now sees them, up to 8 seconds after the press or the reload.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

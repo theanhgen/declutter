@@ -4,7 +4,7 @@ import AutoConsent, { evalSnippets } from '@duckduckgo/autoconsent';
 import { createAccept } from './accept.js';
 import { showChip } from './chip.js';
 import { startGate, takeOver } from './general-gate.js';
-import { guardPay, middle } from './pay-guard.js';
+import { guardPay, laidOver } from './pay-guard.js';
 import { declutterSnippets } from './snippets.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -39,7 +39,7 @@ const consent = new AutoConsent((msg) => {
   const sent = send(msg);
   // Failed, or says it is done, without a single press that could have been the answer.
   if (msg.type === 'optOutResult' && guard.pressed()) debug(`rule ${msg.cmp} ended, result ${msg.result}: pressed or hid something (${guard.how()})`);
-  if (msg.type === 'optOutResult' && msg.result && guard.pressed()) wallAfter([1500, 2500]);
+  if (msg.type === 'optOutResult' && msg.result && guard.pressed()) wallAfter([1500, 2500, 4000]);
   if (msg.type === 'optOutResult') {
     (guard.pressed() ? guard.missed(msg) : Promise.resolve(true)).then((open) => open && guard.unanswered(msg).then((wall) => {
       debug(`rule ${msg.cmp} ended, result ${msg.result}:`, wall ? 'a pay wall' : guard.pressed() ? `pressed or hid something (${guard.how()})` : general ? 'pressed no answer, the reader is asked' : 'the refuser is off here');
@@ -60,13 +60,13 @@ function watchTouch() {
   watching = setTimeout(stop, 9000);
   for (const t of ['pointerdown', 'keydown']) addEventListener(t, told, { capture: true, passive: true });
 }
-// Refused a moment ago, here or on the page before: is there a wall in the middle of the page now?
+// Refused a moment ago, here or on the page before: is there "pay or accept" over the page now? In a frame only after a press there.
 async function wallAfter(times) {
-  if (window !== window.top) return;
+  if (window !== window.top && !guard.pressed()) return;
   for (const ms of times) {
     await new Promise((r) => setTimeout(r, ms));
-    const box = document.body && !['runningOptOut', 'runningOptIn'].includes(consent.state.lifecycle) && middle();
-    if (box && await send({ type: 'wallAfter', ...box })) return;
+    if (!document.body || ['runningOptOut', 'runningOptIn'].includes(consent.state.lifecycle)) continue;
+    for (const box of laidOver()) if (await send({ type: 'wallAfter', ...box })) return;
   }
 }
 accept = createAccept(consent, send);
