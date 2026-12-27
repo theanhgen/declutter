@@ -239,6 +239,22 @@ READER['words-by-style'] = [page(`<style>.-iExpand::before{content:attr(default)
   <button data-role="settings" default="Papildu iestatījumi" expanded="Mazāk iestatījumu" class="SB -iExpand" onclick="b1.classList.toggle('open')"></button><footer><button class="more" id="keep">Saglabāt</button>${b('accept', 'Atļaut visu')}</footer></div>
   <script>keep.onclick=()=>{__clicked.push('save:'+[...document.querySelectorAll('input:checked')].map((x)=>x.name));b1.remove()}</script>${GO}`), 'settings,save:consent_required'];
 READER['links-elsewhere'] = [low(`<p>Nous utilisons des cookies pour réaliser des statistiques de visites. <a href="/mentions" data-role="no">En savoir plus</a> <a href="/cookies" data-role="no">Paramétrer vos cookies</a></p>${b('accept', "J'accepte")}`), ''];
+// What a page sells in its own text is no wall and hides no banner (gameforge, testsieger, autohero, oko.press). A separate consent page is one.
+const LONG = `<p>${'Lorem ipsum dolor sit amet consectetur adipiscing elit. '.repeat(20)}</p>`;
+const SELLS = {
+  shop: `<div id="root"><header><a href="#">Shop</a></header><section><h2>Game of the week</h2><p>19,99 € per month</p><button>BUY KEY 19,99 €</button><button>Accept invite</button></section><p>Newsletter and cookies: we and our partners process your data.</p>${LONG}</div>`,
+  shelf: `<div class="layout"><h2>Direkt kaufen: Deals ohne Umweg</h2><p>Testsieger zum besten Preis, 49,99 €. Mit Klick akzeptieren Sie Cookies unserer Partner. Datenschutz.</p><button>Jetzt kaufen</button><button>OK</button></div>${LONG}`,
+  login: `<div class="layout"><h1>Anmelden</h1><nav><a href="#">Auto kaufen</a></nav><form onsubmit="return false"><input type="email"><button>Zustimmen und weiter</button></form><p>Mit deiner Anmeldung akzeptierst du unsere AGB und unsere Datenschutzerklärung zu Cookies. Ab 99 € im Monat.</p></div>${LONG}`,
+  support: `<section style="padding:20px"><h2>Rozpocznij subskrypcję i wesprzyj niezależne dziennikarstwo</h2><p>Wspieraj nas 20 zł miesięcznie. Zapoznaj się z polityką prywatności i plików cookies.</p><button>Rozpocznij subskrypcję</button><button>Akceptuję i wspieram</button></section>${LONG}`,
+};
+const bareDoc = (body) => `<!doctype html><title>t</title>${LOG}${body}`;
+for (const [k, html] of Object.entries(SELLS)) {
+  READER[`sells-${k}`] = [bareDoc(html), ''];
+  READER[`sells-${k}-banner`] = [bareDoc(`${html}${banner()}${GO}`), 'reject'];
+}
+const OWN_WALL = `<h1>Mit Werbung weiterlesen</h1><p>Besuchen Sie uns wie gewohnt mit Werbung und Tracking. Dafür verwenden wir und unsere Partner Cookies. Oder lesen Sie werbefrei für 4,99 € im Monat.</p>${b('accept', 'Akzeptieren und weiter')}${b('pay', 'Ablehnen und abonnieren')}`;
+READER['wall-page-of-its-own'] = [bareDoc(`<header><b>Logo</b></header><main><div class="box">${OWN_WALL}</div></main><footer><a href="/i">Impressum</a> <a href="/d">Datenschutz</a></footer>`), ''];
+READER['wall-in-the-text'] = [bareDoc(`<div class="box">${OWN_WALL}${b('reject', 'Alle ablehnen und Abo abschließen')}</div>${LONG}`), ''];
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -318,7 +334,7 @@ await Promise.all([1, 2, 3, 4].map(async () => {
   for (let x; (x = pages.shift());) {
     const [name, [, want]] = x, r = await visit(`/reader-${name}`, { host: `${name}.general.test`, until: 'done', wait: want ? 15000 : 5000 });
     await r.p.waitForTimeout(300);
-    check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, r.clicked.join() === want, `${r.clicked} ${r.state.consent}`); await r.p.close();
+    check(`reader, ${name}: ${want ? 'refused' : 'nothing pressed'}`, r.clicked.join() === want && !(name.startsWith('sells') && r.state.consent === 'wall'), `${r.clicked} ${r.state.consent}`); await r.p.close();
   }
 }));
 for (const name of [...Object.keys(STORES), 'no']) {
@@ -403,7 +419,7 @@ check('a pay wall right after a refusal elsewhere: a wall, nothing pressed', (aw
 v = await visit('/plain', { host: 'free.test', until: 'done', wait: 15000 });
 check('… and the first site is refused as before', v.clicked.join() === 'reject' && v.state.consent === 'done', `${v.clicked} ${v.state.consent}`); await v.p.close();
 for (const [path, want] of [['/leftover', 'done'], ['/leftover-not', 'failed'], ['/leftover-none', 'failed']]) {
-  v = await visit(path, { until: want, wait: 25000 }); await v.p.waitForTimeout(3500);
+  v = await visit(path, { host: `${path.slice(1)}.test`, until: want, wait: 25000 }); await v.p.waitForTimeout(3500);
   const there = await v.p.evaluate(() => [...document.querySelectorAll('[class^=gdprcookienotice]')].some((x) => x.getClientRects().length)), st = await tabState(sw, v.url);
   check(`settings saved, the banner stays (${path}): ${want}`, st?.consent === want && there === (want !== 'done') && !v.clicked.includes('accept'), `${v.clicked} ${st?.consent} ${st?.storedYes} ${there}`); await v.p.close();
 }
@@ -440,7 +456,7 @@ for (const [path, want, what] of [['/groups-fixed', 'done', 'groups the site kee
     const now = await tabState(sw, v.p.url()); check(`OneTrust, ${what} (refuser ${general ? 'on' : 'off'})`, v.clicked.join() === 'reject' && now.consent === want, `${v.clicked} ${now.consent} ${now.storedYes}`); await v.p.close();
   }
 }
-v = await visit('/late-switches', { until: 'done', wait: 15000 });
+v = await visit('/late-switches', { host: 'late.test', until: 'done', wait: 15000 });
 check('switches that change a moment after the click: all off, then saved', v.clicked.at(-1) === 'save' && !v.clicked.includes('accept') && v.state.consent === 'done' && !v.there, `${v.clicked} ${v.state.consent}`); await v.p.close();
 v = await visit('/rcb-sticky', { until: 'done', general: true, wait: 20000 });
 check('buttons in a footer that sticks to the box, after a rule that gave up', v.clicked.join() === 'reject' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();

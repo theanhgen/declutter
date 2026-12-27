@@ -48,6 +48,8 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
+// Every case has a host of its own: what the refuser remembers of a site (settings without an answer, a wall) stays with it.
+const own = (id) => `http://c${id.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40)}.localhost:${server.address().port}`;
 
 const canRefuse = (l) => !l.wall && !!(l.refuse?.length || l.choices?.length || l.save?.length);
 const logOf = async (page) => (await Promise.all(page.frames().map((f) => f.evaluate(() => ({ log: window.__log ?? [], there: window.__there?.() ?? false })).catch(() => ({ log: [], there: false })))))
@@ -104,9 +106,9 @@ if (flag('fast')) {
   const { launch, setSettings, tabState } = await import('../lib.mjs');
   const { ctx, sw, close } = await launch({ ...(opt('ext') && { ext: path.resolve(opt('ext')) }) });
   await setSettings(sw, { chip: false, general: true });
-  await ctx.route((u) => u.origin !== origin && /^http/.test(u.protocol), (r) => r.abort());
+  await ctx.route((u) => !u.hostname.endsWith('.localhost') && /^http/.test(u.protocol), (r) => r.abort());
   await each(Number(opt('tabs', 10)), async (b) => {
-    const page = await ctx.newPage(), url = `${origin}/${b.id}.html`;
+    const page = await ctx.newPage(), url = `${own(b.id)}/${b.id}.html`;
     let out = { log: [], there: true }, error;
     try {
       await page.goto(url, { waitUntil: 'load', timeout: 60000 });

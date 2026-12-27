@@ -404,6 +404,9 @@ The three objections of `research/notebooklm-2026-10-03.md`:
   - **Switches nobody can see** are read by the row of words they stand in; "allow selection" with all of them off is a refusal
     (ck-sportcenter.lu). A switch whose name says marketing is never "necessary". **Words drawn by the style** (`content: attr(…)`) are a
     button's words when it has no others (e-latts.lv).
+  - **What a page sells in its own text is no wall** ("BUY KEY", "Direkt kaufen", "Rozpocznij subskrypcję"): it was shown as one, and kept a
+    real cookie banner over it from being answered. A wall is laid over the page, or all there is on a page of its own, with words about
+    cookies around its buttons. Nothing is pressed inside such an offer either.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

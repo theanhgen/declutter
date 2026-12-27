@@ -550,6 +550,21 @@ function siblings(a, b) {
 
 // The page's header or menu with its "Subscribe", beside nothing that accepts.
 const inPage = (el) => !!el.closest('header,nav,[role=banner],[role=navigation]') || !!el.querySelector('nav,[role=navigation]');
+// Laid over the page, itself or with a box around it (up to stop); in a frame, the frame is the box.
+const overlaid = (el, stop = null) => { for (let e = el; e && e !== stop && e !== document.body && e !== document.documentElement; e = parentOf(e)) if (floating(e)) return true; return !stop && window !== window.top; };
+// Without the page's head and foot there is hardly anything else, and it is one question: what agrees stands beside what pays.
+function ownPage({ raw, buttons }) {
+  const accepts = buttons.filter((b) => b.kind === 'accept'), pays = buttons.filter((b) => b.kind === 'pay');
+  // The words around the two (or around "accept", when the text alone tells of paying) are about cookies, not only the page's.
+  const asked = (a, p) => {
+    if (p && !siblings(a.el, p.el)) return false;
+    for (let up = parentOf(a.el); up; up = parentOf(up)) if ((!p || up.contains(p.el)) && textOf(up).trim().length > a.label.length + (p?.label.length ?? 0) + 15) return W.wallTopic(norm(textOf(up)));
+    return false;
+  };
+  if (raw.length > 4000 || !accepts.some((a) => (pays.length ? pays.some((p) => asked(a, p)) : asked(a)))) return false;
+  const around = [...document.querySelectorAll('header,footer,nav')].filter((e) => !e.parentElement?.closest('header,footer,nav')).reduce((n, e) => n + (e.innerText?.trim().length ?? 0), 0);
+  return raw.length > (deepText(document.body).trim().length - around) * 0.6;
+}
 // layer 2: after our own click on a banner's settings. Returns { act: 'reject' | 'save' | 'settings', el, box, label } or
 // { act: null, why }.
 export function decide(layer = 1, from = null) {
@@ -568,10 +583,14 @@ export function decide(layer = 1, from = null) {
   // A wall anywhere on the page: nothing on it is pressed. Not one: the part of a banner that only holds its words, with
   // the free refusal further out.
   const free = [...reads.values()].filter(({ r }) => r.free);
-  const walls = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && W.wallTopic(norm(r.raw)) && !(inPage(el) && !r.buttons.some((b) => b.kind === 'accept')) && !free.some((f) => f.el.contains(el)));
+  const asks = [...reads.values()].filter(({ el, r }) => r.why === 'wall' && W.wallTopic(norm(r.raw)) && !(inPage(el) && !r.buttons.some((b) => b.kind === 'accept')) && !free.some((f) => f.el.contains(el)));
+  // Laid over the page, or all there is on a page of its own. What a page sells in its own text ("BUY KEY", "Direkt kaufen", "Rozpocznij
+  // subskrypcję") is none, and no reason to leave the banner over it alone. Its own boxes are not pressed either way.
+  const walls = asks.filter(({ el, r }) => overlaid(el) || !asks.some((a) => a.el !== el && el.contains(a.el)) && ownPage(r)), offers = asks.filter((a) => !walls.includes(a)).map(({ el }) => el);
   // sure: there to be seen, with its "accept": said to the person as a pay wall.
   if (walls.length) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
   for (const { el, edge, plain, r } of reads.values()) {
+    if (offers.some((o) => o.contains(el) && !overlaid(el, o))) { why = 'sells something in the page'; continue; }
     if (r.score < 0) { why = (r.why === 'wall' ? 'sells something, not about cookies' : r.why) || why; continue; }
     if (!r.buttons?.length || !r.about || r.score < (layer === 2 ? 3 : (edge || plain) && !r.cookies ? NEED + 1 : NEED) || !(onScreen(el) || r.buttons.some((b) => onScreen(b.el)))) { if (r.score && !best) why = `score ${r.score}${r.about ? '' : ' not about'}${onScreen(el) ? '' : ' off screen'}`; continue; }
     // The dialog this box sits in says it is something else.
