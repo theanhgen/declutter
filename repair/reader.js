@@ -355,38 +355,86 @@ export function opened() {
 }
 // What a consent tool's own cookie allows, read by the extension's own reader.
 export const known = () => optionalGranted();
-// Really there for the visitor: not see-through, not cut off by a box of no height, not behind the page.
-function reachable(el) {
+// Really there for the visitor, as a picture would show it: not see-through, not cut off by a box of no height, not moved
+// off the screen, not behind the page. Another box laid over it (a newsletter) does not take it away.
+export function reachable(el) {
+  if (!shown(el) && el.localName !== 'iframe') return false;
   const r = el.getBoundingClientRect();
-  let box = { l: r.left, t: r.top, r: r.right, b: r.bottom }, seeThrough = 1;
-  if (getComputedStyle(el).visibility !== 'visible' || getComputedStyle(el).pointerEvents === 'none') return false;
+  let box = { l: r.left, t: r.top, r: r.right, b: r.bottom }, seeThrough = 1, fixed = false, inert = false, cut = true, scrolls = false;
   for (let up = el; up && up.nodeType === 1; up = parentOf(up)) {
     const c = getComputedStyle(up);
-    seeThrough *= Number(c.opacity);
-    if (up !== el && up !== document.body && up !== document.documentElement && c.overflow !== 'visible' && c.display !== 'contents' && c.display !== 'inline') { const o = up.getBoundingClientRect(); box = { l: Math.max(box.l, o.left), t: Math.max(box.t, o.top), r: Math.min(box.r, o.right), b: Math.min(box.b, o.bottom) }; }
-    if (up.hasAttribute('inert')) return false;
-    if (c.position === 'fixed') break; // laid out against the window: what is above does not cut it (opacity still counts)
+    seeThrough *= Number(c.opacity) * Number(/opacity\(([\d.]+)\)/.exec(c.filter)?.[1] ?? 1);
+    inert ||= up.hasAttribute('inert');
+    // A fixed box is laid out against the window (or a moved box around it): only from there on it is cut again.
+    if (!cut && (c.transform !== 'none' || c.filter !== 'none' || c.perspective !== 'none' || /paint|strict|content/.test(c.contain))) { cut = true; fixed = false; }
+    if (cut && up !== el && up !== document.body && up !== document.documentElement && c.overflow !== 'visible' && c.display !== 'contents' && c.display !== 'inline') {
+      const o = up.getBoundingClientRect();
+      // In a list that scrolls, what is further down counts as there.
+      if (/auto|scroll/.test(c.overflowY) && up.scrollHeight > up.clientHeight + 2 && o.height > 30) { scrolls = true; box = { l: Math.max(box.l, o.left), t: o.top, r: Math.min(box.r, o.right), b: o.bottom }; } else box = { l: Math.max(box.l, o.left), t: Math.max(box.t, o.top), r: Math.min(box.r, o.right), b: Math.min(box.b, o.bottom) };
+    }
+    if (c.position === 'fixed') { cut = false; fixed = true; }
   }
-  if (seeThrough < 0.1 || box.r - box.l < 3 || box.b - box.t < 3) return false;
-  // Behind something else is behind the page only when that is no other box laid over it.
-  const x = (box.l + box.r) / 2, y = (box.t + box.b) / 2, hit = x > 0 && y > 0 && x < innerWidth && y < innerHeight ? document.elementFromPoint(x, y) : null;
-  if (!hit || el.contains(hit) || hit.contains(el) || hit.shadowRoot) return true;
-  for (let up = hit; up; up = parentOf(up)) if (up.nodeType === 1 && floating(up)) return true;
-  return false;
+  const size = () => box.r - box.l >= 3 && box.b - box.t >= 3;
+  if (seeThrough < 0.1 || !size()) return false;
+  // Below the fold of a page that scrolls is there; a fixed box outside the window, or one left of the page, is not.
+  const page = document.scrollingElement ?? document.documentElement;
+  if (!fixed && (box.t >= innerHeight || box.b <= 0)) return box.b + scrollY > 0 && box.t + scrollY < page.scrollHeight && box.r > 0 && box.l < innerWidth && getComputedStyle(page).overflowY !== 'hidden' && getComputedStyle(document.body).overflowY !== 'hidden';
+  box = { l: Math.max(box.l, 0), t: Math.max(box.t, 0), r: Math.min(box.r, innerWidth), b: Math.min(box.b, innerHeight) };
+  if (!size()) return false;
+  // Nothing under the pointer is found in an inert box, though it may be seen.
+  return inert || scrolls || [0.5, 0.2, 0.8].some((k) => inView(el, box.l + (box.r - box.l) * k, (box.t + box.b) / 2));
+}
+const HITTABLE = new CSSStyleSheet();
+HITTABLE.replaceSync('*{pointer-events:auto!important}');
+function inView(el, x, y) {
+  const root = el.getRootNode(), roots = root === document ? [document] : [document, root], had = roots.map((q) => q.adoptedStyleSheets);
+  try {
+    for (const q of roots) q.adoptedStyleSheets = [...q.adoptedStyleSheets, HITTABLE];
+    const host = root === document ? el : (() => { let h = el; while (h.getRootNode() !== document) h = h.getRootNode().host; return h; })();
+    const pile = document.elementsFromPoint(x, y), at = pile.findIndex((h) => h === host || host.contains(h));
+    if (at < 0) return host !== el && getComputedStyle(host).display === 'contents';
+    if (host !== el && !root.elementsFromPoint(x, y).some((h) => h === el || el.contains(h))) return false;
+    // What lies over it and lets nothing through: another box is a popup, anything else is the page.
+    return pile.slice(0, at).every((h) => h.contains(host) || !solid(h) || !coversAsPage(h));
+  } finally { roots.forEach((q, i) => { q.adoptedStyleSheets = had[i]; }); }
+}
+function solid(el) {
+  const c = getComputedStyle(el);
+  let through = 1;
+  for (let up = el; up; up = parentOf(up)) through *= Number(getComputedStyle(up).opacity);
+  const alpha = c.backgroundColor === 'transparent' ? 0 : Number(/^rgba\(.*,\s*([\d.]+)\)$/.exec(c.backgroundColor)?.[1] ?? 1);
+  return through > 0.9 && (alpha > 0.9 || /url\(/.test(c.backgroundImage) || /^(img|video|canvas)$/.test(el.localName));
+}
+function coversAsPage(el) {
+  for (let up = el; up && up !== document.body; up = parentOf(up)) if (floating(up)) { const own = up.innerText?.length ?? 0; return own > 800 && own > document.body.innerText.length * 0.5; }
+  return true;
 }
 // Where a real mouse would press (for the visitor who accepts).
 export const middle = (selector) => { const el = find(selector)[0], r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 // Is the banner (or any other one) on the screen, still waiting for an answer? sig: the first words of the banner and the
 // refusal's label. "You refused. Change settings" is a note, and a lone way to the settings no question.
 export function seen(sig, deep = false) {
-  const asks = (box) => !!box && pressables(box).some((b) => (['yes', 'no', 'save', 'unknown'].includes(b.role) || b.label === sig.label) && reachable(b.el));
+  const start = norm(sig.text).slice(0, 60), told = start.trim().length > 15;
+  // Its words are on the screen too: a "cookie settings" button that stays on the page is no banner, though the words are still in the page.
+  const words = (box) => deepAll(box).some((el) => {
+    if (/^(script|style|button|a|input|label)$/.test(el.localName) || label(el) === sig.label) return false;
+    const t = norm([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' ')).trim();
+    return t.length > 5 && (start.includes(t.slice(0, 25)) || t.length > 15 && t.includes(start.trim().slice(0, 25))) && reachable(el);
+  });
+  const waiting = (box) => pressables(box).filter((b) => ['yes', 'no', 'save', 'unknown'].includes(b.role) || b.label === sig.label);
+  const asks = (box) => {
+    if (!box) return false;
+    const all = waiting(box), there = all.filter((b) => reachable(b.el));
+    if (there.some((b) => b.label !== sig.label || ['yes', 'no', 'save'].includes(b.role))) return true;
+    // Only the way to the settings, or no button at all, in view: then the words decide (a banner moved half off the screen).
+    return (all.length > 0 || !!sig.label && deepText(box).includes(sig.label)) && (told && words(box) || there.length > 0 && deepText(box).replace(/\s+/g, ' ').trim().length > sig.label.length + 40 && !told);
+  };
   const d = decide();
   if (d.act && asks(d.box) || d.why === 'wall') return true;
   if (deep) { const e = decide(2); if (e.act && asks(e.box)) return true; }
-  const start = norm(sig.text).slice(0, 60);
-  for (const el of boxes()) if (start.trim().length > 15 && norm(deepText(el)).slice(0, 20000).includes(start) && asks(el)) return true;
-  return deepAll(document).some((el) => el.childElementCount < 3 && el.textContent.length < 90 && el.localName !== 'script' && label(el) === sig.label && shown(el) && onScreen(el) && reachable(el) && !!sig.label
-    && (() => { for (let up = parentOf(el), i = 0; up && i < 6; up = parentOf(up), i++) if (norm(deepText(up)).includes(start) && start.trim().length > 15) return true; return false; })());
+  for (const el of boxes()) if (told && norm(deepText(el)).slice(0, 20000).includes(start) && asks(el)) return true;
+  return told && !!sig.label && deepAll(document).some((el) => el.childElementCount < 3 && el.textContent.length < 90 && el.localName !== 'script' && label(el) === sig.label && reachable(el)
+    && (() => { for (let up = parentOf(el), i = 0; up && i < 6; up = parentOf(up), i++) if (norm(deepText(up)).includes(start)) return words(up); return false; })());
 }
 // The page itself: did the answer leave it usable?
 export function health() {

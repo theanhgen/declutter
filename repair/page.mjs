@@ -78,6 +78,17 @@ export async function waitBanner(page, ms, layer = 1, unsure = false) {
     await pause(300);
   }
 }
+// Is the frame itself on the screen, in every page around it? If that cannot be told, yes.
+async function frameThere(frame) {
+  try {
+    for (let f = frame; f.parentFrame(); f = f.parentFrame()) {
+      const el = await f.frameElement();
+      await f.parentFrame().evaluate(await readerCode());
+      if (!(await el.evaluate((x) => window.__dl.reachable(x)))) return false;
+    }
+  } catch { /* gone, or not readable */ }
+  return true;
+}
 // hold: it must stay on the screen that long. A page that takes its banner away once it has read the answer shows it for a moment (note.flash).
 export async function bannerSeen(page, sig, ms, deep = false, hold = 0, note = {}) {
   const end = Date.now() + ms;
@@ -85,7 +96,9 @@ export async function bannerSeen(page, sig, ms, deep = false, hold = 0, note = {
   for (;;) {
     const r = await ask(page, 'seen', sig, deep);
     if (r.length) ok++;
-    if (r.some((x) => x.value)) { since ||= Date.now(); if (Date.now() - since >= hold) return true; } else { if (since) note.flash = true; since = 0; }
+    let there = false;
+    for (const x of r) if (x.value && !there) there = await frameThere(x.frame);
+    if (there) { since ||= Date.now(); if (Date.now() - since >= hold) return true; } else { if (since) note.flash = true; since = 0; }
     if (Date.now() > end && !since) { if (!ok) throw new Error('the page could not be read'); return false; }
     await pause(400);
   }
