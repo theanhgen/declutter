@@ -296,6 +296,9 @@ Object.assign(READER, {
   'lone-accept-switch-returns': [window2({ on: "sw[1].addEventListener('change',()=>setTimeout(()=>{sw[1].checked=true},500))" }), 'settings'],
   'lone-accept-with-price': [window2({ names: ['Στατιστικά cookies', 'Διαφημιστικά cookies 2,99 € τον μήνα'] }), 'settings'],
 });
+// knjizni-sejem.si and hvilkenbil.dk (docs/live/16-exam.md).
+READER['select-all-is-no-setting'] = [page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><h2>Piškotki</h2><p>Na tej spletni strani uporabljamo piškotke za analizo prometa in prikazovanje oglasov. Izberite, katere piškotke dovolite.</p>${b('accept', 'Izberi vse in zapri', 'onclick="b1.remove()"')}${b('settings', 'Nastavitve', '')}</div>`), 'settings'];
+READER['buy-and-refuse'] = [page(`<div id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>Vi bruger cookies til at analysere trafikken og vise personlige annoncer.</p>${b('pay', 'Køb adgang og afvis', 'onclick="b1.remove()"')}${b('accept', 'Accepter alle')}</div>`), ''];
 READER['lone-accept-locked-on'] = [window2({ more: '<label style="display:block"><input type="checkbox" checked disabled> Cookies κοινωνικών δικτύων</label>' }), 'settings'];
 PAGES['/groups-ignored'] = trio(HEARD).replace("if(/confirm|reject/.test(t.dataset.role))", "if(t.dataset.role==='confirm')document.cookie='cookie_consent='+encodeURIComponent(JSON.stringify({statistics:true,marketing:true}))+';path=/';if(/confirm|reject/.test(t.dataset.role))");
 PAGES['/lone-ignores'] = window2({ stores: 'JSON.stringify({necessary:true,statistics:true,marketing:true})' });

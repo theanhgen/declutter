@@ -115,11 +115,13 @@ export const PRICE = /\d\s?(?:€|eur\b|kč|czk|zł|pln|£|\$|kr\b|kr\.|ft\b|huf
 export const hasPrice = (raw) => PRICE.test(raw);
 
 export const NEWSLETTER = re(`~newsletter|~nieuwsbrief|~nyhedsbrev|~nyhetsbrev|uutiskirj|frettabref|uudiskirj|jaunumu|naujienlaisk|zpravodaj|spravodaj|hirlevel|infolettre|lettre d info|boletin|bulten|buletin|bilten|бюлетин|билтен|розсилк|ενημερωτικ|nuachtlitir|podcast|push`);
+// "29 kr. om måneden" is one sentence.
+const SENTENCES = /(?<=[.!?])(?<!(?:^|[\s\d])(?:kr|pr|mdr|md)\.)\s|\n/i;
 // Offers for a newsletter are no wall, whatever they cost.
-export const withoutNews = (text) => text.split(/(?<=[.!?])\s|\n/).filter((s) => !NEWSLETTER.test(norm(s))).join('\n');
+export const withoutNews = (text) => text.split(SENTENCES).filter((s) => !NEWSLETTER.test(norm(s))).join('\n');
 // "€ 3,30 pro Monat", "29 kr/måned": a price that comes again is a subscription, whatever word the site has for it.
-export const PERIOD = re(`month|monat|mois_|mes_|meses_|mensu|mese_|mesi_|mensil|mensal|maand|maned|manad|kuukau|kuussa|mesic|mesac|miesiac|miesiec|mies_|mesec|mjesec|месец|місяц|месяц|μηνα|μηνια|honap|havi_|havonta|luna_|lunar|ay_|aylik|ayda_|kuus_|menes|manud|manudi|muaj|mhi_|year|jahr|annee|annuel|ano_|anual|anno_|annual|jaar|aar_|arlig|vuosi|vuode|rok_|rocne|rocznie|roku_|leto_|letno|godis|godin|годин|рік_|год_|ετος|χρονο|ev_|evente|yil|week|woche|semaine|semana|settiman|uge_|vecka|viikko|tyden|tyzden|tydzien|tygod`);
-export const paidText = (text) => withoutNews(text).split(/(?<=[.!?])\s|\n/).some((s) => hasPrice(s) && PERIOD.test(norm(s)));
+export const PERIOD = re(`month|monat|mois_|mes_|meses_|mensu|mese_|mesi_|mensil|mensal|maand|maned|manad|kuukau|kuussa|mesic|mesac|miesiac|miesiec|mies_|mesec|mjesec|месец|місяц|месяц|μηνα|μηνια|honap|havi_|havonta|luna_|lunar|ay_|aylik|ayda_|kuus_|menes|manud|manudi|muaj|mhi_|xahar|xhar|sena_|year|jahr|annee|annuel|ano_|anual|anno_|annual|jaar|aar_|arlig|vuosi|vuode|rok_|rocne|rocznie|roku_|leto_|letno|godis|godin|годин|рік_|год_|ετος|χρονο|ev_|evente|yil|week|woche|semaine|semana|settiman|uge_|vecka|viikko|tyden|tyzden|tydzien|tygod`);
+export const paidText = (text) => withoutNews(text).split(SENTENCES).some((s) => hasPrice(s) && PERIOD.test(norm(s)));
 export const isWallText = (raw, t) => PAY_TEXT.test(t) && (PRICE.test(raw) || AD_FREE.test(t)) || PRICE.test(raw) && paidText(raw);
 // Is an "accept or pay" box about cookies or data at all? A link to the privacy policy under a form does not make it one, nor does a
 // "consent" to a newsletter.
@@ -213,6 +215,9 @@ const DIS = [
   '(?:kabul etmi|onayla?mi|onay vermi|izin vermi|riza (?:gostermi|vermi)|katilmi)\\p{L}*', '(?:kabul etme|izin verme|onay verme|onaylama|riza verme|riza gosterme)(?= )',
 ].map((x) => ` (?:${x})`).join('|');
 export const DISAGREE = new RegExp(`(?:${DIS})(?= )`, 'gu');
+// Buying, only read in a button that also refuses: "Køb adgang og afvis" (buy access and refuse). On its own it is any shop's button.
+export const BUYS = re(`buy|purchase|pay_|kob_|kobe_|kober_|kop_|kopa_|koper_|kjop|kaup|kauf|erwerb|koop|kopen|aanschaf|achet|achat|acquer|compra|comprar|adquir|acquist|cumpar|achizi|osta_|ostan_|ostaa_|osto|ostke|osti_|vasarl|megvasar|megves|vesz_|koupit|kupte|kup_|kupit|kupuj|kupic|kupi_|kupite|zakoup|zakup|wykup|nakup|купи|купу|придба|закуп|αγορ|αγορα|pirkti|pirkt_|pirk_|perk|isigy|iegad|ixtri|nixtri|ceannaigh|ceannach|satin al|blej|erosi`);
+export const MARKS = re(`select|check_|tick_|mark_|markier|ankreuz|cocher|coch_|marcar|marca_|spunta|aanvink|vink_|markeer|marker_|afkryds|kryds|merk_|markera|kryssa|merkitse|valitse|margi_|atzim|pazym|zaznac|oznac|oznaci|označ|kijelol|bejelol|bifa|bifeaz|отбел|отмет|познач|означ|избер|изабер|σημειω|τσεκ|immarka|marcail|isaretle`);
 export const REJECT = new RegExp(`${source(`${REJ_VERB}\n${REJ_MORE}`)}|${DISAGREE.source}`, 'gu');
 // "Continue without consent", in the order each language says it. Only small words may stand between: "without ads by
 // accepting" is no refusal. One stem for agreeing per language is enough; the lists above have the short forms.

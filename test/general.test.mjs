@@ -213,3 +213,19 @@ test('general refuser: "go on browsing without accepting" is a refusal in every 
   }
   for (const x of ['Nastavite pregledavati', 'Continue browsing', 'Weitersurfen', 'Seguir navegando', 'Continuer à naviguer', 'Продължете да разглеждате', 'Nastavite pregledavati i prihvatite', 'Continue browsing and accept', 'Pregled postavki', 'Přehled nastavení']) assert.notEqual(classify(x), 'reject', x);
 });
+
+test('general refuser: "select all" is an accept and "buy and refuse" costs money, in every language', () => {
+  for (const l of ['Izberi vse in zapri', 'Izberi vse', 'Označi vse', 'Odaberi sve', 'Označi sve', 'Select all', 'Check all', 'Alle auswählen und schließen', 'Alle markieren', 'Alles selecteren', 'Kies alles', 'Tout sélectionner', 'Tout cocher', 'Seleccionar todo', 'Marcar todas',
+    'Seleziona tutto', 'Selecionar tudo', 'Vybrat vše', 'Označit vše', 'Vybrať všetko', 'Zaznacz wszystko', 'Wybierz wszystkie', 'Összes kijelölése', 'Selectează tot', 'Избери всички', 'Επιλογή όλων', 'Vælg alle', 'Välj alla', 'Valitse kaikki', 'Vali kõik', 'Izvēlēties visus', 'Pasirinkti visus', 'Agħżel kollox', 'Roghnaigh gach rud'])
+    assert.equal(classify(l), 'accept', l);
+  for (const l of ['Køb adgang og afvis', 'Buy access and reject', 'Kaufen und ablehnen', 'Koupit přístup a odmítnout', 'Kúpiť prístup a odmietnuť', 'Köp tillgång och neka', 'Kup dostęp i odrzuć', 'Acheter et refuser', 'Compra y rechaza', 'Acquista e rifiuta', 'Comprar e rejeitar', 'Koop toegang en weiger', 'Osta ja kieltäydy',
+    'Vásárlás és elutasítás', 'Αγορά και απόρριψη', 'Купи и откажи', 'Kupi in zavrni', 'Kupi i odbij', 'Osta ja keeldu', 'Pirkti ir atmesti', 'Pirkt un noraidīt', 'Cumpără și refuză', 'Ixtri u irrifjuta', 'Ceannaigh agus diúltaigh'])
+    assert.equal(classify(l), 'pay', l);
+  // Still the way to the settings, and still a refusal.
+  for (const l of ['Show all settings', 'Alle Einstellungen', 'Izberi piškotke', 'Vælg cookies', 'Vybrat cookies', 'Let me choose']) assert.equal(classify(l), 'settings', l);
+  for (const l of ['Reject all', 'Afvis alle', 'Zavrni vse', 'Odmítnout vše', 'Alle ablehnen', 'Keeldu kõigist']) assert.equal(classify(l), 'reject', l);
+});
+test('general refuser: "accept, or buy access for 29 kr. a month" is a wall', () => {
+  for (const t of ['Accepter cookies, eller køb adgang uden annoncer for 29 kr. om måneden.', 'Aċċetta l-cookies jew ixtri aċċess mingħajr riklami għal €3.99 fix-xahar.', 'Godkänn kakor eller köp tillgång utan annonser för 39 kr i månaden.']) assert.ok(isWallText(t, norm(t)), t);
+  for (const t of ['Vi bruger cookies til annoncer. Køb nu og spar 50 kr. på din første ordre.', 'We use cookies for ads. Buy now and save €5.']) assert.ok(!isWallText(t, norm(t)), t);
+});

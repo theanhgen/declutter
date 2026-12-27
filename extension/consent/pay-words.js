@@ -2,7 +2,7 @@
 // the word lists (general-words.js) are not in every frame.
 import { asksForConsent, classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
 import { norm, re } from './general-text.js';
-import { costsAccount, hasPrice, isPaid, isWallText, learnMore, NEWSLETTER, paidText, PAY, PERIOD, SUBSCRIBE, wallTopic, withoutNews } from './general-words.js';
+import { BUYS, costsAccount, hasPrice, isPaid, isWallText, learnMore, NEWSLETTER, paidText, PAY, PERIOD, REJECT, SUBSCRIBE, WITHOUT, wallTopic, withoutNews } from './general-words.js';
 
 // "Already a subscriber? Log in": no choice for someone who is not one.
 const MEMBER = re(`log in|login|sign in|already|einlogg|anmeld|bereits|connect|deja|identifi|accedi|acced|iniciar|ya eres|gia_|entrar|inlog|logg inn|logga in|log ind|kirjaudu|prihlas|zalog|prijav|вход|увій|войти|συνδ|conect|bejelentk|giris`);
@@ -10,7 +10,7 @@ const MEMBER = re(`log in|login|sign in|already|einlogg|anmeld|bereits|connect|d
 const FREE = re(`without (?:pay|subscri|a subscri|purchas)|ohne (?:abo|zahl|bezahl|kauf|kost)|sans (?:abonn|m abonn|s abonn|pay|achet)|sin (?:suscri|pagar)|senza (?:abbon|pagar)|sem (?:assin|subscr|pagar)|zonder (?:abon|betal|te betal)|uden (?:abon|at betal|betal)|uten (?:abon|a betal|betal)|utan (?:abon|att betal|prenum|betal)|ilman tila|bez (?:predplat|plac|plat|zaplac|subskr|abonam|pretplat)|без (?:абон|оплат|підпис|претпл|плащ)|fara (?:abon|plat)`);
 const GRATIS = re(`for free|free of charge|kostenlos|kostenfrei|gratis|gratuit|zdarma|zadarmo|za darmo|bezplat|besplat|безкоштовн|безплатн|бесплат|ingyen|ilmaiseks|ucretsiz|δωρεαν`);
 // Also a button with a price on it ("without ad tracking for 3.99 € / month").
-const isPay = (label) => { const t = norm(label); return t.length < 120 && (PAY.test(t) || SUBSCRIBE.test(t) || hasPrice(label)) && !FREE.test(t) && !NEWSLETTER.test(t); };
+const isPay = (label) => { const t = norm(label); return t.length < 120 && (PAY.test(t) || SUBSCRIBE.test(t) || hasPrice(label) || BUYS.test(t) && !WITHOUT.test(t) && t.replace(REJECT, '') !== t) && !FREE.test(t) && !NEWSLETTER.test(t); };
 
 // "profil PUR": a name that says nothing by itself, but stands in the text beside the price or "without ads".
 const NEAR = 120;

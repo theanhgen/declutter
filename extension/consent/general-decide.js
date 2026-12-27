@@ -56,6 +56,7 @@ export function classify(raw) {
   if (/^\s*(?:\p{L}{1,12}\s+){0,2}\d+\s*[.):–-]\s|\p{L}\s+\(?\d+\)?\s*$/u.test(String(raw)) || words > 5 && /[.:]\s*$/.test(String(raw).trim()) || words > 4 && /\p{L}{2}[.!]\s+\p{Lu}/u.test(String(raw))) return 'other';
   if (W.acceptsInstead(raw)) return 'accept';
   if (has(W.PAY, t) || W.costsAccount(raw)) return 'pay';
+  if (has(W.BUYS, t) && !W.WITHOUT.test(t) && t.replace(W.REJECT, ' ') !== t) return 'pay'; // "buy access and refuse" (hvilkenbil.dk)
   if (W.refusesToLearn(raw)) return 'other';
   if (W.learnMore(raw)) return 'other';
   if (has(W.OTHER, t) || has(W.DOCUMENT, t) && !has(W.ACCEPT, t) && !(has(W.SETTINGS, t) && !W.COOKIE_POLICY_NAME.test(t))) return 'other';
@@ -98,7 +99,8 @@ export function classify(raw) {
     if (has(W.SETTINGS, t)) return 'settings';
     return 'nec';
   }
-  if (all && (has(W.ACCEPT, t) || has(W.SAVE_VERB, t) || has(W.SELECTED, t))) return 'accept';
+  // "Select all and close" (knjizni-sejem.si) switches everything on, whatever else the word for choosing stands for.
+  if (all && (has(W.ACCEPT, t) || has(W.SAVE_VERB, t) || has(W.SELECTED, t) || has(W.CHOOSE, t) || has(W.MARKS, t))) return 'accept';
   if (has(W.SAVE_VERB, t)) return 'save';
   if (has(W.SELECTED, t) && (has(W.ACCEPT, t) || only)) return 'save';
   // "No, let me choose" is a way to the settings, "no, accept" nothing we understand.

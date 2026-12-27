@@ -15,22 +15,23 @@ const L = {
   nl: ['Wij gebruiken cookies voor advertenties. Accepteer, of neem een abonnement zonder advertenties voor € 3,99 per maand.', 'Accepteren en doorgaan', 'Weigeren en abonneren', 'Weigeren', 'Wij gebruiken cookies voor statistieken en persoonlijke advertenties.', 'Doorgaan zonder te accepteren', 'Abonneer je op onze nieuwsbrief en krijg € 5 korting.'],
   cs: ['Používáme cookies pro reklamu. Souhlaste, nebo si zaplaťte předplatné bez reklam za 99 Kč měsíčně.', 'Přijmout a pokračovat', 'Odmítnout a předplatit', 'Odmítnout', 'Používáme cookies k měření návštěvnosti a zobrazení personalizované reklamy.', 'Pokračovat bez souhlasu', 'Odebírejte náš newsletter a ušetřete 100 Kč.'],
   pl: ['Używamy plików cookie do reklam. Zaakceptuj albo wykup subskrypcję bez reklam za 9,99 zł.', 'Akceptuję i przechodzę dalej', 'Odrzuć i subskrybuj', 'Odrzuć', 'Używamy plików cookie do analizy ruchu i wyświetlania spersonalizowanych reklam.', 'Kontynuuj bez akceptacji', 'Zapisz się na newsletter i zyskaj 20 zł.'],
+  da: ['Vi bruger cookies til annoncer. Accepter, eller køb adgang uden annoncer for 29 kr. om måneden.', 'Accepter og fortsæt', 'Afvis og køb adgang', 'Afvis', 'Vi bruger cookies til at analysere trafikken og vise personlige annoncer.', 'Fortsæt uden at acceptere', 'Tilmeld dig vores nyhedsbrev og spar 50 kr.'], // hvilkenbil.dk
   sv: ['Vi använder kakor för annonser. Godkänn, eller prenumerera och läs utan reklam för 39 kr.', 'Godkänn och fortsätt', 'Neka och prenumerera', 'Neka', 'Vi använder kakor för att analysera trafik och visa anpassade annonser.', 'Fortsätt utan att godkänna', 'Prenumerera på vårt nyhetsbrev och spara 50 kr.'],
 };
 // "… and register", then "log in" and "register" on buttons of their own.
 const REGISTER = { en: ['and register', 'Log in', 'Register'], de: ['und registrieren', 'Anmelden', 'Registrieren'], fr: ['et créer un compte', 'Se connecter', "S'inscrire"], es: ['y Registrar', 'Iniciar sesión', 'Registrarse'], it: ['e registrati', 'Accedi', 'Registrati'],
-  pt: ['e criar conta', 'Iniciar sessão', 'Registar'], nl: ['en account aanmaken', 'Inloggen', 'Registreren'], cs: ['a registrovat se', 'Přihlásit se', 'Registrovat'], pl: ['i zarejestruj się', 'Zaloguj się', 'Zarejestruj się'], sv: ['och logga in', 'Logga in', 'Registrera dig'] };
+  pt: ['e criar conta', 'Iniciar sessão', 'Registar'], nl: ['en account aanmaken', 'Inloggen', 'Registreren'], cs: ['a registrovat se', 'Přihlásit se', 'Registrovat'], pl: ['i zarejestruj się', 'Zaloguj się', 'Zarejestruj się'], sv: ['och logga in', 'Logga in', 'Registrera dig'], da: ['og opret konto', 'Log ind', 'Opret konto'] };
 // Said beside a refusal that is free: no wall.
 const OFFER = {
   en: 'You can also take out an ad-free subscription for €3.99 per month.', de: 'Es gibt auch ein werbefreies Abo für 3,99 € pro Monat.', fr: 'Il existe aussi un abonnement sans publicité à 2,99 € par mois.',
   es: 'También hay una suscripción sin publicidad por 1,99 € al mes.', it: 'È disponibile anche un abbonamento senza pubblicità a 2,99 € al mese.', pt: 'Também há uma assinatura sem publicidade por 2,99 € por mês.',
-  nl: 'Er is ook een abonnement zonder advertenties voor € 3,99 per maand.', cs: 'K dispozici je i předplatné bez reklam za 99 Kč měsíčně.', pl: 'Dostępna jest też subskrypcja bez reklam za 9,99 zł.', sv: 'Det finns också en prenumeration utan reklam för 39 kr.',
+  nl: 'Er is ook een abonnement zonder advertenties voor € 3,99 per maand.', cs: 'K dispozici je i předplatné bez reklam za 99 Kč měsíčně.', pl: 'Dostępna jest też subskrypcja bez reklam za 9,99 zł.', sv: 'Det finns också en prenumeration utan reklam för 39 kr.', da: 'Der findes også et abonnement uden reklamer for 29 kr. om måneden.',
 };
 // The paid side has a name of its own, which only the text explains: "profil PUR" (www.profil.at).
 const NAMED = {
   en: 'Alternatively you can use the site without ads with “Daily PURE” for €3.30 per month.', de: 'Alternativ können Sie mit „Daily PURE“ die Seite für € 3,30 pro Monat werbefrei nutzen.', fr: 'Sinon, « Daily PURE » vous donne accès au site pour 3,30 € par mois.',
   es: 'Como alternativa, con «Daily PURE» puedes navegar por 3,30 € al mes.', it: 'In alternativa, con “Daily PURE” navighi a 3,30 € al mese.', pt: 'Em alternativa, com “Daily PURE” pode navegar por 3,30 € por mês.',
-  nl: 'Of gebruik de site met ‘Daily PURE’ voor € 3,30 per maand.', cs: 'Nebo můžete web používat s „Daily PURE“ za 79 Kč měsíčně.', pl: 'Możesz też korzystać z „Daily PURE” za 9,99 zł miesięcznie.', sv: 'Eller använd ”Daily PURE” för 39 kr i månaden.',
+  nl: 'Of gebruik de site met ‘Daily PURE’ voor € 3,30 per maand.', cs: 'Nebo můžete web používat s „Daily PURE“ za 79 Kč měsíčně.', pl: 'Możesz też korzystać z „Daily PURE” za 9,99 zł miesięcznie.', sv: 'Eller använd ”Daily PURE” för 39 kr i månaden.', da: 'Eller brug ”Daily PURE” for 29 kr. om måneden.',
 };
 const fixed = 'position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99';
 const LOG = `<script>window.__clicked=[];document.addEventListener('click',(e)=>{const r=e.target.closest('[data-role]')?.dataset.role;if(!r)return;__clicked.push(r);if(r==='settings'){if(window===top)document.getElementById('didomi-notice').innerHTML='<button id="btn-toggle-disagree" data-role="refuse">x</button><button id="didomi-notice-agree-button" data-role="accept">y</button>';else parent.postMessage(r,'*');return;}if(window!==top)parent.postMessage(r,'*');else document.querySelector('[data-box]')?.remove();},true);</script>`;
@@ -48,7 +49,7 @@ const SETTINGS = {
   didomi: (t, a, more) => `<div id="didomi-host" data-box><i id="acceptationCMPWall"></i><div id="didomi-notice" class="didomi-notice-banner" style="${fixed}"><p>${t}</p>${button('button', 'id="didomi-notice-learn-more-button"', 'settings', a[1])}${more}${button('button', 'id="didomi-notice-agree-button"', 'accept', a[0])}</div></div>`,
   sourcepoint: (t, a, more) => `<div class="message"><p>${t}</p>${more}${button('button', 'class="message-button sp_choice_type_12"', 'settings', a[1])}${button('button', 'class="message-button sp_choice_type_11"', 'accept', a[0])}</div>`,
 };
-const WORD = { en: 'Settings', de: 'Einstellungen', fr: 'Paramétrer', es: 'Configurar', it: 'Preferenze', pt: 'Preferências', nl: 'Instellingen', cs: 'Nastavení', pl: 'Ustawienia', sv: 'Inställningar' };
+const WORD = { en: 'Settings', de: 'Einstellungen', fr: 'Paramétrer', es: 'Configurar', it: 'Preferenze', pt: 'Preferências', nl: 'Instellingen', cs: 'Nastavení', pl: 'Ustawienia', sv: 'Inställningar', da: 'Indstillinger' };
 const doc = (body) => `<!doctype html><title>t</title>${LOG}${body}`;
 const PAGES = {};
 // Prices and subscriptions in the page itself are nobody's business.
