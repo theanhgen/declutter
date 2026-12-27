@@ -10,3 +10,13 @@ export async function pressLink(el) {
   const done = await api.runtime.sendMessage({ type: 'pressInPage', mark }).catch(() => false);
   if (!done) { el.removeAttribute('data-declutter-press'); el.click(); }
 }
+// The words of a button that has none in the page: drawn by its style, content: attr(default) (e-latts.lv). Not an icon font's sign.
+export function drawnText(el) {
+  let text = '';
+  for (const e of [el, ...el.querySelectorAll?.('*') ?? []].slice(0, 12)) for (const side of ['::before', '::after']) {
+    const c = getComputedStyle(e, side);
+    if (c.display === 'none' || c.visibility !== 'visible' || !/^"/.test(c.content)) continue;
+    text += ` ${[...c.content.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).join('')}`;
+  }
+  return /\p{L}{2}/u.test(text) ? text.trim() : '';
+}

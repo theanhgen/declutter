@@ -394,6 +394,16 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     refuse … here", on the same page or to an address of the site that says "refuse" (dobrytextil.cz); a short notice with "allow all" and
     the settings side by side (e-latts.lv). When the refusal is stored (two or more optional kinds, all off) and the banner stays all the
     same, it is hidden as a leftover (gdprcookienotice, skillspass.org.mt).
+- *After its recheck*:
+  - **"I refuse and want to know more" beside "I accept and go to the site"**, and nothing else to press but a link in the text (money.pl,
+    pudelek.pl): a wall at once. With a real refusal or a button for the settings beside it, it is none.
+  - **Settings we opened and found no answer in are put away again**: their "back" button, else what the press changed in the page is taken
+    back, else their cross (not where closing means yes). That site's settings are not opened again in this browser session.
+  - **After a rule's refusal the refuser's reader looks too**, only to see a wall, never to press, in every frame with a box about cookies
+    (marine.meteoconsult.fr). Only with the refuser on; off, the look at the middle of the page is all there is.
+  - **Switches nobody can see** are read by the row of words they stand in; "allow selection" with all of them off is a refusal
+    (ck-sportcenter.lu). A switch whose name says marketing is never "necessary". **Words drawn by the style** (`content: attr(…)`) are a
+    button's words when it has no others (e-latts.lv).
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 
