@@ -19,12 +19,36 @@ export async function build(root, files = {}) {
 }
 
 const LEAVE = /log[-_]?(in|out)|sign|prihla|odhla|regist|cart|kosik|checkout|account|\.(pdf|zip|docx?|xlsx?|jpe?g|png|mp4|exe|dmg|xml)$|mailto|cookie|privacy|consent|gdpr/i;
-const secondPage = (page) => page.evaluate((src) => {
+const secondPages = (page) => page.evaluate((src) => {
   const no = new RegExp(src, 'i');
-  const a = [...document.querySelectorAll('a[href]')].map((x) => { try { return new URL(x.href); } catch { return null; } })
-    .find((u) => u && u.host === location.host && /^http/.test(u.protocol) && u.pathname !== location.pathname && !no.test(u.pathname));
-  return a ? a.origin + a.pathname : null;
-}, LEAVE.source).catch(() => null);
+  const all = [...document.querySelectorAll('a[href]')].map((x) => { try { return new URL(x.href); } catch { return null; } })
+    .filter((u) => u && u.host === location.host && /^http/.test(u.protocol) && u.pathname !== location.pathname && !no.test(u.pathname));
+  return [...new Set(all.map((u) => u.origin + u.pathname))].slice(0, 3);
+}, LEAVE.source).catch(() => []);
+const HOLD = 2500;
+// Was it the site that loaded, or a bot check or an error? '' when it was the site.
+async function load(run, page, url) {
+  const from = run.sent.length;
+  const r = await visit(run, page, url);
+  return unseen({ ...r, sent: run.sent.slice(from) }, await top(page, 'pageFacts'));
+}
+// A second page in a new tab: the first one that is the site itself; behind a bot check another one, at last the same page a little later.
+async function another(run, none, home, pace) {
+  let blocked = '';
+  for (const url of [...(none.seconds ?? []), home]) {
+    const tab = await run.ctx.newPage();
+    if (blocked) await pause(3000 * pace);
+    blocked = await load(run, tab, url);
+    if (!blocked || url === home) return { tab, url, blocked };
+    await tab.close();
+  }
+}
+// The same page again; behind a bot check once more a little later.
+async function reload(run, page, url, pace) {
+  let blocked = await load(run, page, url);
+  if (blocked) { await pause(5000 * pace); blocked = await load(run, page, url); }
+  return blocked;
+}
 
 const shot = async (page, file) => { if (file) await page.screenshot({ path: file, timeout: 15000 }).catch(() => {}); };
 const sameFrame = (url, frames) => {
@@ -55,13 +79,15 @@ export async function visitNone(host, opts, dir) {
       return early(out, 'no refusable banner', { unseen: unseen({ ...load, sent: run.sent }, facts), login: !!facts?.password && facts.text < 1500 && facts.links < 15, landed: page.url(), views });
     }
     const found = { ...hit.value, main: hit.frame === page.mainFrame(), frameUrl: hit.frame.url() };
-    Object.assign(out, { found, ms: hit.ms, health: await top(page, 'health'), second: await secondPage(page) });
+    Object.assign(out, { found, ms: hit.ms, health: await top(page, 'health'), seconds: await secondPages(page) });
     out.settle = Math.min(15000, hit.ms * 1.5 + 5000); // never shorter: a banner can come back later than it first came
-    await visit(run, page, url);
-    out.afterReload = await bannerSeen(page, sig(found), out.settle);
-    const tab = await run.ctx.newPage();
-    await visit(run, tab, out.second ?? url);
-    out.onSecond = await bannerSeen(tab, sig(found), out.settle);
+    await reload(run, page, url, opts.pace);
+    out.afterReload = await bannerSeen(page, sig(found), out.settle, false, HOLD);
+    const { tab, url: second } = await another(run, out, url, opts.pace);
+    // The page that could be seen comes first for the other visitors too.
+    out.second = out.seconds.includes(second) ? second : null;
+    if (out.second) out.seconds = [second, ...out.seconds.filter((u) => u !== second)];
+    out.onSecond = await bannerSeen(tab, sig(found), out.settle, false, HOLD);
     return { ...out, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab), known: await known(tab) };
   } finally { await run.close().catch(() => {}); }
 }
@@ -99,8 +125,9 @@ async function firstMatch(page, found, button) {
   return null;
 }
 
-// The visitor who accepts, to know what a yes looks like on this site.
-export async function visitAccept(host, opts, none, dir) {
+// The visitor who accepts, to know what a yes looks like on this site. Without an accept button: every switch on, then
+// save. via: { settings, accept, toggles, save }, when the only way to a yes is behind the settings.
+export async function visitAccept(host, opts, none, via = null) {
   const run = await open({ opts });
   try {
     const page = await run.ctx.newPage();
@@ -109,25 +136,28 @@ export async function visitAccept(host, opts, none, dir) {
     if (!await waitBanner(page, none.ms + 13000 * opts.pace, 1, unsure(none))) return { stop: 'the banner did not show again in a new profile', unseen: unseen({ ...load, sent: run.sent }, await top(page, 'pageFacts')) };
     const { found } = none;
     const refuse = await firstMatch(page, found, found.refuse);
-    const accept = found.accept && await firstMatch(page, found, found.accept);
-    if (!accept) return { refuse, accept: null };
+    const pick = via ?? { accept: found.accept, toggles: found.act === 'save' ? found.toggles : null, save: found.refuse };
+    if (via) { await inFrame(page, found, 'press', via.settings); await pause(1500); }
+    const button = pick.accept ?? (pick.toggles?.length ? pick.save : null);
+    const accept = button && await firstMatch(page, found, button);
+    if (!accept || !pick.accept && !(await inFrame(page, found, 'turnOn', pick.toggles.map((t) => t.selectors[0]).filter(Boolean)))) return { refuse, accept: null };
+    await pause(300);
     await inFrame(page, found, 'press', accept);
     await pause(1500);
     let gone = !(await bannerSeen(page, sig(found), 300));
     // The page was not listening yet: once more.
-    if (!gone && await inFrame(page, found, 'matches', accept, found.accept.label)) {
+    if (!gone && await inFrame(page, found, 'matches', accept, button.label)) {
       await inFrame(page, found, 'press', accept);
       await pause(1500);
       gone = !(await bannerSeen(page, sig(found), 300));
     }
     await pause(1500 * opts.pace);
     const health = await top(page, 'health');
-    await visit(run, page, url);
-    const back = await bannerSeen(page, sig(found), none.settle);
-    const tab = await run.ctx.newPage();
-    await visit(run, tab, none.second ?? url);
+    await reload(run, page, url, opts.pace);
+    const back = await bannerSeen(page, sig(found), none.settle, false, HOLD);
+    const { tab } = await another(run, none, url, opts.pace);
     await pause(3000);
-    return { refuse, accept, gone, back, health, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab), known: await known(tab) };
+    return { refuse, accept: pick.accept && !via ? accept : null, compared: true, by: pick.accept ? button.label : 'every switch on, then saved', gone, back, health, clicks: run.clicks, sent: run.sent, stored: await stored(run, tab), known: await known(tab) };
   } finally { await run.close().catch(() => {}); }
 }
 
@@ -158,17 +188,17 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     await pause(1200);
     const out = { state: state?.consent ?? 'none', by: state?.cmp ?? '', cosmetic: !!state?.cosmetic, clicks: [...run.clicks], loads: loads - began,
       went: await run.sw.evaluate(() => globalThis.__states ?? []).catch(() => []) };
-    out.gone = !(await bannerSeen(page, sig(none.found), 1500, deep));
+    out.gone = !(await bannerSeen(page, sig(none.found), 1500, deep, 1500));
     out.health = await top(page, 'health');
     await shot(page, dir && path.join(dir, 'after.png'));
     if (!out.clicks.length || !out.gone) return { ...out, sent: run.sent, stored: [] };
     await setSettings(run.sw, { consent: false });
-    await visit(run, page, url);
-    out.back = await bannerSeen(page, sig(none.found), none.settle, deep);
+    out.blocked = await reload(run, page, url, opts.pace);
+    out.back = await bannerSeen(page, sig(none.found), none.settle, deep, HOLD, out);
     await shot(page, dir && path.join(dir, 'after-reload.png'));
-    const tab = await run.ctx.newPage();
-    await visit(run, tab, none.second ?? url);
-    out.backOnSecond = await bannerSeen(tab, sig(none.found), none.settle, deep);
+    const { tab, blocked } = await another(run, none, url, opts.pace);
+    out.blockedSecond = blocked;
+    out.backOnSecond = await bannerSeen(tab, sig(none.found), none.settle, deep, HOLD, out);
     await shot(tab, dir && path.join(dir, 'second-page.png'));
     out.stored = await stored(run, tab);
     out.known = await known(tab);
@@ -177,19 +207,29 @@ export async function visitRule(host, opts, none, ext, dir = null, deep = false)
     const before = run.clicks.length;
     await visit(run, page, url);
     await pause(2500);
-    out.again = run.clicks.slice(before).length;
+    out.again = run.clicks.slice(before).map((c) => c.label);
+    // It pressed once more: then what is stored now is what counts.
+    if (out.again.length) Object.assign(out, { stored: await stored(run, page), known: await known(page) });
     return { ...out, sent: run.sent };
   } finally { await run.close().catch(() => {}); }
 }
 
 // All checks a proposed (or existing) rule must pass. Every one must hold; `kind` says what sort of failure it is.
-export function checks({ none, accept, run, labels, toggles = false, name }) {
+// more: { accept, run } of a second refusal and a second accept, for an answer that can only be read by contrast.
+export function checks({ none, accept, run, labels, toggles = false, off = [], name, more = null }) {
   const list = [];
-  const check = (what, ok, detail = '') => list.push({ what, ok: !!ok, detail: String(detail) });
+  const check = (what, ok, detail = '', id = '') => list.push({ what, ok: !!ok, detail: String(detail), ...(id && { id }) });
+  const returns = !!(none.afterReload && none.onSecond);
+  const canCompare = [accept, more?.accept ?? accept].every((a) => a.stored && a.gone && !a.back);
+  let choice = canCompare && run.stored ? judge({ none, refused: more ? [run, more.run] : run, accepted: more ? [accept, more.accept] : accept, returns })
+    : { verdict: 'unclear', sends: [], why: accept.compared ? 'accepting did not store anything to compare with' : 'the accept button was not found, so there is nothing to compare with', evidence: [], against: [], table: [] };
+  // A banner that stays away by itself proves nothing by staying away: the stored answers must tell yes from no, twice.
+  if (!returns && !more && choice.verdict === 'refused') choice = { ...choice, verdict: 'unclear', repeat: true, why: `${choice.why}, but that was seen only once` };
   const known = new Set(none.clicks.map((c) => c.label));
   const refused = run.clicks.filter((c) => c.label === labels.at(-1));
-  const other = run.clicks.filter((c) => !labels.includes(c.label) && !known.has(c.label) && !(toggles && (/^(checkbox|radio)$/.test(c.type) || /^(label|button|div|span)$/.test(c.tag) && c.label.length < 80 && c.type !== 'submit')));
-  check('without an answer the banner comes back (after a reload and on a second page)', none.afterReload && none.onSecond, none.afterReload ? none.onSecond ? '' : 'not on the second page' : 'it shows only once by itself, so staying away proves nothing');
+  const other = run.clicks.filter((c) => !labels.includes(c.label) && !known.has(c.label) && !off.includes(c.label) && !(toggles && (/^(checkbox|radio)$/.test(c.type) || /^(label|button|div|span)$/.test(c.tag) && c.label.length < 80 && c.type !== 'submit')));
+  const once = none.afterReload ? 'not on the second page' : 'it shows only once by itself, so staying away proves nothing';
+  check('without an answer the banner comes back, or the stored answers themselves tell a no from a yes', returns || choice.verdict === 'refused' && choice.contrast, returns ? '' : choice.verdict === 'refused' && choice.contrast ? `${once}; what is stored proves it` : once, 'returns');
   const said = run.state === 'done' && (!name || run.by === name);
   const cutOff = !said && name && run.state === 'none' && run.loads > 0 && run.went.length > 0 && run.went.every(([s, cmp]) => s === 'working' && cmp === name);
   check('the extension answered with this rule and says it is done', said || cutOff, cutOff ? `${name} pressed it, and the page loaded again before it could say so` : `${run.state}${run.by ? ` by ${run.by}` : ''}`);
@@ -197,14 +237,18 @@ export function checks({ none, accept, run, labels, toggles = false, name }) {
   check('the refuse button was pressed', refused.length > 0, refused.map((c) => `“${c.label}”`).join(', ') || `pressed: ${run.clicks.map((c) => `“${c.label}”`).join(', ') || 'nothing'}`);
   check('nothing else on the page was pressed', !other.length, other.map((c) => `“${c.label}” (${c.tag})`).join(', '));
   check('the banner is gone', run.gone);
-  check('it stays gone after a reload with the extension switched off', run.back === false);
-  check('it stays gone on a second page in a new tab, extension off', run.backOnSecond === false);
-  check('the rule finds nothing more to do on the next visit', run.again === 0, run.again ? `${run.again} more clicks` : '');
+  check('it stays gone after a reload with the extension switched off', run.back === false && !run.blocked, run.blocked ?? '');
+  check('it stays gone on a second page in a new tab, extension off', run.backOnSecond === false && !run.blockedSecond, run.blockedSecond ?? '');
+  // A page that shows its banner for a moment on every load gets the same refusal again, which changes nothing.
+  const same = run.flash && run.again?.every((l) => labels.includes(l) || off.includes(l));
+  check('the rule finds nothing more to do on the next visit', run.again && (!run.again.length || same), !run.again?.length ? '' : same ? 'the page shows its banner for a moment on every load, and the rule refuses there again' : `${run.again.length} more clicks`);
   const h = run.health, usable = h && !(h.locked && !(accept.health?.locked)) && !(h.covered && !accept.health?.covered) && h.host === none.health.host && h.path === none.health.path && h.text > 0.5 * (accept.health?.text ?? none.health.text) - 200;
   check('the page still works as it does after an accept', usable, usable ? '' : JSON.stringify(h ?? null));
-  const canCompare = accept.stored && accept.gone && !accept.back;
-  const choice = canCompare && run.stored ? judge({ none, refused: run, accepted: accept }) : { verdict: 'unclear', sends: [], why: accept.accept ? 'accepting did not store anything to compare with' : 'the accept button was not found, so there is nothing to compare with', evidence: [], against: [], table: [] };
-  check('the stored choice is a refusal, and not what an accept stores', choice.verdict === 'refused', choice.why);
+  check('the stored choice is a refusal, and not what an accept stores', choice.verdict === 'refused', choice.why, 'choice');
+  if (more) {
+    const again = checks({ none, accept: more.accept, run: more.run, labels, toggles, off, name }).failed.filter((c) => !c.id);
+    check('a second refusal in another new profile went the same way', !again.length, again.map((c) => c.what).join('; '));
+  }
   // sends: every check holds, but the site tracks a visitor who refused. Its own doing, and never called proven.
   return { list, choice, ok: list.every((c) => c.ok), sends: choice.sends ?? [], failed: list.filter((c) => !c.ok) };
 }

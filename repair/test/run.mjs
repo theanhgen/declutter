@@ -37,7 +37,7 @@ async function truth(host, files) {
   } finally { await run.close().catch(() => {}); made.drop(); }
 }
 const rows = [];
-const queue = [...hosts];
+const queue = [...hosts].reverse().sort((a, b) => Number(SITES[a].want === 'nothing') - Number(SITES[b].want === 'nothing')); // the newest first
 await Promise.all(Array.from({ length: workers }, async () => {
   while (queue.length) {
     const host = queue.shift(), s = SITES[host];

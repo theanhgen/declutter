@@ -18,7 +18,8 @@ const root = path.resolve(import.meta.dirname, '..');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'repair-unit-'));
 const v = (cookies = {}, sent = [], ls = {}) => ({ sent, stored: [...Object.entries(cookies).map(([key, value]) => ({ where: 'cookie', key, value, site: 'x' })), ...Object.entries(ls).map(([key, value]) => ({ where: 'localStorage', key, value, site: 'x' }))] });
 const post = (url, body) => ({ method: 'POST', url, body, type: 'fetch' });
-const verdict = (refused, accepted, none = v()) => judge({ none, refused, accepted }).verdict;
+const verdict = (refused, accepted, none = v()) => judge({ none, refused: [refused, refused], accepted: [accepted, accepted] }).verdict; // the same twice
+const once = (refused, accepted, none = v()) => judge({ none, refused, accepted });
 
 test('stored choice: a readable refusal', () => {
   for (const [no, yes] of [['{"analytics":false,"necessary":true}', '{"analytics":true,"necessary":true}'], ['rejected', 'accepted'], ['necessary', 'all'], ['necessary', 'necessary,analytics,marketing'], ['0', '1'],
@@ -83,6 +84,49 @@ test('stored choice: the consent tool lists the purposes', () => {
 test('stored choice: a code counts only with tracking that starts after an accept alone', () => {
   assert.equal(verdict(v({ cookie_level: '2' }), v({ cookie_level: '3', _ga: 'GA1.1.6' })), 'refused');
   assert.equal(verdict(v({ cookie_level: '2' }), v({ cookie_level: '3' })), 'unclear');
+});
+test('stored choice by contrast: twice each, or not at all', () => {
+  const pair = (no, yes) => [v({ cookieConsent: no }), v({ cookieConsent: yes })];
+  for (const [no, yes] of [['1|0|0', '1|1|1'], ['0', '1'], ['[1,0,0]', '[1,1,1]'], ['["g1"]', '["g1","g2","g3"]'], ['0', '3'], ['{"v":1,"necessary":1,"x":0}', '{"v":1,"necessary":1,"x":1}']]) {
+    assert.equal(verdict(...pair(no, yes)), 'refused', no);
+    const single = once(...pair(no, yes));
+    assert.deepEqual([single.verdict, single.repeat], ['unclear', true], no);
+  }
+  for (const [no, yes, why] of [['1|1|0', '1|1|1', 'more than the necessary one is on'], ['0|1|1', '1|1|1', 'two are on'], ['1|0|1', '0|1|1', 'both ways'], ['["g1","g2"]', '["g1","g2","g3"]', 'half'], ['["a"]', '["b","c"]', 'another list'], ['["g1"]', '["essential","g1","g2"]', 'not the necessary one'], ['{"necessary":1,"x":1,"y":0}', '{"necessary":1,"x":1,"y":1}', 'x stays on'], ['2', '3', 'the middle'], ['1', '3', 'no name for a level']]) assert.notEqual(verdict(...pair(no, yes)), 'refused', why);
+  // Names that say nothing: several of them, all one way.
+  assert.equal(verdict(v({ 'xy-cm-a': '0', 'xy-cm-b': '0', 'xy-cm-c': '0' }), v({ 'xy-cm-a': '1', 'xy-cm-b': '1', 'xy-cm-c': '1' })), 'refused');
+  assert.notEqual(verdict(v({ 'xy-cm-a': '0' }), v({ 'xy-cm-a': '1' })), 'refused', 'one alone');
+  assert.equal(verdict(v({ cookie_level: '1' }), v({ cookie_level: '3' })), 'refused', 'the lowest level');
+  assert.notEqual(verdict(v({ 'cookie-x-a': '1', 'cookie-x-b': '1', 'cookie-x-c': '0' }), v({ 'cookie-x-a': '1', 'cookie-x-b': '1', 'cookie-x-c': '1' })), 'refused', 'two of three stay on');
+  // It moved between two visits with the same answer.
+  assert.notEqual(judge({ none: v(), refused: [v({ cookieConsent: '0' }), v({ cookieConsent: '1' })], accepted: [v({ cookieConsent: '1' }), v({ cookieConsent: '1' })] }).verdict, 'refused');
+  assert.equal(judge({ none: v(), refused: [v({ c_consent: 'rejected' }), v({ c_consent: 'accepted' })], accepted: [v({ c_consent: 'accepted' }), v({ c_consent: 'accepted' })] }).verdict, 'allowed', 'one yes is enough');
+});
+test('stored choice: names that turn it round, or say nothing', () => {
+  for (const [key, no, yes] of [['cookie_banner', '0', '1'], ['show-cookie-layer', '0', '1'], ['cookie_ab', '0', '1'], ['cookie_optout', '0', '1'], ['cookie_block', '0', '1'], ['cookies_id', 'k3f9', 'm2x8']]) assert.notEqual(verdict(v({ [key]: no }), v({ [key]: yes })), 'refused', key);
+  assert.equal(verdict(v({ cookie_optout: '1' }), v({ cookie_optout: '0' })), 'refused');
+});
+test('stored choice: a yes that only an accept stores', () => {
+  const j = (refused, accepted, returns) => judge({ none: v(), refused: [refused, refused], accepted: [accepted, accepted], returns }).verdict;
+  assert.equal(j(v({ tx_consent: '1' }), v({ tx_consent: '1', tx_cookies_accepted: '1' }), true), 'refused');
+  assert.notEqual(j(v({ tx_consent: '1' }), v({ tx_consent: '1', tx_cookies_accepted: '1' }), false), 'refused', 'the banner stays away by itself');
+  assert.notEqual(j(v({ tx_consent: 'all' }), v({ tx_consent: 'all', tx_cookies_accepted: '1' }), true), 'refused');
+  assert.notEqual(j(v({ tx_consent: '1' }), v({ tx_consent: '1', cookie_accept_date: '5' }), true), 'refused');
+});
+test('stored choice: texts, names and earlier answers are no yes', () => {
+  const no = { site_consent: '{"analytics":false}' }, yes = { site_consent: '{"analytics":true}' };
+  for (const more of [{ newsletter_consent: 'accepted' }, { shop_cookies: 'I agree to receive news and accept the terms' }, { chat_form: '{"gdpr":{"label":"I agree to all"}}' }, { cookie_settings: '{"name":"cookiesAccepted","x":1}' }, { cookie_history: '["all","accepted"]' }, { cookie_config: '{"cookiesAccepted":{"a":"x","html":"<b>accept all' }])
+    assert.equal(verdict(v({ ...no, ...more }), v({ ...yes, ...more })), 'refused', JSON.stringify(more));
+  assert.notEqual(verdict(v({ ...no, cookie_status: 'accepted' }), v({ ...yes, cookie_status: 'accepted' })), 'refused', 'a real yes beside it');
+  const sent = [post('https://x.cz/consent', '{"action":"accept"}')];
+  assert.equal(verdict(v({ cookie_consent: 'denied' }, sent), v({ cookie_consent: 'granted' }, sent)), 'refused');
+  assert.notEqual(verdict(v({ cookie_consent: '1' }, sent), v({ cookie_consent: '1' }, sent)), 'refused');
+  const purposes = [post('https://x.cz/consent', '{"analytics":true}')];
+  assert.notEqual(verdict(v({ cookie_consent: 'denied' }, purposes), v({ cookie_consent: 'granted' }, purposes)), 'refused', 'purposes that were sent as allowed');
+});
+test('stored choice: nothing that tells visitors apart is shown', () => {
+  const j = judge({ none: v(), refused: v({ cookie_consent: 'rejected|u7f3k9q2|wirgi|jan@example.com' }), accepted: v({ cookie_consent: 'accepted|m1p4z8r6|kpoqe|jan@example.com' }) });
+  assert.ok(!/u7f3k9q2|m1p4z8r6|wirgi|kpoqe|jan@/.test(JSON.stringify(j)), JSON.stringify(j));
 });
 test('what a saved value says', () => {
   assert.equal(says({ path: 'c.rejected', value: 'true' }), 'no');

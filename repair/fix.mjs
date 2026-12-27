@@ -50,10 +50,10 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
     const landed = new URL(none.url).hostname;
     if (onWall(landed, data)) return end('nothing', `it leads to ${landed}, a pay-or-consent wall: left alone by design (D5, D9)`, { why: 'wall' });
     // ---- a certain button, or up to three guesses, each tried from the start in profiles of its own ----
-    const tries = none.found.act === 'guess' ? none.found.tries.slice(0, 3) : [none.found];
+    const tries = none.found.act === 'guess' ? none.found.tries.slice(0, 3) : [...(none.found.first ?? []), none.found];
     let last;
     for (const t of tries) {
-      const found = none.found.act === 'guess' ? { ...none.found, ...t, unsure: true } : t;
+      const found = t === none.found ? t : { ...none.found, ...t, unsure: true };
       delete found.tries;
       last = await attempt({ ...none, found });
       if (last[0] !== 'person') break;
@@ -71,7 +71,7 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
     if (none.found.refuse.closed) return done('person', 'the banner is in a closed shadow root, which a rule cannot reach (it would need code, D8)');
     if (!none.found.main && !/^https?:/.test(none.found.frameUrl)) return done('person', 'the banner is in a frame without an address of its own, so no rule can be limited to this site');
 
-    const accept = await visitAccept(host, opts, none, dir);
+    let accept = await visitAccept(host, opts, none), via = null;
     if (accept.stop) return accept.unseen ? done('unseen', `the first visit showed a banner, the next did not: ${accept.unseen}`) : done('person', accept.stop);
 
     // ---- the rules as they are now ----
@@ -79,12 +79,20 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
     drops.push(now.drop);
     let labels = [none.found.refuse.label];
     const base = await visitRule(host, opts, none, now.ext);
+    // Twice, when a refusal can only be told from an accept by contrast and everything else holds.
+    let second = null;
+    const prove = async (args, ext, ...how) => {
+      const proof = checks({ none, accept, ...args });
+      if (!proof.choice.repeat || proof.failed.some((c) => !c.id)) return proof;
+      second ??= await visitAccept(host, opts, none, via);
+      return checks({ none, accept, ...args, more: { accept: second, run: await visitRule(host, opts, none, ext, ...how) } });
+    };
     const sites = rulesOf(root).filter(({ rule }) => { try { const re = new RegExp(rule.runContext?.urlPattern ?? '$^'); return re.test(`https://${host}/`) && !re.test('https://nobody-has-this.example/') || rule.name === base.by && !!rule.runContext?.urlPattern && !re.test('https://nobody-has-this.example/'); } catch { return false; } });
     // Other sites on the daily check that the same rule serves: then it is not rewritten for this one.
     const shared = ({ rule }) => read(root, 'canary/sites.json').sites.some((s) => s.host.replace(/^www\./, '') !== host.replace(/^www\./, '') && new RegExp(rule.runContext.urlPattern).test(`https://${s.host}/`));
     const mine = sites.find(({ rule }) => rule.name === base.by) ?? sites.find(({ rule }) => !!rule.runContext.frame === !none.found.main) ?? null;
     const old = mine && !shared(mine) ? mine : null;
-    const was = base.clicks.length ? checks({ none, accept, run: base, labels: [...labels, ...base.clicks.map((c) => c.label).filter((l) => labels.includes(l))] }) : null;
+    const was = base.clicks.length ? await prove({ run: base, labels }, now.ext) : null;
     result.before = { state: base.state, rule: base.by, clicked: base.clicks.map((c) => c.label) };
     result.why = !base.by ? (mine ? `the rule ${mine.rule.name} is for this site but no longer finds the banner` : 'no rule matched')
       : base.state === 'failed' ? `the rule ${base.by} matched, but its steps failed`
@@ -95,20 +103,28 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
     if (was?.ok) return done('nothing', `already refused by the rule ${base.by}: the choice is stored and the banner stays gone`, { checks: was.list, choice: was.choice, why: 'works' });
 
     // ---- the rule ----
+    let off = [];
     const found = { accept: accept.accept, refuse: accept.refuse, ...(!none.found.main && { frameUrl: none.found.frameUrl }) };
     let deep = false;
     if (none.found.act === 'settings') {
-      const second = await visitSettings(host, opts, none, dir);
+      const inner = await visitSettings(host, opts, none, dir);
       const roles = none.found.roles;
       // Every button of the banner itself has to be accounted for too.
-      if (second.stop === 'none' && roles.filter((r) => r === 'set').length === 1 && roles.every((r) => ['yes', 'set', 'close', 'leaves'].includes(r))) return done('nothing', `the banner has no refusal, and neither do its settings, which were opened and read. They offer: ${second.buttons.join(', ')}`, { why: 'settings' });
-      if (second.stop) return done('person', 'the refusal is not on the first screen, and the settings screen could not be read with certainty');
-      if (second.refuse.closed || !second.refuse.selectors.length || second.main !== none.found.main) return done('person', 'the settings screen is somewhere a rule cannot reach');
+      if (inner.stop === 'none' && roles.filter((r) => r === 'set').length === 1 && roles.every((r) => ['yes', 'set', 'close', 'leaves'].includes(r))) return done('nothing', `the banner has no refusal, and neither do its settings, which were opened and read. They offer: ${inner.buttons.join(', ')}`, { why: 'settings' });
+      if (inner.stop) return done('person', 'the refusal is not on the first screen, and the settings screen could not be read with certainty');
+      if (inner.refuse.closed || !inner.refuse.selectors.length || inner.main !== none.found.main) return done('person', 'the settings screen is somewhere a rule cannot reach');
       deep = true;
-      labels = [none.found.refuse.label, second.refuse.label];
-      found.settings = second.settings;
-      found.refuse = second.refuse.selectors[0];
-      found.toggles = switches(second.toggles);
+      labels = [none.found.refuse.label, inner.refuse.label];
+      found.settings = inner.settings;
+      found.refuse = inner.refuse.selectors[0];
+      found.toggles = switches(inner.toggles);
+      off = (inner.toggles ?? []).map((t) => t.label).filter(Boolean);
+      if (!accept.compared && (inner.accept || inner.toggles?.length)) {
+        via = { settings: inner.settings, accept: inner.accept, toggles: inner.toggles, save: inner.refuse };
+        const other = await visitAccept(host, opts, none, via);
+        if (!other.stop) accept = { ...other, refuse: accept.refuse };
+      }
+
     } else if (none.found.act === 'save') found.toggles = switches(none.found.toggles);
     if (!found.refuse) return done('person', 'the refuse button has nothing steady to find it by: it did not match again in a new profile');
     if (found.toggles === null) return done('person', 'the banner’s switches have nothing steady to find them by');
@@ -135,7 +151,7 @@ export async function fix(raw, { out, root = repo, reported = '', browser = '', 
       const made = await build(root, filesOf(root, change));
       drops.push(made.drop);
       const run = await visitRule(host, opts, none, made.ext, dir, deep);
-      const proof = checks({ none, accept, run, labels, toggles: !!found.toggles?.length, name: rule.name });
+      const proof = await prove({ run, labels, toggles: !!found.toggles?.length, off, name: rule.name }, made.ext, null, deep);
       last = { proof, change, run };
       if (proof.ok) {
         const session = run.stored.length && run.stored.filter((e) => proof.choice.evidence.some((t) => t.includes(e.key))).every((e) => e.session) && proof.choice.evidence.length;
