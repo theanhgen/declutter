@@ -53,3 +53,7 @@ yes and no). No site was found that stores a yes whatever one chooses.
 One visit and one reload for each site. "Refused" rests on the picture after the press and after the reload and on what the site stored; where nothing
 readable was stored (for example www.bergzeit.de, www.noefv.at, pecaplaza.hu), on the button and the pictures alone.
 north.pl was refused, but blocked the machine on the reload.
+
+*Correction, added 27 December 2026:* sites with Quantcast's dialog for US visitors were counted as refused on the button pressed and the opt-out
+stored. Google's signal was not recorded everywhere, and the rule used then also switched on the dialog's "Google consents", which allows Google
+(changed afterwards, in 2847c9b; see [the large exam](16-exam.md)). The numbers above are left as they were.

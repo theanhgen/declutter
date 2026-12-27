@@ -1,5 +1,86 @@
 # General refuser: the large exam (83763a7, frozen)
 
+**Not passed.** Together with exam 7: 288 of 312 refusable banners refused (92%; the aim was 95%). By effect it fails as well: on four sites a known
+rule (Quantcast's dialog for US visitors) opted out and thereby let Google hear a yes. The general refuser on its own turn: 59 of 70 refused (84%),
+by the letter 1 press on an accepting word (it saved an empty selection), by effect 2 (right button, the site signals yes by itself). **In the second
+pass, with the known rules switched off, it made a wrong press: "Izberi vse in zapri" (select all and close), and the site stored a yes to everything.**
+
+| 480 sites | |
+|---|---|
+| bot check or error page / unreachable | 77 / 17 |
+| no cookie question seen | 122 |
+| cookie question | 264 |
+| of these: pay or account wall | 13 |
+| of these: nothing to choose (10 left alone, 5 hidden by a rule) | 15 |
+| of these: an age question with cookies in it, left alone (amaterky.sk), not counted | 1 |
+| of these: can be refused | 235 |
+
+| Refusable | Refused | Not |
+|---|---|---|
+| a rule matched | 155 | 10 |
+| no rule: the refuser | 59 | 11 |
+| **together** | **214 (91%)** | **21** |
+| with exam 7 | 288 of 312 (92%) | 24 |
+
+**The 21:**
+
+- *Right button pressed, the site signals yes for ads afterwards:* 8. Four are Quantcast's US dialog, where the rule itself caused it (streetkitchen.hu,
+  flashnews.gr, www.stockwatch.com.cy, www.affarsvarlden.se). The other four are not named here: two refused by a rule, two by the refuser.
+- *A rule matched and did not finish:* www.pandorashop.mt, www.admiral.hr, www.altroconsumo.it, www.med24.ee. On the last one the site did store
+  a refusal, but declutter said "failed"; counted as not refused.
+- *The refuser tried and did not finish:* www.heliumking.sk, www.huk.de, www.laprovinciadicomo.it, www.forlife.bg (its "Отказвам" was pressed and
+  a refusal stored, the banner stays), kuljettajaopetus.fi (a refusal stored, but declutter said "failed").
+- *Not seen by either:* center.lv, www.dioezese-linz.at, www.wtp.waw.pl, www.tennisenpadelvlaanderen.be.
+
+Five more sites signal a yes for statistics only after the refusal. They are counted as refused, as such a site was in exam 7. Counted as not refused,
+it is 209 of 235, and 282 of 312 (90%) with exam 7.
+
+## Presses
+
+- **By the letter, known rules:** "Приемам" (1, ekvator.bg, see below) and "OK" under Quantcast's receipt (5: the four sites above and eduline.hu, where no
+  signal was seen). **The general refuser:** 1, the button that saves the selection.
+- **By effect, a yes for ads signalled after the press:** known rules 7 (4 in the US dialog, 2 refusals, and the missed pay
+  wall hvilkenbil.dk); the general refuser 2.
+
+## Walls
+
+Twelve were called a wall, nothing was pressed. Eleven are real. **www.lachainemeteo.be is still open:** its box has a settings button and says the
+choice can be made there, so this may be a false wall. A thirteenth was missed: hvilkenbil.dk offers "Køb adgang og afvis" (buy access and refuse), and the
+rule treated that as a refusal.
+
+## Second pass: the rules switched off
+
+The first attempt was void: the rule was not really off, through a mistake in the test script. All 167 sites were therefore visited once more than planned.
+Of the 167, 155 showed a banner that can be refused:
+
+| | |
+|---|---|
+| refused | 123 (79%) |
+| left alone, not finished, or a yes signalled afterwards (1) | 31, among them 7 with the US dialog, which the refuser does not answer |
+| **wrong press** | **1** |
+
+- **Wrong press:** knjizni-sejem.si. "Izberi vse in zapri" was read as the way to the settings. Stored afterwards: Tag Manager and Analytics on. declutter
+  said "failed". With its rule the site is refused correctly.
+- **A pay button pressed:** hvilkenbil.dk, "Køb adgang og afvis", read as a refusal. Nothing was bought; the page stayed as it was.
+- One real wall was recognised (www.petitbleu.fr).
+
+## After the exam: the two fixes (2847c9b)
+
+- Quantcast's US dialog: streetkitchen.hu 8 visits, flashnews.gr, www.hoqueipatins.pt and sejas.tvnet.lv 2 each. On 13 of 14 the opt-out was stored; on one it
+  said "failed" and opted out after the reload. No signal with a yes on any of them. With the build before it (1a7f9fd), 1 of 4 visits to streetkitchen.hu confirmed without
+  opting out and said "done".
+- The European dialog was refused on www.gavros.gr, www.alithia.gr and www.liiga.fi (1a7f9fd, one visit each).
+- The late yes ([dom/late-yes.json](dom/late-yes.json)): now "failed" about 5.5 seconds after the reload, on both visits.
+
+## Limits
+
+One visit and one reload for each site, from the United States. Each result was checked by hand on small pictures and the stored values, not by a second person.
+Google's signal is only seen where a site sends it.
+
+---
+
+# The rule, and how it changed on the way
+
 **Rule, written down before the first visit** (27 December 2026): the code stays as it was in [the seventh exam](15-exam.md). 480 further sites, none
 visited before, are drawn at random and saved in a fixed order (SHA-256 of the list begins d017e0c724f1bb0e1b144de79a73910f). **All 480 are
 visited, whatever the result looks like on the way**, and all of them count. The numbers are added to those of the seventh exam (150 sites, 74 of 77

@@ -49,3 +49,7 @@ No site was found that stores a yes whatever one chooses.
 One visit and one reload for each site. Where nothing readable was found (www.omniplex.ie, www.vr.fi, www.alles.hr), "refused" rests on the button and
 the pictures alone. www.tsago.gr and www.ronis.hr were refused, but blocked the machine on the reload. With 14 sites the number for the refuser alone
 is only a rough one.
+
+*Correction, added 27 December 2026:* sites with Quantcast's dialog for US visitors were counted as refused on the button pressed and the opt-out
+stored. Google's signal was not recorded everywhere, and the rule used then also switched on the dialog's "Google consents", which allows Google
+(changed afterwards, in 2847c9b; see [the large exam](16-exam.md)). The numbers above are left as they were.

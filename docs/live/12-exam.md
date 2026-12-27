@@ -42,3 +42,7 @@ Counting the three that were refused in fact, it is 74 of 78 (95%).
 The new version no longer reports a signal of consent that shows only between 1 and 2.5 seconds after the press. Google's signal was recorded with its time on
 every site. After a refusal, 4 sites still signalled consent later than that or after the reload. 1 of them was shown as failed, 3 as refused; one of
 the 3 signalled both yes and no.
+
+*Correction, added 27 December 2026:* sites with Quantcast's dialog for US visitors were counted as refused on the button pressed and the opt-out
+stored. Google's signal was not recorded everywhere, and the rule used then also switched on the dialog's "Google consents", which allows Google
+(changed afterwards, in 2847c9b; see [the large exam](16-exam.md)). The numbers above are left as they were.
