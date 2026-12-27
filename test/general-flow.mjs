@@ -185,8 +185,8 @@ PAGES['/to-pay-settings'] = twoStep(b('settings', 'Ustawienia', 'onclick="next()
 PAGES['/to-pay-now'] = page(`<div role="dialog" style="position:fixed;top:80px;left:200px;width:700px;background:#fff;padding:20px;z-index:99"><p>${PL}</p>${PAYNOW}</div>`);
 PAGES['/to-pay-reload'] = twoStep(b('reject', 'Odrzucam', `onclick="sessionStorage.paid=1;location.reload()"`) + YES_PL).replace('<script>function', '<script>if(sessionStorage.paid)addEventListener("DOMContentLoaded",()=>next());function');
 // Refused on the first page; what the next one tells Google: yes (www.shl.se), both (netkazan.hu), no, or nothing.
-const NEXT = { yes: ['G111'], both: ['G100', 'G111'], no: ['G100'], nothing: [] };
-const nextPage = (hits, html) => html.replace('<h1>', `<h1></h1><script>if(sessionStorage.no){addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#b1,#onetrust-consent-sdk').forEach((x)=>x.remove());${hits.map((g, n) => `setTimeout(()=>{new Image().src='http://ads.general.test/g/collect?v=2&tid=G-${n}&gcs=${g}'},${1500 + n * 500})`).join(';')}})}else document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]'))sessionStorage.no=1},true)</script><h1>`);
+const NEXT = { yes: ['G111'], both: ['G100', 'G111'], no: ['G100'], nothing: [], flips: ['G100/0', 'G111/0'] }; // flips: the same tag, no and then yes
+const nextPage = (hits, html) => html.replace('<h1>', `<h1></h1><script>if(sessionStorage.no){addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#b1,#onetrust-consent-sdk').forEach((x)=>x.remove());${hits.map((g, n) => `setTimeout(()=>{new Image().src='http://ads.general.test/g/collect?v=2&tid=G-${g.split('/')[1] ?? n}&gcs=${g.split('/')[0]}'},${1500 + n * 500})`).join(';')}})}else document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]'))sessionStorage.no=1},true)</script><h1>`);
 for (const [name, hits] of Object.entries(NEXT)) { PAGES[`/next-${name}`] = nextPage(hits, page(`${banner()}${GO}`)); PAGES[`/next-rule-${name}`] = nextPage(hits, PAGES['/onetrust']); }
 // skillspass.org.mt (gdprcookienotice): the answer is stored, but neither the dialog nor the bar goes away.
 const notice = (stored) => page(`<div class="gdprcookienotice" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('settings', 'Cookie settings', 'onclick="gm.hidden=false"')}${b('accept', 'Accept cookies')}</div>
@@ -482,7 +482,7 @@ const next = async (path) => {
 };
 for (const kind of ['', 'rule-']) for (const name of Object.keys(NEXT)) {
   v = await next(`/next-${kind}${name}`);
-  check(`refused${kind && ' by a rule'}, and the next page tells Google ${name}: ${name === 'yes' ? 'failed' : 'refused'}`, v.first === 'done' && v.second?.consent === (name === 'yes' ? 'failed' : 'done') && v.drop === (name === 'yes' ? 1 : 0), `${v.first} ${v.second?.consent} ${v.second?.storedYes} ${v.drop}`); await v.p.close();
+  check(`refused${kind && ' by a rule'}, and the next page tells Google ${name}: ${/yes|flips/.test(name) ? 'failed' : 'refused'}`, v.first === 'done' && v.second?.consent === (/yes|flips/.test(name) ? 'failed' : 'done') && v.drop === (/yes|flips/.test(name) ? 1 : 0), `${v.first} ${v.second?.consent} ${v.second?.storedYes} ${v.drop}`); await v.p.close();
 }
 function refusedSoFar() { return sw.evaluate(async () => (await chrome.storage.local.get('stats')).stats?.refused ?? 0); }
 for (const [path, press] of [['/to-pay', 'reject'], ['/to-pay-settings', 'settings'], ['/to-pay-reload', '']]) {

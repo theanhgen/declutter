@@ -155,7 +155,12 @@ test('general refuser: a yes in Google\'s requests counts only when it came well
 test('general refuser: what the page after a refusal tells Google', () => {
   const said = (...x) => stillGranted(x.map((g) => `https://www.google-analytics.com/g/collect?v=2&tid=G-1&gcs=${g}&x=1`));
   assert.ok(said('G111') && said('G110', 'G111'));
-  for (const x of [[], ['G100'], ['G111', 'G100'], ['G100', 'G111'], ['G101'], ['G1--']]) assert.equal(said(...x), '', x.join());
+  for (const x of [[], ['G100'], ['G111', 'G100'], ['G100', 'G111', 'G100'], ['G101'], ['G1--']]) assert.equal(said(...x), '', x.join());
+  // One tag that takes its no back and stays with yes; another tag's yes beside a no is none.
+  assert.ok(said('G100', 'G100', 'G111', 'G111'));
+  const two = (...x) => stillGranted(x.map(([t, g]) => `https://www.google-analytics.com/g/collect?v=2&tid=G-${t}&gcs=${g}`));
+  assert.equal(two([1, 'G100'], [2, 'G111']), '');
+  assert.ok(two([1, 'G100'], [2, 'G111'], [1, 'G111']));
   assert.equal(stillGranted(['https://x.test/a.js', 'https://x.test/b?gcs=1']), '');
 });
 test('general refuser: what counts as a stored yes', () => {

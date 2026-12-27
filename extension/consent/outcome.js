@@ -63,8 +63,12 @@ export function optionalGranted(snapshot = false, was = '') {
   return '';
 }
 // The first page after a refusal, a few seconds in: does the site go on telling Google "yes"? One tag that says no is enough to
-// leave it: several tags can differ. The state is in the requests' addresses, as above. '' or what says yes.
+// leave it: several tags can differ. Not if the same tag said no first and then yes, to the end: the page took its answer back
+// (a "granted" sent 0.8 s after the load). The state is in the requests' addresses, in the order they were sent. '' or what says yes.
 export function stillGranted(names) {
-  const said = names.map((n) => n.match(/[?&]gcs=(G1[01-]{2})/)?.[1]).filter((x) => x && x !== 'G1--');
-  return said.length && said.every((x) => x === 'G111' || x === 'G110') ? 'consent mode, after a reload' : '';
+  const yes = (x) => x === 'G111' || x === 'G110';
+  const said = names.map((n) => [n.match(/[?&]tid=([\w-]+)/)?.[1] ?? n.replace(/[?#].*/s, ''), n.match(/[?&]gcs=(G1[01-]{2})/)?.[1]]).filter(([, x]) => x && x !== 'G1--');
+  const first = said.findIndex(([, x]) => yes(x));
+  if (first < 0 || said.slice(first).some(([, x]) => !yes(x))) return '';
+  return !first || said.slice(0, first).some(([tag]) => said.slice(first).some(([t]) => t === tag)) ? 'consent mode, after a reload' : '';
 }
