@@ -3,7 +3,7 @@
 import { COOKIE, PRIVACY, norm } from './general-text.js';
 import * as W from './general-words.js';
 import { drawnText } from './press.js';
-import { DIALOG, candidates, deepAll, deepText, floating, named, onScreen, parentOf, shadowOf, shown, textOf } from './general-find.js';
+import { DIALOG, MANY_ELEMENTS, candidates, deepAll, deepText, floating, named, onScreen, parentOf, shadowOf, shown, textOf } from './general-find.js';
 
 const has = (list, t) => list.test(t);
 const purposesIn = (t, skip = []) => W.PURPOSES.filter((p, i) => !skip.includes(i) && p.test(t)).length;
@@ -45,6 +45,12 @@ export const namesOne = (label) => {
 };
 const NOT_NEEDED = / \p{L}+ (?:ikke|ikkje|inte|icke|ej|niet|nicht|ekki) (?:(?:strengt|strikt|unbedingt|absolut|teknisk|technisch) )?(?:nodvend|nodvand|noodzak|notwend|erforder|essen|esent|necess|funk|paakrev|pakrev|pakrav|naudsyn|kraevd|kravd)\p{L}*/u;
 const ACCOUNT = / (?:creer un compte|creat\p{L}* (?:an )?account|sign up|register|registrier\p{L}*|registrar\p{L}*|registrat\p{L}*|registrer\p{L}*|registreer|inscri\p{L}*|iscriv\p{L}*|konto\p{L}*|soutenir|support us|unterstutzen)(?= )/u;
+
+// "Manage consent", "Einwilligung verwalten": the consent as a thing, and nothing but a word for the settings and small ones beside it.
+const managesConsent = (t) => {
+  const left = t.replace(W.CONSENT_NOUN, ' ');
+  return left !== t && !W.AND.test(t) && !has(W.ACCEPT, left) && (has(W.SETTINGS, left) || / sprava /.test(left)) && !/ personali/.test(left) && left.trim().split(/ +/).every((w) => w.length < 4 || W.SETTINGS.test(` ${w} `) || COOKIE.test(` ${w} `) || /^(?:sprava|your|ihre|deine|meine|votre|vostro|vostre|dina|dine)$/.test(w));
+};
 
 // What pressing a button with this text does: reject | nec (a bare "necessary") | no | accept | settings | save | pay | other.
 export function classify(raw) {
@@ -96,6 +102,7 @@ export function classify(raw) {
   if (necessary && !optional && !category) {
     if (all && has(W.ACCEPT, t) && !only) return 'accept'; // "accept all, necessary included"
     if (only || has(W.ACCEPT, t) || (has(W.USE, t) && has(COOKIE, t)) || (has(W.SAVE_VERB, t) && !has(W.SETTINGS, t))) return 'reject';
+    if (!has(W.PURPOSE_NAME, t) && !has(W.LOOK, t) && W.goesOnWithNeeded(t)) return 'reject';
     if (has(W.SETTINGS, t)) return 'settings';
     return 'nec';
   }
@@ -112,8 +119,11 @@ export function classify(raw) {
     if (all && (has(W.YES, t) || words < 2) || has(W.ACCEPT, t) && !has(W.BASIC, t)) return has(W.ACCEPT, t) ? 'accept' : 'other';
     return category && !W.NO_START.test(t) ? 'other' : 'no';
   }
-  if (has(W.ACCEPT, t)) return 'accept';
-  if (has(W.SETTINGS, t) || has(W.CHOOSE, t)) return 'settings';
+  if (has(W.ACCEPT, t)) return managesConsent(t) ? 'settings' : 'accept';
+  // "Personalised ads and content, ad measurement": what the cookies are for, the name of a row.
+  const plainly = t.replace(/ \p{L}*(?:personali|personnalis|personaliz|personoi|персонал)\p{L}*(?= )/gu, ' ');
+  if (plainly !== t && !has(W.SETTINGS, plainly) && !has(W.CHOOSE, plainly) && (W.PURPOSES[1].test(plainly) || W.CONTENT.test(plainly))) return 'other';
+  if (has(W.SETTINGS, t) || has(W.CHOOSE, t) || W.viewsPurposes(t)) return 'settings';
   if (has(W.DONE, t)) return 'save';
   if (has(W.CLOSE, t) && words < 5) return 'close';
   if (has(W.YES, t) && words < 8) return 'accept';
@@ -138,6 +148,15 @@ export const paidRefusal = (label) => { const t = norm(label); return (W.isPaid(
 export const asksForConsent = (text, labels) => W.tellsOfCookies(text, labels) || labels.some(paidRefusal) && W.CONSENT_NOUN.test(norm(text));
 export const saysFree = (label) => { const t = norm(label); return classify(label) === 'reject' && !W.isPaid(label, t) && t.replace(W.WITHOUT_CONSENT, '') !== t; };
 
+// "Log in or subscribe" beside "accept" and a button for the settings, in a box that does not say a word about paying: for those who have
+// an account. With "subscribe" on a button of its own, or in the text, it is accept or pay.
+export const accountOnly = (labels, text) => {
+  const pays = labels.filter((l) => classify(l) === 'pay' || W.isPaid(l, norm(l)));
+  if (!pays.length || !pays.every((l) => W.MEMBER.test(norm(l)) && !W.hasPrice(l)) || !labels.some((l) => classify(l) === 'accept') || !labels.some((l) => classify(l) === 'settings')) return false;
+  const rest = pays.reduce((x, l) => x.split(l).join(' '), text);
+  return W.tellsOfCookies(rest, labels.filter((l) => !pays.includes(l))) && !W.isPaid(rest, norm(rest));
+};
+
 const REAL = 'button,a,input[type=button],input[type=submit],[role=button],[role=link]';
 const NAMED_BUTTON = /(^|[-_ ])(btn|button|reject|decline|deny|refuse|accept|agree|allow|save|settings)/i;
 // Names of what holds buttons or stands beside them: "button-info-text", "cookie-adjust-buttons-wrapper".
@@ -161,20 +180,34 @@ function kindOf(el) {
     if (['no', 'other', 'nec', 'close'].includes(kind) && spoken === 'reject') kind = 'reject';
     else if (kind === 'other' && spoken === 'close') kind = 'close';
     else if (kind === 'reject' && spoken === 'accept') kind = 'other';
+    // Seen: "More information"; read out: "More information: configure your consent" (Didomi).
+    else if (kind === 'other' && el.matches('button,[role=button]') && norm(aria).startsWith(norm(label)) && classify(aria.replace(/^[^:–—-]*[:–—-]\s+/, '')) === 'settings') kind = 'settings';
   }
   // The head of a row that folds out names the row ("Necessary", "Store information…").
   if (['reject', 'no', 'nec', 'save'].includes(kind) && el.matches('[aria-expanded],[role=tab],summary')) kind = 'other';
+  if (kind === 'settings' && el.matches('[role=tab][aria-selected=true]')) kind = 'other'; // the tab that is open already
   // A cross drawn with an icon, without a word.
   if (kind === 'other' && !label && /(^|[-_ ])(close|dismiss)/i.test(`${el.getAttribute('class') ?? ''} ${el.id}`)) kind = 'close';
   return { el, label, kind };
 }
 
+// A link inside a sentence: there are words around it that are no links or buttons themselves.
+const inText = (b) => {
+  if (!b.el.matches('a:not([role=button])')) return false;
+  const row = parentOf(b.el), said = deepText(row).trim().length;
+  if (said <= b.label.length * 1.5 + 10) return false;
+  const beside = [...row.querySelectorAll('a,button,[role=button]')].filter((x) => x !== b.el && !x.contains(b.el) && !x.parentElement.closest('a,button,[role=button]'));
+  return said - beside.reduce((n, x) => n + (x.innerText?.trim().length ?? 0), 0) > b.label.length + 10;
+};
+
 // "If you agree to these cookies, mark your choice:" on an element that is no button by its tag.
 const SENTENCE_END = /\S+\s+\S+\s+\S+\s+\S+.*[.:。]\s*$/;
 // The buttons a person sees in the box. A link to another page is no button.
-export function controls(box, all = deepAll(box)) {
+export function controls(box, all = deepAll(box, MANY_ELEMENTS)) {
   const picked = new Set();
-  for (const el of all) {
+  // Hundreds of partners in a list: what answers stands before or after them.
+  const ends = all.length > 6000 ? [...all.slice(0, 3000), ...all.slice(-3000)] : all;
+  for (const el of ends) {
     if (el.matches(REAL)) { if (!holdsTwo(el)) picked.add(el); }
     else if (/^(div|span|li|p|b|strong)$/i.test(el.tagName) || el.tagName.includes('-')) {
       if (el.childElementCount > 4 || el.textContent.length > 120) continue;
@@ -209,7 +242,13 @@ export function controls(box, all = deepAll(box)) {
     out.push(c);
   }
   // A link inside a sentence that refuses something by name.
-  for (const b of out) if (b.kind === 'reject' && b.el.matches('a:not([role=button])') && deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10 && namesOne(b.label)) b.kind = 'other';
+  for (const b of out) if (b.kind === 'reject' && inText(b) && namesOne(b.label)) b.kind = 'other';
+  // "More about the cookies" that folds out: with a refusal in what is folded away, it is the way to the settings (trauerhilfe.it).
+  if (out.some((b) => b.kind === 'accept') && !out.some((b) => ['reject', 'no', 'nec', 'settings', 'save', 'pay'].includes(b.kind))) {
+    const folds = out.filter((b) => b.kind === 'other' && b.el.matches('[aria-expanded=false]') && staysHere(b.el, true));
+    const behind = (b) => { const row = parentOf(b.el), at = b.el.getAttribute('aria-controls'), box = at && b.el.getRootNode().getElementById?.(at) || row; return !!box && [...box.querySelectorAll('button,[role=button]')].some((x) => x !== b.el && !shown(x) && ['reject', 'save'].includes(classify(x.textContent.replace(/\s+/g, ' ').trim()))); };
+    if (folds.length === 1 && behind(folds[0])) folds[0].kind = 'settings';
+  }
   // "You can refuse the cookies here": the link says only "here", the sentence before it the rest. On this page, or an address of the
   // site that says "refuse" itself. Only beside an "accept" and when there is no other way: a button for the settings says more than "here".
   if (out.some((b) => b.kind === 'accept') && !out.some((b) => ['settings', 'save', 'reject', 'no', 'nec'].includes(b.kind))) for (const b of out) {
@@ -251,8 +290,8 @@ function negates(yes, no) {
   return words.length === a.split(' ').length && no.trim().replace(/(^| )(?:nie|ne|не)(?=\p{L}{3})/u, '$1') === a;
 }
 // A real button, or a link to nowhere, with nothing on it that names a page to go to.
-function staysHere(el) {
-  if (el.matches('a[href]') ? !/^\s*(?:#|javascript:|$)/i.test(el.getAttribute('href')) : !el.matches('button,input,a,[role=button]')) return false;
+function staysHere(el, any = false) {
+  if (el.matches('a[href]') ? !/^\s*(?:#|javascript:|$)/i.test(el.getAttribute('href')) : !any && !el.matches('button,input,a,[role=button]')) return false;
   if (/location|\.open\(|navigate/i.test(el.getAttribute('onclick') ?? '') || el.closest('a[href]') !== null && el.closest('a[href]') !== el) return false;
   if ([...el.attributes].some((a) => /href|url|link|action/i.test(a.name) && a.name !== 'href' && /[/.]/.test(a.value))) return false;
   return !(el.form?.hasAttribute('action') && el.type === 'submit' && !/^(?:#.*)?$/.test(el.form.getAttribute('action').trim()));
@@ -274,7 +313,7 @@ const QUOTED = /„[^“”„]{30,}[“”]|“[^“”„]{30,}”|«[^«»]{3
 const COOKIE_NAME = /cookie|kolac|piskot|biscott/i;
 const HEADINGS = 'h1,h2,h3,h4,h5,h6,[role=heading],legend';
 const DELETE = /delet|smaz|losch|supprim|elimin|borrar|verwijd|slet|radera|poista|usun|izbris|obris|изтри|обриш|избриш|видал|διαγραφ|sterge|torol|torles|fshi|hassar|scrios/;
-export const isTopic = (t) => COOKIE.test(t) || PRIVACY.test(t) || W.CATEGORIES.test(t) || (W.PURPOSES[1].test(t) && W.NECESSARY.test(t)) || W.TRACK.test(t) || W.PURPOSES[4].test(t);
+export const isTopic = (t) => COOKIE.test(t) || W.USES_FILES.test(t) || PRIVACY.test(t) || W.CATEGORIES.test(t) || (W.PURPOSES[1].test(t) && W.NECESSARY.test(t)) || W.TRACK.test(t) || W.PURPOSES[4].test(t);
 
 // "If you close this, only the necessary ones stay": then the cross is the refusal.
 function closingRefuses(sentences) {
@@ -288,10 +327,11 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const out = { score: 0, why: '', raw, box };
   if (raw.length < 12) return out;
   const t = norm(raw);
-  const all = deepAll(box);
+  const all = deepAll(box, MANY_ELEMENTS);
   const buttons = controls(box, all);
   out.buttons = buttons;
   out.all = all;
+  if (buttons.some((b) => b.kind === 'pay') && accountOnly(buttons.filter((b) => b.kind === 'pay' || b.kind === 'accept' || b.kind === 'settings' && !b.leaves && !inText(b) && !inParagraph(b)).map((b) => b.label), raw)) for (const b of buttons) if (b.kind === 'pay') b.kind = 'other';
   const bad = (why) => { out.score = -1; out.why = why; return out; };
   if (W.isWallText(raw, t) || buttons.some((b) => b.kind === 'pay')) {
     const labels = buttons.map((b) => b.label);
@@ -315,16 +355,18 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   const trio = accepts.length > 0 && saysNo.length > 0 && kinds('settings').length > 0;
   const whole = accepts.some((b) => W.ALL.test(norm(b.label)));
   const clear = inButtons || needed || trio || both;
-  const cookies = COOKIE.test(about), tracking = W.isTracking(t), privacy = PRIVACY.test(t);
+  const cookies = COOKIE.test(about) || isNamed && accepts.length > 0 && kinds('reject').length > 0 && W.USES_FILES.test(about), tracking = W.isTracking(t), privacy = PRIVACY.test(t);
   const cookieNamed = isNamed && COOKIE_NAME.test(`${box.id} ${box.getAttribute('class') ?? ''} ${box.tagName}`);
   const purposes = purposesIn(about, [6]);
+  // The box of a tool we know by name, with something to answer in it.
+  const tool = layer === 1 && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0 || kinds('save').length > 0) && (cookies || privacy || tracking) && inTool(box);
   // Without the buttons' own words, which run into the last sentence.
   const parts = [...new Set(buttons.filter((b) => b.kind !== 'other' || !b.el.matches('a')).map((b) => b.label))].filter(Boolean).sort((a, b) => b.length - a.length).reduce((x, l) => (l.length > 2 ? x.split(l).join('\n') : x), raw).split(/[.!?…\n]+(?:\s|$)/).map(norm).filter((p) => p.trim().length > 1 && !labels.includes(p));
   // A row of buttons without a word around them: what they answer stands in the box around it.
   // Says at length, in the words of the law, what the site does with cookies, and has the buttons for it. Words that point
   // elsewhere (contract, survey, task) are only looked for in texts that do not.
   const cookieParts = parts.flatMap((p, i) => (COOKIE.test(p.replace(W.COOKIE_POLICY, ' ')) && (W.USE.test(p) || W.DEVICE.test(p)) ? [i] : []));
-  const sure = layer === 1 && !plain && cookies && raw.length > 260 && accepts.some((b) => W.ACCEPT.test(norm(b.label)) || W.ALL.test(norm(b.label))) && (kinds('reject').length + kinds('nec').length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
+  const sure = tool || layer === 1 && !plain && cookies && raw.length > 260 && accepts.some((b) => W.ACCEPT.test(norm(b.label)) || W.ALL.test(norm(b.label))) && (kinds('reject').length + kinds('nec').length > 0 || kinds('settings').length > 0 || kinds('save').length > 0)
     && (purposes > 0 || tracking || PRIVACY.test(about)) && (cookieParts.length > 1 || cookieParts[0] < Math.max(2, parts.length / 2));
   if (sure) out.score += 3;
   // Short, starts with what the site does with cookies, and asks for nothing but "I agree" or "I do not agree" (tavasriepas.lv),
@@ -385,8 +427,11 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
   if (pair) out.score += 2;
   if (trio || (accepts.length && !saysNo.length && kinds('settings').length)) out.score += 1;
   if (both) out.score += 1;
-  if (all.some((e) => e.matches('a[href]') && /cookie|privacy|datenschutz|gdpr|osobni/i.test(e.getAttribute('href')))) out.score += 1;
+  if (all.some((e) => e.matches('a[href]') && /cookie|privac|datenschutz|gdpr|rgpd|rodo|osobni|prywatno|soukrom|sukrom|privatn|privatliv|privatum|privaatsus|personvern|integritet|tietosuoj|confidential|adatvedel|zasebnost/i.test(e.getAttribute('href')))) out.score += 1;
   if (panel) out.score += 3;
+  // "Some are necessary, you can choose about those for statistics and marketing", beside "agree" and a way to choose.
+  const kindsNamed = cookies && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0) && buttons.length < 7 && parts.some((p) => COOKIE.test(p) && (W.NECESSARY.test(p) || W.FUNCTIONAL.test(p)) && W.PURPOSES[0].test(p) && W.PURPOSES[1].test(p));
+  if (kindsNamed) out.score += 3;
   // An element the page itself calls "cookie-…", with "no", settings and "allow all", and little else: what it says may be a joke.
   // The same for an element called "cookie…" or "…consent" whose only buttons are "accept" and the settings, with a word on what is necessary or on use.
   out.byName = byName(box, buttons, cookieNamed, trio && whole || accepts.length === 1 && kinds('settings').length === 1 && (W.NECESSARY.test(about) || W.USE.test(about)) && COOKIE.test(t));
@@ -413,11 +458,12 @@ export function read(box, { layer = 1, isNamed = named(box), from = null, plain 
     || W.TOOL.test(about) && (accepts.length > 0 && saysNo.length > 0 || trio)
     // "We and 200 partners store information on your device to choose ads."
     || W.PURPOSES[4].test(about) && W.PURPOSES[1].test(about) && W.DEVICE.test(about) && accepts.length > 0 && (saysNo.length > 0 || kinds('settings').length > 0);
-  out.about = (cookies && forWhat) || tracking || talks || panel || choice || inButtons || (cookieNamed && (privacy || clear)) || out.byName || (layer === 2 && !!from);
+  out.about = (cookies && forWhat) || tracking || talks || panel || choice || inButtons || tool || (cookieNamed && (privacy || clear)) || out.byName || (layer === 2 && !!from);
   if (talks && !cookies) out.score += 3;
   return out;
 }
 
+const inTool = (box) => { for (let up = box, i = 0; up && up !== document.body && i < 5; up = parentOf(up), i++) if (W.TOOL_BOX.test(`${up.id} ${up.getAttribute('class') ?? ''}`)) return true; return false; };
 const byName = (box, buttons, isNamed, choices) => {
   const real = buttons.filter((b) => !(b.kind === 'other' && b.el.matches('a')));
   return !!isNamed && choices && real.length <= 4 && real.every((b) => b.kind !== 'other') && textOf(box).length < 600;
@@ -444,20 +490,29 @@ function toggleText(el) {
 const isNecessary = (t) => W.NECESSARY.test(t) && !W.OPTIONAL.test(t) && !CATEGORY.some((i) => W.PURPOSES[i].test(t));
 // The box's switches: how many can be off, which are on, and whether any is one we cannot read.
 // Its name says marketing, whatever words stand around it.
-const namedOptional = (el) => { const t = norm(`${el.getAttribute('name') ?? ''} ${el.id}`.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ')); return W.OPTIONAL.test(t) || CATEGORY.some((i) => W.PURPOSES[i].test(t)); };
-export function toggles(box, all = deepAll(box)) {
+const nameOf = (el) => norm(`${el.getAttribute('name') ?? ''} ${el.id}`.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' '));
+const namedOptional = (el) => { const t = nameOf(el); return W.OPTIONAL.test(t) || CATEGORY.some((i) => W.PURPOSES[i].test(t)); };
+// "requiredCookies", with its words too far away to be read as its own; the page may not let it be switched off (carpetaciudadana.gob.es).
+const namedNeeded = (el, t) => W.NECESSARY.test(nameOf(el)) && !W.ALL.test(t) && !W.OPTIONAL.test(t) && !purposesIn(t, [5, 6]);
+const needed = (el) => { const t = toggleText(el); return (isNecessary(t) || namedNeeded(el, t)) && !namedOptional(el); };
+// "I object to the use of my data": ticked, it says no.
+// The head of a row that folds out is drawn with a checkbox or an arrow too.
+const FOLDS = /accordion|collaps|expand|reveal|chevron|arrow|caret|dropdown|-menu/i;
+const folds = (el) => FOLDS.test(`${el.getAttribute('class') ?? ''} ${el.id} ${el.getAttribute('name') ?? ''}`);
+export function toggles(box, all = deepAll(box, MANY_ELEMENTS)) {
   const list = [], radios = new Map();
   let unsure = false, locked = 0, fixed = 0; // locked: "necessary"; fixed: others that are ticked for good
   for (const el of all) {
     if (el.matches('input[type=checkbox],[role=switch],[role=checkbox],button[aria-pressed]')) {
-      if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[aria-disabled=true],fieldset[disabled]')) { if (stateOf(el)) { if (isNecessary(toggleText(el)) && !namedOptional(el)) locked++; else fixed++; } continue; }
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[aria-disabled=true],fieldset[disabled]')) { if (stateOf(el)) { if (needed(el)) locked++; else fixed++; } continue; }
       // A switch drawn by a role element around the real input counts once.
       if (el.matches('input') && el.parentElement?.closest('[role=switch],[role=checkbox]')) continue;
-      if (!isNecessary(toggleText(el)) || namedOptional(el)) list.push(el); else locked++;
+      if (folds(el) && !stateOf(el) || W.OBJECTION.test(toggleText(el))) continue;
+      if (!needed(el)) list.push(el); else locked++;
     } else if (el.matches('input[type=radio]') && !el.disabled) {
       const k = el.name || 'radio';
       radios.set(k, [...(radios.get(k) ?? []), el]);
-    } else if (/(^|[-_ ])(switch|toggle|slider)([-_ ]|$)/i.test(el.getAttribute('class') ?? '') && shown(el) && !el.textContent.trim()) {
+    } else if (/(^|[-_ ])(switch|toggle|slider)([-_ ]|$)/i.test(el.getAttribute('class') ?? '') && !folds(el) && shown(el) && !el.textContent.trim()) {
       const r = el.getBoundingClientRect();
       // Drawn like a switch, with nothing that says whether it is on.
       if (r.width >= 20 && r.width <= 90 && r.height >= 10 && r.height <= 50 && !el.querySelector('input,[role=switch]')
@@ -485,7 +540,7 @@ function seen(el) {
 export async function allOff(box) {
   for (const ms of [120, 300, 600]) {
     const s = toggles(box);
-    if (s.unsure || !s.count) return false;
+    if (s.unsure || !s.count || s.on > 200) return false; // that many: a list of partners, which would take the page minutes
     if (!s.on) return true;
     for (const el of s.list) if (el.isConnected && stateOf(el)) { if (ms === 300 && el.labels?.length) el.labels[0].click(); else el.click(); }
     for (const el of s.choose) if (!el.checked) el.click();
@@ -500,10 +555,10 @@ const NEED = 5;
 // and other boxes at most 3; made-up traps reach 7.
 const BAR = 8;
 // A refusal in this box, or the way to one. null: none, or not sure.
-// A link inside a sentence.
-const inText = (b) => b.el.matches('a:not([role=button])') && deepText(parentOf(b.el)).trim().length > b.label.length * 1.5 + 10;
 // The same without a link: a pressable <b> or <span role="button"> among the words of a paragraph (www.money.pl).
 const inParagraph = (b) => { const p = !b.el.matches('button, input') && b.el.closest('p, li'); return !!p && !p.querySelector('button, input') && deepText(p).trim().length > b.label.length + 40; };
+// "Technically necessary" among "Features", "All vendors", "Cookie overview": the names of groups, one under the other.
+const listed = (b, buttons) => { const row = parentOf(b.el); return buttons.filter((x) => x !== b && row.contains(x.el) && ['other', 'nec', 'settings'].includes(x.kind) && x.el.tagName === b.el.tagName && !x.leaves).length > 1; };
 function pick(box, r, layer) {
   const usable = r.buttons.filter((b) => !b.leaves && belongs(b.el, box, layer));
   const of = (...k) => usable.filter((b) => k.includes(b.kind));
@@ -518,7 +573,7 @@ function pick(box, r, layer) {
     if (others(b) || r.score >= NEED + 2 || (W.NECESSARY.test(norm(b.label)) && r.score >= NEED + 1) || layer === 2) return act(b, 'reject');
   }
   // A bare "necessary" is a button only next to "accept"; elsewhere it is the name of a group.
-  const bare = of('nec').find((b) => accepts.some((a) => siblings(a.el, b.el)) && !b.el.matches('[aria-expanded],[aria-controls],[role=tab],[data-toggle],summary') && !toggles(box, r.all).count);
+  const bare = of('nec').find((b) => !listed(b, r.buttons) && accepts.some((a) => siblings(a.el, b.el)) && !b.el.matches('[aria-expanded],[aria-controls],[role=tab],[data-toggle],summary') && !toggles(box, r.all).count);
   if (bare) return act(bare, 'reject');
   const no = of('no').filter((b) => b.el.matches(REAL) && !b.el.matches('[aria-expanded],[role=tab]')).sort((a, b) => Number(W.NO_START.test(norm(b.label)) || W.NO.test(norm(b.label))) - Number(W.NO_START.test(norm(a.label)) || W.NO.test(norm(a.label))))[0];
   // "No, thanks" fits any dialog: that takes more than a button that says what it refuses.
@@ -532,7 +587,7 @@ function pick(box, r, layer) {
   if (save && layer === 1 && !accepts.length && r.score >= BAR && !s.unsure && !s.count && s.locked && W.SELECTED.test(norm(save.label))) return act(save, 'reject');
   if (r.closing && of('close')[0] && r.score >= NEED) return act(of('close')[0], 'reject');
   if (layer === 2) return null;
-  const set = of('settings').sort((a, b) => Number(!!a.view) - Number(!!b.view) || Number(b.el.matches('button')) - Number(a.el.matches('button')))[0];
+  const set = of('settings').sort((a, b) => Number(a.el.matches('[role=tab]')) - Number(b.el.matches('[role=tab]')) || Number(!!a.view) - Number(!!b.view) || Number(b.el.matches('button')) - Number(a.el.matches('button')))[0];
   // "More information" as a link, beside a button we cannot read or a "no" we are not sure of: that may be the refusal.
   if (set && set.el.matches('a') && (about(set) || set.view) && (!accepts.length || of('no').length || usable.some((b) => b.kind === 'other' && b.el.matches('button,input,[role=button]') && b.label && accepts.some((a) => siblings(a.el, b.el))))) return null;
   // Nothing says no or "settings", only "more information": nothing to refuse here.
@@ -664,6 +719,17 @@ export function decide(layer = 1, from = null, answered = null) {
   // sure: there to be seen, with its "accept": said to the person as a pay wall.
   if (walls.length && !(best ? uncovered(best) : groups && uncovered({ el: groups.confirm, box: groups.box }))) return { act: null, why: 'wall', sure: walls.some(({ el, plain, r }) => !plain && onScreen(el) && r.buttons.some((b) => b.kind === 'accept' && onScreen(b.el))) };
   return best ?? { act: null, why, ...(groups && { groups }) };
+}
+// A page of its own that our press on "settings" led to (autoscout24): its heading is about privacy or cookies, and "only the necessary
+// ones" or "refuse all" stands beside "accept all". Nothing vaguer is read as an answer there.
+export function ownSettings() {
+  const headings = norm(`${document.title} ${[...document.querySelectorAll('h1,h2')].slice(0, 3).map((h) => h.textContent).join(' ')}`);
+  if (!COOKIE.test(headings) && !PRIVACY.test(headings)) return null;
+  const buttons = controls(document.body).filter((b) => !b.leaves && !inPage(b.el) && !inText(b) && !inParagraph(b));
+  const sure = (b) => { const t = norm(b.label); return W.NECESSARY.test(t) || W.ALL.test(t) || W.BASIC.test(t) || COOKIE.test(t); };
+  const no = buttons.filter((b) => b.kind === 'reject' && sure(b) && buttons.some((a) => a.kind === 'accept' && sure(a) && siblings(a.el, b.el)));
+  if (no.length !== 1 || buttons.some((b) => b.kind === 'pay' && siblings(b.el, no[0].el))) return null;
+  return { act: 'reject', el: no[0].el, label: no[0].label, box: parentOf(no[0].el), score: BAR, page: true };
 }
 // Up to the first box that is laid over the page: what is around that is the page, or a popup next to the banner.
 function vetoed(el, reads, layer) {

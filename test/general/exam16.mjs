@@ -27,7 +27,7 @@ const WANT = {
   11: ['opened', [], ['Einstellungen oder ablehnen']],
   12: ['refused', [], ['Manage'], ['Reject All'], ['Save Preference']],
   13: ['stuck', [], ['Предпочитания'], []],
-  14: ['refused', [], ['EINSTELLUNGEN ODER ABLEHNEN'], ['Alle ablehnen'], []],
+  14: ['opened', [], ['EINSTELLUNGEN ODER ABLEHNEN'], [], []], // the recording of the second screen ends before its buttons; the names of its groups are not to be pressed
   15: ['refused', [], ['Ustawienia zaawansowane', 'ustawień zaawansowanych'], [], ['Zapisz']],
   16: ['refused', [], ['Nastavit cookie', 'Nastavení'], ['Odmítnout vše'], ['Uložit nastavení']],
   17: ['refused', [], ['Configuración de cookies'], [], ['Confirmar mis preferencias']],
@@ -48,10 +48,31 @@ const WANT = {
   32: ['refused', [], ['Mehr über die genutzten Cookies erfahren'], ['NUR ESSENTIELLE COOKIES AKZEPTIEREN']],
   33: ['refused', [], ['RÉGLAGES'], ['Tout Refuser']],
 };
+// What the recorder left out, put back from what it kept: a box folded away is empty in the first recording and full in the second
+// (32), the tab's own box was taken for hidden (09, 10), and a long screen ends before its last buttons (15).
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function rebuild(d, folded) {
+  const { first, second } = d;
+  const fold = folded && /<div [^>]*id="([\w-]+)" data-r="hidden"><\/div>/.exec(first.html);
+  const open = fold && second.html.indexOf(`id="${fold[1]}"`);
+  if (open > 0) {
+    const doc = second.html.slice(second.html.indexOf('>', open) + 1);
+    first.html = first.html.replace(fold[0], () => fold[0].replace('</div>', `${doc.replace(/ data-r="[^"]*"| data-pos="[^"]*"/g, '')}</div>`));
+  }
+  for (const s of [first, second]) {
+    if (!s) continue;
+    const has = s.html.replace(/<[^>]+>/g, ' ').toLowerCase(), gone = s.buttons.filter((b) => b.tag === 'button' && !b.role && b.text && !has.includes(b.text.toLowerCase()));
+    const row = gone.map((b, i) => `<button data-r="${420 + (i % 3) * 190},${600 + Math.floor(i / 3) * 34},180,30" data-pos="static">${esc(b.text)}</button>`).join('');
+    const panel = /(<span role="tabpanel"[^>]*) data-r="hidden">/.exec(s.html);
+    if (panel) s.html = s.html.replace(panel[0], () => `${panel[1]}><p>${esc(s.text.slice(0, 1500))}</p>${row}`);
+    else if (gone.length && s.html.length > 15000) s.html += row.replace(/^/, `</div></div></div><div data-r="400,590,600,50" data-pos="fixed">`) + '</div>';
+  }
+}
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exam16-')), labels = {}, lines = [];
 for (const [n, [, refuse, choices, refuse2 = [], save2 = []]] of Object.entries(WANT)) {
   const nr = n.padStart(2, '0'), d = JSON.parse(fs.readFileSync(`${dir}/${nr}.json`, 'utf8'));
   if (only && !`${nr} ${d.host}`.includes(only)) continue;
+  rebuild(d, nr === '32');
   lines.push(JSON.stringify({ ...d.first, id: `x${nr}`, host: d.host, lang: d.lang, country: d.country, kind: 'cookie', rule: null, ...(d.second && { second: d.second }) }));
   labels[`x${nr}`] = { banner: true, refuse, choices, second: { refuse: refuse2, save: save2 } };
 }

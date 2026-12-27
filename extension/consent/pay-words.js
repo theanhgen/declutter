@@ -1,11 +1,9 @@
 // Does this press lead to paying? Asked by pay-guard.js before a rule's refuse press; runs in the background, so that
 // the word lists (general-words.js) are not in every frame.
-import { asksForConsent, classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
+import { accountOnly, asksForConsent, classify, freeRefusal, namesOne, paidRefusal, saysFree } from './general-decide.js';
 import { norm, re } from './general-text.js';
-import { BUYS, costsAccount, hasPrice, isPaid, isWallText, learnMore, NEWSLETTER, paidText, PAY, PERIOD, REJECT, SUBSCRIBE, WITHOUT, wallTopic, withoutNews } from './general-words.js';
+import { BUYS, costsAccount, hasPrice, isPaid, isWallText, learnMore, MEMBER, NEWSLETTER, paidText, PAY, PERIOD, REJECT, SUBSCRIBE, WITHOUT, wallTopic, withoutNews } from './general-words.js';
 
-// "Already a subscriber? Log in": no choice for someone who is not one.
-const MEMBER = re(`log in|login|sign in|already|einlogg|anmeld|bereits|connect|deja|identifi|accedi|acced|iniciar|ya eres|gia_|entrar|inlog|logg inn|logga in|log ind|kirjaudu|prihlas|zalog|prijav|вход|увій|войти|συνδ|conect|bejelentk|giris`);
 // "Continue without subscribing", "refuse for free": the opposite of paying.
 const FREE = re(`without (?:pay|subscri|a subscri|purchas)|ohne (?:abo|zahl|bezahl|kauf|kost)|sans (?:abonn|m abonn|s abonn|pay|achet)|sin (?:suscri|pagar)|senza (?:abbon|pagar)|sem (?:assin|subscr|pagar)|zonder (?:abon|betal|te betal)|uden (?:abon|at betal|betal)|uten (?:abon|a betal|betal)|utan (?:abon|att betal|prenum|betal)|ilman tila|bez (?:predplat|plac|plat|zaplac|subskr|abonam|pretplat)|без (?:абон|оплат|підпис|претпл|плащ)|fara (?:abon|plat)`);
 const GRATIS = re(`for free|free of charge|kostenlos|kostenfrei|gratis|gratuit|zdarma|zadarmo|za darmo|bezplat|besplat|безкоштовн|безплатн|бесплат|ingyen|ilmaiseks|ucretsiz|δωρεαν`);
@@ -59,6 +57,11 @@ export function leadsToPay({ label = '', others = [], links = [], text = '', byF
   // A press without words (a cross, an empty link) next to "accept" and "subscribe", with nothing that refuses for free.
   return wall;
 }
+
+// The button is the one for those who have an account ("Se connecter ou s'abonner"), on a banner that asks no money of the others: not
+// pressed, and no wall either (www.lachainemeteo.be).
+export const isAccountButton = ({ label = '', others = [], links = [], text = '' }) => MEMBER.test(norm(label)) && isPay(label) && accountOnly([label, ...others], text)
+  && !leadsToPay({ others: [label, ...others], links, text, byFunction: true });
 
 // The page a refusal led to asks to log in, register or subscribe.
 const ASKS = /(?:^|[/._-])(?:log-?in|sign-?in|sign-?up|logon|register|registration|registro|registrar(?:se|te)?|registrier\w*|registrazione|registrati|cadastro|anmeld\w*|einloggen|inscription|connexion|identification|iniciar-?sesion|accedi|inloggen|aanmelden|logga-?in|logg-?inn|log-?ind|kirjaudu|prihlas\w*|registrace|registracia|zaloguj|logowanie|rejestracja|prijava|registracija|belepes|regisztracio|autentificare|subscribe|subscriptions?|suscri\w*|abbona\w*|abonn\w*|abo|abos|assine|assinatura\w*|assinar|abonnement\w*|predplatne|prenumerera|prenumeration|subskrypcja)(?=$|[/._-])/i;

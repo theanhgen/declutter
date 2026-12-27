@@ -49,6 +49,7 @@ const consent = new AutoConsent((msg) => {
       globalThis.__declutterTakeOver = msg.cmp;
       globalThis.__declutterOpened = guard.opened();
       takeOver({ state: () => consent.state, ask: () => send({ type: 'general', step: 'load', takeOver: msg.cmp }), log: debug });
+      if (window === window.top) sent.then(() => send({ type: 'general', step: 'frames', takeOver: msg.cmp }));
     })).catch((e) => console.warn('declutter:', e));
   }
   return sent;
@@ -106,6 +107,12 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'recheckAccept') { accept.recheck(msg); return; }
   if (msg.type === 'watchTouch') { watchTouch(); return; }
   if (msg.type === 'lookAfter') { lookAfter(); return; }
+  if (msg.type === 'takeOverFrame') {
+    if (window === window.top || !general || globalThis.__declutterTakeOver || consent.state.detectedPopups.length) return;
+    globalThis.__declutterTakeOver = msg.cmp;
+    takeOver({ state: () => ({ lifecycle: 'done' }), ask: () => send({ type: 'general', step: 'load', takeOver: msg.cmp }), log: debug });
+    return;
+  }
   if (msg.type === 'generalLog') { debug('background:', msg.why); return; }
   consent.receiveMessageCallback(msg);
   if (msg.type === 'initResp' && msg.refused) { wallAfter([1500, 2500, 4000]); if (msg.signals) signalsAfter(); }

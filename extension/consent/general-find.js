@@ -15,18 +15,20 @@ export function shadowOf(el) {
 export const parentOf = (el) => el.parentElement ?? el.getRootNode().host ?? null;
 
 const MAX_ELEMENTS = 6000;
+// The settings of a tool may list 1,700 partners, with its buttons after them.
+export const MANY_ELEMENTS = 60000;
 // Every element inside, shadow roots included.
-export function deepAll(root) {
+export function deepAll(root, max = MAX_ELEMENTS) {
   const out = new Set();
   const add = (el) => {
-    if (out.size >= MAX_ELEMENTS || out.has(el)) return;
+    if (out.size >= max || out.has(el)) return;
     out.add(el);
     const shadow = shadowOf(el);
     if (shadow) inside(shadow);
     // What the page hands in through a <slot> is shown here.
     if (el.tagName === 'SLOT') for (const given of el.assignedElements()) { add(given); inside(given); }
   };
-  const inside = (node) => { for (const el of node.querySelectorAll('*')) { if (out.size >= MAX_ELEMENTS) break; add(el); } };
+  const inside = (node) => { for (const el of node.querySelectorAll('*')) { if (out.size >= max) break; add(el); } };
   inside(root);
   if (root.nodeType === 1 && shadowOf(root)) inside(shadowOf(root));
   return [...out];
@@ -107,6 +109,7 @@ export function candidates(layer = 1, worth = () => true) {
   }
   const seen = new Set();
   const out = [];
+  let blocks = 0; // the page's own blocks: a shop's front page has more than enough of them, and a banner comes after them
   for (const start of starts) {
     let plains = 0;
     for (let el = start; el && el !== document.body && el !== document.documentElement && !seen.has(el); el = parentOf(el)) {
@@ -117,10 +120,10 @@ export function candidates(layer = 1, worth = () => true) {
       const edge = !floats && el.parentElement === document.body && (el === document.body.firstElementChild || el.getBoundingClientRect().bottom >= innerHeight - 2)
         && el.getBoundingClientRect().height < innerHeight * 0.6;
       const own = named(el);
-      const plain = !floats && !edge && !own && plains < 4 && el.childElementCount > 0 && el.textContent.length < 3000 && el.textContent.trim().length > 12 && !!el.querySelector(PRESSABLE);
+      const plain = !floats && !edge && !own && plains < 4 && blocks < 45 && el.childElementCount > 0 && el.textContent.length < 3000 && el.textContent.trim().length > 12 && !!el.querySelector(PRESSABLE);
       if (plain) plains++;
-      if ((floats || edge || own || plain) && !isPage(el, layer) && worth(el)) out.push({ el, floats, edge, plain, named: own || !!el.querySelector(NAMED) && el.textContent.length < 4000 });
-      if (out.length >= 60) return out;
+      if ((floats || edge || own || plain) && !isPage(el, layer) && worth(el)) { if (plain) blocks++; out.push({ el, floats, edge, plain, named: own || !!el.querySelector(NAMED) && el.textContent.length < 4000 }); }
+      if (out.length >= 110) return out;
     }
   }
   // A frame of its own: the whole document can be the banner.
@@ -129,7 +132,7 @@ export function candidates(layer = 1, worth = () => true) {
   }
   return out;
 }
-export const textOf = (el, layer = 1) => { const t = deepText(el); return t.length > (layer === 2 ? 60000 : MAX_TEXT) ? '' : t; };
+export const textOf = (el, layer = 1) => { const t = deepText(el); return layer === 2 ? t.length > 60000 ? `${t.slice(0, 15000)}\n${t.slice(-5000)}` : t : t.length > MAX_TEXT ? '' : t; };
 
 // The cheap check: is there a box that mentions cookies, privacy, partners or tracking, or is named after them?
 const GATE = re('partner|google analytics|matomo|hotjar|партн|~track|third part|sledov|personal data|technolog|browsing|daten|donnees|datos|dati_|dados|udaj|marketing|~statisti|~analy|~reklam|werbung|publici|pubblici');

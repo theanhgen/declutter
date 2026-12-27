@@ -98,6 +98,7 @@ export function guardPay(consent, send, hurry = () => false) {
   }
   async function pays(seen) {
     const answer = await send({ type: 'payWall', cmp: consent.foundCmp?.name, ...seen }); // or its own type
+    if (answer?.account) return 'account';
     if (!answer?.wall) {
       if (answer && !seen.byFunction) cleared = { text: seen.text, labels: answer.safe, opens: answer.opens };
       return false;
@@ -189,7 +190,9 @@ export function guardPay(consent, send, hurry = () => false) {
       waiting++; // some rules do not wait for their press (TrustArc's)
       // Its refuse button came after the rule was chosen: this press is the whole answer, no window of its settings follows.
       if (button?.id === 'truste-consent-required' && consent.foundCmp?.name === 'TrustArc-top') consent.foundCmp._optOutDone = true;
-      if (seen && await pays(seen)) { waiting--; return never(); }
+      const paid = seen && await pays(seen);
+      if (paid === 'account') { waiting--; return false; } // no answer for somebody without an account: the rule has failed
+      if (paid) { waiting--; return never(); }
       // A button of the settings layer does not say what the banner in front of it does: the banner is read as well, once.
       if (seen && await (asked ??= ask(seen.text))) { waiting--; return never(); }
       // Gone while the background answered: the press still counts, as it did when it came at once.

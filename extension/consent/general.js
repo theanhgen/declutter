@@ -2,7 +2,7 @@
 // check there (general-gate.js) saw a box that mentions cookies. Reads the page (general-decide.js), asks the
 // background for the tab (a rule or a wall always wins), presses the refusal, and checks that the banner went and
 // stayed gone. It never presses a button that accepts, and when it is not sure it presses nothing.
-import { allOff, classify, controls, decide, explain, isTopic, labelOf, toggles } from './general-decide.js';
+import { allOff, classify, controls, decide, explain, isTopic, labelOf, ownSettings, toggles } from './general-decide.js';
 import { clearLeftovers } from './leftovers.js';
 import { RULE_ENDED } from './general-gate.js';
 import { groupsNow, isScriptLink, pressLink } from './press.js';
@@ -44,15 +44,27 @@ const kept = () => { try { return `${document.cookie}|${Object.keys(localStorage
 // but its banner stays (gdprcookienotice on skillspass.org.mt). Then the banner is only a leftover.
 const items = () => {
   const all = new Map();
-  const add = (k, v) => { let s = String(v).slice(0, 4000); try { s = decodeURIComponent(s); } catch { /* as it is */ } if (/cookie|consent|gdpr|cmp|privacy/i.test(k)) all.set(k, s); };
+  const add = (k, v) => { let s = String(v).slice(0, 4000); try { s = decodeURIComponent(s); } catch { /* as it is */ } if (/cookie|consent|gdpr|dsgvo|rgpd|cmp|privacy|(?:^|[-_])cc(?:[-_]|$)/i.test(k)) all.set(k, s); };
   try { for (const c of document.cookie.split('; ')) add(c.split('=')[0], c.slice(c.indexOf('=') + 1)); } catch { /* a frame without storage */ }
   try { for (const k of Object.keys(localStorage)) add(k, localStorage[k]); } catch { /* the same */ }
   return all;
 };
 const OPTIONAL = /["']?\b(?:statisti\w*|analy\w*|marketing|advert\w*|ads|targeting|performance|preferences|functional\w*|personali[sz]ation|social\w*|tracking)["']?\s*[:=]\s*["']?(\w+)/gi;
+// Or "rejected", "necessary" and nothing else; or a list of what was accepted with only the necessary ones in it; or Shopify's four zeros.
+const NO_WORD = /^["']?(?:reject(?:ed)?(?:[-_ ]?all)?|refused?|declined?|deny|denied|(?:only[-_ ]?)?(?:strictly[-_ ]?)?(?:necessary|essential|required|mandatory)(?:[-_ ]?(?:only|cookies))?|opt-?out|disallow(?:ed)?)["']?$/i;
+const saysNo = (v, kinds) => kinds.length > 1 || !kinds.length && (NO_WORD.test(v.trim()) || noPurpose(v)
+  || [...v.matchAll(/"(?:accepted_?)?(?:categories|levels?|groups|consents?|services)"\s*:\s*\[([^\]]+)\]/gi)].some(([, list]) => list.split(',').every((x) => NO_WORD.test(x.trim())))
+  || [...v.matchAll(/"CMP"\s*:\s*\{([^}]+)\}/g)].some(([, list]) => list.split(',').every((x) => /:\s*"0"\s*$/.test(x)))
+  || [...v.matchAll(/"(?:status|choice|action|decision|consent(?:_?status)?|value|accept_?type)"\s*:\s*("[^"]{2,40}")/gi)].some(([, x]) => NO_WORD.test(x)));
+// A consent string (IAB TCF) with none of its purposes allowed: one bit for each, from bit 152 on.
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const noPurpose = (v) => {
+  const s = v.match(/(?:^|[^\w+/~-])(C[\w-]{38,})(?=$|[^\w+/~-])/)?.[1], bit = (n) => (LETTERS.indexOf(s[Math.floor(n / 6)]) >> (5 - n % 6)) & 1;
+  return !!s && Array.from({ length: 11 }, (_, p) => bit(152 + p)).every((x) => !x);
+};
 const wroteNo = (before) => {
-  const said = [...items()].filter(([k, v]) => before.get(k) !== v).map(([, v]) => [...v.matchAll(OPTIONAL)].map((m) => m[1].toLowerCase()));
-  return said.some((x) => x.length > 1) && said.flat().every((x) => /^(?:false|no|0|off|deny|denied)$/.test(x));
+  const said = [...items()].filter(([k, v]) => before.get(k) !== v).map(([, v]) => [v, [...v.matchAll(OPTIONAL)].map((m) => m[1].toLowerCase())]);
+  return said.some(([v, kinds]) => saysNo(v, kinds)) && said.every(([, kinds]) => kinds.every((x) => /^(?:false|no|0|off|deny|denied)$/.test(x))) && !wroteYes(before);
 };
 function hideLeftover(...boxes) {
   for (let box of boxes) {
@@ -160,7 +172,7 @@ async function refuseGroups({ rejects, partners }) {
   return chosen.size === 1 && rejects.every((el) => chosen.has(looks(el)));
 }
 // Something named after consent that now says yes to an optional kind, or to all of it.
-const wroteYes = (before) => [...items()].some(([k, v]) => before.get(k) !== v && ([...v.matchAll(OPTIONAL)].some((m) => /^(?:true|yes|1|on|allow|allowed|granted|accept|accepted)$/i.test(m[1])) || /\ball\b|accept_?all|all_?accept/i.test(v)));
+const wroteYes = (before) => [...items()].some(([k, v]) => before.get(k) !== v && ([...v.matchAll(OPTIONAL)].some((m) => /^(?:true|yes|1|on|allow|allowed|granted|accept|accepted)$/i.test(m[1])) || /\ball\b|accept_?all|all_?accept/i.test(v.replace(/(?:reject|deny|refuse|decline)[-_ ]?all/gi, ''))));
 async function answer(first) {
   let d = first;
   if (d.act === 'settings') {
@@ -203,7 +215,7 @@ async function answer(first) {
   await press(d.el);
   let result = await goes(d);
   if (d.act === 'groups' && wroteYes(before)) return 'stayed'; // it confirmed something else
-  if (!result && wroteNo(before)) { debug('the refusal is stored, the banner stays: hidden'); hideLeftover(d.box, first.box); result = true; }
+  if (!result && wroteNo(before)) { debug('the refusal is stored, the banner stays: hidden'); if (!d.page) hideLeftover(d.box, first.box); result = true; }
   return result === 'wall' ? result : result ? 'gone' : 'stayed';
 }
 
@@ -211,28 +223,53 @@ async function run() {
   const auto = globalThis.__declutterConsent;
   // A rule knew this banner and ended without pressing an answer; pay-guard.js watches what it does.
   const takeOver = globalThis.__declutterTakeOver;
+  const settingsPage = globalThis.__declutterSettingsPage; // the address our press on "settings" was made on
   const ruleBusy = () => !!auto?.state.detectedPopups.length && !(takeOver && RULE_ENDED.includes(auto.state.lifecycle));
   const end = Date.now() + WINDOW_MS;
   document.addEventListener('pointerdown', onTouch, { capture: true, passive: true });
+  let stored = null, quiet = 0; // stored: what the site kept before our first press; quiet: since when nothing is left of the banner
   let seen = null, since = 0, refusals = 0, changed = true, cmpSince = 0, told = false, wallSince = 0, opener = '', logged = null;
   // Accept or pay, still there after the rules had their time: nothing to press, and said so.
   const before = kept();
   const observer = new MutationObserver(() => { changed = true; });
   observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
+  let last = null;
+  // Gone: said, and looked at once more. false: the banner is back after all.
+  const finish = async (d) => {
+    if (!(await say('done', { clicks, how: first(d), saved: kept() !== before }))) return true; // the page stored a yes
+    await wait(2500);
+    if (!(await say('check'))) return true;
+    const back = decide(1, null, d.box);
+    if (back.sure) { await say('wall', { led: true, clicks }); return true; }
+    return !back.act;
+  };
   const stop = () => { observer.disconnect(); document.removeEventListener('pointerdown', onTouch, { capture: true }); };
   for (let pause = 0; Date.now() < end; pause = Math.min(pause + 150, 1200)) {
     await wait(pause);
     if (ruleBusy()) { debug('a rule has the banner', auto?.state.lifecycle); return stop(); }
-    if (!changed && !seen && !wallSince && (told || Date.now() < end - WINDOW_MS + 4000)) continue;
+    if (!changed && !seen && !wallSince && !refusals && !settingsPage && (told || Date.now() < end - WINDOW_MS + 4000)) continue;
     changed = false;
     // The rule may have left the settings open.
     const inside = takeOver && globalThis.__declutterOpened ? withGroups(decide(2)) : null;
-    const d = ['reject', 'save', 'groups'].includes(inside?.act) ? inside : withGroups(decide());
+    let d = ['reject', 'save', 'groups'].includes(inside?.act) ? inside : withGroups(decide());
+    // This page is the settings our press opened. Without an answer in it: back to where the person was.
+    if (settingsPage && d.act !== 'reject' && !d.sure && !refusals) {
+      const own = ownSettings();
+      if (own) d = own; else if (!d.act && Date.now() > end - WINDOW_MS + 5000) { debug('no answer on the page of the settings: back'); if (!touched) location.href = settingsPage; return stop(); }
+    }
     if (globalThis.__declutterDebug) { const now = d.act ? `${d.act} “${d.label}”` : d.why; if (now !== logged) { logged = now; debug(now, ...explain()); } }
     if (d.sure) {
       wallSince ||= Date.now();
       if (Date.now() - wallSince > (auto?.state.detectedCmps.length && !takeOver ? 6000 : SETTLE_MS) && !auto?.state.prehideOn) { await say('wall', { takeOver }); return stop(); }
     } else wallSince = 0;
+    if (refusals && !d.act && !d.sure) {
+      quiet ||= Date.now();
+      if (Date.now() - quiet > 900 && await finish(last)) return stop();
+      seen = null;
+      pause = 200;
+      continue;
+    }
+    quiet = 0;
     if (!d.act) { seen = null; if (!told && Date.now() > end - WINDOW_MS + 4000) { told = true; say('held'); } continue; }
     if (touched && touched.includes(d.box)) { debug('the person touched the banner'); return stop(); }
     if (d.el !== seen) { seen = d.el; since = Date.now(); pause = 0; }
@@ -245,6 +282,7 @@ async function run() {
     // After a refusal: the same banner drawn again gets the same answer. Anything else there now ("more information") is left.
     if (refusals && !['reject', 'save', 'groups'].includes(d.act) && d.label !== opener) { await say('failed', { clicks }); return stop(); }
     if (d.act === 'settings') opener = d.label;
+    stored ??= items();
     const result = await answer(d);
     debug(`pressed, the banner is ${result === 'gone' ? 'gone' : 'still there'}`, clicks);
     if (result === 'wall') { await say('wall', { led: true, clicks }); return stop(); }
@@ -259,20 +297,21 @@ async function run() {
       back = withGroups(decide(1, null, d.box));
       if (back.act) break;
     }
-    if (back?.sure) { await say('wall', { led: true, clicks }); return stop(); } // refusing led to a wall
-    if (!back?.act) {
-      if (!(await say('done', { clicks, how: first(d), saved: kept() !== before }))) return stop(); // the page stored a yes
-      await wait(2500);
-      if (!(await say('check'))) return stop();
-      back = decide(1, null, d.box);
-      if (back.sure) { await say('wall', { led: true, clicks }); return stop(); }
-      if (!back.act) return stop();
+    // Still fading away, or only a leftover: the site wrote the refusal down.
+    if (back?.act) {
+      await wait(700);
+      back = withGroups(decide(1, null, d.box));
+      if (back.act && wroteNo(stored)) { debug('the refusal is stored, the banner came back: hidden'); hideLeftover(back.box); back = null; }
     }
+    if (back?.sure) { await say('wall', { led: true, clicks }); return stop(); } // refusing led to a wall
+    last = d;
+    if (!back?.act && await finish(d)) return stop();
     if (refusals >= MAX_REFUSALS) { await say('failed', { clicks }); return stop(); }
     seen = null;
     changed = true;
     pause = 0;
   }
+  if (quiet && last) await finish(last);
   stop();
 }
 const first = (d) => (d.act === 'settings' ? 'settings' : d.act);

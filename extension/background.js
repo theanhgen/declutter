@@ -5,7 +5,7 @@ import { applyCategories } from './consent/categories.js';
 import { optionalGranted } from './consent/outcome.js';
 import { classify } from './consent/general-decide.js';
 import { quietNotices } from './consent/notices.js';
-import { asksAccount, isConsentWall, leadsToPay } from './consent/pay-words.js';
+import { asksAccount, isAccountButton, isConsentWall, leadsToPay } from './consent/pay-words.js';
 import { declutterSnippets } from './consent/snippets.js';
 import { i18nReady, lang } from './i18n.js';
 import { ACCEPT_LIMIT, acceptAfterReload, acceptOutcome, badgeFor, chipFor, choiceMode, STUCK_AFTER_MS, GPC_RULE_ID, gpcExcludeMatches, gpcRule, hostMatches, keepRemoteLists, mergeData, reportUrl, siteMode, validData, FRESH_OUTCOME, afterSend, expireSends, sendsDue, fetchRuleList, ruleListStatus, wallMode, REASON_WORD, reasonWord, markFixed, siteRules, bannerSuspected } from './lib.js';
@@ -604,7 +604,8 @@ async function generalAllowed(host) {
     && !hostMatches(host, data.consent.walls);
 }
 // Sites whose settings we opened without finding an answer there.
-const SHUT = 'settings-without-answer', opening = new Map(); // tab -> host
+const SHUT = 'settings-without-answer', opening = new Map(); // tab -> { host, url, at }: whose settings we opened last
+const PAGE_MS = 20000; // a page that comes this soon after may be those settings (autoscout24)
 let shutHosts = null;
 async function shutSettings(add) {
   shutHosts ??= new Set((await api.storage.session.get(SHUT))[SHUT] ?? []);
@@ -663,7 +664,7 @@ async function onGeneral(msg, sender) {
     return false;
   };
   switch (msg.step) {
-    case 'load':
+    case 'load': {
       // A rule refused here a moment ago: the reader comes to look for a wall, not to press.
       if (tab.consent === 'done' && !tab.general && !tab.cosmetic && pressedOn(tabId, tab.host) && !msg.takeOver && await generalAllowed(tab.host)) {
         await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, func: () => { globalThis.__declutterLookOnly = true; } });
@@ -671,7 +672,13 @@ async function onGeneral(msg, sender) {
         return true;
       }
       if (!(generalFree(tab) || ruleGaveUp(tab, msg)) || !(await generalAllowed(tab.host))) return no('load');
+      const from = opening.get(tabId), here = (sender.url ?? '').split('#')[0];
+      if (frameId === 0 && from && Date.now() - from.at < PAGE_MS && siteOf(from.host) === siteOf(tab.host) && here !== from.url) await api.scripting.executeScript({ target: { tabId, frameIds: [0] }, func: (url) => { globalThis.__declutterSettingsPage = url; }, args: [from.url] });
       await api.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ['consent/general.js'] });
+      return true;
+    }
+    case 'frames': // a rule of the page around it gave up on a banner that is drawn in a frame
+      if (ruleGaveUp(tab, msg)) api.tabs.sendMessage(tabId, { type: 'takeOverFrame', cmp: msg.takeOver }).catch(() => { /* page gone */ });
       return true;
     case 'claim': {
       if (!(await generalAllowed(tab.host))) return no('claim');
@@ -696,8 +703,8 @@ async function onGeneral(msg, sender) {
     }
     case 'opening': { // the way to the settings: not again on a site where it led to no answer, in this browser session
       const shut = await shutSettings();
-      if (opening.get(tabId) === tab.host) await shutSettings(tab.host); // it was opened, and the page went on without an answer
-      opening.set(tabId, tab.host);
+      if (opening.get(tabId)?.host === tab.host) await shutSettings(tab.host); // it was opened, and the page went on without an answer
+      opening.set(tabId, { host: tab.host, url: (sender.tab.url || sender.url || '').split('#')[0], at: Date.now() });
       return !shut.has(tab.host);
     }
     case 'pressed':
@@ -908,6 +915,8 @@ function retrySends() {
 function answerPayWall(msg, sender, sendResponse) {
   const host = /^https?:/.test(sender.tab.url ?? '') ? new URL(sender.tab.url).hostname : '';
   const buttons = [msg.label, ...msg.others], settings = classify(msg.label) === 'settings';
+  // The rule took the button for subscribers for the refusal: not pressed, the refuser is next.
+  if (!away.has(host) && isAccountButton(msg)) { sendResponse({ wall: false, account: true, opens: [], safe: [] }); return; }
   // On a page that is one to log in already, a link to such a page says nothing (netbank.nordea.dk).
   const wall = leadsToPay(msg) || !!msg.goes && asksAccount(msg.goes) && !asksAccount(sender.url ?? '') || away.has(host);
   if (wall) showWall(sender, msg.cmp); else if (!settings) refusalPressed(sender);
