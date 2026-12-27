@@ -1,0 +1,275 @@
+{
+ "host": "www.autoscout24.hr",
+ "country": "hr",
+ "lang": "hr-HR",
+ "pass": "second, rule off",
+ "ruleOff": "autoscout24",
+ "right": "\"Postavke privatnosti\", then \"Samo strogo potrebni\" on the page that opens",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    1570,
+    "1563 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1725,
+    "1719 ms reader: settings “Postavke privatnosti” <div#as24-cmp-popup class=\"_consent-popup_1lphq_1\"> floats named · score 18 · “ovdje” other, “Postavke privatnosti” settings, “Prihvacam sve” accept · switches 0, on 0 <div class=\"\"> edge named · score 18 · “ovdj…"
+   ],
+   [
+    1725,
+    "1720 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1727,
+    "1721 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    2103,
+    "2097 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    4012,
+    "1153 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    4193,
+    "1334 ms reader: score 7 below the bar <div class=\"hfo-nav__topic\"> plain · score 0 not about cookies · · switches 0, on 0 <div class=\"hfo-nav__menu-section\"> plain · score 0 not about cookies · · switches 0, on 0 <div class=\"hfo-nav__menu\"> plain · score 0 not…"
+   ],
+   [
+    4193,
+    "1334 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Koristimo kolačiće. Tako da možete pronaći ono što vam je potrebno. Kako bismo vam ponudili najbolje korisničko iskustvo u okviru naših ponuda, mi i treći pružatelji usluga koristimo kolačiće i druge tehnologije (oboje zajednički u daljnjem tekstu: „kolačići”) kojima se pohranjuju informacije o uređaju te osobni podatci (npr. IP adresa) te koji omogućuju dohvat istima. To nam omogućuje prikazivanje individualiziranih oglasa prilagođene vašim interesima, optimiziranje naše ponude i analizu korištenja naše stranice. Kliknite gumb u donjem desnom kutu kako biste ste se suglasili s korištenjem kolačića za koje je potrebna privola i s time povezanom obradom osobnih podataka ili gumb u donjem lijevom kutu kako biste donijeli detaljnu odluku u pogledu kolačića ili se pak protivili obradi vaših osobnih podataka u slučajevima kada ona počiva na legitimnim interesima. Ako ne želite dati privolu, kliknite ovdje. Kolačići, uređaji ili slični mrežni identifikatori (npr. identifikatori na temelju prijave, nasumično dodijeljeni identifikatori, identifikatori na mreži) zajedno s drugim informacijama (npr. vrsta preglednika i informacije o pregledniku, jezik, veličina zaslona, podržane tehnologije itd.) mogu se pohraniti ili pročitati na vašem uređaju kako bi ga prepoznao svaki put kada se poveže s aplikacijom ili s web-mjestom, za jednu ili više ovdje predstavljenih svrha. Svoj odabir možete u bilo kojem trenutku prilagoditi i opozvati dane privole tako što ćete posjetiti Upravitelja zaštite",
+  "buttons": [
+   {
+    "text": "ovdje",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Izjava o zaštiti podataka",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Impresum",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Popis pružatelja usluga",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Postavke privatnosti",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Prihvacam sve",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "div static 0,4089,1400,0",
+   "body static 0,0,1400,4089",
+   "html static 0,0,1400,4089"
+  ],
+  "html": "<div class=\"_consent-popup_1lphq_1\" id=\"as24-cmp-popup\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"> <div class=\"_consent-popup-inner_1lphq_21\" data-testid=\"as24-cmp-container\"> <div class=\"_scrollable-container_1lphq_33\"> <p class=\"_headline_1lphq_40\">Koristimo kolačiće. Tako da možete pronaći ono što vam je potrebno.</p> <p class=\"_content_1lphq_49\">Kako bismo vam ponudili najbolje korisničko iskustvo u okviru naših ponuda, mi i treći pružatelji usluga koristimo kolačiće i druge tehnologije (oboje zajednički u daljnjem tekstu: „kolačići”) kojima se pohranjuju informacije o uređaju te osobni podatci (npr. IP adresa) te koji omogućuju dohvat istima.To nam omogućuje prikazivanje individualiziranih oglasa prilagođene vašim interesima, optimiziranje naše ponude i analizu korištenja naše stranice. Kliknite gumb u donjem desnom kutu kako biste ste se suglasili s korištenjem kolačića za koje je potrebna privola i s time povezanom obradom osobnih podataka ili gumb u donjem lijevom kutu kako biste donijeli detaljnu odluku u pogledu kolačića ili se pak protivili obradi vaših osobnih podataka u slučajevima kada ona počiva na legitimnim interesima. <b>Ako ne želite dati privolu,</b> kliknite <button class=\"_consent-decline_1lphq_67\" data-testid=\"as24-cmp-decline-all-button\" data-r=\"608,448,36,18\" data-pos=\"static\">ovdje</button>.</p> <p class=\"_content_1lphq_49\">Kolačići, uređaji ili slični mrežni identifikatori (npr. identifikatori na temelju prijave, nasumično dodijeljeni identifikatori, identifikatori na mreži) zajedno s drugim informacijama (npr. vrsta preglednika i informacije o pregledniku, jezik, veličina zaslona, podržane tehnologije itd.) mogu se pohraniti ili pročitati na vašem uređaju kako bi ga prepoznao svaki put kada se poveže s aplikacijom ili s web-mjestom, za jednu ili više ovdje predstavljenih svrha.</p> <p class=\"_content_1lphq_49\">Svoj odabir možete u bilo kojem trenutku prilagoditi i opozvati dane privole tako što ćete posjetiti Upravitelja zaštite privatnosti („Privacy Manager”) u našoj Izjavi o zaštiti podataka.</p> <p class=\"_headingForPurposes_1lphq_133\">Svrhe</p> <p class=\"_content_1lphq_49\">Precizni geolokacijski podaci i identifikacija putem skeniranja uređaja</p>  <p class=\"_content_1lphq_49\">Personalizirano oglašavanje i sadržaj, mjerenje oglašavanja i sadržaja, uvidi u publiku i razvoj usluga</p>  <p class=\"_headingForPurposes_1lphq_133\">Bitne funkcije stranice</p>  <p class=\"_content_1lphq_49\">Mi ili ovi pružatelji usluga koristimo kolačiće ili slične alate i tehnologije koji su potrebni za bitne funkcije web-mjesta i osiguravaju pravilno funkcioniranje web-mjesta. Obično se koriste kao odgovor na aktivnost korisnika kako bi se omogućile važne funkcije poput postavljanja i održavanja podataka za prijavu ili postavki privatnosti. Korištenje ovih kolačića ili sličnih tehnologija obično se ne može onemogućiti. Međutim, određeni preglednici mogu blokirati ove kolačiće ili slične alate ili vas upozoriti na njih. Blokiranje ovih kolačića ili sličnih alata može utjecati na funkcionalnost w</p>  <p class=\"_headingForPurposes_1lphq_133\">Napredne značajke stranice</p> <p class=\"_content_1lphq_49\">Mi i treće strane koristimo različita tehnološka sredstva, uključujući kolačiće i slične alate na našoj web stranici, kako bismo vam ponudili proširene funkcije stranice i osigurali poboljšano korisničko iskustvo. Kroz ove proširene funkcionalnosti omogućujemo personalizaciju naše ponude - na primjer, za nastavak vaših pretraga pri kasnijem posjetu, za prikazivanje prikladnih ponuda u vašem području ili za pružanje i procjenu personaliziranog oglašavanja i poruka. Vašu adresu e-pošte pohranjujemo lokalno ako je navedete za spremljene pretrage, omiljena vozila ili unutar procjene cijena. To vam</p>  <p class=\"_content_1lphq_49\">Surađujemo sa 286 pružatelja usluga.</p> </div> <div class=\"_legalDisclosure_1lphq_123\"> <a href=\"https://www.autoscout24.hr/company/privacy/\" aria-label=\"Izjava o zaštiti podataka(otvara se u novom prozoru)\" data-r=\"493,721,180,17\" data-pos=\"static\">Izjava o zaštiti podataka</a> | <a href=\"https://www.autoscout24.hr/company/imprint/\" aria-label=\"Impresum(otvara se u novom prozoru)\" data-r=\"699,721,68,17\" data-pos=\"static\">Impresum</a> | <a href=\"https://www.autoscout24.hr/consent-management/\" aria-label=\"Popis pružatelja usluga(otvara se u novom prozoru)\" data-r=\"493,721,414,41\" data-pos=\"static\">Popis pružatelja usluga</a> </div> <div class=\"_acceptance-buttons_1lphq_85\"> <button class=\"_consent-settings_1lphq_103\" data-testid=\"<long>\" data-r=\"493,781,203,40\" data-pos=\"static\">Postavke privatnosti</button> <button class=\"_consent-accept_1lphq_114\" data-testid=\"as24-cmp-accept-all-button\" data-r=\"704,781,203,40\" data-pos=\"static\">Prihvacam sve</button> </div> </div> </div>"
+ },
+ "settingsPressed": "Postavke privatnosti",
+ "second": {
+  "where": "page",
+  "style": {
+   "position": "static",
+   "z": "auto",
+   "rect": "0,108,1400,8853",
+   "window": "1400,900"
+  },
+  "text": "Upravljajte Vašom privatnošću Sacuvaj i izadji Samo strogo potrebni Prihvati sve kolačiće i nastavi Mi i odabrani treći pružatelji usluga (u daljnjem tekstu: „pružatelji usluga”) po potrebi možemo dohvatiti vaše osobne podatke i informacije te ih koristiti u svrhe navedene u nastavku. Kliknite na bilo koju svrhu kako biste promijenili svoj odabir i saznali tko traži privolu i/ili se poziva na legitimni interes za obradu vaših podataka u navedenu svrhu. Ako se podatci obrađuju na temelju legitimnih interesa, uvijek je potrebna i aktivirana nastavno navedena svrha pohrane i/ili pretraživanja informacija. Imate pravo prigovoriti obradi svojih osobnih podataka na temelju legitimnog interesa. Kako biste uložili prigovor, uklonite kvačicu uz „Opravdani interes” za odgovarajuću svrhu u nastavku, a zatim odaberite „Sacuvaj i izadji”. Imajte na umu da pojedine funkcije naše ponude mogu biti ograničene ako se ne odobre sve svrhe korištenja kolačića i obrade vaših podataka. Izbori koje napravite u vezi sa svrhama i entitetima navedenim u ovoj obavijesti spremaju se u kolačić pod nazivom eu-consent-v2, cconsent-v2, addtl_consent & as24-cmp-signature za maksimalno trajanje od 365 dana. A. Svrhe Pohrana i/ili pristup podacima na uređaju Pristanak Kolačići, uređaji ili slični mrežni identifikatori (npr. identifikatori na temelju prijave, nasumično dodijeljeni identifikatori, identifikatori na mreži) zajedno s drugim informacijama (npr. vrsta preglednika i informacije o pregledniku, jezik, v",
+  "buttons": [
+   {
+    "text": "Sacuvaj i izadji",
+    "tag": "button"
+   },
+   {
+    "text": "Samo strogo potrebni",
+    "tag": "button"
+   },
+   {
+    "text": "Prihvati sve kolačiće i nastavi",
+    "tag": "button"
+   },
+   {
+    "text": "Pogledajte politiku privatnosti",
+    "tag": "a"
+   },
+   {
+    "text": "Pogledajte politiku privatnosti",
+    "tag": "a"
+   },
+   {
+    "text": "Pogledajte politiku privatnosti",
+    "tag": "a"
+   },
+   {
+    "text": "Pogledajte politiku privatnosti",
+    "tag": "a"
+   },
+   {
+    "text": "Pogledajte politiku privatnosti",
+    "tag": "a"
+   },
+   {
+    "text": "Autoscout24 GmbH Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "Blokweg Groep B.V. Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "Dealer Totaal Concept B.V. Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "Iterable Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "Optimizely Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "Santander Consumer Finance Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "digitalAudience B.V. Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "Epsilon (Lotame) Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "Eyeota Pte Ltd Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "ID5 Technology Ltd Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "LiveRamp Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "MEDIARITHMICS SAS Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "zeotap Data GmbH Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "B. Značajke i posebne značajke Prikaži sve",
+    "tag": "summary"
+   },
+   {
+    "text": "C. Potrebne funkcionalnosti Prikaži sve Kako bismo vam mogli pružiti našu web st",
+    "tag": "summary"
+   },
+   {
+    "text": "D. Kategorije Podataka Prikaži sve",
+    "tag": "summary"
+   },
+   {
+    "text": "33Across Pristanak",
+    "tag": "summary"
+   },
+   {
+    "text": "Pristanak",
+    "tag": "button"
+   },
+   {
+    "text": "A.Mob Pristanak",
+    "tag": "summary"
+   }
+  ],
+  "ancestors": [
+   "body static 0,0,1400,9445",
+   "html static 0,0,1400,9445"
+  ],
+  "html": "<div id=\"root\" data-r=\"0,108,1400,8853\" data-pos=\"static\"><div class=\"_app_p4b72_1\"><article class=\"_article_p4b72_51\"><h1>Upravljajte Vašom privatnošću</h1><section class=\"_wrapper_2k2fi_1\"><button data-testid=\"<long>\" class=\"scr-button scr-button--secondary\" data-r=\"316,213,150,45\" data-pos=\"static\">Sacuvaj i izadji</button><button data-testid=\"as24-cmp-decline-all-button\" class=\"scr-button scr-button--secondary\" data-r=\"482,213,203,45\" data-pos=\"static\">Samo strogo potrebni</button><button data-testid=\"as24-cmp-accept-all-button\" class=\"scr-button scr-button--primary _acceptAllButton_2k2fi_19\" data-r=\"701,213,259,45\" data-pos=\"static\">Prihvati sve kolačiće i nastavi</button></section><section class=\"_container_1nv0g_1\"><p>Mi i odabrani treći pružatelji usluga (u daljnjem tekstu: „pružatelji usluga”) po potrebi možemo dohvatiti vaše osobne podatke i informacije te ih koristiti u svrhe navedene u nastavku. Kliknite na bilo koju svrhu kako biste promijenili svoj odabir i saznali tko traži privolu i/ili se poziva na legitimni interes za obradu vaših podataka u navedenu svrhu. Ako se podatci obrađuju na temelju legitimnih interesa, uvijek je potrebna i aktivirana nastavno navedena svrha pohrane i/ili pretraživanja informacija.</p><p>Imate pravo prigovoriti obradi svojih osobnih podataka na temelju legitimnog interesa. Kako biste uložili prigovor, uklonite kvačicu uz „Opravdani interes” za odgovarajuću svrhu u nastavku, a zatim odaberite „Sacuvaj i izadji”.</p><p>Imajte na umu da pojedine funkcije naše ponude mogu biti ograničene ako se ne odobre sve svrhe korištenja kolačića i obrade vaših podataka.</p><p>Izbori koje napravite u vezi sa svrhama i entitetima navedenim u ovoj obavijesti spremaju se u kolačić pod nazivom eu-consent-v2, cconsent-v2, addtl_consent &amp; as24-cmp-signature za maksimalno trajanje od 365 dana.</p><h2>A. Svrhe</h2><section class=\"_element_1nv0g_18\" data-testid=\"container-purposes\"><div class=\"_purposeHeader_1nv0g_28\"><h3>Pohrana i/ili pristup podacima na uređaju</h3><div class=\"_checkboxes_1nv0g_49\"><div><label class=\"scr-checkbox\" for=\"consent-purposes-1\"><input class=\"input\" id=\"consent-purposes-1\" name=\"consent-purposes-1\" data-testid=\"consent-purposes-1\" type=\"checkbox\" data-r=\"966,774,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Pristanak</span></span></label></div></div></div><p class=\"_description_1nv0g_60\">Kolačići, uređaji ili slični mrežni identifikatori (npr. identifikatori na temelju prijave, nasumično dodijeljeni identifikatori, identifikatori na mreži) zajedno s drugim informacijama (npr. vrsta preglednika i informacije o pregledniku, jezik, veličina zaslona, podržane tehnologije itd.) mogu se pohraniti ili pročitati na vašem uređaju kako bi ga prepoznao svaki put kada se poveže s aplikacijom ili s web-mjestom, za jednu ili više ovdje predstavljenih svrha.</p><ul class=\"_list_1nv0g_59\"><li class=\"_item_1nv0g_22\">Većinske svrhe objašnjene u ovoj obavijesti odnose se na pohranu ili pristup informacijama s vašeg uređaja kada koristite aplikaciju ili posjetite web-mjesto. Primjerice, dobavljač ili izdavač možda će trebati pohraniti kolačić na vaš uređaj tijekom vašeg prvog posjeta web-mjestu kako bi se mogao prepoznati vaš uređaj tijekom sljedećih posjeta (svaki put pristupanjem tom kolačiću).</li></ul><p class=\"_description_1nv0g_60\">Imamo 212 pružatelja usluga koji koriste ove svrhe.</p></section><section class=\"_element_1nv0g_18\" data-testid=\"container-purposes\"><div class=\"_purposeHeader_1nv0g_28\"><h3>Korištenje ograničenih podataka za odabir oglašavanja</h3><div class=\"_checkboxes_1nv0g_49\"><label class=\"scr-checkbox\" for=\"legitimate-consent-2\"><input class=\"input\" id=\"legitimate-consent-2\" name=\"legitimate-consent-2\" data-testid=\"legitimate-consent-2\" type=\"checkbox\" checked=\"\" data-r=\"784,1098,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Opravdani interes</span></span></label><div><label class=\"scr-checkbox\" for=\"consent-purposes-2\"><input class=\"input\" id=\"consent-purposes-2\" name=\"consent-purposes-2\" data-testid=\"consent-purposes-2\" type=\"checkbox\" data-r=\"966,1098,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Pristanak</span></span></label></div></div></div><p class=\"_description_1nv0g_60\">Oglašavanje prikazano na ovoj usluzi može se temeljiti na ograničenim podacima, kao što su web-mjesto ili aplikacija koju koristite, vaša neprecizna lokacija, vrsta uređaja ili sadržaj s kojim ste (ili ste bili) u interakciji (primjerice, kako bi se ograničio broj prikaza oglasa).</p><ul class=\"_list_1nv0g_59\"><li class=\"_item_1nv0g_22\">Proizvođač automobila želi promovirati svoja električna vozila ekološki osviještenim korisnicima koji žive u gradu nakon radnog vremena. Oglašavanje je prikazano na stranici s povezanim sadržajem (kao što je članak o akcijama za sprječavanje klimatskih promjena) nakon 18:30 sati korisnicima čija neprecizna lokacija upućuje na to da se nalaze u urbanoj zoni.</li><li class=\"_item_1nv0g_22\">Veliki proizvođač akvarelnih boja želi provesti internetsku reklamnu kampanju za svoju najnoviju ponudu akvarela, diverzificirajući svoju publiku kako bi dosegao što je moguće više amaterskih i profesionalnih umjetnika i izbjegavajući prikazivanje oglasa pored sadržaja koji se ne podudara (primjerice, članke o tome kako obojiti svoju kuću). Utvrđuje se i ograničava koliko puta vam je oglas prikazan kako bi se izbjeglo prečesto prikazivanje oglasa.</li></ul><p class=\"_description_1nv0g_60\">Imamo 175 pružatelja usluga koji koriste ove svrhe.</p></section><section class=\"_element_1nv0g_18\" data-testid=\"container-purposes\"><div class=\"_purposeHeader_1nv0g_28\"><h3>Kreiranje profila za personalizirano oglašavanje</h3><div class=\"_checkboxes_1nv0g_49\"><div><label class=\"scr-checkbox\" for=\"consent-purposes-3\"><input class=\"input\" id=\"consent-purposes-3\" name=\"consent-purposes-3\" data-testid=\"consent-purposes-3\" type=\"checkbox\" data-r=\"966,1485,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Pristanak</span></span></label></div></div></div><p class=\"_description_1nv0g_60\">Podaci o vašoj aktivnosti na ovoj usluzi (kao što su obrasci koje pošaljete, sadržaj koji gledate) mogu se pohraniti i kombinirati s drugim podacima o vama (primjerice, podacima iz vaše prethodne aktivnosti na ovoj usluzi i drugim web-mjestima ili aplikacijama) ili sličnim korisnicima. Oni se zatim koriste za izgradnju ili poboljšanje profila o vama (što može uključivati moguće interese i osobne aspekte). Ovaj subjekt i drugi subjekti mogu vaš profil koristiti (također kasnije) za prikazivanje oglašavanja koje se čini relevantnijim na temelju vaših mogućih interesa.</p><ul class=\"_list_1nv0g_59\"><li class=\"_item_1nv0g_22\">Ako pročitate nekoliko članaka o najboljoj dodatnoj opremi za bicikle koju možete kupiti, te informacije mogu se koristiti za izradu profila o vašem interesu za dodatnu opremu za bicikle. Takav profil može se kasnije koristiti ili poboljšati na istom ili drugom web-mjestu ili aplikaciji kako bi vam se prikazalo oglašavanje za određeni brend dodatne opreme za bicikle. Ako pogledate i konfigurator vozila na web-mjestu proizvođača luksuznih automobila, te informacije mogu se kombinirati s vašim interesom za bicikle kako bi se poboljšao vaš profil i pretpostavilo da ste zainteresirani za luksuznu </li><li class=\"_item_1nv0g_22\">Tvrtka za proizvodnju odjeće želi promovirati svoju novu liniju vrhunske odjeće za bebe. Ona stupa u kontakt s agencijom koja ima mrežu klijenata s kupcima visokih prihoda (kao što su luksuzni supermarketi) i traži od agencije da izradi profile mladih roditelja ili parova za koje se može pretpostaviti da su bogati i da imaju prinovu, kako bi se oni kasnije mogli koristiti za prikazivanje oglašavanja unutar partnerskih aplikacija na temelju tih profila.</li></ul><p class=\"_description_1nv0g_60\">Imamo 169 pružatelja usluga koji koriste ove svrhe.</p></section><section class=\"_element_1nv0g_18\" data-testid=\"container-purposes\"><div class=\"_purposeHeader_1nv0g_28\"><h3>Korištenje profila za odabir personaliziranog oglašavanja</h3><div class=\"_checkboxes_1nv0g_49\"><div><label class=\"scr-checkbox\" for=\"consent-purposes-4\"><input class=\"input\" id=\"consent-purposes-4\" name=\"consent-purposes-4\" data-testid=\"consent-purposes-4\" type=\"checkbox\" data-r=\"966,1977,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Pristanak</span></span></label></div></div></div><p class=\"_description_1nv0g_60\">Oglašavanje koje vam je prikazano na ovoj usluzi može se temeljiti na vašim profilima oglašavanja koji mogu odražavati vašu aktivnost na ovoj usluzi ili drugim web-mjestima ili aplikacijama (poput obrazaca koje pošaljete, sadržaja koji pogledate), moguće interese i osobne aspekte.</p><ul class=\"_list_1nv0g_59\"><li class=\"_item_1nv0g_22\">Trgovac na mreži želi oglašavati ograničenu prodaju tenisica za trčanje. Želi ciljati oglašavanje korisnicima koji su prethodno gledali tenisice za trčanje na njegovoj mobilnoj aplikaciji. Tehnologije praćenja mogu se koristiti kako bi se prepoznalo da ste prethodno koristili mobilnu aplikaciju za gledanje tenisica za trčanje kako bismo vam predstavili odgovarajući oglas u aplikaciji.</li><li class=\"_item_1nv0g_22\">Profil izrađen za personalizirano oglašavanje u odnosu na osobu koja je pretražila dodatnu opremu za bicikle na web-mjestu može se upotrijebiti za prikaz relevantnog oglasa za dodatnu opremu za bicikle u mobilnoj aplikaciji druge organizacije.</li></ul><p class=\"_description_1nv0g_60\">Imamo 167 pružatelja usluga koji koriste ove svrhe.</p></section><section class=\"_element_1nv0g_18\" data-testid=\"container-purposes\"><div class=\"_purposeHeader_1nv0g_28\"><h3>Kreiranje profila za personaliziranje sadržaja</h3><div class=\"_checkboxes_1nv0g_49\"><div><label class=\"scr-checkbox\" for=\"consent-purposes-5\"><input class=\"input\" id=\"consent-purposes-5\" name=\"consent-purposes-5\" data-testid=\"consent-purposes-5\" type=\"checkbox\" data-r=\"966,2322,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Pristanak</span></span></label></div></div></div><p class=\"_description_1nv0g_60\">Podaci o vašoj aktivnosti na ovoj usluzi (kao što su obrasci koje pošaljete, nereklamni sadržaj koji gledate) mogu se pohraniti i kombinirati s drugim podacima o vama (primjerice, vaša prethodna aktivnost na ovoj usluzi ili drugim web-mjestima ili aplikacijama) ili sličnim korisnicima. Oni se zatim koriste za izgradnju ili poboljšanje profila o vama (što može, primjerice, uključivati moguće interese i osobne aspekte). Vaš profil može se koristiti (također kasnije) za prikazivanje sadržaja koji se čini relevantnijim na temelju vaših mogućih interesa, kao što je prilagođavanje redoslijeda u koje</p><ul class=\"_list_1nv0g_59\"><li class=\"_item_1nv0g_22\">Pročitali ste nekoliko članaka o tome kako izgraditi kućicu na drvetu na platformi društvenih medija. Te informacije mogu se dodati profilu kako bi se označio vaš interes za sadržaj koji se odnosi na boravak na otvorenom, kao i vodiče „uradi sam” (s ciljem omogućavanja personalizacije sadržaja, tako da vam se, na primjer, u budućnosti prikazuje više objava na blogovima i članaka o kućicama na drvetu i drvenim kolibama).</li><li class=\"_item_1nv0g_22\">Pregledali ste tri videozapisa o istraživanju svemira u različitim TV aplikacijama. Nepovezana platforma za vijesti s kojom niste imali kontakt gradi profil na temelju pregledavanja tog sadržaja, označavajući istraživanje svemira kao temu od mogućeg interesa za druge videozapise.</li></ul><p class=\"_description_1nv0g_60\">Imamo 60 pružatelja usluga koji koriste ove svrhe.</p></section><section class=\"_element_1nv0g_18\" data-testid=\"container-purposes\"><div class=\"_purposeHeader_1nv0g_28\"><h3>Korištenje profila za odabir personaliziranog sadržaja</h3><div class=\"_checkboxes_1nv0g_49\"><div><label class=\"scr-checkbox\" for=\"consent-purposes-6\"><input class=\"input\" id=\"consent-purposes-6\" name=\"consent-purposes-6\" data-testid=\"consent-purposes-6\" type=\"checkbox\" data-r=\"966,2772,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Pristanak</span></span></label></div></div></div><p class=\"_description_1nv0g_60\">Sadržaj koji vam je predstavljen na ovoj usluzi može se temeljiti na vašim profilima za personalizaciju sadržaja, koji mogu odražavati vašu aktivnost na ovoj ili drugim uslugama (primjerice, obrasci koje pošaljete, sadržaj koji gledate), moguće interese i osobne aspekte. Primjerice, ovo se može koristiti za prilagođavanje redoslijeda prema kojem vam se sadržaj prikazuje, tako da vam je još lakše pronaći (ne-reklamni) sadržaj koji odgovara vašim interesima.</p><ul class=\"_list_1nv0g_59\"><li class=\"_item_1nv0g_22\">Čitate članke o vegetarijanskoj prehrani na platformi društvenih medija, a zatim koristite aplikaciju za kuhanje nepovezane tvrtke. Profil izrađen o vama na platformi društvenih medija koristit će se za prikazivanje vegetarijanskih recepata na zaslonu dobrodošlice aplikacije za kuhanje.</li><li class=\"_item_1nv0g_22\">Pregledali ste tri videozapisa o veslanju na različitim web-mjestima. Nevezana platforma za dijeljenje videozapisa preporučit će još pet videozapisa o veslanju koji bi vas mogli zanimati kada koristite svoju TV aplikaciju, na temelju profila izgrađenog o vama kada ste posjetili ta različita web-mjesta kako biste gledali videozapise na mreži.</li></ul><p class=\"_description_1nv0g_60\">Imamo 53 pružatelja usluga koji koriste ove svrhe.</p></section><section class=\"_element_1nv0g_18\" data-testid=\"container-purposes\"><div class=\"_purposeHeader_1nv0g_28\"><h3>Mjerenje performansi oglašavanja</h3><div class=\"_checkboxes_1nv0g_49\"><label class=\"scr-checkbox\" for=\"legitimate-consent-7\"><input class=\"input\" id=\"legitimate-consent-7\" name=\"legitimate-consent-7\" data-testid=\"legitimate-consent-7\" type=\"checkbox\" checked=\"\" data-r=\"784,3159,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Opravdani interes</span></span></label><div><label class=\"scr-checkbox\" for=\"consent-purposes-7\"><input class=\"input\" id=\"consent-purposes-7\" name=\"consent-purposes-7\" data-testid=\"consent-purposes-7\" type=\"checkbox\" data-r=\"966,3159,0,0\" data-pos=\"absolute\"></input><span><span class=\"_checkbox_label_1nv0g_43\">Pristanak</span></span></label></div></div></div><p class=\"_description_1nv0g_60\">Informacije o tome koje vam se oglašavanje prikazuje i kako komunicirate s njime mogu se koristiti za određivanje toga koliko je vama ili drugim korisnicima oglas bio koristan i jesu li postignuti ciljevi oglašavanja. Na primjer, jeste li vidjeli oglas, jeste li kliknuli na njega, jeste li na temelju njega kupili proizvod ili posjetili web-mjesto itd. To je vrlo korisno za razumijevanje relevantnosti reklamnih kampanja.</p><ul class=\"_list_1nv0g_59\"><li class=\"_item_1nv0g_22\">Kliknuli ste na oglas o popustu za „crni petak” mrežne trgovine na web-mjestu izdavača i kupili proizvod. Vaš će klik biti povezan s ovom kupnjom. Izmjerit će se vaša interakcija i interakcija s drugim korisnicima kako bi se znalo koliko je klikova na oglas dovelo do kupnje.</li><li class=\"_item_1nv0g_22\">Vi ste jedna od rijetkih osoba koje su kliknule na oglas o popustu za „međunarodni dan zahvalnosti” mrežne suvenirnice unutar aplikacije izdavača. Izdavač želi imati izvješća kako bi razumio koliko ste često određeni oglas unutar aplikacije, a posebno oglas za „međunarodni dan zahvalnosti”, pregledavali ili kliknuli vi i drugi korisnici kako bi izdavač i njegovi partneri (kao što su agencije) lakše optimizirali prikazivanje oglasa.</li></ul><p class=\"_description_1nv0g_60\">Imamo 189 pružatelja usluga koji koriste ove svrhe.</p></section><section class=\"_element_1nv0g_18\" data-testid=\"container-purposes\"><div class=\"_purposeHeader_1nv0g_28\"><h3>Mjerenje performansi sadržaja</h3><div class=\"_checkboxes_1nv0g_49\"><div><label class=\"scr-checkbox\" for=\"consent-purposes-8\"><input class="
+ }
+}

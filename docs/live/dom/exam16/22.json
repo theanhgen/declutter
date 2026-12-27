@@ -1,0 +1,156 @@
+{
+ "host": "pyoravarikko.fi",
+ "country": "fi",
+ "lang": "fi",
+ "pass": "second, rule off",
+ "ruleOff": "Cybotcookiebot",
+ "right": "\"Muokkaa\", then \"Kiellä\"",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    2535,
+    "2526 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2676,
+    "2668 ms reader: score 7 <announcement-bar class=\"announcement-bar \"> plain · score -1 (elsewhere:maksut) not about cookies · · switches 0, on 0 <section class=\"\"> plain · score -1 (elsewhere:maksut) not about cookies · · switches 0, on 0 <div#shopify-section-s…"
+   ],
+   [
+    2678,
+    "2670 ms gate: look 2 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "250,247,900,406",
+   "window": "1400,900"
+  },
+  "text": "Suostumus Yksityiskohdat Tietoja Tämä sivusto käyttää evästeitä Käytämme evästeitä tarjoamamme sisällön ja mainosten räätälöimiseen, sosiaalisen median ominaisuuksien tukemiseen ja kävijämäärämme analysoimiseen. Lisäksi jaamme sosiaalisen median, mainosalan ja analytiikka-alan kumppaneillemme tietoja siitä, miten käytät sivustoamme. Kumppanimme voivat yhdistää näitä tietoja muihin tietoihin, joita olet antanut heille tai joita on kerätty, kun olet käyttänyt heidän palvelujaan. Muokkaa Salli kaikki",
+  "buttons": [
+   {
+    "text": "Cookiebot tekijä Usercentrics - avautuu uudessa ikkunassa",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Suostumus",
+    "tag": "a",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Yksityiskohdat",
+    "tag": "a",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Tietoja",
+    "tag": "a",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Muokkaa",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Salli kaikki",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "body.no-focus-outline.features--image-zoom.smart-cart--enabled static 0,0,1400,7694",
+   "html.js static 0,0,1400,7694"
+  ],
+  "html": "<div id=\"CybotCookiebotDialog\" name=\"CybotCookiebotDialog\" role=\"region\" aria-labelledby=\"CybotCookiebotDialogBodyContentTitle\" tabindex=\"-1\" class=\"CybotCookiebotDialogActive\" data-r=\"250,247,900,406\" data-pos=\"fixed\"><div class=\"CybotCookiebotDialogContentWrapper\"><div id=\"CybotCookiebotDialogHeader\"><div id=\"CybotCookiebotDialogHeaderLogosWrapper\"><div id=\"CybotCookiebotDialogPoweredbyLink\"><img aria-label=\"logo\"></img></div><a href=\"https://www.cookiebot.com/en/what-is-behind-powered-by-cookiebot/\" id=\"CybotCookiebotDialogPoweredbyCybot\" aria-label=\"Cookiebot tekijä Usercentrics - avautuu uudessa ikkunassa\" data-r=\"953,271,175,30\" data-pos=\"static\"><svg></svg></a></div></div><div id=\"CybotCookiebotDialogNav\" class=\"CybotCookiebotScrollAreaSide\"><div class=\"CybotCookiebotFader CybotCookiebotFaderLeft\" data-r=\"hidden\"></div><div class=\"CybotCookiebotFader CybotCookiebotFaderRight\" data-r=\"hidden\"></div><ul id=\"CybotCookiebotDialogNavList\" class=\"CybotCookiebotDialogNavItems\" role=\"tablist\"><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavDeclaration\" class=\"CybotCookiebotDialogNavItemLink CybotCookiebotDialogActive\" href=\"\" tabindex=\"0\" role=\"tab\" aria-selected=\"true\" aria-controls=\"CybotCookiebotDialogBody\" data-r=\"250,325,300,57\" data-pos=\"static\">Suostumus</a></li><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavDetails\" class=\"CybotCookiebotDialogNavItemLink\" href=\"\" tabindex=\"-1\" role=\"tab\" aria-selected=\"false\" aria-controls=\"CybotCookiebotDialogTabContentDetails\" data-r=\"550,325,300,57\" data-pos=\"static\">Yksityiskohdat</a></li><li id=\"CybotCookiebotDialogNavItemAdSettings\" class=\"CybotCookiebotDialogNavItem CybotCookiebotDialogHide\" role=\"presentation\" data-r=\"hidden\"></li><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavAbout\" class=\"CybotCookiebotDialogNavItemLink\" href=\"\" tabindex=\"-1\" role=\"tab\" aria-selected=\"false\" aria-controls=\"CybotCookiebotDialogDetailBodyContentTextAbout\" data-r=\"850,325,300,57\" data-pos=\"static\">Tietoja</a></li></ul></div><div id=\"CybotCookiebotDialogTabContent\"><div id=\"CybotCookiebotDialogBody\" class=\"CybotCookiebotDialogTabPanel\" role=\"tabpanel\" aria-labelledby=\"CybotCookiebotDialogNavDeclaration\"><div class=\"CybotCookiebotScrollContainer\"><div id=\"CybotCookiebotDialogBodyContent\" class=\"CybotCookiebotScrollArea\"><div class=\"CybotCookiebotFader\" aria-hidden=\"true\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyContentTitle\" class=\"CybotCookiebotDialogBodyContentHeading\" role=\"heading\" aria-level=\"2\">Tämä sivusto käyttää evästeitä</div><div id=\"CybotCookiebotDialogBodyContentText\">Käytämme evästeitä tarjoamamme sisällön ja mainosten räätälöimiseen, sosiaalisen median ominaisuuksien tukemiseen ja kävijämäärämme analysoimiseen. Lisäksi jaamme sosiaalisen median, mainosalan ja analytiikka-alan kumppaneillemme tietoja siitä, miten käytät sivustoamme. Kumppanimme voivat yhdistää näitä tietoja muihin tietoihin, joita olet antanut heille tai joita on kerätty, kun olet käyttänyt heidän palvelujaan. </div><button type=\"button\" id=\"CybotCookiebotDialogBodyContentTextToggle\" class=\"CybotCookiebotDialogHide\" aria-expanded=\"false\" data-r=\"hidden\"></button></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div><div class=\"CybotCookiebotDialogGpcContainer\" data-r=\"hidden\"></div><div class=\"CybotCookiebotDialogBodyBottomWrapper\"><div id=\"CybotCookiebotDialogBodyLevelWrapper\" class=\"CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyEdgeMoreDetails\" data-r=\"hidden\"></div></div></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div><div id=\"CybotCookiebotDialogFooter\" class=\"CybotCookiebotScrollContainer\"><div class=\"CybotCookiebotScrollArea\"><div id=\"CybotCookiebotDialogBodyButtons\"><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper CybotCookiebotDialogBodyContentControlsWrapper CybotCooki\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyButtonsWrapper\"><button id=\"CybotCookiebotDialogBodyButtonDecline\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button> <button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button> <button id=\"CybotCookiebotDialogBodyLevelButtonCustomize\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"556,571,282,58\" data-pos=\"static\">Muokkaa<div class=\"CybotCookiebotDialogArrow\"></div></button> <button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"845,571,282,58\" data-pos=\"static\">Salli kaikki</button></div></div></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div></div></div>"
+ },
+ "settingsPressed": "Muokkaa",
+ "second": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "250,90,900,720",
+   "window": "1400,900"
+  },
+  "text": "Suostumus Yksityiskohdat Tietoja Yksityiskohdat Välttämätön 34 Välttämättömät evästeet auttavat tekemään verkkosivustosta käyttökelpoisen sallimalla perustoimintoja kuten sivulla siirtymisen ja sivuston suojattujen alueiden käytön. Verkkosivusto ei toimi kunnolla ilman näitä evästeitä. Mieltymykset 10 Mieltymysevästeiden avulla sivusto tallentaa tietoja, jotka muuttavat sivuston käyttäytymistä ja ulkonäköä, kuten kielivalintoja tai käyttäjän sijainteja. Tilastot 10 Tilastoevästeet auttavat sivuston omistajia ymmärtämään, miten käyttäjät ovat vuorovaikutuksessa sivustojen kanssa, keräämällä ja raportoimalla tietoja nimettömästi. Markkinointi 61 Markkinointievästeitä käytetään verkkosivustoilla kävijöiden seurantaan. Tarkoituksena on näyttää mainoksia, jotka ovat sopivia ja kiinnostavia yksittäisille käyttäjille, ja siten arvokkaampia julkaisijoille ja kolmansien osapuolten mainostajille. Luokittelemattomat 861 Luokittelemattomat evästeet ovat evästeitä, joita luokittelemme parhaillamme yhdessä yksittäisten evästeiden tarjoajien kanssa. Evästeilmoitus päivitetty viimeksi 17.12.2026, tekijä: Cookiebot Kiellä Salli kaikki",
+  "buttons": [
+   {
+    "text": "Cookiebot tekijä Usercentrics - avautuu uudessa ikkunassa",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Suostumus",
+    "tag": "a",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Yksityiskohdat",
+    "tag": "a",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Tietoja",
+    "tag": "a",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Välttämätön 34",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Mieltymykset 10",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Tilastot 10",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Markkinointi 61",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Luokittelemattomat 861",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Kiellä",
+    "tag": "button",
+    "kind": "refuse"
+   },
+   {
+    "text": "Salli kaikki",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "body.no-focus-outline.features--image-zoom.smart-cart--enabled static 0,0,1400,7694",
+   "html.js static 0,0,1400,7694"
+  ],
+  "html": "<div id=\"CybotCookiebotDialog\" name=\"CybotCookiebotDialog\" role=\"region\" aria-labelledby=\"CybotCookiebotDialogBodyContentTitle\" tabindex=\"-1\" class=\"CybotCookiebotDialogActive\" data-r=\"250,90,900,720\" data-pos=\"fixed\"><div class=\"CybotCookiebotDialogContentWrapper\"><div id=\"CybotCookiebotDialogHeader\"><div id=\"CybotCookiebotDialogHeaderLogosWrapper\"><div id=\"CybotCookiebotDialogPoweredbyLink\"><img aria-label=\"logo\"></img></div><a href=\"https://www.cookiebot.com/en/what-is-behind-powered-by-cookiebot/\" id=\"CybotCookiebotDialogPoweredbyCybot\" aria-label=\"Cookiebot tekijä Usercentrics - avautuu uudessa ikkunassa\" data-r=\"953,113,175,30\" data-pos=\"static\"><svg></svg></a></div></div><div id=\"CybotCookiebotDialogNav\" class=\"CybotCookiebotScrollAreaSide\"><div class=\"CybotCookiebotFader CybotCookiebotFaderLeft\" data-r=\"hidden\"></div><div class=\"CybotCookiebotFader CybotCookiebotFaderRight\" data-r=\"hidden\"></div><ul id=\"CybotCookiebotDialogNavList\" class=\"CybotCookiebotDialogNavItems\" role=\"tablist\"><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavDeclaration\" class=\"CybotCookiebotDialogNavItemLink\" href=\"\" tabindex=\"-1\" role=\"tab\" aria-selected=\"false\" aria-controls=\"CybotCookiebotDialogBody\" data-r=\"250,168,300,57\" data-pos=\"static\">Suostumus</a></li><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavDetails\" class=\"CybotCookiebotDialogNavItemLink CybotCookiebotDialogActive\" href=\"\" tabindex=\"0\" role=\"tab\" aria-selected=\"true\" aria-controls=\"CybotCookiebotDialogTabContentDetails\" data-r=\"550,168,300,57\" data-pos=\"static\">Yksityiskohdat</a></li><li id=\"CybotCookiebotDialogNavItemAdSettings\" class=\"CybotCookiebotDialogNavItem CybotCookiebotDialogHide\" role=\"presentation\" data-r=\"hidden\"></li><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavAbout\" class=\"CybotCookiebotDialogNavItemLink\" href=\"\" tabindex=\"-1\" role=\"tab\" aria-selected=\"false\" aria-controls=\"CybotCookiebotDialogDetailBodyContentTextAbout\" data-r=\"850,168,300,57\" data-pos=\"static\">Tietoja</a></li></ul></div><div id=\"CybotCookiebotDialogTabContent\"><div id=\"CybotCookiebotDialogBody\" class=\"CybotCookiebotDialogTabPanel CybotCookiebotDialogHide\" role=\"tabpanel\" aria-labelledby=\"CybotCookiebotDialogNavDeclaration\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogActive\"><div id=\"CybotCookiebotDialogTabContentDetails\" class=\"CybotCookiebotDialogTabPanel CybotCookiebotScrollArea\" role=\"tabpanel\" aria-labelledby=\"CybotCookiebotDialogNavDetails\"><div class=\"CybotCookiebotFader CybotCookiebotDialogActive\" aria-hidden=\"true\"></div><div class=\"CybotCookiebotDialogSROnly\" role=\"heading\" aria-level=\"2\">Yksityiskohdat</div><div id=\"CybotCookiebotDialogDetailBody\"><div id=\"CybotCookiebotDialogDetailBodyContent\"><div id=\"CybotCookiebotDialogDetailBodyContentTextOverview\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainer\"><ul id=\"CybotCookiebotDialogDetailBodyContentCookieContainerTypes\"><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerNecessaryCard\"><div class=\"CybotCookiebotDialogDetailBodyContentCookieContainerHeader\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerNecessary\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Välttämätön (34)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsNecessary\" aria-expanded=\"false\" data-r=\"273,248,171,32\" data-pos=\"static\"><span id=\"CybotCookiebotDialogBodyLevelButtonNecessaryInlineLabel\" role=\"heading\" aria-level=\"3\">Välttämätön </span> <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">34</span></button><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper CybotCookiebotDialogBodyLevelButtonSliderWrapperDis\"><div role=\"group\" class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapperFullWidth\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonNecessaryInline\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonNecessaryInlineLabel\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelButtonDisabled\" disabled=\"disabled\" checked=\"checked\" role=\"switch\" aria-checked=\"true\" data-r=\"1071,248,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\" aria-hidden=\"true\"></span></div></div></div><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Välttämättömät evästeet auttavat tekemään verkkosivustosta käyttökelpoisen sallimalla perustoimintoja kuten sivulla siirtymisen ja sivuston suojattujen alueiden käytön. Verkkosivusto ei toimi kunnolla ilman näitä evästeitä.</div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsNecessary\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div></li><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerPreferenceCard\"><div class=\"CybotCookiebotDialogDetailBodyContentCookieContainerHeader\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerPreference\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Mieltymykset (10)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsPreference\" aria-expanded=\"false\" data-r=\"273,389,179,32\" data-pos=\"static\"><span id=\"CybotCookiebotDialogBodyLevelButtonPreferencesInlineLabel\" role=\"heading\" aria-level=\"3\">Mieltymykset </span> <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">10</span></button><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><div role=\"group\" class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapperFullWidth\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonPreferencesInline\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonPreferencesInlineLabel\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"1071,389,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\" aria-hidden=\"true\"></span></div></div></div><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Mieltymysevästeiden avulla sivusto tallentaa tietoja, jotka muuttavat sivuston käyttäytymistä ja ulkonäköä, kuten kielivalintoja tai käyttäjän sijainteja.</div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsPreference\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div></li><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerStatisticsCard\"><div class=\"CybotCookiebotDialogDetailBodyContentCookieContainerHeader\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerStatistics\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Tilastot (10)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsStatistics\" aria-expanded=\"false\" data-r=\"273,530,138,32\" data-pos=\"static\"><span id=\"CybotCookiebotDialogBodyLevelButtonStatisticsInlineLabel\" role=\"heading\" aria-level=\"3\">Tilastot </span> <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">10</span></button><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><div role=\"group\" class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapperFullWidth\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonStatisticsInline\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonStatisticsInlineLabel\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"1071,530,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\" aria-hidden=\"true\"></span></div></div></div><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Tilastoevästeet auttavat sivuston omistajia ymmärtämään, miten käyttäjät ovat vuorovaikutuksessa sivustojen kanssa, keräämällä ja raportoimalla tietoja nimettömästi.</div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsStatistics\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div></li><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerAdvertisingCard\"><div class=\"CybotCookiebotDialogDetailBodyContentCookieContainerHeader\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerAdvertising\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Markkinointi (61)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsAdvertising\" aria-expanded=\"false\" data-r=\"273,671,173,32\" data-pos=\"static\"><span id=\"CybotCookiebotDialogBodyLevelButtonMarketingInlineLabel\" role=\"heading\" aria-level=\"3\">Markkinointi </span> <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">61</span></button><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><div role=\"group\" class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapperFullWidth\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonMarketingInline\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonMarketingInlineLabel\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"1071,671,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\" aria-hidden=\"true\"></span></div></div></div><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Markkinointievästeitä käytetään verkkosivustoilla kävijöiden seurantaan. Tarkoituksena on näyttää mainoksia, jotka ovat sopivia ja kiinnostavia yksittäisille käyttäjille, ja siten arvokkaampia julkaisijoille ja kolmansien osapuolten mainostajille.</div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsAdvertising\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div></li><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerUnclassifiedCard\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerUnclassified\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Luokittelemattomat (861)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsUnclassified\" aria-expanded=\"false\" data-r=\"273,812,230,25\" data-pos=\"static\">Luokittelemattomat <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">861</span></button><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Luokittelemattomat evästeet ovat evästeitä, joita luokittelemme parhaillamme yhdessä yksittäisten evästeiden tarjoajien kanssa.</div></div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsUnclassified\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></li></ul></div></div></div><div id=\"CybotCookiebotDialogDetailBulkConsent\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogDetailFooter\">Evästeilmoitus päivitetty viimeksi 17.12.2026, tekijä: <a href=\"https://www.cookiebot.com\" data-r=\"651,956,76,17\" data-pos=\"static\">Cookiebot</a></div></div></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div><div id=\"CybotCookiebotDialogFooter\" class=\"CybotCookiebotScrollContainer\"><div class=\"CybotCookiebotScrollArea\"><div id=\"CybotCookiebotDialogBodyButtons\"><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper CybotCookiebotDialogBodyContentControlsWrapper CybotCooki\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyButtonsWrapper\"><button id=\"CybotCookiebotDialogBodyButtonDecline\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"556,729,282,58\" data-pos=\"static\">Kiellä</button> <button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button> <button id=\"CybotCookiebotDialogBodyLevelButtonCustomize\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button> <button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"845,729,282,58\" data-pos=\"static\">Salli kaikki</button></div></div></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div></div></div>"
+ }
+}

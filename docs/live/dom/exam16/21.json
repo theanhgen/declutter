@@ -1,0 +1,62 @@
+{
+ "host": "www.cvkeskus.ee",
+ "country": "ee",
+ "lang": "et",
+ "pass": "second, rule off",
+ "ruleOff": "Onetrust",
+ "right": "\"Haldan seadeid\", then \"Salvesta minu valik\" with every group off",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    1222,
+    "1212 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1303,
+    "1293 ms reader: score 2 not about <div class=\"onetrust-pc-dark-filter ot-fade-in\"> floats · score 0 not about cookies · · switches 0, on 0 <div#onetrust-consent-sdk class=\"\"> edge named · score 12 · “Nõustun kõigi küpsistega” accept, “Haldan seadeid” other · s…"
+   ],
+   [
+    1305,
+    "1295 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "382,90,650,328",
+   "window": "1400,900"
+  },
+  "text": "🍪 Küpsised Kasutame küpsiseid, et parandada veebilehe toimivust. Lisaks küsime Sinult luba nii meie kui ka meie koostööpartnerite täiendavate statistika- ja turundusküpsiste kasutamiseks, et pakkuda Sulle personaalsemat kasutuskogemust. Küpsiste seadetes saad hallata oma eelistusi ja lisainfot näed ka küpsistekasutamise tingimustest. Nõustun kõigi küpsistega Haldan seadeid",
+  "buttons": [
+   {
+    "text": "kasutamise tingimustest.",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Nõustun kõigi küpsistega",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Haldan seadeid",
+    "tag": "button",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "div#onetrust-consent-sdk static 0,3848,1400,0",
+   "body.text-base.text-slate-500.font-body relative 0,0,1400,900",
+   "html.relative.h-full.scroll-smooth relative 0,0,1400,900"
+  ],
+  "html": "<div id=\"onetrust-banner-sdk\" class=\"otCenterRounded default vertical-align-content\" tabindex=\"0\" role=\"region\" aria-label=\"Cookie banner\" data-r=\"382,90,650,328\" data-pos=\"fixed\"><div class=\"ot-sdk-container\" role=\"alertdialog\" aria-describedby=\"onetrust-policy-text\" aria-modal=\"true\" aria-label=\"🍪 Küpsised\"><div class=\"ot-sdk-row\"><div id=\"onetrust-group-container\" class=\"ot-sdk-twelve ot-sdk-columns\"><div id=\"onetrust-policy\"><div class=\"banner-header\"><div class=\"banner_logo\" data-r=\"hidden\"></div></div><h2 id=\"onetrust-policy-title\">🍪 Küpsised</h2><div id=\"onetrust-policy-text\">Kasutame küpsiseid, et parandada veebilehe toimivust. Lisaks küsime Sinult luba nii meie kui ka meie koostööpartnerite täiendavate statistika- ja turundusküpsiste kasutamiseks, et pakkuda Sulle personaalsemat kasutuskogemust. Küpsiste seadetes saad hallata oma eelistusi ja lisainfot näed ka küpsiste<a class=\"ot-cookie-policy-link\" href=\"https://www.cvkeskus.ee/kupsised\" aria-label=\"Lisateave teie privaatsuse kohta, avaneb uuel vahekaardil\" data-r=\"551,282,199,25\" data-pos=\"static\">kasutamise tingimustest.</a></div></div></div><div id=\"onetrust-button-group-parent\" class=\"ot-sdk-twelve ot-sdk-columns\"><div id=\"onetrust-button-group\"><div class=\"banner-actions-container\"> <button id=\"onetrust-accept-btn-handler\" data-r=\"707,333,271,54\" data-pos=\"static\">Nõustun kõigi küpsistega</button></div><button id=\"onetrust-pc-btn-handler\" class=\"cookie-setting-link\" data-r=\"508,333,181,50\" data-pos=\"static\">Haldan seadeid</button></div></div><div id=\"onetrust-close-btn-container\"></div></div></div></div>"
+ }
+}

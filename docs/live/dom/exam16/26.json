@@ -1,0 +1,86 @@
+{
+ "host": "tryg.dk",
+ "country": "dk",
+ "lang": "da",
+ "pass": "second, rule off",
+ "ruleOff": "Onetrust",
+ "right": "\"AFSLÅ ALLE\" on the first screen",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    1464,
+    "1444 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1580,
+    "1567 ms reader: score 1 not about <ul class=\"top-navigation__menu\"> plain · score 1 not about cookies · · switches 0, on 0 <nav#block-mainnavigation-5 class=\"top-navigation block block-menu navigation menu--main\"> plain · score 1 not about cookies · · switches…"
+   ],
+   [
+    1583,
+    "1571 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    4050,
+    "4036 ms reader: score 7 <div class=\"onetrust-pc-dark-filter ot-fade-in\"> floats · score 0 not about cookies · · switches 0, on 0 <div#onetrust-consent-sdk class=\"\"> edge named · score 10 · “” other, “” other, “” other, “” other, “AFSLÅ ALLE” other, “ACCEPTÉR A…"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "413,45,575,664",
+   "window": "1400,900"
+  },
+  "text": "Denne hjemmeside bruger cookies Denne hjemmeside bruger cookies og lignende teknologier. både vores egne og fra vores samarbejdspartnere. Hvis du accepterer alle cookies, giver du lov til, at vi og vores cookiesamarbejdspartnere må bruge oplysninger om, hvordan du bruger hjemmesiden. Det gælder også de dele, du skal være logget ind for at se. Vi bruger cookies til at tilpasse indholdet til dig, lave statistik over brugen af siden, vise dig målrettet reklame - både her, på andre hjemmesider, sociale medier og via telefon. Hvis du klikker på et cookieformål nedenfor og derefter vælger \"Læs mere\", kan du se, hvem vi deler oplysninger med. Du kan altid trække dit samtykke tilbage via vores persondata- og cookiepolitik. Læs mere i vores persondata- og cookiepolitik eller i oversigten over cookies. Administrer indstillinger for samtykke Nødvendige cookies Altid aktive Statistiske cookies Personaliserede cookies Marketing cookies AFSLÅ ALLE ACCEPTÉR ALLE",
+  "buttons": [
+   {
+    "text": "persondata- og cookiepolitik",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "AFSLÅ ALLE",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "ACCEPTÉR ALLE",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "div#onetrust-consent-sdk static 0,4931,1400,0",
+   "body.private.path-frontpage.page-node-type-homepage static 0,0,1400,4931",
+   "html.private.touchevents.cssanimations static 0,0,1400,4931"
+  ],
+  "html": "<div id=\"onetrust-pc-sdk\" class=\"otPcCenter ot-fade-in ot-addtl-vendors not-iframe\" data-r=\"413,45,575,664\" data-pos=\"fixed\"><div role=\"dialog\" aria-modal=\"true\" aria-label=\"Denne hjemmeside bruger cookies\"><div class=\"ot-pc-header\"><div class=\"ot-pc-logo\"><img aria-label=\"Tryg logo\"></img></div></div><div id=\"ot-pc-content\" class=\"ot-pc-scrollbar ot-enbl-chr\" tabindex=\"-1\"><div class=\"ot-optout-signal ot-hide\" data-r=\"hidden\"></div><h2 id=\"ot-pc-title\">Denne hjemmeside bruger cookies</h2><div id=\"ot-pc-desc\"><p>Denne hjemmeside bruger cookies og lignende teknologier. både vores egne og fra vores samarbejdspartnere. Hvis du accepterer alle cookies, giver du lov til, at vi og vores cookiesamarbejdspartnere må bruge oplysninger om, hvordan du bruger hjemmesiden. Det gælder også de dele, du skal være logget ind for at se. Vi bruger cookies til at tilpasse indholdet til dig, lave statistik over brugen af siden, vise dig målrettet reklame - både her, på andre hjemmesider, sociale medier og via telefon.</p> <p>Hvis du klikker på et cookieformål nedenfor og derefter vælger \"Læs mere\", kan du se, hvem vi deler oplysninger med. Du kan altid trække dit samtykke tilbage via vores persondata- og cookiepolitik.</p> <p>Læs mere i vores <a href=\"https://tryg.dk/om-tryg/persondatapolitik\" class=\"ot_pc_cookiepolicylink\" tabindex=\"0\" data-r=\"537,357,155,17\" data-pos=\"static\">persondata- og cookiepolitik</a> eller i oversigten over cookies.</p></div><section class=\"ot-sdk-row ot-cat-grp\"><h3 id=\"ot-category-title\">Administrer indstillinger for samtykke</h3><div class=\"ot-accordion-layout ot-cat-item ot-vs-config\"><button aria-expanded=\"false\" aria-controls=\"ot-desc-id-C0001\" aria-labelledby=\"ot-header-id-C0001 ot-status-id-C0001\" data-r=\"446,442,510,47\" data-pos=\"absolute\"></button><div class=\"ot-acc-hdr ot-always-active-group\"><h4 class=\"ot-cat-header\" id=\"ot-header-id-C0001\">Nødvendige cookies</h4><div id=\"ot-status-id-C0001\" class=\"ot-always-active\">Altid aktive</div><div class=\"ot-arw-cntr\"><svg></svg></div></div><div class=\"ot-acc-grpcntr ot-acc-txt\" data-r=\"hidden\"></div></div><div class=\"ot-accordion-layout ot-cat-item ot-vs-config\"><button aria-expanded=\"false\" aria-controls=\"ot-desc-id-C0002\" aria-labelledby=\"ot-header-id-C0002\" data-r=\"446,491,510,51\" data-pos=\"absolute\"></button><div class=\"ot-acc-hdr\"><h4 class=\"ot-cat-header\" id=\"ot-header-id-C0002\">Statistiske cookies</h4><div class=\"ot-tgl\"><input type=\"checkbox\" name=\"ot-group-id-C0002\" id=\"ot-group-id-C0002\" role=\"switch\" class=\"category-switch-handler\" aria-labelledby=\"ot-header-id-C0002\" tabindex=\"0\" data-r=\"869,502,0,0\" data-pos=\"absolute\"></input> <label class=\"ot-switch\" for=\"ot-group-id-C0002\"><span class=\"ot-switch-nob\"></span> <span class=\"ot-label-txt\" data-r=\"hidden\"></span></label> </div><div class=\"ot-arw-cntr\"><svg></svg></div></div><div class=\"ot-acc-grpcntr ot-acc-txt\" data-r=\"hidden\"></div></div><div class=\"ot-accordion-layout ot-cat-item ot-vs-config\"><button aria-expanded=\"false\" aria-controls=\"ot-desc-id-C0003\" aria-labelledby=\"ot-header-id-C0003\" data-r=\"446,543,510,51\" data-pos=\"absolute\"></button><div class=\"ot-acc-hdr\"><h4 class=\"ot-cat-header\" id=\"ot-header-id-C0003\">Personaliserede cookies</h4><div class=\"ot-tgl\"><input type=\"checkbox\" name=\"ot-group-id-C0003\" id=\"ot-group-id-C0003\" role=\"switch\" class=\"category-switch-handler\" aria-labelledby=\"ot-header-id-C0003\" tabindex=\"0\" data-r=\"869,554,0,0\" data-pos=\"absolute\"></input> <label class=\"ot-switch\" for=\"ot-group-id-C0003\"><span class=\"ot-switch-nob\"></span> <span class=\"ot-label-txt\" data-r=\"hidden\"></span></label> </div><div class=\"ot-arw-cntr\"><svg></svg></div></div><div class=\"ot-acc-grpcntr ot-acc-txt\" data-r=\"hidden\"></div></div><div class=\"ot-accordion-layout ot-cat-item ot-vs-config\"><button aria-expanded=\"false\" aria-controls=\"ot-desc-id-BG53\" aria-labelledby=\"ot-header-id-BG53\" data-r=\"446,596,510,51\" data-pos=\"absolute\"></button><div class=\"ot-acc-hdr\"><h4 class=\"ot-cat-header\" id=\"ot-header-id-BG53\">Marketing cookies</h4><div class=\"ot-tgl\"><input type=\"checkbox\" name=\"ot-group-id-BG53\" id=\"ot-group-id-BG53\" role=\"switch\" class=\"category-switch-handler\" aria-labelledby=\"ot-header-id-BG53\" tabindex=\"0\" data-r=\"869,607,0,0\" data-pos=\"absolute\"></input> <label class=\"ot-switch\" for=\"ot-group-id-BG53\"><span class=\"ot-switch-nob\"></span> <span class=\"ot-label-txt\" data-r=\"hidden\"></span></label> </div><div class=\"ot-arw-cntr\"><svg></svg></div></div><div class=\"ot-acc-grpcntr ot-acc-txt\" data-r=\"hidden\"></div></div></section></div><section id=\"ot-pc-lst\" class=\"ot-hide ot-hosts-ui ot-pc-scrollbar ot-enbl-chr\" data-r=\"hidden\"></section><div class=\"ot-pc-footer ot-pc-scrollbar\"><div class=\"ot-btn-container\"><button class=\"ot-pc-refuse-all-handler\" tabindex=\"0\" data-r=\"423,659,172,40\" data-pos=\"static\">AFSLÅ ALLE</button> <button class=\"save-preference-btn-handler onetrust-close-btn-handler\" tabindex=\"0\" data-r=\"hidden\"></button><button id=\"accept-recommended-btn-handler\" tabindex=\"0\" data-r=\"805,659,172,40\" data-pos=\"relative\">ACCEPTÉR ALLE</button></div><div class=\"ot-pc-footer-logo\" data-r=\"hidden\"></div></div><span class=\"ot-scrn-rdr\" aria-atomic=\"true\" aria-live=\"polite\"></span></div></div>"
+ }
+}

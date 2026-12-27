@@ -1,0 +1,101 @@
+{
+ "host": "www.autotrack.nl",
+ "country": "nl",
+ "lang": "nl",
+ "pass": "second, rule off",
+ "ruleOff": "autoscout24",
+ "right": "\"Privacy instellingen\", then \"Alleen strikt noodzakelijk\" on the page that opens",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    1160,
+    "1156 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1254,
+    "1249 ms reader: settings “Privacy instellingen” <div#as24-cmp-popup class=\"_consent-popup_1qh8d_1\"> floats named · score 18 · “hier” other, “Privacy instellingen” settings, “Alles accepteren” accept · switches 0, on 0 <div class=\"\"> edge · score 17 · “hier” ot…"
+   ],
+   [
+    1254,
+    "1249 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1254,
+    "1250 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    1623,
+    "1619 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1992,
+    "1988 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    3671,
+    "1205 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    3712,
+    "1245 ms reader: sells something, not about cookies <section class=\"h-[56px] bg-yellow-500 px-5 flex justify-center w-full\"> plain · score -1 (wall) not about cookies · “Auto zoeken” other, “Autogids” other, “Hulp bij kopen” pay, “Mijn AutoTrack” other · switch…"
+   ],
+   [
+    3712,
+    "1246 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Wij gebruiken cookies. Zo vind je wat je nodig hebt. Om jou een zo goed mogelijke gebruikerservaring met de door ons aangeboden diensten te bieden, maken wij en derden gebruik van cookies en andere technologie (beide samen noemen wij vanaf nu: 'cookies'), om informatie over apparatuur en persoonsgegevens (bijv. IP-adressen) op te slaan en te gebruiken. Daardoor is het mogelijk om op jouw persoonlijke interesses afgestemde reclame te tonen, onze diensten te verbeteren en het gebruik daarvan te analyseren. Klik op de knop rechtsonder om akkoord te gaan met het gebruik van toestemmingsplichtige cookies en de daarmee samenhangende verwerking van persoonsgegevens. Ook kun je op de knop linksonder klikken om een nauwkeurige selectie over de cookies te maken of om de verwerking van persoonsgegevens te weigeren, voor zover deze op basis van een gerechtvaardigd belang plaatsvindt. Wil jij geen toestemming verlenen, klik dan hier. Cookies, apparaat- of soortgelijke online-identificatoren (bijv. login-identificatiemiddelen, willekeurig toegewezen identificatiemiddelen, netwerk-gebaseerde identificatiemiddelen) samen met andere informatie (bijv. browsertype en informatie, taal, schermgrootte, ondersteunde technologieën enz.) kunnen op uw apparaat worden opgeslagen of gelezen om dat apparaat telkens wanneer het verbinding maakt met een app of met een website te herkennen, voor een of meer van de hier gepresenteerde doeleinden. Je kunt jouw voorkeuren op ieder moment aanpassen en verleende",
+  "buttons": [
+   {
+    "text": "hier",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Privacybeleid",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Impressum",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Lijst met providers",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Privacy instellingen",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Alles accepteren",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "div static 0,4218,1400,0",
+   "body.__variable_537230.__variable_1f0fa7 static 0,0,1400,4218",
+   "html static 0,0,1400,4218"
+  ],
+  "html": "<div class=\"_consent-popup_1qh8d_1\" id=\"as24-cmp-popup\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"> <div class=\"_consent-popup-inner_1qh8d_21\" data-testid=\"as24-cmp-container\"> <div class=\"_scrollable-container_1qh8d_33\"> <p class=\"_headline_1qh8d_40\">Wij gebruiken cookies. Zo vind je wat je nodig hebt.</p> <p class=\"_content_1qh8d_49\">Om jou een zo goed mogelijke gebruikerservaring met de door ons aangeboden diensten te bieden, maken wij en derden gebruik van cookies en andere technologie (beide samen noemen wij vanaf nu: 'cookies'), om informatie over apparatuur en persoonsgegevens (bijv. IP-adressen) op te slaan en te gebruiken. Daardoor is het mogelijk om op jouw persoonlijke interesses afgestemde reclame te tonen, onze diensten te verbeteren en het gebruik daarvan te analyseren. Klik op de knop rechtsonder om akkoord te gaan met het gebruik van toestemmingsplichtige cookies en de daarmee samenhangende verwerking van persoonsgegevens. Ook kun je op de knop linksonder klikken om een nauwkeurige selectie over de cookies te maken of om de verwerking van persoonsgegevens te weigeren, voor zover deze op basis van een gerechtvaardigd belang plaatsvindt. Wil jij <b>geen toestemming verlenen</b>, klik dan <button class=\"_consent-decline_1qh8d_67\" data-testid=\"as24-cmp-decline-all-button\" data-r=\"717,478,26,18\" data-pos=\"static\">hier</button>.</p> <p class=\"_content_1qh8d_49\">Cookies, apparaat- of soortgelijke online-identificatoren (bijv. login-identificatiemiddelen, willekeurig toegewezen identificatiemiddelen, netwerk-gebaseerde identificatiemiddelen) samen met andere informatie (bijv. browsertype en informatie, taal, schermgrootte, ondersteunde technologieën enz.) kunnen op uw apparaat worden opgeslagen of gelezen om dat apparaat telkens wanneer het verbinding maakt met een app of met een website te herkennen, voor een of meer van de hier gepresenteerde doeleinden.</p> <p class=\"_content_1qh8d_49\">Je kunt jouw voorkeuren op ieder moment aanpassen en verleende toestemmingen herroepen door de Privacy Manager in ons privacybeleid te bezoeken.</p> <p class=\"_headingForPurposes_1qh8d_138\">Doelen</p> <p class=\"_content_1qh8d_49\">Precieze geolocatiegegevens en identificatie via het scannen van apparaten</p>  <p class=\"_content_1qh8d_49\">Gepersonaliseerde advertenties en content, advertentie- en contentmetingen, doelgroepenonderzoek en ontwikkeling van diensten</p>  <p class=\"_headingForPurposes_1qh8d_138\">Essentiële paginafuncties</p>  <p class=\"_content_1qh8d_49\">Wij of deze aanbieders gebruiken cookies of vergelijkbare tools en technologieën die noodzakelijk zijn voor essentiële sitefuncties en die de goede werking van de website garanderen. Ze worden doorgaans gebruikt als reactie op gebruikersactiviteit om belangrijke functies mogelijk te maken, zoals het instellen en beheren van inloggegevens of privacyvoorkeuren. Het gebruik van deze cookies of vergelijkbare technologieën kan normaal gesproken niet worden uitgeschakeld. Bepaalde browsers kunnen deze cookies of vergelijkbare tools echter blokkeren of u hierover waarschuwen. Het blokkeren van deze c</p>  <p class=\"_headingForPurposes_1qh8d_138\">Geavanceerde paginafuncties</p> <p class=\"_content_1qh8d_49\">Wij en derden gebruiken verschillende technologische middelen, waaronder cookies en vergelijkbare tools op onze website, om u uitgebreide sitefuncties aan te bieden en een verbeterde gebruikerservaring te garanderen. Via deze uitgebreide functionaliteiten maken we het mogelijk om ons aanbod te personaliseren - bijvoorbeeld om uw zoekopdrachten bij een later bezoek voort te zetten, om u geschikte aanbiedingen in uw regio te tonen of om gepersonaliseerde advertenties en berichten te verstrekken en te evalueren. Wij slaan uw e-mailadres lokaal op wanneer u dit opgeeft voor opgeslagen zoekopdracht</p>  <p class=\"_content_1qh8d_49\">We werken met 261 aanbieders.</p> </div> <div class=\"_legalDisclosure_1qh8d_128\"> <a href=\"https://www.autotrack.nl/privacy-policy\" aria-label=\"Privacybeleid(opent in een nieuw venster)\" data-r=\"493,733,92,17\" data-pos=\"static\">Privacybeleid</a> | <a href=\"https://www.autotrack.nl/contact\" aria-label=\"Impressum(opent in een nieuw venster)\" data-r=\"599,733,75,17\" data-pos=\"static\">Impressum</a> | <a href=\"https://www.autotrack.nl/consent-management/\" aria-label=\"Lijst met providers(opent in een nieuw venster)\" data-r=\"689,733,125,17\" data-pos=\"static\">Lijst met providers</a> </div> <div class=\"_acceptance-buttons_1qh8d_85\"> <button class=\"_consent-settings_1qh8d_103\" data-testid=\"<long>\" data-r=\"493,769,203,40\" data-pos=\"static\">Privacy instellingen</button> <button class=\"_consent-accept_1qh8d_114\" data-testid=\"as24-cmp-accept-all-button\" data-r=\"704,769,203,40\" data-pos=\"static\">Alles accepteren</button> </div> </div> </div>"
+ }
+}

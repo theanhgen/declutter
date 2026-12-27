@@ -1,0 +1,94 @@
+{
+ "host": "www.laprovinciadicomo.it",
+ "country": "it",
+ "lang": "it",
+ "pass": "first",
+ "right": "\"Gestisci Opzioni\", then \"Accetto I Selezionat[i]\" with every group off",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "",
+  "lines": [
+   [
+    2069,
+    "2061 ms gate: a rule has the banner pubtech"
+   ],
+   [
+    2148,
+    "2138 ms rule pubtech ended, result false: pressed no answer, the reader is asked"
+   ],
+   [
+    2376,
+    "2368 ms reader: loaded to take over from pubtech turn 0 → 2"
+   ],
+   [
+    2436,
+    "2428 ms reader: settings “Gestisci Opzioni” <div#pubtech-cmp class=\"pt-00A pt-huU pt-gnI pt-EI2\"> floats named · score 16 · “1759 fornitori” other, “Gestisci Opzioni” settings, “Accetta Tutti” accept · switches 0, on 0 <div class=\"pt-7dn\"> plain · score 12 · “…"
+   ],
+   [
+    2437,
+    "2428 ms take over: reader on its way"
+   ],
+   [
+    4202,
+    "4189 ms reader: loaded to take over from pubtech turn 2 → 2"
+   ],
+   [
+    4928,
+    "4920 ms reader: the settings button did something"
+   ],
+   [
+    11237,
+    "11228 ms reader: nothing to press in the settings: no button Accetto I Selezionat=save, Accetta Tutti=accept <div#pubtech-cmp class=\"pt-00A pt-huU pt-gnI pt-EI2\"> floats named · score 12 · “Indietro” other, “Tecnici” other, “Funzionalità” other, “Esperienza Ut…"
+   ],
+   [
+    11237,
+    "11228 ms reader: pressed, the banner is still there 1"
+   ],
+   [
+    11237,
+    "11228 ms reader: puts the settings away again"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "La tua privacy è la nostra priorità Questo sito web utilizza cookie: a) necessari (tecnici) per l'uso del sito e dei servizi annessi; b) facoltativi (analitici e di profilazione, anche di terze parti, per mostrarti annunci personalizzati in base alle tue abitudini di navigazione) previo consenso. Il loro utilizzo è regolato dalla relativa cookie policy, leggi cliccando qui. Per il consenso ai cookies facoltativi puoi accettarli tutti cliccando sul bottone Accetta tutti qui di seguito. Cliccando su Gestisci opzioni è possibile accedere al pannello di controllo e rifiutare tutti i cookie (anche di profilazione); Se rifiuti tutto, userai solo i cookie tecnici di default. Qui la lista dei 1759 fornitori. Le tue preferenze si applicheranno solo a questo sito web. Gestisci Opzioni Accetta Tutti",
+  "buttons": [
+   {
+    "text": "leggi cliccando qui",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "1759 fornitori",
+    "tag": "a",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Gestisci Opzioni",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Accetta Tutti",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "body.skin.provincia.primary-section static 1,1,1398,14217",
+   "html static 0,0,1400,14219"
+  ],
+  "html": "<div id=\"pubtech-cmp\" class=\"pt-00A pt-huU pt-gnI pt-EI2\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div role=\"dialog\" tabindex=\"-1\" aria-label=\"Consent Management Platform\" class=\"pt-A5s\"><div class=\"pt-7dn\"><div class=\"pt-VzQ pt-ioc\"><div class=\"pt-nGg\"><div class=\"pt-6JV\"><div class=\"pt-xTH pt-rSJ pt-TTn\"></div></div></div><div class=\"pt-QqA pt-xTH pt-LmH\"></div><div class=\"pt-GHI\"><div class=\"pt-lK7\" role=\"heading\" aria-level=\"1\">La tua privacy è la nostra priorità</div></div></div><div id=\"pt-msg\" class=\"pt-xXb pt-gWP\" role=\"none presentation\" tabindex=\"-1\"><div class=\"pt-ufy\"><div role=\"presentation\">Questo sito web utilizza cookie: a) necessari (tecnici) per l'uso del sito e dei servizi annessi; b) facoltativi (analitici e di profilazione, anche di terze parti, per mostrarti annunci personalizzati in base alle tue abitudini di navigazione) previo consenso.Il loro utilizzo è regolato dalla relativa cookie policy, <a href=\"https://laprovinciadicomo.it/publisher/privacy/section/\" class=\"pt--Bh\" data-r=\"443,663,123,17\" data-pos=\"static\">leggi cliccando qui</a>.Per il consenso ai cookies facoltativi puoi accettarli tutti cliccando sul bottone Accetta tutti qui di seguito. Cliccando su Gestisci opzioni è possibile accedere al pannello di controllo e rifiutare tutti i cookie (anche di profilazione); Se rifiuti tutto, userai solo i cookie tecnici di default. Qui la lista dei <a role=\"button\" tabindex=\"0\" class=\"partners-shortcut pt--Bh\" data-r=\"835,702,88,17\" data-pos=\"static\">1759 fornitori</a>. Le tue preferenze si applicheranno solo a questo sito web.</div></div></div><p aria-hidden=\"true\" tabindex=\"-1\"> </p><div class=\"pt-mH-\"><div class=\"pt--0j pt-jRG\"><div id=\"pt-actions\" class=\"pt-Q86\"><button class=\"pt-ocR pt-GfL pt-oke pt-Tnt pt-7AM pt-rIC\" id=\"pt-more-options\" data-r=\"100,835,234,61\" data-pos=\"relative\">Gestisci opzioni</button><button class=\"pt-uXh pt-GfL pt-ky2 pt--mf pt-7AM\" id=\"pt-accept-all\" data-r=\"334,835,206,61\" data-pos=\"relative\">Accetta tutti</button></div></div></div></div></div></div>"
+ }
+}

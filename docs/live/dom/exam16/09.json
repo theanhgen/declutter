@@ -1,0 +1,194 @@
+{
+ "host": "www.kouvolansanomat.fi",
+ "country": "fi",
+ "lang": "fi",
+ "pass": "second, rule off",
+ "ruleOff": "gravito",
+ "right": "\"Muokkaa valintoja\", then \"Jatka välttämättömillä\". The tab \"Yleiset valinnat\" was taken for the settings",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "",
+  "lines": [
+   [
+    2583,
+    "2578 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2659,
+    "2654 ms reader: settings “Yleiset valinnat” <div class=\"gravitoCMP-opaque-container\"> floats named · score 18 · “Yleiset valinnat” settings, “Yksityiskohtaiset valinnat” settings, “Hyväksy kaikki” accept, “Muokkaa valintoja” settings · switches 0, on 0 <div#gr…"
+   ],
+   [
+    2659,
+    "2655 ms gate: look 3 a box about cookies, reader on its way"
+   ],
+   [
+    5155,
+    "5150 ms reader: the settings did not open, pressed once more like a mouse"
+   ],
+   [
+    11510,
+    "11506 ms reader: nothing to press in the settings: no button Hyväksy kaikki=accept, Muokkaa valintoja=settings <div class=\"gravitoCMP-opaque-container\"> floats named · score 18 · “Yleiset valinnat” settings, “Yksityiskohtaiset valinnat” settings, “Hyväksy kaik…"
+   ],
+   [
+    11510,
+    "11506 ms reader: pressed, the banner is still there 2"
+   ],
+   [
+    11510,
+    "11506 ms reader: puts the settings away again"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Yleiset valinnat Yksityiskohtaiset valinnat Tarvitsemme suostumuksesi tarjotaksemme kotimaista sisältöä Mediakonserni Keskisuomalainen ja sen valikoidut kumppanit (59) käyttävät evästeitä ja käsittelevät henkilötietoja, kuten eväste- ja tai mobiilitunnisteita, kohdennetun mainonnan ja personoidun sisällön näyttämiseen, mainonnan ja sisällön mittaamiseen, yleisötutkimukseen ja palvelujen kehittämiseen. Tarkoitusten toteuttamiseksi voidaan käyttää tarkkoja sijaintitietoja ja laitteen ominaisuuksia tunnistamista varten. Voimme yhdistää evästeillä kerättyjä verkkokäyttäytymistietoja muissa yhteyksissä kerättyihin henkilötietoihin. Painamalla ”Hyväksy kaikki” annat suostumuksesi yllä mainittuihin tarkoituksiin tällä sivustolla. Ilman suostumustasi sisältöä tai mainontaa ei personoida, mutta näet yhtä paljon mainontaa kuin aiemmin. Huomaathan, että erityiset tarkoitukset ovat välttämättömiä ja ovat käytössä aina. Ei-välttämättömien evästeiden asettaminen (tietojen tallentaminen laitteelle ja/tai laitteella olevien tietojen käyttö) perustuu suostumukseen, mutta joidenkin kumppanien osalta evästeillä kerätyn datan jatkokäyttö voi perustua oikeutettuun etuun. Voit tehdä tarkempia valintoja ja vastustaa oikeutettuun etuun perustuvaa käsittelyä painamalla alla ”Muokkaa valintoja” tai siirtymällä ”Yksityiskohtaiset valinnat” -välilehdelle. Voit myöhemmin muuttaa valintojasi, kuten peruuttaa antamasi suostumuksen, valitsemalla sivuston alalaidasta ”Evästeasetukset”. Hyväksy kaikki Muokkaa",
+  "buttons": [
+   {
+    "text": "Yleiset valinnat",
+    "tag": "button",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Yksityiskohtaiset valinnat",
+    "tag": "button",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Hyväksy kaikki",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Muokkaa valintoja",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Tietosuojalauseke",
+    "tag": "a",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "div#gravitoCMPRoot static 0,11899,1400,0",
+   "body.diks-body.diks-body--page-type-front-page.gravitoCMP-isOpen static 0,81,1400,11818",
+   "html.diks-js.diks-site--kouvolansanomat.diks-user--is-not-logged-in static 0,0,1400,11899"
+  ],
+  "html": "<div class=\"gravitoCMP-opaque-container\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div id=\"gravitoCMP-tab-container-id\" role=\"dialog\" tabindex=\"-1\" aria-labelledby=\"gravitoCMP-modal-title\" aria-describedby=\"gravitoCMP-modal-description\" aria-modal=\"true\" class=\"gravitoCMP-tab-container\"><div class=\"gravitoCMP-brand-header\"><div class=\"gravitoCMP-logo-div\"><img aria-label=\"Mediakonserni Keskisuomalainen\"></img></div></div><div role=\"tablist\" class=\"gravitoCMP-tabs-div\"><button id=\"gravitoCMP-tab-0\" type=\"button\" role=\"tab\" aria-selected=\"true\" aria-controls=\"gravitoCMP-tab-panel-0\" class=\"gravitoCMP-tab active\" data-r=\"402,194,143,50\" data-pos=\"static\">Yleiset valinnat</button><button id=\"gravitoCMP-tab-1\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-controls=\"gravitoCMP-tab-panel-1\" class=\"gravitoCMP-tab \" data-r=\"547,192,206,50\" data-pos=\"static\">Yksityiskohtaiset valinnat</button></div><span role=\"tabpanel\" id=\"gravitoCMP-tab-panel-0\" aria-labelledby=\"gravitoCMP-tab-0\" class=\"gravitoCMP-tab-content-wrapper\" data-r=\"hidden\"></span><div class=\"gravitoCMP-tab-footer\"><div class=\"gravitoCMP-footer-logo-div\" data-r=\"hidden\"></div><div class=\"gravitoCMP-footer-links \"><a href=\"https://www.keskisuomalainen.com/tietosuojalauseke/\" class=\"gravitoCMP-text-dark\" data-r=\"867,737,117,17\" data-pos=\"static\">Tietosuojalauseke</a></div></div></div></div>"
+ },
+ "settingsPressed": "Muokkaa valintoja",
+ "second": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Yleiset valinnat Yksityiskohtaiset valinnat Yksityiskohtaiset valinnat Alla voit tehdä yksityiskohtaisia valintoja ja myös vastustaa tietojen käsittelyn oikeutettua perustetta, jos katsot sen aiheettomaksi. Voit myöhemmin muuttaa valintojasi valitsemalla sivuston alalaidasta ”Evästeasetukset”. Tarkoitukset ja ominaisuudet Kumppanit Tässä pääset tutustumaan yksityiskohtaisesti, mihin käyttötarkoituksiin hyödynnämme tietojasi ja millaisia ominaisuuksia ne mahdollistavat. Mediakonserni Keskisuomalaisen evästeet Välttämättömät evästeet Analytiikka- ja yleisömittausevästeet Suostumus Mainosevästeet Suostumus Tarkoitukset Tietojen tallentaminen laitteelle ja/tai laitteella olevien tietojen käyttö 52 kumppania voi käyttää tätä Suostumus Rajoitettuihin tietoihin ja mainonnan mittaukseen perustuva mainonta Suostumus Oikeutettu etu Kohdennettu mainonta Suostumus Personoitu sisältö, sisällön mittaaminen, yleisötutkimus ja palvelujen kehittäminen Suostumus Oikeutettu etu Erityistarkoitukset Tietoturva, väärinkäytösten ehkäiseminen ja virheiden korjaaminen 47 kumppania voi käyttää tätä Tietojasi voidaan käyttää epätavallisen ja mahdollisesti petollisen toiminnan valvontaan ja ehkäisyyn (esimerkiksi mainonta, bottien mainosklikkaukset) sekä järjestelmien ja prosessien asianmukaisen ja turvallisen toiminnan varmistamiseen. Niitä voidaan käyttää myös sellaisten mahdollisten ongelmien korjaamiseen, joita sinä, julkaisija tai mainostaja saatatte kohdata sisällön ja mainosten toimituksessa ja v",
+  "buttons": [
+   {
+    "text": "Close",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Yleiset valinnat",
+    "tag": "button",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Yksityiskohtaiset valinnat",
+    "tag": "button",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Tarkoitukset ja ominaisuudet",
+    "tag": "button",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Kumppanit",
+    "tag": "button",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Välttämättömät evästeet",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Analytiikka- ja yleisömittausevästeet",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Mainosevästeet",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Tietojen tallentaminen laitteelle ja/tai laitteella olevien tietojen käyttö",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "52 kumppania voi käyttää tätä",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Rajoitettuihin tietoihin ja mainonnan mittaukseen perustuva mainonta",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Kohdennettu mainonta",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Hyväksy kaikki",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Jatka välttämättömillä",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Hyväksy valitut",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Tietosuojalauseke",
+    "tag": "a",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "div#gravitoCMPRoot static 0,11899,1400,0",
+   "body.diks-body.diks-body--page-type-front-page.gravitoCMP-isOpen static 0,81,1400,11818",
+   "html.diks-js.diks-site--kouvolansanomat.diks-user--is-not-logged-in static 0,0,1400,11899"
+  ],
+  "html": "<div class=\"gravitoCMP-opaque-container\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div id=\"gravitoCMP-tab-container-id\" role=\"dialog\" tabindex=\"-1\" aria-labelledby=\"gravitoCMP-modal-title\" aria-describedby=\"gravitoCMP-modal-description\" aria-modal=\"true\" class=\"gravitoCMP-tab-container\"><div class=\"gravitoCMP-brand-header\"><div class=\"gravitoCMP-logo-div\"><img aria-label=\"Mediakonserni Keskisuomalainen\"></img></div><button aria-label=\"Close\" class=\"gravitoCMP-close-btn gravitoCMP-text-dark \" data-r=\"944,53,48,48\" data-pos=\"absolute\"><svg></svg></button></div><div role=\"tablist\" class=\"gravitoCMP-tabs-div\"><button id=\"gravitoCMP-tab-0\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-controls=\"gravitoCMP-tab-panel-0\" class=\"gravitoCMP-tab \" data-r=\"400,110,137,50\" data-pos=\"static\">Yleiset valinnat</button><button id=\"gravitoCMP-tab-1\" type=\"button\" role=\"tab\" aria-selected=\"true\" aria-controls=\"gravitoCMP-tab-panel-1\" class=\"gravitoCMP-tab active\" data-r=\"537,110,218,50\" data-pos=\"static\">Yksityiskohtaiset valinnat</button></div><span role=\"tabpanel\" id=\"gravitoCMP-tab-panel-1\" aria-labelledby=\"gravitoCMP-tab-1\" class=\"gravitoCMP-tab-content-wrapper\" data-r=\"hidden\"></span><div class=\"gravitoCMP-tab-footer\"><div class=\"gravitoCMP-footer-logo-div\" data-r=\"hidden\"></div><div class=\"gravitoCMP-footer-links \"><a href=\"https://www.keskisuomalainen.com/tietosuojalauseke/\" class=\"gravitoCMP-text-dark\" data-r=\"867,819,117,17\" data-pos=\"static\">Tietosuojalauseke</a></div></div></div></div>"
+ }
+}

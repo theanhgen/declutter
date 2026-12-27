@@ -1,0 +1,52 @@
+{
+ "host": "center.lv",
+ "country": "lv",
+ "lang": "lv",
+ "pass": "first",
+ "right": "\"Pielāgot\", then the choice there (second screen not recorded)",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    2145,
+    "2141 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2182,
+    "2178 ms reader: score 4 <div#consent_gdpr class=\"lib_over\"> floats named · score 5 · “Pielāgot” settings, “Piekrītu!” accept · switches 0, on 0 <div class=\"body\"> plain · score 4 · “Pielāgot” settings, “Piekrītu!” accept · switches 0, on 0 <div class=\"\"> plain…"
+   ],
+   [
+    2183,
+    "2179 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "100",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Center grib cepumus! Mums ir nepieciešamas sīkdatnes, lai nodrošinātu pilnvērtīgu lapas funkcionalitāti, taču ir iespējams individuāli pielāgot statistikai un mārketingam paredzētās sīkdatnes. Tie ir pāris nekaitīgi konfigurācijas parametri, ko uz neilgu laika brīdi uzglabā jūsu pārlūks, lai, piemēram, spētu iegaumēt grozā ieliktās preces. Pielāgot Piekrītu!",
+  "buttons": [
+   {
+    "text": "Pielāgot",
+    "tag": "a"
+   },
+   {
+    "text": "Piekrītu!",
+    "tag": "a"
+   }
+  ],
+  "ancestors": [
+   "body relative 0,0,1400,2776",
+   "html static 0,0,1400,2776"
+  ],
+  "html": "<div class=\"lib_over\" id=\"consent_gdpr\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div><div class=\"body\"><p><img aria-label=\"Cookie\"></img></p><p class=\"title\">Center grib cepumus!</p><p class=\"intro\">Mums ir nepieciešamas sīkdatnes, lai nodrošinātu pilnvērtīgu lapas funkcionalitāti, taču ir iespējams individuāli pielāgot statistikai un mārketingam paredzētās sīkdatnes. Tie ir pāris nekaitīgi konfigurācijas parametri, ko uz neilgu laika brīdi uzglabā jūsu pārlūks, lai, piemēram, spētu iegaumēt grozā ieliktās preces.</p><form class=\"lib_form\"><a href=\"\" data-r=\"370,581,68,20\" data-pos=\"static\">Pielāgot</a><label><a href=\"\" class=\"accept\" data-r=\"881,571,149,40\" data-pos=\"static\">Piekrītu!</a></label></form></div></div></div>"
+ }
+}

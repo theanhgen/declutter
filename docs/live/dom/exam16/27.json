@@ -1,0 +1,61 @@
+{
+ "host": "online.ekdd.gr",
+ "country": "gr",
+ "lang": "el",
+ "pass": "second, rule off",
+ "ruleOff": "cookie-notice-wp",
+ "right": "\"ΑΠΟΚΛΕΙΣΜΟΣ COOKIES ΤΡΙΤΩΝ\" (block third-party cookies) on the first screen",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    4054,
+    "3956 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    4226,
+    "4133 ms reader: score 6 not about <div class=\"container\"> plain · score 0 not about cookies · · switches 0, on 0, unsure <div class=\"whb-row whb-top-bar whb-sticky-row whb-with-bg whb-without-b\"> plain · score 0 not about cookies · · switches 0, on 0, unsure <…"
+   ],
+   [
+    4391,
+    "4281 ms gate: look 2 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "100000",
+   "rect": "0,844,1400,56",
+   "window": "1400,900"
+  },
+  "text": "Ο ιστότοπος χρησιμοποιεί cookies για τη βελτίωση της λειτουργικότητάς του και για την ανάλυση της επισκεψιμότητάς του (Google Analytics).ΣΥΜΦΩΝΩΑΠΟΚΛΕΙΣΜΟΣ COOKIES ΤΡΙΤΩΝΠΟΛΙΤΙΚΗ ΑΠΟΡΡΗΤΟΥ",
+  "buttons": [
+   {
+    "text": "ΣΥΜΦΩΝΩ",
+    "tag": "a",
+    "kind": "accept"
+   },
+   {
+    "text": "ΑΠΟΚΛΕΙΣΜΟΣ COOKIES ΤΡΙΤΩΝ",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "ΠΟΛΙΤΙΚΗ ΑΠΟΡΡΗΤΟΥ",
+    "tag": "a",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "body.home.page-template-default.page static 0,0,1400,6470",
+   "html.js_active.vc_desktop.vc_transform static 0,0,1400,6470"
+  ],
+  "html": "<div id=\"cookie-notice\" role=\"banner\" class=\"cookie-revoke-hidden cn-position-bottom cn-effect-fade cookie-notice-visible\" aria-label=\"Cookie Notice\" data-r=\"0,844,1400,56\" data-pos=\"fixed\"><div class=\"cookie-notice-container\"><span id=\"cn-notice-text\" class=\"cn-text-container\">Ο ιστότοπος χρησιμοποιεί cookies για τη βελτίωση της λειτουργικότητάς του και για την ανάλυση της επισκεψιμότητάς του (Google Analytics).</span><span id=\"cn-notice-buttons\" class=\"cn-buttons-container\"><a href=\"\" id=\"cn-accept-cookie\" data-cookie-set=\"accept\" class=\"cn-set-cookie cn-button bootstrap button\" data-r=\"868,859,87,26\" data-pos=\"relative\">Συμφωνω</a><a href=\"\" id=\"cn-refuse-cookie\" data-cookie-set=\"refuse\" class=\"cn-set-cookie cn-button bootstrap button\" data-r=\"968,859,224,26\" data-pos=\"relative\">Αποκλεισμος cookies τριτων</a><a href=\"https://www.ekdd.gr/privacy-policy\" id=\"cn-more-info\" class=\"cn-more-info cn-button bootstrap button\" data-r=\"1206,859,163,26\" data-pos=\"relative\">ΠΟΛΙΤΙΚΗ ΑΠΟΡΡΗΤΟΥ</a></span></div> <div class=\"cookie-revoke-container\" data-r=\"hidden\"></div> </div>"
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "host": "ebag.bg",
+ "country": "bg",
+ "lang": "bg",
+ "pass": "second, rule off",
+ "ruleOff": "Cybotcookiebot",
+ "right": "\"Персонализация\", then \"Позволи избора\" with every group off",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "",
+  "lines": [
+   [
+    1726,
+    "1720 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1908,
+    "1903 ms reader: settings “Персонализация” <div#CybotCookiebotDialogBodyUnderlay class=\"\"> floats named · score 0 not about cookies · · switches 0, on 0 <dialog#CybotCookiebotDialogModal class=\"\"> floats named · score 19 · “Затвори банера” close, “Съгласие” acc…"
+   ],
+   [
+    1908,
+    "1904 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1910,
+    "1905 ms gate: look 2 a box about cookies, reader on its way"
+   ],
+   [
+    2314,
+    "2307 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    4802,
+    "4797 ms reader: the settings button did something"
+   ],
+   [
+    12593,
+    "12587 ms reader: nothing to press in the settings: score 5 <div#CybotCookiebotDialogBodyUnderlay class=\"\"> floats named · score 0 not about cookies · · switches 0, on 0 <dialog#CybotCookiebotDialogModal class=\"\"> floats named · score 18 · “Затвори банера” clos…"
+   ],
+   [
+    12593,
+    "12588 ms reader: pressed, the banner is still there 1"
+   ],
+   [
+    12593,
+    "12588 ms reader: puts the settings away again"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "auto",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Съгласие Детайли За приложението Настоящият сайт използва \"бисквитки\" Използваме „бисквитки“, за да персонализираме съдържанието и рекламите, да предоставяме функции на социални медии и да анализираме трафика си. Също така споделяме информация за начина, по който използвате сайта ни, с партньорските си социални медии, рекламните си партньори и партньори за анализ, които може да я комбинират с друга предоставена им от Вас информация или с такава, която са събрали от ползването от Ваша страна на услугите им. Персонализация Разреши всички",
+  "buttons": [
+   {
+    "text": "Cookiebot от Usercentrics - отваря се в нов прозорец",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Затвори банера",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Съгласие",
+    "tag": "a",
+    "role": "tab",
+    "kind": "accept"
+   },
+   {
+    "text": "Детайли",
+    "tag": "a",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "За приложението",
+    "tag": "a",
+    "role": "tab",
+    "kind": "other"
+   },
+   {
+    "text": "Персонализация",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Разреши всички",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "body static 0,0,1400,19594",
+   "html. static 0,0,1400,19594"
+  ],
+  "html": "<dialog id=\"CybotCookiebotDialogModal\" aria-labelledby=\"CybotCookiebotDialogBodyContentTitle\" open=\"\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div id=\"CybotCookiebotDialog\" name=\"CybotCookiebotDialog\" tabindex=\"-1\" class=\"CybotCloseButtonEnabled CybotCookiebotDialogActive\"><div class=\"CybotCookiebotDialogContentWrapper\"><div id=\"CybotCookiebotDialogHeader\"><div id=\"CybotCookiebotDialogHeaderLogosWrapper\"><div id=\"CybotCookiebotDialogPoweredbyLink\"><img aria-label=\"лого\"></img></div><a href=\"https://www.cookiebot.com/en/what-is-behind-powered-by-cookiebot/\" id=\"CybotCookiebotDialogPoweredbyCybot\" aria-label=\"Cookiebot от Usercentrics - отваря се в нов прозорец\" data-r=\"902,257,175,30\" data-pos=\"static\"><svg></svg></a></div><button class=\"CybotCookiebotBannerCloseButton\" aria-label=\"Затвори банера\" data-r=\"1114,265,14,14\" data-pos=\"static\"><svg></svg></button></div><div id=\"CybotCookiebotDialogNav\" class=\"CybotCookiebotScrollAreaSide\"><div class=\"CybotCookiebotFader CybotCookiebotFaderLeft\" data-r=\"hidden\"></div><div class=\"CybotCookiebotFader CybotCookiebotFaderRight\" data-r=\"hidden\"></div><ul id=\"CybotCookiebotDialogNavList\" class=\"CybotCookiebotDialogNavItems\" role=\"tablist\"><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavDeclaration\" class=\"CybotCookiebotDialogNavItemLink CybotCookiebotDialogActive\" href=\"\" tabindex=\"0\" role=\"tab\" aria-selected=\"true\" aria-controls=\"CybotCookiebotDialogBody\" data-r=\"250,311,300,60\" data-pos=\"static\">Съгласие</a></li><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavDetails\" class=\"CybotCookiebotDialogNavItemLink\" href=\"\" tabindex=\"-1\" role=\"tab\" aria-selected=\"false\" aria-controls=\"CybotCookiebotDialogTabContentDetails\" data-r=\"550,311,300,60\" data-pos=\"static\">Детайли</a></li><li id=\"CybotCookiebotDialogNavItemAdSettings\" class=\"CybotCookiebotDialogNavItem CybotCookiebotDialogHide\" role=\"presentation\" data-r=\"hidden\"></li><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavAbout\" class=\"CybotCookiebotDialogNavItemLink\" href=\"\" tabindex=\"-1\" role=\"tab\" aria-selected=\"false\" aria-controls=\"CybotCookiebotDialogDetailBodyContentTextAbout\" data-r=\"850,311,300,60\" data-pos=\"static\">За приложението</a></li></ul></div><div id=\"CybotCookiebotDialogTabContent\"><div id=\"CybotCookiebotDialogBody\" class=\"CybotCookiebotDialogTabPanel\" role=\"tabpanel\" aria-labelledby=\"CybotCookiebotDialogNavDeclaration\"><div class=\"CybotCookiebotScrollContainer\"><div id=\"CybotCookiebotDialogBodyContent\" class=\"CybotCookiebotScrollArea\"><div class=\"CybotCookiebotFader\" aria-hidden=\"true\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyContentTitle\" class=\"CybotCookiebotDialogBodyContentHeading\" role=\"heading\" aria-level=\"2\">Настоящият сайт използва \"бисквитки\"</div><div id=\"CybotCookiebotDialogBodyContentText\">Използваме „бисквитки“, за да персонализираме съдържанието и рекламите, да предоставяме функции на социални медии и да анализираме трафика си. Също така споделяме информация за начина, по който използвате сайта ни, с партньорските си социални медии, рекламните си партньори и партньори за анализ, които може да я комбинират с друга предоставена им от Вас информация или с такава, която са събрали от ползването от Ваша страна на услугите им.</div><button type=\"button\" id=\"CybotCookiebotDialogBodyContentTextToggle\" class=\"CybotCookiebotDialogHide\" aria-expanded=\"false\" data-r=\"hidden\"></button></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div><div class=\"CybotCookiebotDialogGpcContainer\" data-r=\"hidden\"></div><div class=\"CybotCookiebotDialogBodyBottomWrapper\"><div id=\"CybotCookiebotDialogBodyLevelWrapper\" class=\"CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyEdgeMoreDetails\" data-r=\"hidden\"></div></div></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div><div id=\"CybotCookiebotDialogFooter\" class=\"CybotCookiebotScrollContainer\"><div class=\"CybotCookiebotScrollArea\"><div id=\"CybotCookiebotDialogBodyButtons\"><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper CybotCookiebotDialogBodyContentControlsWrapper CybotCooki\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyButtonsWrapper\"><button id=\"CybotCookiebotDialogBodyButtonDecline\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button> <button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button> <button id=\"CybotCookiebotDialogBodyLevelButtonCustomize\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"556,585,282,58\" data-pos=\"static\">Персонализация<div class=\"CybotCookiebotDialogArrow\"></div></button> <button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"845,585,282,58\" data-pos=\"static\">Разреши всички</button></div></div></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div><button id=\"<long>\" class=\"CybotCookiebotBannerCloseButton\" aria-label=\"Затвори банера\" data-r=\"hidden\"></button></div></div><div id=\"CybotCookiebotDialogBodyUnderlay\"></div></dialog>"
+ },
+ "settingsPressed": "Персонализация",
+ "second": {
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "auto",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Съгласие Детайли За приложението Детайли Строго необходими 18 Строго необходимите \"бисквитки\" правят работата на сайта възможна, като подпомагат основни функции от рода на навигацията между страниците и достъпа до защитените части на сайта. Настоящият сайт не може да работи правилно без такива \"бисквитки\". Функционални 1 \"Бисквитките\" за функционалност дават възможност на сайта да запомня информация, която променя начина, по който сайтът се държи или изглежда, като например предпочитаният от Вас език или региона, в който се намирате. Статистически 5 Статистическите \"бисквитки\" помагат на собствениците на сайтове да научават как посетителите си взаимодействат със сайтовете, като събират и докладват анонимна информация. Маркетингови 57 Маркетинговите \"бисквитки\" се използват за проследяване на посетителите между отделни сайтове. Целта им е показването на реклами, които имат отношение към индивидуалния потребител и са привлекателни за него, като това ги прави по-ценни за издателите на реклами и рекламодатели-трети страни. Некласифицирани 8 Некласифицираните \"бисквитки\" са такива, които се намират в процес на класификация заедно с техните доставчици. Последната актуализация на декларацията за използване на \"бисквитки\" е от 7.12.26 г. от Cookiebot Позволи избора Разреши всички",
+  "buttons": [
+   {
+    "text": "Cookiebot от Usercentrics - отваря се в нов прозорец",
+    "tag": "a"
+   },
+   {
+    "text": "Затвори банера",
+    "tag": "button"
+   },
+   {
+    "text": "Съгласие",
+    "tag": "a"
+   },
+   {
+    "text": "Детайли",
+    "tag": "a"
+   },
+   {
+    "text": "За приложението",
+    "tag": "a"
+   },
+   {
+    "text": "Строго необходими 18",
+    "tag": "button"
+   },
+   {
+    "text": "Функционални 1",
+    "tag": "button"
+   },
+   {
+    "text": "Статистически 5",
+    "tag": "button"
+   },
+   {
+    "text": "Маркетингови 57",
+    "tag": "button"
+   },
+   {
+    "text": "Некласифицирани 8",
+    "tag": "button"
+   },
+   {
+    "text": "Cookiebot",
+    "tag": "a"
+   },
+   {
+    "text": "Позволи избора",
+    "tag": "button"
+   },
+   {
+    "text": "Разреши всички",
+    "tag": "button"
+   }
+  ],
+  "ancestors": [
+   "body static 0,0,1400,19594",
+   "html. static 0,0,1400,19594"
+  ],
+  "html": "<dialog id=\"CybotCookiebotDialogModal\" aria-labelledby=\"CybotCookiebotDialogBodyContentTitle\" open=\"\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div id=\"CybotCookiebotDialog\" name=\"CybotCookiebotDialog\" tabindex=\"-1\" class=\"CybotCloseButtonEnabled CybotCookiebotDialogActive\"><div class=\"CybotCookiebotDialogContentWrapper\"><div id=\"CybotCookiebotDialogHeader\"><div id=\"CybotCookiebotDialogHeaderLogosWrapper\"><div id=\"CybotCookiebotDialogPoweredbyLink\"><img aria-label=\"лого\"></img></div><a href=\"https://www.cookiebot.com/en/what-is-behind-powered-by-cookiebot/\" id=\"CybotCookiebotDialogPoweredbyCybot\" aria-label=\"Cookiebot от Usercentrics - отваря се в нов прозорец\" data-r=\"902,113,175,30\" data-pos=\"static\"><svg></svg></a></div><button class=\"CybotCookiebotBannerCloseButton\" aria-label=\"Затвори банера\" data-r=\"1114,121,14,14\" data-pos=\"static\"><svg></svg></button></div><div id=\"CybotCookiebotDialogNav\" class=\"CybotCookiebotScrollAreaSide\"><div class=\"CybotCookiebotFader CybotCookiebotFaderLeft\" data-r=\"hidden\"></div><div class=\"CybotCookiebotFader CybotCookiebotFaderRight\" data-r=\"hidden\"></div><ul id=\"CybotCookiebotDialogNavList\" class=\"CybotCookiebotDialogNavItems\" role=\"tablist\"><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavDeclaration\" class=\"CybotCookiebotDialogNavItemLink\" href=\"\" tabindex=\"-1\" role=\"tab\" aria-selected=\"false\" aria-controls=\"CybotCookiebotDialogBody\" data-r=\"250,168,300,60\" data-pos=\"static\">Съгласие</a></li><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavDetails\" class=\"CybotCookiebotDialogNavItemLink CybotCookiebotDialogActive\" href=\"\" tabindex=\"0\" role=\"tab\" aria-selected=\"true\" aria-controls=\"CybotCookiebotDialogTabContentDetails\" data-r=\"550,168,300,60\" data-pos=\"static\">Детайли</a></li><li id=\"CybotCookiebotDialogNavItemAdSettings\" class=\"CybotCookiebotDialogNavItem CybotCookiebotDialogHide\" role=\"presentation\" data-r=\"hidden\"></li><li class=\"CybotCookiebotDialogNavItem\" role=\"presentation\"><a id=\"CybotCookiebotDialogNavAbout\" class=\"CybotCookiebotDialogNavItemLink\" href=\"\" tabindex=\"-1\" role=\"tab\" aria-selected=\"false\" aria-controls=\"CybotCookiebotDialogDetailBodyContentTextAbout\" data-r=\"850,168,300,60\" data-pos=\"static\">За приложението</a></li></ul></div><div id=\"CybotCookiebotDialogTabContent\"><div id=\"CybotCookiebotDialogBody\" class=\"CybotCookiebotDialogTabPanel CybotCookiebotDialogHide\" role=\"tabpanel\" aria-labelledby=\"CybotCookiebotDialogNavDeclaration\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogActive\"><div id=\"CybotCookiebotDialogTabContentDetails\" class=\"CybotCookiebotDialogTabPanel CybotCookiebotScrollArea\" role=\"tabpanel\" aria-labelledby=\"CybotCookiebotDialogNavDetails\"><div class=\"CybotCookiebotFader CybotCookiebotDialogActive\" aria-hidden=\"true\"></div><div class=\"CybotCookiebotDialogSROnly\" role=\"heading\" aria-level=\"2\">Детайли</div><div id=\"CybotCookiebotDialogDetailBody\"><div id=\"CybotCookiebotDialogDetailBodyContent\"><div id=\"CybotCookiebotDialogDetailBodyContentTextOverview\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainer\"><ul id=\"CybotCookiebotDialogDetailBodyContentCookieContainerTypes\"><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerNecessaryCard\"><div class=\"CybotCookiebotDialogDetailBodyContentCookieContainerHeader\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerNecessary\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Строго необходими (18)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsNecessary\" aria-expanded=\"false\" data-r=\"273,251,234,32\" data-pos=\"static\"><span id=\"CybotCookiebotDialogBodyLevelButtonNecessaryInlineLabel\" role=\"heading\" aria-level=\"3\">Строго необходими </span> <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">18</span></button><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper CybotCookiebotDialogBodyLevelButtonSliderWrapperDis\"><div role=\"group\" class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapperFullWidth\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonNecessaryInline\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonNecessaryInlineLabel\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelButtonDisabled\" disabled=\"disabled\" checked=\"checked\" role=\"switch\" aria-checked=\"true\" data-r=\"1071,251,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\" aria-hidden=\"true\"></span></div></div></div><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Строго необходимите \"бисквитки\" правят работата на сайта възможна, като подпомагат основни функции от рода на навигацията между страниците и достъпа до защитените части на сайта. Настоящият сайт не може да работи правилно без такива \"бисквитки\".</div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsNecessary\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div></li><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerPreferenceCard\"><div class=\"CybotCookiebotDialogDetailBodyContentCookieContainerHeader\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerPreference\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Функционални (1)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsPreference\" aria-expanded=\"false\" data-r=\"273,416,190,32\" data-pos=\"static\"><span id=\"CybotCookiebotDialogBodyLevelButtonPreferencesInlineLabel\" role=\"heading\" aria-level=\"3\">Функционални </span> <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">1</span></button><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><div role=\"group\" class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapperFullWidth\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonPreferencesInline\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonPreferencesInlineLabel\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"1071,416,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\" aria-hidden=\"true\"></span></div></div></div><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">\"Бисквитките\" за функционалност дават възможност на сайта да запомня информация, която променя начина, по който сайтът се държи или изглежда, като например предпочитаният от Вас език или региона, в който се намирате.</div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsPreference\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div></li><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerStatisticsCard\"><div class=\"CybotCookiebotDialogDetailBodyContentCookieContainerHeader\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerStatistics\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Статистически (5)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsStatistics\" aria-expanded=\"false\" data-r=\"273,581,189,32\" data-pos=\"static\"><span id=\"CybotCookiebotDialogBodyLevelButtonStatisticsInlineLabel\" role=\"heading\" aria-level=\"3\">Статистически </span> <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">5</span></button><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><div role=\"group\" class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapperFullWidth\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonStatisticsInline\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonStatisticsInlineLabel\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"1071,581,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\" aria-hidden=\"true\"></span></div></div></div><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Статистическите \"бисквитки\" помагат на собствениците на сайтове да научават как посетителите си взаимодействат със сайтовете, като събират и докладват анонимна информация.</div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsStatistics\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div></li><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerAdvertisingCard\"><div class=\"CybotCookiebotDialogDetailBodyContentCookieContainerHeader\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerAdvertising\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Маркетингови (57)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsAdvertising\" aria-expanded=\"false\" data-r=\"273,722,191,32\" data-pos=\"static\"><span id=\"CybotCookiebotDialogBodyLevelButtonMarketingInlineLabel\" role=\"heading\" aria-level=\"3\">Маркетингови </span> <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">57</span></button><div class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapper\"><div role=\"group\" class=\"CybotCookiebotDialogBodyLevelButtonSliderWrapperFullWidth\"><input type=\"checkbox\" id=\"CybotCookiebotDialogBodyLevelButtonMarketingInline\" aria-labelledby=\"CybotCookiebotDialogBodyLevelButtonMarketingInlineLabel\" class=\"CybotCookiebotDialogBodyLevelButton CybotCookiebotDialogBodyLevelConsentCheckbox\" checked=\"checked\" tabindex=\"0\" role=\"switch\" data-r=\"1071,722,57,32\" data-pos=\"static\"></input> <span class=\"CybotCookiebotDialogBodyLevelButtonSlider\" aria-hidden=\"true\"></span></div></div></div><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Маркетинговите \"бисквитки\" се използват за проследяване на посетителите между отделни сайтове. Целта им е показването на реклами, които имат отношение към индивидуалния потребител и са привлекателни за него, като това ги прави по-ценни за издателите на реклами и рекламодатели-трети страни.</div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsAdvertising\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div></li><li class=\"CookieCard\"><div id=\"CybotCookiebotDialogDetailBodyContentCookieContainerUnclassifiedCard\"><button id=\"CybotCookiebotDialogDetailBodyContentCookieContainerUnclassified\" class=\"CybotCookiebotDialogDetailBodyContentCookieContainerButton CybotCookiebotDialogCollapsed\" aria-label=\"Некласифицирани (8)\" aria-controls=\"CybotCookiebotDialogDetailBodyContentCookieTabsUnclassified\" aria-expanded=\"false\" data-r=\"273,887,218,25\" data-pos=\"static\">Некласифицирани <span class=\"CybotCookiebotDialogDetailBulkConsentCount\">8</span></button><div class=\"CybotCookiebotDialogDetailBodyContentCookieTypeIntro\">Некласифицираните \"бисквитки\" са такива, които се намират в процес на класификация заедно с техните доставчици.</div></div><div id=\"CybotCookiebotDialogDetailBodyContentCookieTabsUnclassified\" class=\"CollapseCard CybotCookiebotDialogHide\" data-r=\"hidden\"></div></li></ul></div></div></div><div id=\"CybotCookiebotDialogDetailBulkConsent\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogDetailFooter\">Последната актуализация на декларацията за използване на \"бисквитки\" е от 7.12.26 г. от <a href=\"https://www.cookiebot.com\" data-r=\"947,1031,76,17\" data-pos=\"static\">Cookiebot</a></div></div></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div><div class=\"CybotCookiebotScrollContainer CybotCookiebotDialogHide\" data-r=\"hidden\"></div></div><div id=\"CybotCookiebotDialogFooter\" class=\"CybotCookiebotScrollContainer\"><div class=\"CybotCookiebotScrollArea\"><div id=\"CybotCookiebotDialogBodyButtons\"><div class=\"CybotCookiebotDialogBodyLevelButtonWrapper CybotCookiebotDialogBodyContentControlsWrapper CybotCooki\" data-r=\"hidden\"></div><div id=\"CybotCookiebotDialogBodyButtonsWrapper\"><button id=\"CybotCookiebotDialogBodyButtonDecline\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button> <button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"556,729,282,58\" data-pos=\"static\">Позволи избора</button> <button id=\"CybotCookiebotDialogBodyLevelButtonCustomize\" class=\"CybotCookiebotDialogBodyButton CybotCookiebotDialogHide\" tabindex=\"0\" data-r=\"hidden\"></button> <button id=\"CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll\" class=\"CybotCookiebotDialogBodyButton\" tabindex=\"0\" data-r=\"845,729,282,58\" data-pos=\"static\">Разреши всички</button></div></div></div><div class=\"CybotCookiebotScrollbarContainer\" data-r=\"hidden\"></div></div><button id=\"<long>\" class=\"CybotCookiebotBannerCloseButton\" aria-label=\"Затвори банера\" data-r=\"hidden\"></button></div></div><div id=\"CybotCookiebotDialogBodyUnderlay\"></div></dialog>"
+ }
+}

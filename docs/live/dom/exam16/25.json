@@ -1,0 +1,89 @@
+{
+ "host": "www.autoscout24.lu",
+ "country": "lu",
+ "lang": "fr-LU",
+ "pass": "second, rule off",
+ "ruleOff": "autoscout24",
+ "right": "\"Paramètres\", then \"Uniquement le strict nécessaire\" on the page that opens",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    1260,
+    "1256 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1341,
+    "1336 ms reader: settings “Paramètres” <div#as24-cmp-popup class=\"_consent-popup_1lphq_1\"> floats named · score 17 · “ici” other, “Paramètres” settings, “Accepter tout” accept · switches 0, on 0 <div class=\"\"> edge · score 16 · “ici” other, “Paramètres” setting…"
+   ],
+   [
+    1341,
+    "1337 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1343,
+    "1338 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    1707,
+    "1703 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    2075,
+    "2071 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Nous utilisons des cookies pour faciliter votre recherche. Pour vous offrir la meilleure expérience de navigation possible parmi nos offres, nous et certains tiers utilisons des cookies et d’autres technologies (que nous désignons sous le terme générique de : « cookies ») dans le but de stocker des informations sur les appareils et des données à caractère personnel (par ex. les adresses IP) et d’y accéder. Il nous est ainsi possible de faire apparaître une publicité personnalisée en fonction de vos intérêts, d’optimiser notre offre et d’analyser l’utilisation que vous en faites. Veuillez cliquer sur le bouton en bas à droite pour donner votre accord à la mise en œuvre de cookies soumis à consentement et au traitement des données à caractère personnel y afférent ou sur le bouton en bas à gauche si vous souhaitez procéder à une sélection détaillée des cookies ou si vous voulez vous opposer au traitement des données à caractère personnel reposant sur la poursuite d’intérêts légitimes. Si vous ne voulez pas donner votre consentement, veuillez cliquer ici. Les cookies, appareils ou identifiants en ligne similaires (par ex. identifiants de connexion, identifiants assignés de façon aléatoire, identifiants réseau) ainsi que toutes autres informations (par ex. type et informations de navigateur, langue, taille d’écran, technologies prises en charge, etc.) peuvent être conservés ou lus sur votre appareil pour reconnaître celui-ci à chacune de ses connexions à une application ou à un si",
+  "buttons": [
+   {
+    "text": "ici",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Protection des données",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Mentions légales",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Liste des fournisseurs",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Paramètres",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Accepter tout",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "div static 0,5978,1400,0",
+   "body static 0,0,1400,5978",
+   "html static 0,0,1400,5978"
+  ],
+  "html": "<div class=\"_consent-popup_1lphq_1\" id=\"as24-cmp-popup\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"> <div class=\"_consent-popup-inner_1lphq_21\" data-testid=\"as24-cmp-container\"> <div class=\"_scrollable-container_1lphq_33\"> <p class=\"_headline_1lphq_40\">Nous utilisons des cookies pour faciliter votre recherche.</p> <p class=\"_content_1lphq_49\">Pour vous offrir la meilleure expérience de navigation possible parmi nos offres, nous et certains tiers utilisons des cookies et d’autres technologies (que nous désignons sous le terme générique de : « cookies ») dans le but de stocker des informations sur les appareils et des données à caractère personnel (par ex. les adresses IP) et d’y accéder. Il nous est ainsi possible de faire apparaître une publicité personnalisée en fonction de vos intérêts, d’optimiser notre offre et d’analyser l’utilisation que vous en faites. Veuillez cliquer sur le bouton en bas à droite pour donner votre accord à la mise en œuvre de cookies soumis à consentement et au traitement des données à caractère personnel y afférent ou sur le bouton en bas à gauche si vous souhaitez procéder à une sélection détaillée des cookies ou si vous voulez vous opposer au traitement des données à caractère personnel reposant sur la poursuite d’intérêts légitimes. Si vous <b>ne voulez pas donner votre consentement</b>, veuillez cliquer <button class=\"_consent-decline_1lphq_67\" data-testid=\"as24-cmp-decline-all-button\" data-r=\"711,484,15,18\" data-pos=\"static\">ici</button>.</p> <p class=\"_content_1lphq_49\">Les cookies, appareils ou identifiants en ligne similaires (par ex. identifiants de connexion, identifiants assignés de façon aléatoire, identifiants réseau) ainsi que toutes autres informations (par ex. type et informations de navigateur, langue, taille d’écran, technologies prises en charge, etc.) peuvent être conservés ou lus sur votre appareil pour reconnaître celui-ci à chacune de ses connexions à une application ou à un site Web, pour une ou plusieurs des finalités présentées ici.</p> <p class=\"_content_1lphq_49\">Vous pouvez modifier vos préférences à tout moment et retirer les consentements que vous avez accordés par le biais de notre Gestionnaire de confidentialité sous la Protection des données.</p> <p class=\"_headingForPurposes_1lphq_133\">Objectifs</p> <p class=\"_content_1lphq_49\">Données de géolocalisation précises et identification par analyse de l’appareil</p>  <p class=\"_content_1lphq_49\">Publicités et contenu personnalisés, mesure de performance des publicités et du contenu, études d’audience et développement de services</p>  <p class=\"_headingForPurposes_1lphq_133\">Fonctions essentielles de la page</p>  <p class=\"_content_1lphq_49\">Nous ou ces fournisseurs utilisons des cookies ou des outils et technologies similaires nécessaires au bon fonctionnement du site et à ses fonctionnalités essentielles. Ils sont généralement utilisés en réponse à l'activité de l'utilisateur pour activer des fonctions importantes telles que la définition et la gestion des informations de connexion ou des préférences de confidentialité. L'utilisation de ces cookies ou technologies similaires ne peut généralement pas être désactivée. Cependant, certains navigateurs peuvent bloquer ces cookies ou outils similaires ou vous en avertir. Le blocage de</p>  <p class=\"_headingForPurposes_1lphq_133\">Fonctionnalités avancées de la page</p> <p class=\"_content_1lphq_49\">Nous et des tiers utilisons divers moyens technologiques, notamment des cookies et des outils similaires sur notre site web, pour vous offrir des fonctionnalités étendues et garantir une expérience utilisateur améliorée. Grâce à ces fonctionnalités étendues, nous permettons la personnalisation de notre offre, par exemple pour poursuivre vos recherches lors;une visite ultérieure, pour vous présenter des offres adaptées à votre région ou pour fournir et évaluer des publicités et des messages personnalisés. Nous enregistrons votre adresse e-mail localement lorsque vous la fournissez pour des rech</p>  <p class=\"_content_1lphq_49\">Nous travaillons avec 286 fournisseurs.</p> </div> <div class=\"_legalDisclosure_1lphq_123\"> <a href=\"https://www.autoscout24.lu/entreprise/protection-des-donnees/\" aria-label=\"Protection des données(s'ouvre dans une nouvelle fenêtre)\" data-r=\"493,721,173,17\" data-pos=\"static\">Protection des données</a> | <a href=\"https://www.autoscout24.lu/entreprise/informations-legales/\" aria-label=\"Mentions légales(s'ouvre dans une nouvelle fenêtre)\" data-r=\"692,721,121,17\" data-pos=\"static\">Mentions légales</a> | <a href=\"https://www.autoscout24.lu/consent-management/\" aria-label=\"Liste des fournisseurs(s'ouvre dans une nouvelle fenêtre)\" data-r=\"493,721,414,41\" data-pos=\"static\">Liste des fournisseurs</a> </div> <div class=\"_acceptance-buttons_1lphq_85\"> <button class=\"_consent-settings_1lphq_103\" data-testid=\"<long>\" data-r=\"493,781,203,40\" data-pos=\"static\">Paramètres</button> <button class=\"_consent-accept_1lphq_114\" data-testid=\"as24-cmp-accept-all-button\" data-r=\"704,781,203,40\" data-pos=\"static\">Accepter tout</button> </div> </div> </div>"
+ }
+}

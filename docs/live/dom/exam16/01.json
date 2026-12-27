@@ -1,0 +1,151 @@
+{
+ "host": "www.huk.de",
+ "country": "de",
+ "lang": "de",
+ "pass": "first",
+ "right": "\"Mit erforderlichen Einstellungen fortfahren\" on the first screen (read as settings)",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "",
+  "lines": [
+   [
+    1174,
+    "1170 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1283,
+    "1279 ms reader: settings “Einstellungen anzeigen” <dialog class=\"s-dialog__dialog\"> floats named · score 16 · “Einstellungen anzeigen” settings, “Mit erforderlichen Einstellungen fortfah” settings, “Zustimmen” accept · switches 0, on 0 <s-dialog class=\"s-dialo…"
+   ],
+   [
+    1283,
+    "1279 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1286,
+    "1282 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    1670,
+    "1666 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    2048,
+    "2044 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    3595,
+    "3592 ms reader: the settings button did something"
+   ],
+   [
+    10044,
+    "10040 ms reader: nothing to press in the settings: no button Details anzeigen=settings <dialog class=\"s-dialog__dialog\"> floats named · score 16 · “Details anzeigen” settings, “Details anzeigen” settings, “Zurück” other, “Mit erforderlichen Einstellungen fortf…"
+   ],
+   [
+    10045,
+    "10041 ms reader: pressed, the banner is still there 1"
+   ],
+   [
+    10045,
+    "10041 ms reader: puts the settings away again"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "1",
+   "rect": "300,137,800,626",
+   "window": "1400,900"
+  },
+  "text": "Wir verwenden Cookies und ähnliche Technologien Damit wird die technische Funktionsfähigkeit und Sicherheit dieser Website gewährleistet, sowie auf statistischer Basis Reichweitenmessungen durchgeführt (erforderliche Einstellungen). Erforderliche Einstellungen können nicht abgewählt werden. Für weitergehende Analysen des Nutzungsverhaltens, der Anzeige interessenbasierter Werbung auch außerhalb unserer Website und um Ihnen den bestmöglichen Service zu bieten, setzen wir mit Ihrem Einverständnis verschiedene Cookies oder ähnliche Technologien ein, auch von Drittanbietern (optionale Einstellungen). Die optionalen Einstellungen werden nur verwendet, sofern Sie - durch Klick auf Zustimmen - Ihre Erlaubnis hierzu erteilen. Weitere Informationen finden Sie in unserer Datenschutzerklärung Angaben zum Betreiber dieser Website können Sie unserem Impressum entnehmen. Ihre getroffenen Einstellungen können Sie jederzeit unter dem Punkt Privatsphäre-Einstellungen am Ende jeder Seite anpassen. Einstellungen anzeigen Mit erforderlichen Einstellungen fortfahren Zustimmen",
+  "buttons": [
+   {
+    "text": "Datenschutzerklärung",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Impressum",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Einstellungen anzeigen",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Mit erforderlichen Einstellungen fortfahren",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Zustimmen",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "s-dialog.s-dialog.s-dialog--show.s-dialog--with-append-slot relative 0,7834,0,0",
+   "smc-consent-banner.hydrated static 0,7834,0,0",
+   "body.s:text-hyphens.personalized_content.s:xs static 0,0,1400,7834",
+   "html.no-touchevents.hydrated static 0,0,1400,900"
+  ],
+  "html": "<dialog class=\"s-dialog__dialog\" aria-labelledby=\"smc-consent-banner-title\" open=\"\" data-r=\"300,137,800,626\" data-pos=\"fixed\"><div class=\"s-dialog__wrapper\"><div class=\"s-dialog__prepend\"><div class=\"s-dialog__title\"><div><h2 class=\"s:text-h6\" id=\"smc-consent-banner-title\">Wir verwenden Cookies und ähnliche Technologien</h2></div><div class=\"s-dialog__headline\" id=\"s-jygm0m\" data-r=\"hidden\"></div></div></div><div class=\"s-dialog__default\"><div id=\"smc-consent-banner-desc\"><smc-consent-notice class=\"hydrated\"><div class=\"s:d-flex s:flex-col s:text-body-1\"><p>Damit wird die technische Funktionsfähigkeit und Sicherheit dieser Website gewährleistet, sowie auf statistischer Basis Reichweitenmessungen durchgeführt (erforderliche Einstellungen). Erforderliche Einstellungen können nicht abgewählt werden.</p><p>Für weitergehende Analysen des Nutzungsverhaltens, der Anzeige interessenbasierter Werbung auch außerhalb unserer Website und um Ihnen den bestmöglichen Service zu bieten, setzen wir mit Ihrem Einverständnis verschiedene Cookies oder ähnliche Technologien ein, auch von Drittanbietern (optionale Einstellungen).</p><p class=\"s:text-bold\">Die optionalen Einstellungen werden nur verwendet, sofern Sie - durch Klick auf Zustimmen - Ihre Erlaubnis hierzu erteilen.</p><div><p>Weitere Informationen finden Sie in unserer</p><a data-testid=\"link--datenschutz\" class=\"s:text-underline s:text-bold\" href=\"https://www.huk.de/datenschutz\" data-r=\"324,510,190,18\" data-pos=\"static\"><s-icon class=\"s-icon s-icon--size-md hydrated\" name=\"chevron-right\"><div class=\"s-icon__svg\" aria-hidden=\"true\" role=\"none\"><svg></svg> </div></s-icon>Datenschutzerklärung</a></div><p>Angaben zum Betreiber dieser Website können Sie unserem <a class=\"s:text-underline\" href=\"https://www.huk.de/impressum.html\" data-r=\"768,557,85,18\" data-pos=\"static\">Impressum</a> entnehmen.</p><p>Ihre getroffenen Einstellungen können Sie jederzeit unter dem Punkt <span class=\"s:text-underline\">Privatsphäre-Einstellungen</span> am Ende jeder Seite anpassen.</p></div></smc-consent-notice></div></div><div class=\"s-dialog__append\"><div><div class=\"s:d-grid s:ordered\"><div><s-button data-testid=\"button--einstellungen-anzeigen\" class=\"s:h-full s-button s-button--subdued s-button--md s-button--full-width s-button--color-primary hydrat\"><button type=\"button\" tabindex=\"0\" class=\"s-button__button\" data-r=\"324,670,235,69\" data-pos=\"relative\"><span class=\"s:line-height-lg\">Einstellungen anzeigen</span></button></s-button></div><div><s-button data-testid=\"button--einstellungen-speichern\" class=\"s:h-full s-button s-button--subdued s-button--md s-button--full-width s-button--color-primary hydrat\"><button type=\"button\" tabindex=\"0\" class=\"s-button__button\" data-r=\"583,670,235,69\" data-pos=\"relative\"><span class=\"s:line-height-lg\">Mit erforderlichen Einstellungen fortfahren</span></button></s-button></div><div><s-button data-testid=\"button--zustimmen\" class=\"s:h-full s-button s-button--filled s-button--md s-button--full-width s-button--color-primary hydrate\"><button type=\"button\" tabindex=\"0\" class=\"s-button__button\" data-r=\"841,670,235,69\" data-pos=\"relative\">Zustimmen</button></s-button></div></div></div></div></div></dialog>"
+ },
+ "settingsPressed": "Einstellungen anzeigen",
+ "second": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "1",
+   "rect": "300,45,800,811",
+   "window": "1400,900"
+  },
+  "text": "Datenschutzeinstellungen Erforderliche Einstellungen erlauben es uns, die technische Funktionsfähigkeit unserer Website sicherzustellen und die Sicherheit der Website zu gewährleisten. Außerdem übermitteln sie uns statistische Erkenntnisse darüber, wie unsere Website genutzt wird und ermöglichen es uns, den Erfolg unserer Kampagnen messen zu können. Eine vollständige Zuordnung einzelner Verarbeitung finden Sie in unserer Datenschutzerklärung Rechtsgrundlage für die jeweilige Verarbeitung stellt Art. 6 Abs. 1 lit.f) DSGVO sowie § 25 Abs.2 Nr.2 TDDDG dar. Details anzeigen Anwendungsbereich Speichertechnologien Speicherung Ihrer Angaben während einer Session Cookies, Sessionstorage, Localstorage Sichere Anmeldung und Speicherung der Anmeldeinformationen Cookies, Sessionstorage, Localstorage Fehlererkennung zur Optimierung unserer Website Cookies, Sessionstorage, Localstorage Statistische Analysen zur Optimierung der Website-Funktionalität Cookies Analyse der Website-Nutzung zur Erstellung von Nutzungsstatistiken Cookies, Localstorage, Sessionstorage Optionale Einstellungen gewähren uns Informationen über Ihre konkreten Besuche auf unserer Website und den Inhalten, die Sie sich angeschaut haben. Sie helfen uns, für Sie relevante Inhalte zu identifizieren und Ihnen diese anzuzeigen. Zudem ermöglichen sie es uns, Angebote und Werbeanzeigen auf Ihre Interessen abzustimmen. Anzeigen von personalisierten Angeboten, zugeschnitten auf Ihre Interessen Dritten das Anzeigen von interessens",
+  "buttons": [
+   {
+    "text": "Datenschutzerklärung",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Details anzeigen",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Details anzeigen",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Zurück",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Mit erforderlichen Einstellungen fortfahren",
+    "tag": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "Zustimmen",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "s-dialog.s-dialog.s-dialog--show.s-dialog--with-append-slot relative 0,7834,0,0",
+   "smc-consent-banner.hydrated static 0,7834,0,0",
+   "body.s:text-hyphens.personalized_content.s:xs static 0,0,1400,7834",
+   "html.no-touchevents.hydrated static 0,0,1400,900"
+  ],
+  "html": "<dialog class=\"s-dialog__dialog\" aria-labelledby=\"smc-consent-banner-title\" open=\"\" data-r=\"300,45,800,811\" data-pos=\"fixed\"><div class=\"s-dialog__wrapper\"><div class=\"s-dialog__prepend\"><div class=\"s-dialog__title\"><div><h2 class=\"s:text-h6\" id=\"smc-consent-banner-title\">Datenschutzeinstellungen</h2></div><div class=\"s-dialog__headline\" id=\"s-jygm0m\" data-r=\"hidden\"></div></div></div><div class=\"s-dialog__default\"><div id=\"smc-consent-banner-desc\"><smc-consent-settings class=\"hydrated\"><div class=\"s:d-flex s:flex-col s:text-body-1\"><p>Erforderliche Einstellungen erlauben es uns, die technische Funktionsfähigkeit unserer Website sicherzustellen und die Sicherheit der Website zu gewährleisten. Außerdem übermitteln sie uns statistische Erkenntnisse darüber, wie unsere Website genutzt wird und ermöglichen es uns, den Erfolg unserer Kampagnen messen zu können.</p><div><p>Eine vollständige Zuordnung einzelner Verarbeitung finden Sie in unserer</p><a data-testid=\"link--datenschutz\" class=\"s:text-underline s:text-bold\" href=\"https://www.huk.de/datenschutz\" data-r=\"324,258,190,18\" data-pos=\"static\"><s-icon class=\"s-icon s-icon--size-md hydrated\" name=\"chevron-right\"><div class=\"s-icon__svg\" aria-hidden=\"true\" role=\"none\"><svg></svg> </div></s-icon>Datenschutzerklärung</a></div><p>Rechtsgrundlage für die jeweilige Verarbeitung stellt Art. 6 Abs. 1 lit.f) DSGVO sowie § 25 Abs.2 Nr.2 TDDDG dar.</p><s-expansion-panels class=\"s-expansion-panels s-expansion-panels--compact hydrated\"><s-expansion-panel class=\"s-expansion-panel s-expansion-panel--divided hydrated\"><h3><button type=\"button\" class=\"s-expansion-panel__head\" aria-expanded=\"false\" aria-disabled=\"false\" aria-controls=\"panel-2-body\" id=\"panel-2-head\" data-r=\"324,371,752,40\" data-pos=\"static\"><span data-testid=\"expansion-panel--headline--technologien\" class=\"s:text-body-1 s:text-bold s:text-underline s:text-primary\">Details anzeigen</span><s-icon class=\"s-expansion-panel__default-icon s-icon s-icon--size-md hydrated\" name=\"expand-more\"><div class=\"s-icon__svg\" aria-hidden=\"true\" role=\"none\"><svg></svg> </div></s-icon></button></h3><div id=\"panel-2-body\" class=\"s-expansion-panel__body\"><div class=\"s-expansion-panel__content\"><div data-testid=\"expansion-panel--content--technologien\"><table class=\"s:table s:w-full\"><thead><tr><th class=\"s:text-left s:text-body-1\">Anwendungsbereich</th><th class=\"s:text-right s:text-body-1\">Speichertechnologien</th></tr></thead><tbody><tr><td class=\"s:text-left s:text-body-1\">Speicherung Ihrer Angaben während einer Session</td><td class=\"s:text-right s:text-body-1\">Cookies,Sessionstorage,Localstorage</td></tr><tr><td class=\"s:text-left s:text-body-1\">Sichere Anmeldung und Speicherung der Anmeldeinformationen</td><td class=\"s:text-right s:text-body-1\">Cookies,Sessionstorage,Localstorage</td></tr><tr><td class=\"s:text-left s:text-body-1\">Fehlererkennung zur Optimierung unserer Website</td><td class=\"s:text-right s:text-body-1\">Cookies,Sessionstorage,Localstorage</td></tr><tr><td class=\"s:text-left s:text-body-1\">Statistische Analysen zur Optimierung der Website-Funktionalität</td><td class=\"s:text-right s:text-body-1\">Cookies</td></tr><tr><td class=\"s:text-left s:text-body-1\">Analyse der Website-Nutzung zur Erstellung von Nutzungsstatistiken</td><td class=\"s:text-right s:text-body-1\">Cookies,Localstorage,Sessionstorage</td></tr></tbody></table></div></div></div></s-expansion-panel></s-expansion-panels><p><span class=\"s:text-bold\">Optionale Einstellungen</span> gewähren uns Informationen über Ihre konkreten Besuche auf unserer Website und den Inhalten, die Sie sich angeschaut haben. Sie helfen uns, für Sie relevante Inhalte zu identifizieren und Ihnen diese anzuzeigen. Zudem ermöglichen sie es uns, Angebote und Werbeanzeigen auf Ihre Interessen abzustimmen.</p><ul class=\"s:marker-bullet\"><li>Anzeigen von personalisierten Angeboten, zugeschnitten auf Ihre Interessen</li><li>Dritten das Anzeigen von interessensbasierter Werbung außerhalb unserer Website erlauben</li></ul><p>Die optionalen Einstellungen werden nur verwendet, sofern Sie - durch Klick auf Zustimmen - Ihr Einverständnis hierzu erteilen.</p><s-expansion-panels class=\"s:mb-1 s-expansion-panels s-expansion-panels--compact hydrated\"><s-expansion-panel id=\"consent-table-panel\" class=\"s-expansion-panel s-expansion-panel--divided hydrated\"><h3><button type=\"button\" class=\"s-expansion-panel__head\" aria-expanded=\"false\" aria-disabled=\"false\" aria-controls=\"panel-1-body\" id=\"panel-1-head\" data-r=\"324,695,752,40\" data-pos=\"static\"><span data-testid=\"expansion-panel--headline--cookies\" class=\"s:text-body-1 s:text-bold s:text-underline s:text-primary\">Details anzeigen</span><s-icon class=\"s-expansion-panel__default-icon s-icon s-icon--size-md hydrated\" name=\"expand-more\"><div class=\"s-icon__svg\" aria-hidden=\"true\" role=\"none\"><svg></svg> </div></s-icon></button></h3><div id=\"panel-1-body\" class=\"s-expansion-panel__body\"><div class=\"s-expansion-panel__content\"><div data-testid=\"expansion-panel--content--cookies\"></div></div></div></s-expansion-panel></s-expansion-panels></div></smc-consent-settings></div></div><div class=\"s-dialog__append\"><div><div class=\"s:d-grid s:ordered\"><div><s-button data-testid=\"button--zurueck\" class=\"s:h-full s-button s-button--subdued s-button--md s-button--full-width s-button--color-primary hydrat\"><button type=\"button\" tabindex=\"0\" class=\"s-button__button\" data-r=\"324,763,235,69\" data-pos=\"relative\"><s-icon class=\"s-icon s-icon--size-md hydrated\" name=\"arrow-back\"><div class=\"s-icon__svg\" aria-hidden=\"true\" role=\"none\"><svg></svg> </div></s-icon>Zurück</button></s-button></div><div><s-button data-testid=\"button--einstellungen-speichern\" class=\"s:h-full s-button s-button--subdued s-button--md s-button--full-width s-button--color-primary hydrat\"><button type=\"button\" tabindex=\"0\" class=\"s-button__button\" data-r=\"583,763,235,69\" data-pos=\"relative\"><span class=\"s:line-height-lg\">Mit erforderlichen Einstellungen fortfahren</span></button></s-button></div><div><s-button data-testid=\"button--zustimmen\" class=\"s:h-full s-button s-button--filled s-button--md s-button--full-width s-button--color-primary hydrate\"><button type=\"button\" tabindex=\"0\" class=\"s-button__button\" data-r=\"841,763,235,69\" data-pos=\"relative\">Zustimmen</button></s-button></div></div></div></div></div></dialog>"
+ }
+}

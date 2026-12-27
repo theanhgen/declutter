@@ -1,0 +1,77 @@
+{
+ "host": "webview.doveconviene.it",
+ "country": "it",
+ "lang": "it",
+ "pass": "second, rule off",
+ "ruleOff": "Onetrust",
+ "right": "\"Continua senza accettare\" on the first screen",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    713,
+    "705 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    806,
+    "797 ms reader: score 2 not about <div class=\"onetrust-pc-dark-filter ot-fade-in\"> floats · score 0 not about cookies · · switches 0, on 0 <div#onetrust-consent-sdk class=\"\"> named · score -1 (about them:attivita) not about cookies · “Elenco dei partner” other …"
+   ],
+   [
+    806,
+    "798 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "382,90,650,674",
+   "window": "1400,900"
+  },
+  "text": "Ci importa della tua privacy Noi e i nostri 1039 partner archiviamo e accediamo ai dati personali, come i dati di navigazione gli o identificatori univoci, sul tuo dispositivo. Selezionando Accetto, abiliti le tecnologie di tracciamento affinché supportino gli scopi mostrati alla voce \"Noi e i nostri partner trattiamo i dati da fornire\". Nel caso in cui queste tecnologie dovessero essere disabilitate, alcuni contenuti e annunci visualizzati potrebbero non essere rilevanti. Puoi accedere nuovamente a questo menu per modificare le tue scelte o per revocare il consenso facendo clic sul link Mostra finalità in fondo alla pagina web. Tali scelte avranno effetto nel contesto del nostro Sito web. Per maggiori informazioni, consulta l'Informativa sulla privacy.Privacy policy Permettici di fornirti offerte più vicine ai tuoi bisogni: Utilizzando Shopfully/Tiendeo puoi visualizzare inserzioni e offerte per i tuoi acquisti quotidiani più attinenti ai tuoi gusti e al tuo mondo. Tutto questo è possibile grazie ad una serie di strumenti e analisi effettuate in base alle tue attività all'interno dell'applicazione e sulle piattaforme collegate, come indicato nel paragrafo 2 della Privacy Policy. Per fare questo, abbiamo bisogno del tuo consenso sull'uso dei dati raccolti a tale fine. Se dai il tuo consenso condivideremo i tuoi dati personali con Partners in tutto il mondo attraverso l’uso di SDK esterne. Puoi sempre cambiare idea accedendo a Menu > Privacy > Personalizzazione, all’interno de",
+  "buttons": [
+   {
+    "text": "Privacy policy",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Partners",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Elenco dei partner",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Mostra finalità",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Accetto",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Continua senza accettare",
+    "tag": "button",
+    "kind": "refuse"
+   }
+  ],
+  "ancestors": [
+   "div#onetrust-consent-sdk static 8,8,1384,0",
+   "body static 8,8,1384,0",
+   "html.wf-nunito-n6-active.wf-nunito-n7-active.wf-nunito-i7-active static 0,0,1400,8"
+  ],
+  "html": "<div id=\"onetrust-banner-sdk\" class=\"otCenterRounded otRelFont ot-iab-2 default ot-close-btn-link vertical-align-content\" tabindex=\"0\" data-r=\"382,90,650,674\" data-pos=\"fixed\"><div class=\"ot-sdk-container\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Ci importa della tua privacy\"><div class=\"ot-sdk-row\"><div id=\"onetrust-group-container\" class=\"ot-sdk-twelve ot-sdk-columns\"><div id=\"onetrust-policy\"><div class=\"banner-header\"><div class=\"banner_logo\" data-r=\"hidden\"></div></div><h2 id=\"onetrust-policy-title\">Ci importa della tua privacy</h2><div id=\"onetrust-policy-text\">Noi e i nostri <span class=\"ot-tcf2-vendor-count ot-text-bold\">1039</span> partner archiviamo e accediamo ai dati personali, come i dati di navigazione gli o identificatori univoci, sul tuo dispositivo. Selezionando Accetto, abiliti le tecnologie di tracciamento affinché supportino gli scopi mostrati alla voce \"Noi e i nostri partner trattiamo i dati da fornire\". Nel caso in cui queste tecnologie dovessero essere disabilitate, alcuni contenuti e annunci visualizzati potrebbero non essere rilevanti. Puoi accedere nuovamente a questo menu per modificare le tue scelte o per revocare il consenso facendo clic sul link Mostra finalità in fondo alla pagina web. Tali scelte<a class=\"ot-cookie-policy-link\" href=\"https://legal.shopfully.cloud/it-it/privacy-policy-mobile.html\" aria-label=\"Maggiori informazioni sulla tua privacy, apre in una nuova scheda\" data-r=\"779,247,69,12\" data-pos=\"static\">Privacy policy</a></div><span class=\"ot-b-addl-desc\">Permettici di fornirti offerte più vicine ai tuoi bisogni: Utilizzando Shopfully/Tiendeo puoi visualizzare inserzioni e offerte per i tuoi acquisti quotidiani più attinenti ai tuoi gusti e al tuo mondo. Tutto questo è possibile grazie ad una serie di strumenti e analisi effettuate in base alle tue attività all'interno dell'applicazione e sulle piattaforme collegate, come indicato nel paragrafo 2 della Privacy Policy. Per fare questo, abbiamo bisogno del tuo consenso sull'uso dei dati raccolti a tale fine. Se dai il tuo consenso condivideremo i tuoi dati personali con <a href=\"https://legal.shopfully.cloud/it-it/privacy-policy-mobile.html\" data-r=\"593,342,37,12\" data-pos=\"static\">Partners</a> in tutto il mondo attraverso l’uso di SDK esterne. Puoi sempre cambiare idea accedendo a Menu &gt; Privacy &gt; Personalizzazione, all’interno della nostra App. Cosa succede se accetti: Le inserzioni pubblicitarie che visualizzerai all'interno dell’app potranno trattare di argomenti relativi alla tua cronologia di navigazione su piattaforme esterne a Shopfully/Tiendeo. Ad esempio, se un servizio a noi collegato ci informa che hai navigato in un sito di viaggi, potremo mostrarti delle offerte a tema vacanze. Inoltre, i dati sulla posizione (nel caso in cui abbia fornito il relativo consenso) insieme</span><div class=\"ot-dpd-container\"><h3 class=\"ot-dpd-title\">Noi e i nostri partner trattiamo i dati per fornire:</h3><div class=\"ot-dpd-content\"><p class=\"ot-dpd-desc\">Utilizzare dati di geolocalizzazione precisi. Scansione attiva delle caratteristiche del dispositivo ai fini dell’identificazione. Archiviare informazioni su dispositivo e/o accedervi. Pubblicità e contenuti personalizzati, misurazione delle prestazioni dei contenuti e degli annunci, ricerche sul pubblico, sviluppo di servizi. <button class=\"ot-link-btn onetrust-vendors-list-handler\" data-r=\"412,643,92,12\" data-pos=\"static\"> Elenco dei partner </button></p></div></div></div></div><div id=\"onetrust-button-group-parent\" class=\"ot-sdk-twelve ot-sdk-columns\"><div id=\"onetrust-button-group\"><button id=\"onetrust-pc-btn-handler\" aria-label=\"Mostra finalità, Apre la finestra di dialogo del centro preferenze\" class=\" cookie-setting-link\" data-r=\"561,691,135,40\" data-pos=\"static\">Mostra finalità</button><div class=\"banner-actions-container\"> <button id=\"onetrust-accept-btn-handler\" data-r=\"707,691,135,42\" data-pos=\"static\">Accetto</button></div></div></div><div id=\"onetrust-close-btn-container\"><button class=\"onetrust-close-btn-handler banner-close-button ot-close-link\" data-r=\"910,106,107,16\" data-pos=\"static\">Continua senza accettare</button></div></div></div></div>"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "host": "www.wtp.waw.pl",
+ "country": "pl",
+ "lang": "pl-PL",
+ "pass": "first",
+ "right": "\"ODRZUCAM\" on the first screen",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    864,
+    "859 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1100,
+    "1095 ms reader: score 1 not about <div class=\"page-header-container\"> plain · score -1 (elsewhere:polacz) not about cookies · “Komunikacja krok po kroku” accept leaves the page in a box of its own, “Komunikacja bez barier” no leaves the page in a box of its ow…"
+   ],
+   [
+    1100,
+    "1095 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "200",
+   "rect": "0,813,1400,87",
+   "window": "1400,900"
+  },
+  "text": "Wykorzystujemy informacje w plikach Więcej informacji ZGADZAM SIĘ ODRZUCAM",
+  "buttons": [
+   {
+    "text": "Więcej informacji",
+    "tag": "a"
+   },
+   {
+    "text": "ZGADZAM SIĘ",
+    "tag": "button"
+   },
+   {
+    "text": "ODRZUCAM",
+    "tag": "button"
+   }
+  ],
+  "ancestors": [
+   "body.wp-embed-responsive static 0,0,1400,2467",
+   "html.whatinput-types-initial relative 0,0,1400,2467"
+  ],
+  "html": "<div class=\"page-consent\" role=\"dialog\" aria-modal=\"true\" aria-live=\"polite\" aria-labelledby=\"consent-description\" data-r=\"0,813,1400,87\" data-pos=\"fixed\"> <p id=\"consent-description\">Wykorzystujemy informacje w plikach <span> <a href=\"https://www.wtp.waw.pl/polityka-prywatnosci-i-rodo/\" class=\"page-consent-link\" data-r=\"574,829,161,41\" data-pos=\"static\"> Więcej informacji </a> <button class=\"page-consent-button accept\" data-r=\"759,829,137,41\" data-pos=\"static\"> Zgadzam się </button> <button class=\"page-consent-button reject\" data-r=\"918,829,124,41\" data-pos=\"static\"> Odrzucam </button> </span></p></div>"
+ }
+}

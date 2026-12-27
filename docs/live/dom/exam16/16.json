@@ -1,0 +1,162 @@
+{
+ "host": "www.rcobchod.cz",
+ "country": "cz",
+ "lang": "cs",
+ "pass": "second, rule off",
+ "ruleOff": "cookieconsent2",
+ "right": "\"Odmítnout vše\" in the settings (was pressed three times; the banner came back each time)",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "Odmítnout vše",
+  "lines": [
+   [
+    2813,
+    "2806 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2872,
+    "2866 ms reader: settings “Nastavit cookie” <div class=\"container\"> plain · score 0 not about cookies · · switches 0, on 0 <div#navigace class=\"d-none d-lg-flex\"> plain · score 0 not about cookies · · switches 0, on 0 <div class=\"container white d-none d-lg-blo…"
+   ],
+   [
+    2872,
+    "2866 ms gate: look 3 a box about cookies, reader on its way"
+   ],
+   [
+    4430,
+    "4424 ms reader: the settings show “Odmítnout vše” (reject) <div#cs class=\"\"> floats · score 18 · “Odmítnout vše” reject, “Zcela nezbytné soubory cookie” other, “Soubory cookie výkonu a analýzy” other, “Soubory cookie pro reklamu a cílení” other, “Ostatní soubo…"
+   ],
+   [
+    5047,
+    "5040 ms reader: pressed, the banner is gone 2"
+   ],
+   [
+    6614,
+    "6608 ms reader: loaded turn 1 → 1"
+   ],
+   [
+    7215,
+    "7200 ms reader: the settings show “Odmítnout vše” (reject) <div#cs class=\"\"> floats · score 18 · “Odmítnout vše” reject, “Zcela nezbytné soubory cookie” other, “Soubory cookie výkonu a analýzy” other, “Soubory cookie pro reklamu a cílení” other, “Ostatní soubo…"
+   ],
+   [
+    7865,
+    "7859 ms reader: pressed, the banner is gone 4"
+   ],
+   [
+    10075,
+    "10068 ms reader: the settings show “Odmítnout vše” (reject) <div#cs class=\"\"> floats · score 18 · “Odmítnout vše” reject, “Zcela nezbytné soubory cookie” other, “Soubory cookie výkonu a analýzy” other, “Soubory cookie pro reklamu a cílení” other, “Ostatní soub…"
+   ],
+   [
+    10692,
+    "10686 ms reader: pressed, the banner is gone 6"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "1",
+   "rect": "340,349,720,201",
+   "window": "1400,900"
+  },
+  "text": "Používáme soubory cookie! Dobrý den, tato webová stránka používá základní soubory cookie k zajištění správného fungování a sledovací soubory cookie, aby bylo možné pochopit, jak s nimi pracujete. Ty budou nastaveny pouze po souhlasu. Nastavit cookie Přijmout vše Nastavení",
+  "buttons": [
+   {
+    "text": "Nastavit cookie",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Přijmout vše",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Nastavení",
+    "tag": "button",
+    "kind": "settings"
+   }
+  ],
+  "ancestors": [
+   "div#cc_div.cc_div static 0,5158,0,0",
+   "div#cc--main.c--anim fixed 0,5158,0,0",
+   "body#page-wrapper static 0,0,1400,5158",
+   "html.show--consent static 0,0,1400,5158"
+  ],
+  "html": "<div id=\"cm\" role=\"dialog\" aria-modal=\"true\" aria-hidden=\"false\" aria-labelledby=\"c-ttl\" aria-describedby=\"c-txt\" data-r=\"340,349,720,201\" data-pos=\"fixed\"><div id=\"c-inr\"><div id=\"c-inr-i\"><div id=\"c-ttl\" role=\"heading\" aria-level=\"2\">Používáme soubory cookie!</div><div id=\"c-txt\">Dobrý den, tato webová stránka používá základní soubory cookie k zajištění správného fungování a sledovací soubory cookie, aby bylo možné pochopit, jak s nimi pracujete. Ty budou nastaveny pouze po souhlasu. <button type=\"button\" class=\"cc-link\" aria-haspopup=\"dialog\" data-r=\"579,444,108,18\" data-pos=\"static\">Nastavit cookie</button></div></div><div id=\"c-bns\"><button type=\"button\" id=\"c-p-bn\" class=\"c-bn\" data-r=\"369,486,325,42\" data-pos=\"static\">Přijmout vše</button><button type=\"button\" id=\"c-s-bn\" class=\"c-bn c_link\" data-r=\"707,486,325,42\" data-pos=\"static\">Nastavení</button></div></div></div>"
+ },
+ "settingsPressed": "Nastavení",
+ "second": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "101",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Předvolby souborů cookie Využití souborů cookie 📢 Soubory cookie používáme k zajištění základních funkcí webu a k vylepšení vašeho online zážitku. U každé kategorie si můžete vybrat, zda se chcete přihlásit/odhlásit, kdykoli chcete. Další informace k souborům cookie jsou k dispozici na stránce Zásady ochrany osobních údajů. Zcela nezbytné soubory cookie Zcela nezbytné soubory cookie Soubory cookie výkonu a analýzy Soubory cookie výkonu a analýzy Soubory cookie pro reklamu a cílení Soubory cookie pro reklamu a cílení Ostatní soubory cookie Ostatní soubory cookie Další informace V případě jakýchkoli dotazů týkajících se souborů cookie a vašich možností nás prosím kontaktujte. Přijmout všeOdmítnout vše Uložit nastavení",
+  "buttons": [
+   {
+    "text": "Odmítnout vše",
+    "tag": "button",
+    "kind": "refuse"
+   },
+   {
+    "text": "Zásady ochrany osobních údajů",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Zcela nezbytné soubory cookie",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Soubory cookie výkonu a analýzy",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Soubory cookie pro reklamu a cílení",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Ostatní soubory cookie",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "kontaktujte",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Přijmout vše",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Odmítnout vše",
+    "tag": "button",
+    "kind": "refuse"
+   },
+   {
+    "text": "Uložit nastavení",
+    "tag": "button",
+    "kind": "settings"
+   }
+  ],
+  "ancestors": [
+   "div#cc_div.cc_div static 0,5158,0,0",
+   "div#cc--main.c--anim fixed 0,5158,0,0",
+   "body#page-wrapper static 0,0,1400,5158",
+   "html.show--consent.show--settings static 0,0,1400,5158"
+  ],
+  "html": "<div id=\"s-cnt\" role=\"dialog\" aria-modal=\"true\" aria-hidden=\"false\" aria-labelledby=\"s-ttl\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div id=\"c-vln\"><div id=\"cs\"><div id=\"c-s-in\"><div id=\"s-inr\" class=\"bns-t\"><div id=\"s-hdr\"><div id=\"s-ttl\" role=\"heading\">Předvolby souborů cookie</div><div id=\"s-c-bnc\"><button type=\"button\" id=\"s-c-bn\" class=\"c-bn\" aria-label=\"Odmítnout vše\" data-r=\"987,168,39,39\" data-pos=\"relative\"></button></div></div><div id=\"s-bl\"><div class=\"c-bl\"><div class=\"title\"><div class=\"b-tl\" role=\"heading\" aria-level=\"3\">Využití souborů cookie 📢</div></div><div class=\"desc\"><div class=\"p\">Soubory cookie používáme k zajištění základních funkcí webu a k vylepšení vašeho online zážitku. U každé kategorie si můžete vybrat, zda se chcete přihlásit/odhlásit, kdykoli chcete. Další informace k souborům cookie jsou k dispozici na stránce <a href=\"/clanek/22-zasady-ochrany-osobnich-udaju.html\" class=\"cc-link\" data-r=\"374,323,607,40\" data-pos=\"static\">Zásady ochrany osobních údajů</a>.</div></div></div><div class=\"c-bl b-ex\"><div class=\"title b-bn\"><button type=\"button\" class=\"b-tl exp\" aria-expanded=\"false\" aria-controls=\"c-ac-1\" data-r=\"374,397,653,58\" data-pos=\"relative\">Zcela nezbytné soubory cookie</button><label class=\"b-tg\"><input class=\"c-tgl\" type=\"checkbox\" disabled=\"\" data-r=\"953,413,54,24\" data-pos=\"absolute\"></input><span class=\"c-tg c-ro\" aria-hidden=\"true\"><span class=\"on-i\"></span><span class=\"off-i\" data-r=\"hidden\"></span></span><span class=\"t-lb\" data-r=\"hidden\"></span></label></div><div class=\"desc b-acc\" id=\"c-ac-1\" aria-hidden=\"true\" data-r=\"hidden\"></div></div><div class=\"c-bl b-ex\"><div class=\"title b-bn\"><button type=\"button\" class=\"b-tl exp\" aria-expanded=\"false\" aria-controls=\"c-ac-2\" data-r=\"374,462,653,58\" data-pos=\"relative\">Soubory cookie výkonu a analýzy</button><label class=\"b-tg\"><input class=\"c-tgl\" type=\"checkbox\" data-r=\"953,479,54,24\" data-pos=\"absolute\"></input><span class=\"c-tg\" aria-hidden=\"true\"><span class=\"on-i\" data-r=\"hidden\"></span><span class=\"off-i\"></span></span><span class=\"t-lb\" data-r=\"hidden\"></span></label></div><div class=\"desc b-acc\" id=\"c-ac-2\" aria-hidden=\"true\" data-r=\"hidden\"></div></div><div class=\"c-bl b-ex\"><div class=\"title b-bn\"><button type=\"button\" class=\"b-tl exp\" aria-expanded=\"false\" aria-controls=\"c-ac-3\" data-r=\"374,528,653,58\" data-pos=\"relative\">Soubory cookie pro reklamu a cílení</button><label class=\"b-tg\"><input class=\"c-tgl\" type=\"checkbox\" data-r=\"953,545,54,24\" data-pos=\"absolute\"></input><span class=\"c-tg\" aria-hidden=\"true\"><span class=\"on-i\" data-r=\"hidden\"></span><span class=\"off-i\"></span></span><span class=\"t-lb\" data-r=\"hidden\"></span></label></div><div class=\"desc b-acc\" id=\"c-ac-3\" aria-hidden=\"true\" data-r=\"hidden\"></div></div><div class=\"c-bl b-ex\"><div class=\"title b-bn\"><button type=\"button\" class=\"b-tl exp\" aria-expanded=\"false\" aria-controls=\"c-ac-4\" data-r=\"374,594,653,58\" data-pos=\"relative\">Ostatní soubory cookie</button><label class=\"b-tg\"><input class=\"c-tgl\" type=\"checkbox\" data-r=\"953,611,54,24\" data-pos=\"absolute\"></input><span class=\"c-tg\" aria-hidden=\"true\"><span class=\"on-i\" data-r=\"hidden\"></span><span class=\"off-i\"></span></span><span class=\"t-lb\" data-r=\"hidden\"></span></label></div><div class=\"desc b-acc\" id=\"c-ac-4\" aria-hidden=\"true\" data-r=\"hidden\"></div></div><div class=\"c-bl\"><div class=\"title\"><div class=\"b-tl\" role=\"heading\" aria-level=\"3\">Další informace</div></div><div class=\"desc\"><div class=\"p\">V případě jakýchkoli dotazů týkajících se souborů cookie a vašich možností nás prosím <a class=\"cc-link\" href=\"/clanek/7-kontakt.html\" data-r=\"391,756,78,18\" data-pos=\"static\">kontaktujte</a>.</div></div></div></div><div id=\"s-bns\"><button type=\"button\" id=\"s-all-bn\" class=\"c-bn\" data-r=\"374,691,124,42\" data-pos=\"static\">Přijmout vše</button><button type=\"button\" id=\"s-rall-bn\" class=\"c-bn\" data-r=\"510,691,137,42\" data-pos=\"static\">Odmítnout vše</button><button type=\"button\" id=\"s-sv-bn\" class=\"c-bn\" data-r=\"881,691,146,42\" data-pos=\"static\">Uložit nastavení</button></div></div></div></div></div></div>"
+ }
+}

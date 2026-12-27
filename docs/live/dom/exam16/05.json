@@ -1,0 +1,94 @@
+{
+ "host": "kuljettajaopetus.fi",
+ "country": "fi",
+ "lang": "fi",
+ "pass": "first",
+ "right": "\"Evästeasetukset\", then \"Tallenna asetukset\" with statistics off (was pressed and stored; the state stayed on \"working\")",
+ "refuser": {
+  "build": "83763a7",
+  "state": "working",
+  "by": "general",
+  "pressed": "Tallenna asetukset",
+  "lines": [
+   [
+    2582,
+    "2578 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2668,
+    "2663 ms reader: settings “Evästeasetukset” <nav class=\"js-mega-menu navbar navbar-expand-lg hs-menu-initialized hs-\"> plain · score 0 not about cookies · · switches 0, on 0 <div class=\"u-header__section u-header__section--light g-bg-white g-brd-\"> plain · scor…"
+   ],
+   [
+    2668,
+    "2664 ms gate: look 3 a box about cookies, reader on its way"
+   ],
+   [
+    4343,
+    "4328 ms reader: the settings show “Tallenna asetukset” (save) <div class=\"gdpr-cookie-notice-modal\"> floats named · score 11 · “” close, “Tallenna asetukset” save · switches 1, on 1 <h2 class=\"gdpr-cookie-notice-modal-title\"> named · score 6 · · switches 0, on…"
+   ],
+   [
+    4772,
+    "4768 ms reader: pressed, the banner is gone 2"
+   ],
+   [
+    5701,
+    "5697 ms reader: none <nav class=\"js-mega-menu navbar navbar-expand-lg hs-menu-initialized hs-\"> plain · score 0 not about cookies · · switches 0, on 0 <div class=\"u-header__section u-header__section--light g-bg-white g-brd-\"> plain · score 0 not about cookies …"
+   ]
+  ]
+ },
+ "first": {
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "1000",
+   "rect": "0,800,1400,100",
+   "window": "1400,900"
+  },
+  "text": "Käytämme sivustolla evästeitä, jotta voimme tarjota mahdollisimman hyvän käyttäjäkokemuksen. Käytettyihin evästeisiin sisältyy palvelun ja sivuston toiminnan kannalta välttämättömiä evästeitä, personointi-, tilastointi- ja markkinointievästeitä. Käyttämällä sivustoa hyväksyt nämä ehdot, mutta halutessasi voit sallia ainoastaan toiminnan kannalta välttämättömät evästeet. Evästeasetukset Hyväksy evästeet",
+  "buttons": [
+   {
+    "text": "Evästeasetukset",
+    "tag": "a"
+   },
+   {
+    "text": "Hyväksy evästeet",
+    "tag": "a"
+   }
+  ],
+  "ancestors": [
+   "body static 0,0,1400,1845",
+   "html.gdpr-cookie-notice-loaded static 0,0,1400,1845"
+  ],
+  "html": "<div class=\"gdpr-cookie-notice\" data-r=\"0,800,1400,100\" data-pos=\"fixed\"> <p class=\"gdpr-cookie-notice-description\">Käytämme sivustolla evästeitä, jotta voimme tarjota mahdollisimman hyvän käyttäjäkokemuksen. Käytettyihin evästeisiin sisältyy palvelun ja sivuston toiminnan kannalta välttämättömiä evästeitä, personointi-, tilastointi- ja markkinointievästeitä. Käyttämällä sivustoa hyväksyt nämä ehdot, mutta halutessasi voit sallia ainoastaan toiminnan kannalta välttämättömät evästeet.</p> <nav class=\"gdpr-cookie-notice-nav\"> <a href=\"\" class=\"gdpr-cookie-notice-nav-item gdpr-cookie-notice-nav-item-settings\" data-r=\"1067,830,152,40\" data-pos=\"static\">Evästeasetukset</a> <a href=\"\" class=\"gdpr-cookie-notice-nav-item gdpr-cookie-notice-nav-item-accept gdpr-cookie-notice-nav-item-btn\" data-r=\"1219,830,161,40\" data-pos=\"static\">Hyväksy evästeet</a> </nav> </div>"
+ },
+ "settingsPressed": "Evästeasetukset",
+ "second": {
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "1001",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Evästeasetukset Välttämättömät evästeet Pakollinen Tilastoevästeet Tietosuojalauseke Tallenna asetukset",
+  "buttons": [
+   {
+    "text": "",
+    "tag": "button"
+   },
+   {
+    "text": "Tietosuojalauseke",
+    "tag": "a"
+   },
+   {
+    "text": "Tallenna asetukset",
+    "tag": "a"
+   }
+  ],
+  "ancestors": [
+   "body static 0,0,1400,1845",
+   "html.gdpr-cookie-notice-loaded.gdpr-cookie-notice-show-modal static 0,0,1400,1845"
+  ],
+  "html": "<div class=\"gdpr-cookie-notice-modal\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"> <div class=\"gdpr-cookie-notice-modal-content\"> <div class=\"gdpr-cookie-notice-modal-header\"> <h2 class=\"gdpr-cookie-notice-modal-title\">Evästeasetukset</h2> <button type=\"button\" class=\"gdpr-cookie-notice-modal-close\" data-r=\"890,345,34,34\" data-pos=\"relative\"></button> </div> <ul class=\"gdpr-cookie-notice-modal-cookies\"><li class=\"gdpr-cookie-notice-modal-cookie\"> <div class=\"gdpr-cookie-notice-modal-cookie-row\"> <h3 class=\"gdpr-cookie-notice-modal-cookie-title\">Välttämättömät evästeet</h3> <label class=\"gdpr-cookie-notice-modal-cookie-state\" for=\"gdpr-cookie-notice-cookie_essential\">Pakollinen</label> </div> <p class=\"gdpr-cookie-notice-modal-cookie-info\" data-r=\"hidden\"></p> </li> <li class=\"gdpr-cookie-notice-modal-cookie\"> <div class=\"gdpr-cookie-notice-modal-cookie-row\"> <h3 class=\"gdpr-cookie-notice-modal-cookie-title\">Tilastoevästeet</h3> <input type=\"checkbox\" name=\"gdpr-cookie-notice-cookie_analytics\" checked=\"checked\" id=\"gdpr-cookie-notice-cookie_analytics\" class=\"gdpr-cookie-notice-modal-cookie-input\" data-r=\"586,464,13,13\" data-pos=\"static\"></input> <label class=\"gdpr-cookie-notice-modal-cookie-input-switch\" for=\"gdpr-cookie-notice-cookie_analytics\"></label> </div> <p class=\"gdpr-cookie-notice-modal-cookie-info\" data-r=\"hidden\"></p> </li> </ul> <div class=\"gdpr-cookie-notice-modal-footer\"> <a href=\"\" class=\"gdpr-cookie-notice-modal-footer-item gdpr-cookie-notice-modal-footer-item-statement\" data-r=\"481,511,131,40\" data-pos=\"relative\">Tietosuojalauseke</a> <a href=\"\" class=\"gdpr-cookie-notice-modal-footer-item gdpr-cookie-notice-modal-footer-item-save gdpr-cookie-notice-mo\" data-r=\"751,511,168,40\" data-pos=\"relative\"><span>Tallenna asetukset</span></a> </div> </div> </div>"
+ }
+}

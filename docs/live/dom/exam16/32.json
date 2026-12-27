@@ -1,0 +1,104 @@
+{
+ "host": "www.trauerhilfe.it",
+ "country": "it",
+ "lang": "de",
+ "pass": "second, rule off",
+ "ruleOff": "om",
+ "right": "\"Mehr über die genutzten Cookies erfahren\", then \"NUR ESSENTIELLE COOKIES AKZEPTIEREN\"",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    1761,
+    "1756 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1854,
+    "1849 ms reader: score 7 <div class=\"om-cookie-panel om-cookie-panel-overlay active\"> floats named · score 14 · “ALLE AKZEPTIEREN” accept, “Mehr über die genutzten Cookies erfahren” other · switches 1, on 0 <div class=\"tx-om-cookie-consent\"> edge named · score …"
+   ],
+   [
+    1854,
+    "1850 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "999999",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Datenschutzeinstellungen Auf unserer Webseite werden Cookies verwendet. Einige davon werden zwingend benötigt, während es uns andere ermöglichen, Ihre Nutzererfahrung auf unserer Webseite zu verbessern. ALLE AKZEPTIEREN Mehr über die genutzten Cookies erfahren Datenschutzerklärung",
+  "buttons": [
+   {
+    "text": "ALLE AKZEPTIEREN",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Mehr über die genutzten Cookies erfahren",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Datenschutzerklärung",
+    "tag": "a",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "div.tx-om-cookie-consent static 0,8999,1400,0",
+   "body.mm-wrapper relative 0,0,1400,8999",
+   "html.js static 0,0,1400,8999"
+  ],
+  "html": "<div class=\"om-cookie-panel om-cookie-panel-overlay active\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"> <div class=\"om-cookie-panel-container\"> <div class=\"cookie-panel__headline\">Datenschutzeinstellungen</div> <div class=\"cookie-panel__description\"> <p>Auf unserer Webseite werden Cookies verwendet. Einige davon werden zwingend benötigt, während es uns andere ermöglichen, Ihre Nutzererfahrung auf unserer Webseite zu verbessern.</p> </div> <div class=\"cookie-panel__control pt-2\"> <button class=\"cookie-panel__button cookie-panel__button--color--green\" data-r=\"470,186,460,45\" data-pos=\"static\">Alle akzeptieren</button> </div> <div class=\"om-cookie-info-cookiegroup mb-2\"> <div class=\"om-cookie-info-cookiegroup-headline om-cookie-info-cookiegroup-headline--all d-flex justify-content-\" role=\"button\" aria-expanded=\"false\" data-r=\"470,241,460,30\" data-pos=\"relative\"> Mehr über die genutzten Cookies erfahren <i class=\"fal fa-chevron-down\"></i> </div> <div class=\"om-cookie-info-cookiegroup-content om-cookie-info-cookiegroup-content--all mt-1 collapse\" id=\"cookieInfoAll\" data-r=\"hidden\"></div> </div> <div class=\"cookie-panel__attribution justify-content-end\"> <a href=\"/datenschutzerklaerung/\" data-r=\"794,290,136,22\" data-pos=\"static\">Datenschutzerklärung</a> </div> </div> </div>"
+ },
+ "settingsPressed": "Mehr über die genutzten Cookies erfahren",
+ "second": {
+  "where": "page",
+  "style": {
+   "position": "static",
+   "z": "auto",
+   "rect": "470,241,460,631",
+   "window": "1400,900"
+  },
+  "text": "Mehr über die genutzten Cookies erfahren Essentiell Marketing NUR ESSENTIELLE COOKIES AKZEPTIEREN SPEICHERN UND SCHLIESSEN Essentiell Essentielle Cookies werden für grundlegende Funktionen der Webseite benötigt. Dadurch ist gewährleistet, dass die Webseite einwandfrei funktioniert. Name omCookieConsent Beschr. Speichert die vom Benutzer gewählten Cookie-Einstellungen. Speicherdauer 365 Tage Provider Oliver Pfaff - Olli macht's Marketing",
+  "buttons": [
+   {
+    "text": "Mehr über die genutzten Cookies erfahren",
+    "tag": "div"
+   },
+   {
+    "text": "NUR ESSENTIELLE COOKIES AKZEPTIEREN",
+    "tag": "button"
+   },
+   {
+    "text": "SPEICHERN UND SCHLIESSEN",
+    "tag": "button"
+   },
+   {
+    "text": "Essentiell",
+    "tag": "div"
+   },
+   {
+    "text": "Marketing",
+    "tag": "div"
+   }
+  ],
+  "ancestors": [
+   "div.om-cookie-panel-container relative 450,25,500,855",
+   "div.om-cookie-panel.om-cookie-panel-overlay.active fixed 0,0,1400,900",
+   "div.tx-om-cookie-consent static 0,8982,1400,0",
+   "body.mm-wrapper relative 0,0,1400,8982",
+   "html.js static 0,0,1400,8982"
+  ],
+  "html": "<div class=\"om-cookie-info-cookiegroup mb-2\" data-r=\"470,241,460,631\" data-pos=\"static\"> <div class=\"om-cookie-info-cookiegroup-headline om-cookie-info-cookiegroup-headline--all d-flex justify-content-\" role=\"button\" aria-expanded=\"true\" data-r=\"470,241,460,30\" data-pos=\"relative\"> Mehr über die genutzten Cookies erfahren <i class=\"fal fa-chevron-down\"></i> </div> <div class=\"om-cookie-info-cookiegroup-content om-cookie-info-cookiegroup-content--all mt-1 collapse show\" id=\"cookieInfoAll\"> <div class=\"cookie-panel__selection\"> <form> <div class=\"cookie-panel__checkbox-wrap\"> <input class=\"cookie-panel__checkbox cookie-panel__checkbox--state-inactiv\" id=\"group-1\" type=\"checkbox\" checked=\"checked\" disabled=\"disabled\" data-r=\"0,0,0,0\" data-pos=\"static\"></input> <label for=\"group-1\">Essentiell</label> </div> <div class=\"cookie-panel__checkbox-wrap\"> <input class=\"cookie-panel__checkbox \" id=\"group-3\" type=\"checkbox\" data-r=\"0,0,0,0\" data-pos=\"static\"></input> <label for=\"group-3\">Marketing</label> </div> <input type=\"hidden\" name=\"middlename\" data-r=\"0,0,0,0\" data-pos=\"static\"></input> </form> </div> <div class=\"cookie-panel__control\"> <button class=\"cookie-panel__button\" data-r=\"486,347,428,45\" data-pos=\"static\">Nur essentielle Cookies akzeptieren</button> <button class=\"cookie-panel__button\" data-r=\"486,401,428,45\" data-pos=\"static\">Speichern und schließen</button> </div> <div class=\"om-cookie-info-cookiegroup py-2\"> <div class=\"om-cookie-info-cookiegroup-headline om-cookie-info-cookiegroup-headline--small  \" role=\"button\" aria-expanded=\"true\" data-r=\"486,464,428,37\" data-pos=\"relative\"> <strong>Essentiell</strong> <i class=\"fal fa-chevron-down\"></i> </div> <div class=\"om-cookie-info-cookiegroup-content collapse show\" id=\"cookiePanelInfo1\"> <div class=\"om-cookie-info-cookiegroup-description pt-2 pb-3\"> <p>Essentielle Cookies werden für grundlegende Funktionen der Webseite benötigt. Dadurch ist gewährleistet, dass die Webseite einwandfrei funktioniert.</p> </div> <div class=\"om-cookie-info-cookiegroup-cookie mb-2\"> <div class=\"om-cookie-info-cookiegroup-line row py-1\"> <div class=\"om-cookie-info-cookiegroup-label col-md-3\">Name</div> <div class=\"om-cookie-info-cookiegroup-value col-md-9\"> omCookieConsent </div> </div> <div class=\"om-cookie-info-cookiegroup-line row py-1\"> <div class=\"om-cookie-info-cookiegroup-label col-md-3\">Beschr.</div> <div class=\"om-cookie-info-cookiegroup-value col-md-9\"> <p>Speichert die vom Benutzer gewählten Cookie-Einstellungen.</p> </div> </div> <div class=\"om-cookie-info-cookiegroup-line row py-1\"> <div class=\"om-cookie-info-cookiegroup-label col-md-3\">Speicherdauer</div> <div class=\"om-cookie-info-cookiegroup-value col-md-9\"> 365 Tage </div> </div> <div class=\"om-cookie-info-cookiegroup-line row py-1\"> <div class=\"om-cookie-info-cookiegroup-label col-md-3\">Provider</div> <div class=\"om-cookie-info-cookiegroup-value col-md-9\"> Oliver Pfaff - Olli macht's </div> </div> </div> </div> </div> <div class=\"om-cookie-info-cookiegroup py-2\"> <div class=\"om-cookie-info-cookiegroup-headline om-cookie-info-cookiegroup-headline--small  collapsed\" role=\"button\" aria-expanded=\"false\" data-r=\"486,802,428,37\" data-pos=\"relative\"> <strong>Marketing</strong> <i class=\"fal fa-chevron-down\"></i> </div> <div class=\"om-cookie-info-cookiegroup-content collapse \" id=\"cookiePanelInfo2\" data-r=\"hidden\"></div> </div> </div> </div>"
+ }
+}

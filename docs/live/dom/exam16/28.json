@@ -1,0 +1,56 @@
+{
+ "host": "www.babycity.lt",
+ "country": "lt",
+ "lang": "lt",
+ "pass": "second, rule off",
+ "ruleOff": "cookieyes",
+ "right": "\"Valdyti pasirinkimą\", then \"Išsaugoti mano nuostatas\" with every group off",
+ "refuser": {
+  "build": "83763a7",
+  "state": "nothing",
+  "by": null,
+  "pressed": null,
+  "lines": [
+   [
+    1939,
+    "1935 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    2033,
+    "2029 ms reader: score 7 below the bar <div class=\"header-before\"> plain · score -1 (elsewhere:uzsakym) not about cookies · · switches 0, on 0 <div class=\"header-before-block header-before-block--justified\"> plain · score -1 (elsewhere:uzsakym) not about cookie…"
+   ],
+   [
+    2034,
+    "2029 ms gate: look 1 a box about cookies, reader on its way"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "9999999",
+   "rect": "0,781,1400,119",
+   "window": "1400,900"
+  },
+  "text": "Šioje svetainėje naudojami slapukai www.babycity.lt slapukų surinkta informacija leidžia užtikrinti galimybę vartotojams naršyti patogiau, teikti patrauklius pasiūlymus bei daugiau sužinoti apie vartotojų elgesį, analizuoti tendencijas ir tobulinti svetainę, klientų aptarnavimą bei Bendrovės teikiamas paslaugas. Valdyti pasirinkimą Leisti visus",
+  "buttons": [
+   {
+    "text": "Valdyti pasirinkimą",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Leisti visus",
+    "tag": "button",
+    "kind": "accept"
+   }
+  ],
+  "ancestors": [
+   "body.lang-lt.home-page static 0,0,1400,5774",
+   "html.float-labels-ready static 0,0,1400,5774"
+  ],
+  "html": "<div class=\"cky-consent-container cky-banner-bottom\" role=\"region\" aria-label=\"Šioje svetainėje naudojami slapukai\" tabindex=\"-1\" data-r=\"0,781,1400,119\" data-pos=\"fixed\"><div class=\"cky-consent-bar\"><div class=\"cky-notice\"><p class=\"cky-title\" aria-level=\"2\" role=\"heading\">Šioje svetainėje naudojami slapukai</p><div class=\"cky-notice-group\"><div class=\"cky-notice-des\"><p>www.babycity.lt slapukų surinkta informacija leidžia užtikrinti galimybę vartotojams naršyti patogiau, teikti patrauklius pasiūlymus bei daugiau sužinoti apie vartotojų elgesį, analizuoti tendencijas ir tobulinti svetainę, klientų aptarnavimą bei Bendrovės teikiamas paslaugas.</p></div><div class=\"cky-notice-btn-wrapper\" role=\"group\"><button class=\"cky-btn cky-btn-customize\" aria-label=\"Valdyti pasirinkimą\" aria-haspopup=\"dialog\" aria-controls=\"ckyPreferenceCenter\" data-r=\"1056,837,182,44\" data-pos=\"static\">Valdyti pasirinkimą</button> <button class=\"cky-btn cky-btn-accept\" aria-label=\"Leisti visus\" data-r=\"1246,837,129,44\" data-pos=\"static\">Leisti visus</button> </div></div></div></div></div>"
+ }
+}

@@ -1,0 +1,212 @@
+{
+ "host": "www.autocentrum.pl",
+ "country": "pl",
+ "lang": "pl",
+ "pass": "second, rule off",
+ "ruleOff": "wirtualna-polska",
+ "right": "\"Ustawienia zaawansowane\", then \"Zapisz\" with everything off",
+ "refuser": {
+  "build": "83763a7",
+  "state": "failed",
+  "by": "general",
+  "pressed": "",
+  "lines": [
+   [
+    1369,
+    "1363 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1572,
+    "1567 ms reader: settings “Ustawienia zaawansowane” <div class=\"inndeiq\"> floats · score 16 · “Zaufanych Partnerów IAB” other, “ustawień zaawansowanych” settings, “Zaufani Partnerzy IAB” other, “Zaufanych Partnerów IAB” other, “Zaufani Partnerzy IAB” other, “Za…"
+   ],
+   [
+    1573,
+    "1568 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    1576,
+    "1572 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    1596,
+    "903 ms reader: loaded turn 0 → 1"
+   ],
+   [
+    1685,
+    "991 ms reader: score 1 not about <div class=\"clientTypeSwitcher\"> plain · score 1 not about cookies · “Prywatnie ceny brutto” other, “Firma ceny netto” other · switches 2, on 1 <div class=\"filter__wrap filter__wrap--mobile sideOpening\"> plain · score 0 not abo…"
+   ],
+   [
+    1685,
+    "992 ms gate: look 1 a box about cookies, reader on its way"
+   ],
+   [
+    1937,
+    "1933 ms reader: waits: the rules still hide every known banner (they do for the first 2 seconds of a page, whether one is theirs or not); rules at started"
+   ],
+   [
+    4277,
+    "4272 ms reader: the settings button did something"
+   ],
+   [
+    11871,
+    "11866 ms reader: nothing to press in the settings: no button Zapisz=save, Włączam wszystko, pr=accept <div class=\"inndeiq\"> floats · score 15 · “Powrót” other, “1. Wykorzystywanie ograniczonych danych ” other, “2. Tworzenie profili w celu spersonalizo” other, …"
+   ],
+   [
+    11872,
+    "11867 ms reader: pressed, the banner is still there 1"
+   ],
+   [
+    11872,
+    "11867 ms reader: puts the settings away again"
+   ]
+  ]
+ },
+ "first": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Cenimy Twoją prywatność Autocentrum.pl jest częścią holdingu Wirtualna Polska. Kliknij \"Akceptuję i przechodzę do serwisu\", aby wyrazić zgodę na korzystanie w Internecie z technologii automatycznego gromadzenia i wykorzystywania danych oraz na przetwarzanie Twoich danych osobowych przez Wirtualną Polskę (wydawcę tego serwisu), Zaufanych Partnerów IAB (1043 partnerów) oraz pozostałych Zaufanych Partnerów (838 partnerów) a także udostępnienie przez nas ww. Zaufanym Partnerom przypisanych Ci identyfikatorów w celach marketingowych (w tym do zautoma­tyzo­wanego dopasowania reklam do Twoich zainteresowań i mierzenia ich skuteczności) i pozostałych, które wskazujemy poniżej. Możesz również podjąć decyzję w sprawie udzielenia zgody w ramach ustawień zaawansowanych. Na podstawie udzielonej przez Ciebie zgody Wirtualna Polska, Zaufani Partnerzy IAB oraz pozostali Zaufani Partnerzy będą przetwarzać Twoje dane osobowe zbierane w Internecie (m.in. na serwisach partnerów e-commerce), w tym za pośrednictwem formularzy, takie jak: adresy IP, identyfikatory Twoich urządzeń i identyfikatory plików cookies oraz inne przypisane Ci identyfikatory i informacje o Twojej aktywności w Internecie. Dane te będą przetwarzane w celu: przechowywania informacji na urządzeniu lub dostępu do nich, wykorzystywania ograniczonych danych do wyboru reklam, tworzenia profili związanych z personalizacją reklam, wykorzystania profili do wyboru spersonalizowanych reklam, tworzenia profili z myślą o personalizacji tr",
+  "buttons": [
+   {
+    "text": "Wirtualną Polskę",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Zaufanych Partnerów IAB",
+    "tag": "span",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Zaufanych Partnerów",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "ustawień zaawansowanych",
+    "tag": "span",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Wirtualna Polska",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Zaufani Partnerzy IAB",
+    "tag": "span",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Zaufani Partnerzy",
+    "tag": "a",
+    "kind": "other"
+   },
+   {
+    "text": "Akceptuję i przechodzę do serwisu",
+    "tag": "button",
+    "kind": "accept"
+   },
+   {
+    "text": "Ustawienia zaawansowane",
+    "tag": "button",
+    "kind": "settings"
+   }
+  ],
+  "ancestors": [
+   "body.kk9zruq static 0,0,1400,16783",
+   "html.oxm5mhi static 0,0,1400,16783"
+  ],
+  "html": "<div class=\"eiaueio\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div class=\"xbgu7qb\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Plansza informacyjna WP\"><div class=\"gsjf585\"><div class=\"lsnsxbq\"></div></div><div class=\"r0jddrh coyrwoi\"><div class=\"tqiobv4\"><h3>Cenimy Twoją prywatność</h3></div><div class=\"j2hp2y4 stcf041\" role=\"region\" aria-label=\"Treść informacji\" aria-live=\"polite\" tabindex=\"-1\"><button class=\"jmoewqg uw956rk fbew2ha\" data-r=\"hidden\"></button><div class=\"ybruunu\"><p>Autocentrum.pl jest częścią holdingu Wirtualna Polska.</p> <p>Kliknij <strong>\"Akceptuję i przechodzę do serwisu\"</strong>, aby wyrazić zgodę na korzystanie w Internecie z technologii automatycznego gromadzenia i wykorzystywania danych oraz na przetwarzanie Twoich danych osobowych przez <a href=\"https://holding.wp.pl/kontakt/dane-spolek-grupy\" data-r=\"680,623,110,17\" data-pos=\"static\">Wirtualną Polskę</a> (wydawcę tego serwisu), <span class=\"abf71g2\" role=\"button\" data-r=\"455,623,579,37\" data-pos=\"static\">Zaufanych Partnerów IAB</span> (1043 partnerów) oraz pozostałych <a href=\"https://holding.wp.pl/zaufani-partnerzy\" data-r=\"788,643,142,17\" data-pos=\"static\">Zaufanych Partnerów</a> (838 partnerów) a także udostępnienie przez nas ww. Zaufanym Partnerom przypisanych Ci identyfikatorów w celach marketingowych (w tym do zautoma­tyzo­wanego dopasowania reklam do Twoich zainteresowań i mierzenia ich skuteczności) i pozostałych, które wskazujemy poniżej. </p> <p>Możesz również podjąć decyzję w sprawie udzielenia zgody w ramach <span class=\"abf71g2\" role=\"button\" data-r=\"455,723,532,37\" data-pos=\"static\">ustawień zaawansowanych</span>.</p>  <p>Na podstawie udzielonej przez Ciebie zgody <a href=\"https://holding.wp.pl/kontakt/dane-spolek-grupy\" data-r=\"753,783,110,17\" data-pos=\"static\">Wirtualna Polska</a>, <span class=\"abf71g2\" role=\"button\" data-r=\"872,783,144,17\" data-pos=\"static\">Zaufani Partnerzy IAB</span> oraz pozostali <a href=\"https://holding.wp.pl/zaufani-partnerzy\" data-r=\"552,803,118,17\" data-pos=\"static\">Zaufani Partnerzy</a> będą przetwarzać Twoje dane osobowe zbierane w Internecie (m.in. na serwisach partnerów e-commerce), w tym za pośrednictwem formularzy, takie jak: adresy IP, identyfikatory Twoich urządzeń i identyfikatory plików cookies oraz inne przypisane Ci identyfikatory i informacje o Twojej aktywności w Internecie.</p> <p>Dane te będą przetwarzane w celu: przechowywania informacji na urządzeniu lub dostępu do nich, wykorzystywania ograniczonych danych do wyboru reklam, tworzenia profili związanych z personalizacją reklam, wykorzystania profili do wyboru spersonalizowanych reklam, tworzenia profili z myślą o personalizacji treści, wykorzystywania profili w doborze spersonalizowanych treści, pomiaru wydajności reklam, pomiaru wydajności treści, poznawaniu odbiorców dzięki statystyce lub kombinacji danych z różnych źródeł, opracowywania i ulepszania usług, wykorzystywania ograniczonych danych do wyboru treści. </p>  <p>W ramach funkcji i funkcji specjalnych <a href=\"https://holding.wp.pl/kontakt/dane-spolek-grupy\" data-r=\"712,1063,110,17\" data-pos=\"static\">Wirtualna Polska</a> może podejmować następujące działania:</p> <ol><li>Dopasowanie i łączenie danych z innych źródeł</li><li>Łączenie różnych urządzeń</li><li>Identyfikacja urządzeń na podstawie informacji przesyłanych automatycznie</li><li>Użycie dokładnych danych geolokalizacyjnych</li><li>Identyfikowanie urządzeń na podstawie aktywnie żądanych informacji</li></ol>  <p>Cele przetwarzania Twoich danych przez <span class=\"abf71g2\" role=\"button\" data-r=\"732,1230,168,17\" data-pos=\"static\">Zaufanych Partnerów IAB</span> oraz pozostałych <a href=\"https://holding.wp.pl/zaufani-partnerzy\" data-r=\"455,1250,142,17\" data-pos=\"static\">Zaufanych Partnerów</a> są następujące:</p> <ol><li>Przechowywanie informacji na urządzeniu lub dostęp do nich</li><li>Wykorzystywanie ograniczonych danych do wyboru reklam</li><li>Tworzenie profili w celu spersonalizowanych reklam</li><li>Wykorzystanie profili do wyboru spersonalizowanych reklam</li><li>Tworzenie profili w celu personalizacji treści</li><li>Wykorzystywanie profili w celu doboru spersonalizowanych treści</li><li>Pomiar efektywności reklam</li><li>Pomiar efektywności treści</li><li>Rozumienie odbiorców dzięki statystyce lub kombinacji danych z różnych źródeł</li><li>Rozwój i ulepszanie usług</li><li>Wykorzystywanie ograniczonych danych do wyboru treści</li><li>Zapewnienie bezpieczeństwa, zapobieganie oszustwom i naprawianie błędów</li><li>Dostarczanie i prezentowanie reklam i treści</li><li>Zapisanie decyzji dotyczących prywatności oraz informowanie o nich</li></ol>  <p>W ramach funkcji i funkcji specjalnych nasi <span class=\"abf71g2\" role=\"button\" data-r=\"743,1577,144,17\" data-pos=\"static\">Zaufani Partnerzy IAB</span> oraz pozostali <a href=\"https://holding.wp.pl/zaufani-partnerzy\" data-r=\"455,1577,582,37\" data-pos=\"static\">Zaufani Partnerzy</a> mogą podejmować następujące działania:</p> <ol><li>Dopasowanie i łączenie danych z innych źródeł</li><li>Łączenie różnych urządzeń</li><li>Identyfikacja urządzeń na podstawie informacji przesyłanych automatycznie</li><li>Użycie dokładnych danych geolokalizacyjnych</li><li>Identyfikowanie urządzeń na podstawie aktywnie żądanych informacji</li></ol>  <p>Dla podjęcia powyższych działań nasi <span class=\"abf71g2\" role=\"button\" data-r=\"709,1744,144,17\" data-pos=\"static\">Zaufani Partnerzy IAB</span> oraz pozostali <a href=\"https://holding.wp.pl/zaufani-partnerzy\" data-r=\"954,1744,118,17\" data-pos=\"static\">Zaufani Partnerzy</a> również potrzebują Twojej zgody, którą możesz udzielić poprzez kliknięcie w przycisk <strong>\"Akceptuję i przechodzę do serwisu\"</strong> lub podjąć decyzję w sprawie udzielenia zgody w ramach <span class=\"abf71g2\" role=\"button\" data-r=\"524,1804,181,17\" data-pos=\"static\">ustawień zaawansowanych</span>.</p>  <p>Cele przetwarzania Twoich danych bez konieczności uzyskania Twojej zgody w oparciu o uzasadniony interes <a href=\"https://holding.wp.pl/kontakt/dane-spolek-grupy\" data-r=\"604,1864,110,17\" data-pos=\"static\">Wirtualnej Polski</a>, <span class=\"abf71g2\" role=\"button\" data-r=\"721,1864,168,17\" data-pos=\"static\">Zaufanych Partnerów IAB</span> oraz możliwość sprzeciwienia się takiemu przetwarzaniu znajdziesz w <span class=\"abf71g2\" role=\"button\" data-r=\"817,1884,209,17\" data-pos=\"static\">ustawieniach zaawansowanych</span>.</p>  <p>Cele, cele specjalne, funkcje i funkcje specjalne przetwarzania szczegółowo opisujemy w <span class=\"abf71g2\" role=\"button\" data-r=\"470,1944,209,17\" data-pos=\"static\">ustawieniach zaawansowanych</span>.</p>  <p>Serwisy partnerów e-commerce, z których możemy przetwarzać Twoje dane osobowe na podstawie udzielonej przez Ciebie zgody <a href=\"https://pixel.wp.pl/docs/pl/active_pixels.html\" data-r=\"751,2004,103,17\" data-pos=\"static\">znajdziesz tutaj</a>.</p>  <p>Zgoda jest dobrowolna i możesz ją w dowolnym momencie wycofać wywołując ponownie okno z ustawieniami poprzez kliknięcie w link \"Ustawienia prywatności\" znajdujący się w stopce każdego serwisu.</p>  <p>Pamiętaj, że udzielając zgody Twoje dane będą mogły być przekazywane do naszych Zaufanych Partnerów z państw trzecich tj. z państw spoza Europejskiego Obszaru Gospodarczego.</p>  <p>Masz prawo żądania dostępu, sprostowania, usunięcia, ograniczenia, przeniesienia przetwarzania danych, złożenia sprzeciwu, złożenia skargi do organu nadzorczego na zasadach określonych w <a href=\"https://holding.wp.pl/poufnosc\" data-r=\"642,2244,138,17\" data-pos=\"static\">polityce prywatności</a>.</p>  <p>Korzystanie z witryny bez zmiany ustawień Twojej przeglądarki oznacza, że pliki cookies będą umieszczane w Twoim urządzeniu końcowym.</p> <p>W celu zmiany ustawień prywatności możesz kliknąć w link <span class=\"abf71g2\" role=\"button\" data-r=\"852,2324,179,17\" data-pos=\"static\">Ustawienia zaawansowane</span> lub \"Ustawienia prywatności\" znajdujący się w stopce każdego serwisu w ramach których będziesz mógł udzielić, odwołać zgodę lub w inny sposób zarządzać swoimi wyborami.</p> <p>Szczegółowe informacje na temat przetwarzania Twoich danych osobowych znajdziesz w <a href=\"https://holding.wp.pl/poufnosc\" data-r=\"470,2404,138,17\" data-pos=\"static\">polityce prywatności</a>.</p></div></div><div class=\"wglknkt\"><div class=\"jaqyb10 tc3rpnl\"><button class=\"jmoewqg w0lobyc uw956rk\" tabindex=\"0\" data-r=\"789,822,296,48\" data-pos=\"static\">Akceptuję i przechodzę do serwisu</button><button class=\"jmoewqg e2abuh7 w1tbkvn\" tabindex=\"-1\" data-r=\"455,822,227,48\" data-pos=\"static\">Ustawienia zaawansowane</button></div></div></div></div></div>"
+ },
+ "settingsPressed": "Ustawienia zaawansowane",
+ "second": {
+  "cookie": true,
+  "where": "page",
+  "style": {
+   "position": "fixed",
+   "z": "<number>",
+   "rect": "0,0,1400,900",
+   "window": "1400,900"
+  },
+  "text": "Powrót Ustawienia Zaawansowane Poniżej opisujemy cele i funkcje przetwarzania Twoich danych osobowych. Pamiętaj, że zawsze możesz je dowolnie skonfigurować. Wirtualna Polska | Cele Zgoda Uzasadniony interes 1. Wykorzystywanie ograniczonych danych do wyboru reklam 2. Tworzenie profili w celu spersonalizowanych reklam 3. Wykorzystanie profili do wyboru spersonalizowanych reklam 4. Tworzenie profili w celu personalizacji treści 5. Wykorzystywanie profili w celu doboru spersonalizowanych treści 6. Pomiar efektywności reklam 7. Pomiar efektywności treści 8. Rozumienie odbiorców dzięki statystyce lub kombinacji danych z różnych źródeł 9. Rozwój i ulepszanie usług 10. Przechowywanie informacji na urządzeniu lub dostęp do nich Wirtualna Polska | Cele specjalne 11. Zapewnienie bezpieczeństwa, zapobieganie oszustwom i naprawianie błędów 12. Dostarczanie i prezentowanie reklam i treści 13. Zapisanie decyzji dotyczących prywatności oraz informowanie o nich Wirtualna Polska | Funkcje Te sposoby przetwarzania mogą być wykorzystywane wyłącznie w celu realizacji jednego lub kilku celów, co do których dajemy Ci wybór w niniejszej informacji. 14. Dopasowanie i łączenie danych z innych źródeł 15. Łączenie różnych urządzeń 16. Identyfikacja urządzeń na podstawie informacji przesyłanych automatycznie Wirtualna Polska | Funkcje specjalne Zgoda Uzasadniony interes 17. Użycie dokładnych danych geolokalizacyjnych 18. Identyfikowanie urządzeń na podstawie aktywnie żądanych informacji Partnerzy IAB | C",
+  "buttons": [
+   {
+    "text": "Powrót",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "1. Wykorzystywanie ograniczonych danych do wyboru reklam",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "2. Tworzenie profili w celu spersonalizowanych reklam",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "3. Wykorzystanie profili do wyboru spersonalizowanych reklam",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "4. Tworzenie profili w celu personalizacji treści",
+    "tag": "div",
+    "role": "button",
+    "kind": "settings"
+   },
+   {
+    "text": "5. Wykorzystywanie profili w celu doboru spersonalizowanych treści",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "6. Pomiar efektywności reklam",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "7. Pomiar efektywności treści",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "8. Rozumienie odbiorców dzięki statystyce lub kombinacji danych z różnych źródeł",
+    "tag": "div",
+    "role": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Zapisz",
+    "tag": "button",
+    "kind": "other"
+   },
+   {
+    "text": "Włączam wszystko, przechodzę do serwisu",
+    "tag": "button",
+    "kind": "other"
+   }
+  ],
+  "ancestors": [
+   "body.kk9zruq static 0,0,1400,16783",
+   "html.oxm5mhi static 0,0,1400,16783"
+  ],
+  "html": "<div class=\"eiaueio\" data-r=\"0,0,1400,900\" data-pos=\"fixed\"><div class=\"xbgu7qb pdyiu5s\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Plansza informacyjna WP\"><div class=\"gsjf585\"><div class=\"lsnsxbq\"></div></div><div class=\"r0jddrh settings\"><div class=\"tqiobv4\"><div class=\"w91ip94 undefined\"><button class=\"jmoewqg w1tbkvn h9hljjh\" tabindex=\"-1\" data-r=\"1040,354,91,48\" data-pos=\"static\">Powrót</button></div><h3>Ustawienia Zaawansowane</h3></div><div class=\"j2hp2y4 au06hhd\" role=\"region\" aria-label=\"Treść informacji\" aria-live=\"polite\" tabindex=\"-1\"><div class=\"ybruunu\"><p>Poniżej opisujemy cele i funkcje przetwarzania Twoich danych osobowych. Pamiętaj, że zawsze możesz je dowolnie skonfigurować.</p></div><div class=\"ay3kked\"><div class=\"linseol oh4ms24\"><span>Wirtualna Polska | Cele</span><span>Zgoda</span><span>Uzasadniony interes</span></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,502,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">1. Wykorzystywanie ograniczonych danych do wyboru reklam<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"1. Wykorzystywanie ograniczonych danych do wyboru reklam\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,554,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">2. Tworzenie profili w celu spersonalizowanych reklam<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"2. Tworzenie profili w celu spersonalizowanych reklam\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,606,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">3. Wykorzystanie profili do wyboru spersonalizowanych reklam<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"3. Wykorzystanie profili do wyboru spersonalizowanych reklam\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,658,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">4. Tworzenie profili w celu personalizacji treści<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"4. Tworzenie profili w celu personalizacji treści\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,710,712,66\" data-pos=\"static\"><span class=\"l95wmrr\">5. Wykorzystywanie profili w celu doboru spersonalizowanych treści<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"5. Wykorzystywanie profili w celu doboru spersonalizowanych treści\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,778,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">6. Pomiar efektywności reklam<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"6. Pomiar efektywności reklam\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,830,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">7. Pomiar efektywności treści<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"7. Pomiar efektywności treści\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,882,712,66\" data-pos=\"static\"><span class=\"l95wmrr\">8. Rozumienie odbiorców dzięki statystyce lub kombinacji danych z różnych źródeł<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"8. Rozumienie odbiorców dzięki statystyce lub kombinacji danych z różnych źródeł\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,950,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">9. Rozwój i ulepszanie usług<div class=\"ze7s1w1\"></div></span><span></span><div class=\"amdc6h3\"><div class=\"dvj1bax bdwh2he npqbxjr\" aria-checked=\"true\" role=\"switch\" aria-label=\"\"><div class=\"qvk932z\"></div></div></div></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1002,712,46\" data-pos=\"static\"><span class=\"hpr4dj9\">10. Przechowywanie informacji na urządzeniu lub dostęp do nich<div class=\"ze7s1w1\"></div></span><div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"linseol oh4ms24\"><span>Wirtualna Polska | Cele specjalne</span></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1094,712,66\" data-pos=\"static\"><span class=\"hpr4dj9\">11. Zapewnienie bezpieczeństwa, zapobieganie oszustwom i naprawianie błędów<div class=\"ze7s1w1\"></div></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1162,712,46\" data-pos=\"static\"><span class=\"hpr4dj9\">12. Dostarczanie i prezentowanie reklam i treści<div class=\"ze7s1w1\"></div></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1210,712,46\" data-pos=\"static\"><span class=\"hpr4dj9\">13. Zapisanie decyzji dotyczących prywatności oraz informowanie o nich<div class=\"ze7s1w1\"></div></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"linseol oh4ms24\"><span>Wirtualna Polska | Funkcje</span></div><div class=\"luedg96\"><p>Te sposoby przetwarzania mogą być wykorzystywane wyłącznie w celu realizacji jednego lub kilku celów, co do których dajemy Ci wybór w niniejszej informacji.</p></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1362,712,46\" data-pos=\"static\"><span class=\"hpr4dj9\">14. Dopasowanie i łączenie danych z innych źródeł<div class=\"ze7s1w1\"></div></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1410,712,46\" data-pos=\"static\"><span class=\"hpr4dj9\">15. Łączenie różnych urządzeń<div class=\"ze7s1w1\"></div></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1458,712,66\" data-pos=\"static\"><span class=\"hpr4dj9\">16. Identyfikacja urządzeń na podstawie informacji przesyłanych automatycznie<div class=\"ze7s1w1\"></div></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"linseol oh4ms24\"><span>Wirtualna Polska | Funkcje specjalne</span><span>Zgoda</span><span>Uzasadniony interes</span></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1570,712,50\" data-pos=\"static\"><span class=\"hpr4dj9\">17. Użycie dokładnych danych geolokalizacyjnych<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"17. Użycie dokładnych danych geolokalizacyjnych\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1622,712,66\" data-pos=\"static\"><span class=\"hpr4dj9\">18. Identyfikowanie urządzeń na podstawie aktywnie żądanych informacji<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"18. Identyfikowanie urządzeń na podstawie aktywnie żądanych informacji\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div></div><div class=\"ay3kked\"><div class=\"linseol oh4ms24\"><span>Partnerzy IAB | Cele</span><span>Zgoda</span><span>Uzasadniony interes</span></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1743,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">1. Przechowywanie informacji na urządzeniu lub dostęp do nich<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"1. Przechowywanie informacji na urządzeniu lub dostęp do nich\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1795,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">2. Wykorzystywanie ograniczonych danych do wyboru reklam<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"2. Wykorzystywanie ograniczonych danych do wyboru reklam\"><div class=\"qvk932z\"></div></div></div><div class=\"amdc6h3\"><div class=\"bdwh2he npqbxjr\" aria-checked=\"true\" role=\"switch\" aria-label=\"\"><div class=\"qvk932z\"></div></div></div></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1847,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">3. Tworzenie profili w celu spersonalizowanych reklam<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"3. Tworzenie profili w celu spersonalizowanych reklam\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1899,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">4. Wykorzystanie profili do wyboru spersonalizowanych reklam<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"4. Wykorzystanie profili do wyboru spersonalizowanych reklam\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,1951,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">5. Tworzenie profili w celu personalizacji treści<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"5. Tworzenie profili w celu personalizacji treści\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,2003,712,66\" data-pos=\"static\"><span class=\"l95wmrr\">6. Wykorzystywanie profili w celu doboru spersonalizowanych treści<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"6. Wykorzystywanie profili w celu doboru spersonalizowanych treści\"><div class=\"qvk932z\"></div></div></div><span></span></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,2071,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">7. Pomiar efektywności reklam<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"7. Pomiar efektywności reklam\"><div class=\"qvk932z\"></div></div></div><div class=\"amdc6h3\"><div class=\"bdwh2he npqbxjr\" aria-checked=\"true\" role=\"switch\" aria-label=\"\"><div class=\"qvk932z\"></div></div></div></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,2123,712,50\" data-pos=\"static\"><span class=\"l95wmrr\">8. Pomiar efektywności treści<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"8. Pomiar efektywności treści\"><div class=\"qvk932z\"></div></div></div><div class=\"amdc6h3\"><div class=\"bdwh2he npqbxjr\" aria-checked=\"true\" role=\"switch\" aria-label=\"\"><div class=\"qvk932z\"></div></div></div></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,2175,712,66\" data-pos=\"static\"><span class=\"l95wmrr\">9. Rozumienie odbiorców dzięki statystyce lub kombinacji danych z różnych źródeł<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"9. Rozumienie odbiorców dzięki statystyce lub kombinacji danych z różnych źródeł\"><div class=\"qvk932z\"></div></div></div><div class=\"amdc6h3\"><div class=\"bdwh2he npqbxjr\" aria-checked=\"true\" role=\"switch\" aria-label=\"\"><div class=\"qvk932z\"></div></div></div></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,2243,712,50\" data-pos=\"static\"><span class=\"hpr4dj9\">10. Rozwój i ulepszanie usług<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"10. Rozwój i ulepszanie usług\"><div class=\"qvk932z\"></div></div></div><div class=\"amdc6h3\"><div class=\"bdwh2he npqbxjr\" aria-checked=\"true\" role=\"switch\" aria-label=\"\"><div class=\"qvk932z\"></div></div></div></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"g6fw4n4\"><div class=\"oh4ms24 zfm80uo\" role=\"button\" aria-expanded=\"false\" data-r=\"409,2295,712,50\" data-pos=\"static\"><span class=\"hpr4dj9\">11. Wykorzystywanie ograniczonych danych do wyboru treści<div class=\"ze7s1w1\"></div></span><div class=\"amdc6h3\"><div class=\"bdwh2he\" aria-checked=\"false\" role=\"switch\" aria-label=\"11. Wykorzystywanie ograniczonych danych do wyboru treści\"><div class=\"qvk932z\"></div></div></div><div class=\"amdc6h3\"><div class=\"bdwh2he npqbxjr\" aria-checked=\"true\" role=\"switch\" aria-label=\"\"><div class=\"qvk932z\"></div></div></div></div><div class=\"f01rvi2 fbew2ha\" data-r=\"hidden\"></div></div><div class=\"luedg96\"><p>Pamiętaj, że Zaufani Partnerzy IAB mogą przetwarzać Twoje dane bez konieczności uprzedniego wyrażenia przez Ciebie zgody. Twoje dane, takie jak adresy IP, identyfikatory Twoich urządzeń końcowych i identyfikatory plików cookie, informacje o Twoich wyszukiwaniach w Internecie Zaufani Partnerzy IAB mogą przetwarzać w oparciu o uzasadniony interes. Możesz skonfigurować ustawienia tak, aby sprzeciwić się takiemu przetwarzaniu.</p><div><label class=\"z6ab1pt\"><span class=\"fmj7k20\">Wyrażam sprzeciw dla przetwarzania moich danych osobowych na podstawie uzasadnionego interesu w odniesieniu do wszystkich wymienionych powyżej celów Zaufanych Partnerów IAB.</span><input type=\"checkbox\" data-r=\"1057,2487,13,13\" data-pos=\"absolute\"></"
+ }
+}
