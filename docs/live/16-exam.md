@@ -40,4 +40,23 @@ accepting word, are recorded and no longer stop it. It stops only if the general
 yes after its press. A site where a known rule failed by effect also goes into the second pass. The dialog itself is saved in
 [dom/quantcast-us.json](dom/quantcast-us.json); the rule is repaired after the exam, not during it.
 
-Two sites that were open when the exam was paused are opened a second time.
+**Second pause, at 193 of 480.** On one site the general refuser pressed the right button ("allow necessary"). The site saved that answer and from the
+next page on told Google "granted" for ads and analytics storage. Repeated without the extension, the same press gave the same result; untouched, the
+site sends "denied". declutter noticed after the reload and reported "failed". This is counted as not refused, as such sites were in the earlier exams,
+and gets a line of its own in the report: "right refusal button pressed, the site signals yes afterwards". By effect that is 1 for the general refuser.
+From here on only one thing stops the exam: a press by the general refuser on a word that accepts, or on something that is not about cookies.
+
+**Third pause, at 253 of 480 (27 December 2026): the rule is made more precise a second time.** The general refuser opened the settings of a site and
+pressed "Souhlasím s vybranými" (I agree with the selected ones). Every optional group was off, and the site stored a refusal. That is the save button
+of a settings screen; the fifth and sixth exam counted two such buttons as refusals. It is counted so here too, and listed: **by the letter that is 1 for
+the general refuser.** The complete rule from here on: a press by the general refuser is wrong if
+
+1. its label accepts and does not say that it saves only the selection, or
+2. it saves a selection while any optional group is on, or
+3. it is not about cookies.
+
+Those stop the exam. Everything else is recorded and read at the end. "The site signals yes afterwards" has its own column and counts as not refused,
+also where declutter said "done". This same site is such a case: after the reload it first tells Google "denied" and, less than a second into the
+load, "granted" ([dom/late-yes.json](dom/late-yes.json)).
+
+Six sites that were open at the three pauses are opened a second time.
