@@ -24,6 +24,8 @@ const ANSWERED = /clos|seen|shown|hide|hidden|dismiss|answered|interact|display|
 const ABOUT_NOTICE = /count|click|scroll|expand|collapse|detail|height|width|reload|(^|[^a-z])(view(s|ed)?|tab|tabs|panel|step|screen|hits|tries|times|n|num)([^a-z]|$)|banner|popup|modal|dialog|toast|notice|overlay|layer|show|visible|open|(^|[^a-z])(bar|ab|test|variant|bucket|experiment|session|visits?|page|user|login|index|order|revision)$/i;
 // Not the visitor's answer to the cookie question, whatever it says: a newsletter, a chat, a form's texts, earlier answers.
 const ASIDE = (path) => /newsletter|(^|[^a-z])chat|livechat|smartsupp|messenger|survey/i.test(path) && !/cookie|gdpr/i.test(path) || /(^|[^a-z])(histor(y|ie)|previous|changelog|log)([^a-z]|$)/i.test(path) || /[a-z](History|Log)(?![a-z])/.test(path);
+// A short value that can only be an answer, whatever its name is about.
+const AN_ANSWER = /^(true|false|yes|no|on|off|allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?|[yntx]|ja|nein|nee|ne|ano|si|oui|non|tak|nie|full|minimal|none|given|(in)?active|(un)?checked|(un)?selected|opt(ed)?[-_ ]?(in|out)|T?\d{1,13})$/i;
 const EARLIER = /histor|previous|changelog|(^|[^a-z])log([^a-z]|$)|[a-z]Log(?![a-z])/i;
 const LABEL = /(label|title|text|message|description|placeholder|caption|html|template|translation|tooltip|heading|headline|link|url|href|src|image|icon|css|style)s?$/i;
 const NAMES = /(^|[^a-z]|[a-z](?=[A-Z]))(name|key|id|Name|Key|Id|slug|field|property|setting|category|purpose|templateCode)$/;
@@ -35,14 +37,14 @@ const SMALL = /^[1-9]\d?$/;
 // What may be on after a refusal. Names are taken apart into words, and every word has to be known; anything else that is on
 // may be a group that was left on, and then a person decides.
 const wordsOf = (name) => name.normalize('NFD').replace(/\p{M}/gu, '').replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z\d]+/).filter(Boolean);
-const GENERIC = /^(cookies?|consents?|gdpr|dsgvo|rgpd|privacy|souhlas|cc|cmp|ccm|tcf|storage|policy|settings?|categor(y|ies)|groups?|types?|enabled|allowed|is|has|the|only|value|site|web|user|law|eu)$/;
+const GENERIC = /^(checkbox|cookielawinfo|cookies?|consents?|gdpr|dsgvo|rgpd|privacy|souhlas|cc|cmp|ccm|tcf|storage|policy|settings?|categor(y|ies)|groups?|types?|enabled|allowed|is|has|the|only|value|site|web|user|law|eu)$/;
 // "necessary_status", "accept_necessary"
 const OF_NAMES = /^(status|state|level|accept(ed)?|allow|agreed?|granted|choice|v\d?)$/;
 const NECESSARY = /^(necessary|necessarycookies|necessaire|necesarias?|necessari[ao]?|essentials?|essenti?ell?e?|required|technical|technisch\w*|technicke|strict(ly)?|nezbytn\w*|nutne|notwendig\w*|noodzakelijk\w*|mandatory|basic|basis|base|core|default|function\w*|funct\w*|funkc\w*|funkt\w*|funzional\w*|security|c0001|niezbedne)$/;
-const OF_THE_NOTICE = /^(counts?|counter|clicks?|views?|viewed|tabs?|panel|steps?|screen|scroll|seen|shown?|hidden|hide|closed?|dismiss(ed)?|visible|open|opened|ok|expanded|dates?|time|timestamp|stamp|expires?|expiry|expiration|ttl|days?|max|age|updated|created|v|ver|version|rev|revision|uuid|uid|id|hash|url|lang(uage)?|locale|region|country|method|submitted|saved|stored|asked|answered|known|done|interact(ion|ed)?|banner|bar|popup|modal|dialog|layer|overlay|notice|toast|anon|gpc|iab|global|scope|flag|browser|int|page|visits?|session|reload|width|height|num|set)$/;
+const OF_THE_NOTICE = /^(counts?|counter|clicks?|views?|viewed|tabs?|panel|steps?|screen|scroll|seen|shown?|hidden|hide|closed?|dismiss(ed)?|visible|open|opened|ok|expanded|dates?|time|timestamp|stamp|expires?|expiry|expiration|ttl|days?|max|age|updated|created|v|ver|version|rev|revision|uuid|uid|id|hash|url|lang(uage)?|locale|region|country|method|submitted|saved|stored|asked|answered|known|done|interact(ion|ed)?|banner|bar|popup|modal|dialog|layer|overlay|notice|toast|anon|gpc|iab|global|scope|flag|int|visits?|datestamp|landing|path|session|reload|width|height|num|set)$/;
 const TURNED = /^(reject(ed)?|refused?|denied|declined|opt|optout|out|disabled|withdrawn|revoked|blocked)$/;
 // The page's own settings, beside the answer: neither a no nor a yes.
-const OF_THE_PAGE = /^(dark|light|theme|mode|compact|dense|sound|audio|volume|muted?|autoplay|sidebar|menu|nav|contrast|font|fonts|size|motion|animations?|wide|grid|beta|currency|notifications?|push|sticky|zoom|sort|filters?|tour|onboarding|hints?|tips?)$/;
+const OF_THE_PAGE = /^(dark|light|theme|mode|compact|dense|sound|audio|volume|muted?|autoplay|sidebar|menu|nav|contrast|font|fonts|size|motion|animations?|wide|grid|beta|currency|sticky|zoom|sort|filters?|tour|onboarding|hints?|tips?)$/;
 const A_NO = /^(no|not|none|dont|do|0|false|reject|deny|decline|all|refuse|disagree|disallow|allow|allowed|accept|minimal|agree|agreed|granted|given|to|explicit|implicit|odmitnuto|odmitnout|nesouhlas\w*|ablehnen|abgelehnt)$/;
 const NOT = /^(non|not|un|no|nicht|optional|additional|extra|other|others|all|unnecessary|nonessential|nonnecessary)$/;
 // Kinds of groups known by name; the shorter and vaguer ones only inside a value.
@@ -105,7 +107,7 @@ const last = (path) => path.replace(/\[\]$/, '').split('.').pop();
 // Whose value it is: "analytics.enabled" speaks of analytics.
 const whose = (path) => { const at = path.replace(/\[\]$/, '').split('.'); return at.length > 2 && VALUE_OF.test(at.at(-1)) || at.length > 1 && /^(value|enabled|allowed|active|checked|granted|selected|on)$/i.test(at.at(-1)) ? at.at(-2) : at.at(-1); };
 // "analytics-0" in a list.
-const PAIR = /([a-z][\w ]*?)["' ]*[-:=~]["' ]*(true|false|yes|no|on|off|granted|denied|allow(?:ed)?|deny|accept(?:ed)?|reject(?:ed)?|[01yn])(?![a-z0-9])/gi;
+const PAIR = /([a-z][\w ]*?)["' ]*[-:=~]["' ]*(true|false|yes|no|on|off|granted|denied|allow(?:ed)?|deny|accept(?:ed)?|reject(?:ed)?|ja|nein|given|(?:in)?active|(?:un)?checked|opted_(?:in|out)|full|minimal|\d{13}|\d{10}|#|[01yn])(?![a-z0-9])/gi;
 const ITEM = /[-_:= ]+(0|1|true|false|yes|no|on|off|granted|denied)$/i;
 // What an entry that is on after a refusal is: 'fine' (necessary, about the notice, a refusal, the page's own), 'answer'
 // (the one bare word), or 'group': something that may have been left on. shared: words that begin several of the site's keys.
@@ -153,7 +155,7 @@ export function says({ path, value, list, empty }) {
   if (bare && ANSWERED.test(whose(path)) && !OPTIONAL.test(whose(path)) && !INVERTED.test(last(path))) return '';
   return v;
 }
-const isTracker = (e) => (e.where === 'cookie' || e.where === 'localStorage') && TRACKER.test(e.key) && !/^(true|false|[01yn]|yes|no|on|off|allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?)$/i.test(e.value);
+const isTracker = (e) => (e.where === 'cookie' || e.where === 'localStorage') && TRACKER.test(e.key) && !(/^(visitor_)?track/i.test(e.key) && AN_ANSWER.test(e.value));
 
 function pairs(entries) {
   const out = new Map();
@@ -161,7 +163,7 @@ function pairs(entries) {
     if (isTracker(e)) continue;
     for (const p of flatten(e.key, e.value)) {
       // A 1 for "chat" is a group of its own; its texts are not. Inside a value about consent all of it is about consent.
-      if (ASIDE(p.path) && !(BARE.test(p.value) || (p.path === e.key || !ASIDE(e.key)) && !/newsletter|survey/i.test(p.path) && /^(allow(ed)?|deny|denied|granted|accept(ed)?|reject(ed)?|[yn])$/i.test(p.value)) && !(CONSENTISH.test(e.key) && !ASIDE(e.key) && !EARLIER.test(p.path))) continue;
+      if (ASIDE(p.path) && !(BARE.test(p.value) || (p.path === e.key || !ASIDE(e.key)) && !/newsletter|survey/i.test(p.path) && AN_ANSWER.test(p.value)) && !(CONSENTISH.test(e.key) && !ASIDE(e.key) && !EARLIER.test(p.path))) continue;
       const about = CONSENTISH.test(e.key) || CONSENTISH.test(p.path) || OPTIONAL.test(whose(p.path)) || e.where === 'tcf';
       const k = `${e.where}|${p.path}|${p.list ? p.value : ''}`;
       if (!out.has(k)) out.set(k, { ...p, where: e.where, about, key: e.key, session: e.session });
@@ -298,7 +300,7 @@ export function judge({ none, refused, accepted, returns = false }) {
   const begins = keysOf.map((x) => wordsOf(x).slice(0, 1)[0]).filter(Boolean);
   const shared = new Set(begins.filter((w, i) => begins.indexOf(w) !== i && !OPTIONAL.test(w) && !PURPOSE.test(w) && !/^(google|youtube|yt|facebook|fb|meta|bing|matomo|vimeo|hotjar|clarity|criteo|tiktok|linkedin|twitter|x|instagram|pinterest)$/.test(w)));
   const stay = [], answers = new Map(), told0 = [...good, ...kept0, ...later];
-  const on = (v, other) => ON.test(v) || SMALL.test(v) && v === other || v.length < 30 && !NO.test(v) && (YES.test(v) || /^(y|t)$/i.test(v));
+  const on = (v, other) => ON.test(v) || SMALL.test(v) && v === other || v.length < 30 && !NO.test(v) && (YES.test(v) || /^(\d{10}|\d{13}|y|t|x|ja|full|opt(ed)?[-_ ]?in|active|given|checked|selected|in|si|tak|igen|aan|an|ein|valid)$/i.test(v));
   for (const m of each) for (const [k, p] of m) {
     // What was sent counts when the proof rests on it alone.
     if (p.where === 'tcf' || p.where === 'sent' && (!p.about || told0.some((g) => g.p.where !== 'sent'))) continue;
@@ -316,8 +318,11 @@ export function judge({ none, refused, accepted, returns = false }) {
     if (LABEL.test(last(p.path)) && !BARE.test(p.value)) continue;
     if (p.list) { if (!p.empty && p.value !== '' && !INVERTED.test(p.path) && !/^(0|false|no|off|denied)$/i.test(p.value.match(ITEM)?.[1] ?? '')) add(p); continue; }
     // "necessary-true_maps-true_ads-false", and one name where an accept stores a list of them.
+    if (/#+[-:=]+#/.test(p.value)) { stay.push(p); continue; } // a name was hidden with its value
     const pairs = [...p.value.matchAll(PAIR)];
-    if (pairs.length && (pairs.length > 1 || inside(p.value))) { for (const [, n, w] of pairs) if (on(w)) add({ ...p, path: `${p.key}.${n.replace(/^[^a-z]+/i, '')}`, value: w, place: false }); continue; }
+    if (pairs.length && (pairs.length > 1 || inside(p.value))) { for (const [, n, w] of pairs) if (w === '#' || on(w)) add({ ...p, path: `${p.key}.${n.replace(/^[^a-z]+/i, '')}`, value: w, place: false }); continue; }
+    // "partners: active", "analytics: <a time>": anything but a no in a purpose's place is a yes.
+    if (p.value !== '' && !BARE.test(p.value) && purpose(p) && !INVERTED.test(p.path) && !NO.test(p.value) && !/^(-1|2|undefined|inactive|unset|unknown|pending|\[object object\])$/i.test(p.value) && !(p.path === p.key)) { stay.push(p); continue; }
     // Several words: every one of them has to say no, or name what is necessary.
     const ws = wordsOf(p.value), several = !LABEL.test(last(p.path)) && !BARE.test(p.value) && ws.length > 1 && !prose(p.value) && !/[{}<>"]/.test(p.value);
     if ((several && (NO.test(p.value) || YES.test(p.value)) || ws.length && [...a.keys()].some((x) => x.startsWith(`${p.where}|${p.path}[]|`)))) {

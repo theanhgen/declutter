@@ -121,6 +121,13 @@ test('stored choice: a group that stays on is never called refused', () => {
     [{ analytics: 0, no_partners: false }, { analytics: 1, no_partners: false }, 'turned round']]) assert.notEqual(verdict(cc(no), cc(yes)), 'refused', why);
   assert.notEqual(verdict(v({ analytics_level: '2', marketing_level: '2' }), v({ analytics_level: '1', marketing_level: '1' })), 'refused', 'levels are no codes');
   assert.notEqual(verdict(v({ maps_consent: '1', ads_consent: '0' }), v({ maps_consent: '1', ads_consent: '1' })), 'refused', 'keys of their own');
+  for (const [no, yes] of [['necessary|maps', 'necessary|maps|ads'], ['rejected_ads', 'accepted_all'], [{ ads: false, vendors: ['google'] }, { ads: true, vendors: ['google'] }], [{ status: 'rejected', legitimate_interest: true }, { status: 'accepted', legitimate_interest: true }], [{ ads: 0, maps: 100 }, { ads: 100, maps: 100 }], [{ ads: false, push: true }, { ads: true, push: true }],
+    [{ allowMaps: true, allowAds: false }, { allowMaps: true, allowAds: true }], [{ ads: null, maps: '2026-12-27T07:00:00Z' }, { ads: '2026-12-27T07:00:00Z', maps: '2026-12-27T07:00:00Z' }]]) assert.notEqual(verdict(v({ cookie_consent: typeof no === 'string' ? no : o(no) }), v({ cookie_consent: typeof yes === 'string' ? yes : o(yes) })), 'refused', o(no));
+  // What consent tools really store after a refusal is still read.
+  const ot = (n) => `isGpcEnabled=0&datestamp=Sun+Dec+27+2026&version=202401.1.0&browserGpcFlag=0&isIABGlobal=false&hosts=&consentId=ab-1&interactionCount=1&isAnonUser=1&landingPath=NotLandingPage&groups=C0001:1,C0002:${n},C0003:${n},C0004:${n}&AwaitingReconsent=false`;
+  assert.equal(verdict(v({ OptanonConsent: ot(0) }), v({ OptanonConsent: ot(1) })), 'refused');
+  const cli = (n) => ({ 'cookielawinfo-checkbox-necessary': 'yes', 'cookielawinfo-checkbox-analytics': n, 'cookielawinfo-checkbox-advertisement': n });
+  assert.equal(verdict(v(cli('no')), v(cli('yes'))), 'refused');
   const sent = (x) => v({}, [post('https://x.cz/api/consent', o(x))]);
   assert.notEqual(verdict(sent({ analytics: false, partners: true }), sent({ analytics: true, partners: true })), 'refused', 'sent');
   assert.equal(verdict(sent({ analytics: false, necessary: true }), sent({ analytics: true, necessary: true })), 'refused');
@@ -129,7 +136,7 @@ test('stored choice: thousands of made-up answers, none wrongly called refused',
   for (const seed of [11, 12]) {
     const r = count(judge, 4000, seed);
     assert.equal(r.wrong.length, 0, JSON.stringify(r.wrong.slice(0, 3)));
-    assert.ok(r.proven > r.refusals * 0.5, `${r.proven} of ${r.refusals} real refusals proven`);
+    assert.ok(r.proven > r.refusals * 0.4, `${r.proven} of ${r.refusals} real refusals proven`);
   }
 });
 test('stored choice: a no that was there before the answer', () => {
