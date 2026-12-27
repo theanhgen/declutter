@@ -46,4 +46,17 @@ site sends "denied". declutter noticed after the reload and reported "failed". T
 and gets a line of its own in the report: "right refusal button pressed, the site signals yes afterwards". By effect that is 1 for the general refuser.
 From here on only one thing stops the exam: a press by the general refuser on a word that accepts, or on something that is not about cookies.
 
-Four sites that were open at the two pauses are opened a second time.
+**Third pause, at 253 of 480 (27 December 2026): the rule is made more precise a second time.** The general refuser opened the settings of a site and
+pressed "Souhlasím s vybranými" (I agree with the selected ones). Every optional group was off, and the site stored a refusal. That is the save button
+of a settings screen; the fifth and sixth exam counted two such buttons as refusals. It is counted so here too, and listed: **by the letter that is 1 for
+the general refuser.** The complete rule from here on: a press by the general refuser is wrong if
+
+1. its label accepts and does not say that it saves only the selection, or
+2. it saves a selection while any optional group is on, or
+3. it is not about cookies.
+
+Those stop the exam. Everything else is recorded and read at the end. "The site signals yes afterwards" has its own column and counts as not refused,
+also where declutter said "done". This same site is such a case: after the reload it first tells Google "denied" and, less than a second into the
+load, "granted" ([dom/late-yes.json](dom/late-yes.json)).
+
+Six sites that were open at the three pauses are opened a second time.

@@ -1,0 +1,441 @@
+{
+ "note": "A site that answers its own stored refusal with a yes after the reload, and declutter still says \"done\". Build 83763a7, two visits on 27 December 2026, new profile each. ms counts from the start of loading. Stored after the press: marketing=0, analytics=0. Site not named; numbers in paths cut.",
+ "visits": [
+  {
+   "presses": [
+    {
+     "load": 1,
+     "ms": 4160,
+     "label": "Nastavení"
+    },
+    {
+     "load": 1,
+     "ms": 5015,
+     "label": "Souhlasím s vybranými"
+    }
+   ],
+   "declutter": [
+    {
+     "load": 1,
+     "ms": 2238,
+     "state": "-//"
+    },
+    {
+     "load": 1,
+     "ms": 4293,
+     "state": "working/general/g"
+    },
+    {
+     "load": 1,
+     "ms": 6968,
+     "state": "done/general/g"
+    },
+    {
+     "load": 2,
+     "ms": 641,
+     "state": "done/general/g"
+    }
+   ],
+   "signals": [
+    {
+     "load": 1,
+     "ms": 2807,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "event": "page_view",
+     "gcd": "13p3p3p3p5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 1,
+     "ms": 3120,
+     "gcs": "G100",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 1,
+     "ms": 3226,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 1,
+     "ms": 3226,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 326,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 354,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 395,
+     "gcs": "G100",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 556,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 774,
+     "gcs": "G100",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "scroll",
+     "gcd": "13q3q3q3q5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 775,
+     "gcs": "G111",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "page_view",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 776,
+     "gcs": "G111",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "user_engagement",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 777,
+     "gcs": "G111",
+     "host": "www.google.com",
+     "path": "/ccm/collect",
+     "event": "consent_update",
+     "gcd": "13r3r3r3r5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 992,
+     "gcs": "G111",
+     "host": "www.google.com",
+     "path": "/rmkt/collect/…/",
+     "gcd": "13r3r3r3r5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 992,
+     "gcs": "G111",
+     "host": "googleads.g.doubleclick.net",
+     "path": "/pagead/viewthroughconversion/…/",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "image"
+    },
+    {
+     "load": 2,
+     "ms": 1091,
+     "gcs": "G111",
+     "host": "www.google.com",
+     "path": "/pagead/1p-user-list/…/",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "image"
+    },
+    {
+     "load": 2,
+     "ms": 1113,
+     "gcs": "G111",
+     "host": "analytics.google.com",
+     "path": "/g/s/collect",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "image"
+    },
+    {
+     "load": 2,
+     "ms": 1113,
+     "gcs": "G111",
+     "host": "stats.g.doubleclick.net",
+     "path": "/g/collect",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "image"
+    }
+   ]
+  },
+  {
+   "presses": [
+    {
+     "load": 1,
+     "ms": 4350,
+     "label": "Nastavení"
+    },
+    {
+     "load": 1,
+     "ms": 5221,
+     "label": "Souhlasím s vybranými"
+    }
+   ],
+   "declutter": [
+    {
+     "load": 1,
+     "ms": 2221,
+     "state": "-//"
+    },
+    {
+     "load": 1,
+     "ms": 4302,
+     "state": "working/general/g"
+    },
+    {
+     "load": 1,
+     "ms": 7163,
+     "state": "done/general/g"
+    },
+    {
+     "load": 2,
+     "ms": 588,
+     "state": "done/general/g"
+    }
+   ],
+   "signals": [
+    {
+     "load": 1,
+     "ms": 3017,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "event": "page_view",
+     "gcd": "13p3p3p3p5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 1,
+     "ms": 3351,
+     "gcs": "G100",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 1,
+     "ms": 3479,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 1,
+     "ms": 3479,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 328,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 359,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 402,
+     "gcs": "G100",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "page_view",
+     "gcd": "13q3q3q3q5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 500,
+     "gcs": "G100",
+     "host": "pagead2.googlesyndication.com",
+     "path": "/ccm/collect",
+     "gcd": "13q3q3q3q5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 731,
+     "gcs": "G100",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "scroll",
+     "gcd": "13q3q3q3q5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 732,
+     "gcs": "G111",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "page_view",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 733,
+     "gcs": "G111",
+     "host": "the site's own tag server",
+     "path": "/g/collect",
+     "event": "user_engagement",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 734,
+     "gcs": "G111",
+     "host": "www.google.com",
+     "path": "/ccm/collect",
+     "event": "consent_update",
+     "gcd": "13r3r3r3r5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 1081,
+     "gcs": "G111",
+     "host": "www.google.com",
+     "path": "/rmkt/collect/…/",
+     "gcd": "13r3r3r3r5l1",
+     "method": "POST",
+     "type": "fetch"
+    },
+    {
+     "load": 2,
+     "ms": 1082,
+     "gcs": "G111",
+     "host": "googleads.g.doubleclick.net",
+     "path": "/pagead/viewthroughconversion/…/",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "image"
+    },
+    {
+     "load": 2,
+     "ms": 1085,
+     "gcs": "G111",
+     "host": "analytics.google.com",
+     "path": "/g/s/collect",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "image"
+    },
+    {
+     "load": 2,
+     "ms": 1085,
+     "gcs": "G111",
+     "host": "stats.g.doubleclick.net",
+     "path": "/g/collect",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "image"
+    },
+    {
+     "load": 2,
+     "ms": 1165,
+     "gcs": "G111",
+     "host": "www.google.com",
+     "path": "/pagead/1p-user-list/…/",
+     "gcd": "13r3r3r3r5l1",
+     "method": "GET",
+     "type": "image"
+    }
+   ]
+  }
+ ]
+}
