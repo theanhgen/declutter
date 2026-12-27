@@ -34,9 +34,9 @@
           "optional": true
         },
         {
-          "waitFor": "#qc-cmp2-usp .qc-cmp2-toggle-switch",
-          "timeout": 2000,
-          "optional": true
+          "comment": "the switches of 'Google consents' may be there before the opt-outs are drawn; without an opt-out there is nothing to confirm",
+          "waitFor": "#qc-cmp2-usp .qc-cmp2-toggle-switch > button:not([id^=\"Google\"] button)",
+          "timeout": 4000
         },
         {
           "comment": "each toggle outside 'Google consents' reads 'I want to opt-out of ...', so switching them on is the opt-out",
@@ -49,6 +49,12 @@
           "click": "#qc-cmp2-usp [id^=\"Google\"] .qc-cmp2-toggle-switch > button[aria-checked=\"true\"]",
           "all": true,
           "optional": true
+        },
+        {
+          "comment": "every opt-out on, or not confirmed",
+          "waitForVisible": "#qc-cmp2-usp .qc-cmp2-toggle-switch > button[aria-checked=\"false\"]:not([id^=\"Google\"] button)",
+          "check": "none",
+          "timeout": 1500
         },
         {
           "waitForThenClick": "#qc-cmp2-usp .qc-usp-ui-form-content button[mode=\"primary\"]",
