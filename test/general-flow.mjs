@@ -317,7 +317,7 @@ v = await visit('/wall', { until: 'wall', wait: 12000 });
 check('a pay wall no rule knows: said so, nothing pressed', !v.clicked.length && v.there && v.state.consent === 'wall', `${v.clicked} ${v.state.consent}`); await v.p.close();
 v = await visit('/hidden-wall', { wait: 9000 });
 check('a rule that would hide a pay wall and say "refused": a wall, to be seen', !v.clicked.length && v.there && v.state.consent === 'wall' && v.state.cmp === 'consentmanager.net', `${v.clicked} ${v.state.consent} ${v.state.cmp} ${v.there}`); await v.p.close();
-v = await visit('/to-wall', { until: 'wall', wait: 15000 });
+v = await visit('/to-wall', { host: 'towall.test', until: 'wall', wait: 15000 });
 check('a refusal that leads to a pay wall: a wall, not "refused"', v.clicked.join() === 'reject' && v.state.consent === 'wall', `${v.clicked} ${v.state.consent}`); await v.p.close();
 for (const path of ['/utiq', '/utiq-didomi']) {
   v = await visit(path, { until: 'wall', wait: 12000 }); await v.p.waitForTimeout(1500);
