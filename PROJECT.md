@@ -361,6 +361,11 @@ The three objections of `research/notebooklm-2026-10-03.md`:
     made-up copy was read before, too).
   - **Left alone**: "Accept Cookies / Manage Cookies Policy" (electroline.cy), as the second may be a document; primorskival.si, where
     "reject" was pressed and the box stayed.
+- *After the live recheck of the third exam*:
+  - "Learn more", "read more", "more information" are never an answer, in every language (`learnMore` in `general-words.js`, the list in
+    `test/general/more.mjs`), also when they are about refusing ("En savoir plus sur le refus des cookies" was read as a refusal). The
+    Romanian "mai multe" was read as "no", because "mai" is Italian for "never": on agentii.getsbet.ro the refuser pressed "Află mai
+    multe" before the rule could hide the notice.
 - *Heavy on iPhone*: not measured on an iPhone or in Safari. Chromium numbers: `node test/general-perf.mjs`.
 - *No auto-rewriting* (D7): still true. It writes no rules and stores nothing about a site.
 

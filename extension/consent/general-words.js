@@ -215,7 +215,7 @@ export const NO_START = new RegExp(`^ ${NO_WORD} (?!problem|worri|doubt|limit|st
 export const NO_SHORT = re(`manter deslig|остави исклуч|остави искључ|mantener desactiv|laat uit|være sla|vaere sla|forbli av|please don|bitte nicht|surtout pas|por favor no|leave me alone|none_|nothing|never_|not (?:today|now|for me|interested|this time|really|on my)|rather not|pass_|skip|maybe later|im good|i m good|leave me|stay private|protect my|no way
 nicht jetzt|heute nicht|jetzt nicht|lieber nicht|bitte nicht|keine_|nichts|gar nicht|niemals|auf keinen|spater|geht auch ohne
 pas (?:maintenant|aujourd|question|pour moi)|plus tard|jamais|aucun_|rien_|surtout pas|sans facon
-ahora no|hoy no|nunca|ninguna|ninguno|mejor no|ni hablar|mas tarde|non ora|non adesso|mai_|nessuno|nessuna|niente|meglio (?:di )?no|piu tardi|anche no|agora nao|hoje nao|nenhum|mais tarde|melhor nao|nem pensar
+ahora no|hoy no|nunca|ninguna|ninguno|mejor no|ni hablar|mas tarde|non ora|non adesso|mai (?:e poi mai|piu)|nessuno|nessuna|niente|meglio (?:di )?no|piu tardi|anche no|agora nao|hoje nao|nenhum|mais tarde|melhor nao|nem pensar
 niet nu|nu niet|vandaag niet|nooit|geen_|niets|liever niet|hoeft niet|doe maar niet|inte nu|inte idag|aldrig|aldri_|inga_|ingen_|senare|senere|helst i[kn]|ikke (?:nu|na_|i dag)|ellers tak
 ei nyt|ei tanaan|myohemmin|en halua|ei mitaan|ei yhtaan|mieluummin e|en kiitos|ekki nuna|aldrei|engar_|enga_|helst ekki|mitte|hiljem|parem mitte|ei soovi
 ne tagad|nekad|velak|neko_|labak ne|ne dabar|niekad|veliau|nieko|geriau ne|jokiu|nie teraz|nigdy|zadn|pozniej|lepiej nie|wole nie|nic_
@@ -308,3 +308,43 @@ targeting|~zielgericht|cilen|cielen|ciblage|segmentac|segmentaz|profil|~tracking
 export const STATE = / (?:deaktiviert|ausgeschaltet|abgeschaltet|blockiert|desactivee?s?|desactivad[oa]s?|desativad[oa]s?|disattivat[oiae]|bloccat[oiae]|vypnut[oeay]|zablokovan[oeay]|wylaczon[aey]|zablokowan[aey]|uitgeschakeld|geblokkeerd|deaktiveret|deaktivert|avaktiverad|avstangd|blokeret|blockerad|blokkert|kikapcsolva|letiltva|dezactivat[ae]?|isjungt[aio]s?|izslegts?|onemoguceno|onemogoceno|iskljuceno|izklopljeno|изключено|вимкнено|искључено|исклучено|απενεργοποιημεν[οηα]|devre disi) $/u;
 // "Refuse, change or withdraw": a list of what the settings can do.
 export const CHANGE = re(`andern|change_|modifier|wijzig|zmenit|zmienic|modificar|modificare|alterar|andra_|aendre|endre_`);
+// "Learn more", "find out more", "read more", "more information": never an answer. Told by the words a label is made of, in any
+// order ("çerezler hakkında daha fazla bilgi"): a word for learning or for information together with "more", or one that says both.
+const words = (list) => new RegExp(`^(?:${norm(list.replace(/\|/g, ' ')).trim().split(' ').join('|')})$`, 'u');
+const MORE = words(`more mehr plus más più mais máis mai meer więcej více víc viac több többet tovább további več više више још повеќе повече больше більше больш далее дальше далі далей
+περισσότερα περισσότερες περισσότερο mere mer meir meira flere fler yderligere ytterligare ytterligere nánari frekari lisää lisä rohkem lähemalt edasi vairāk vairak plašāk plašāka papildu daugiau plačiau papildoma daha més gehiago tuilleadh mwy rhagor aktar më shumë tepër
+méi weitere weiter weider maggiori ulteriori altre další ďalšie dodatne додаткова дополнительная подробнее`);
+const LEARN = words(`learn find read know see show discover tell get view erfahren erfahre erfahr lesen lies wissen anzeigen ansehen zeigen savoir lire lisez découvrir découvrez voir afficher apprendre apprenez saber leer lee ver conocer conoce conozca descubre descubrir descubra aprende aprender aprenda
+scopri scoprire saperne sapere leggi leggere mostra vedi saiba ler leia conheça află aflați aflu afla aflam citește citiți citesc vezi vedeți arată afișează lees lezen weten ontdek ontdekken bekijk toon dowiedz czytaj przeczytaj zobacz pokaż sprawdź poznaj
+zjistit zjistěte zjisti číst čtěte přečíst přečtěte dozvědět vědět zobrazit zistiť zistite čítať prečítať prečítajte dozvedieť dozviete zobraziť tudjon tudj tudok tudja megtudom megtudni olvass olvasson olvasom olvasás mutass izvedite izvedi izvem preberi preberite pokaži
+saznaj saznajte saznati pročitaj pročitajte čitaj prikaži pogledaj сазнај сазнајте прочитај прочитајте прикажи дознај дознајте научете научи прочетете прочети виж вижте разберете разбери дізнатися дізнайтеся читати прочитати показати узнать узнайте читать прочитать показать даведацца чытаць
+μάθετε μάθε διαβάστε διάβασε δείτε δες læs læse få se vis vise find läs läsa lär lära visa ta reda veta les lese finn lær lære vite lesa sjá sjáðu læra fræðast lue lukea näytä katso tutustu selvitä loe lugeda uuri saa näita teada
+uzzināt uzzini uzziniet lasīt lasi lasiet skatīt sužinoti sužinokite sužinok skaityti skaitykite skaityk rodyti oku okuyun okumak öğren öğrenin öğrenmek göster edinin llegir llegeix llegiu aprèn descobreix veure jakin irakurri ikusi ikasi
+léigh foghlaim faigh féach darllen dysgu dysgwch gweld tgħallem aqra ara mëso mësoni lexo lexoni shiko gewuer liesen`);
+const INFO = words(`info infos infot information informations informationen informacion información informaciones informazioni informações informação informații informatii informatie informacji informacje informací informace informácií informácie információ információk informacij informacije
+информација информације информации информация інформації інформація інфармацыі πληροφορίες πληροφορία oplysninger opplysninger informasjon informationer upplýsingar tietoa tietoja teave infot informācijas informācija informacijos informacija bilgi bilgiler informació informazio eolais faisnéise wybodaeth informazzjoni informacion informacione informatiounen dazu`);
+const BOTH = words(`weiterlesen lisätietoja lisätietoa lisätiedot lisateave lisateavet lisainfo lisainfot bővebben подробнее подробно докладніше детальніше падрабязней`);
+const TURKISH = / (?:devamini oku\p{L}*|(?:detayli|ayrintili) bilgi\p{L}*) /u;
+// Small words between them, and those after which the label only names what there is to read.
+const FILLER = words(`the to out me i you want click here for en di te da sa se sie hier vom de pour per d vreau să ne aan kom krijg ud ud af om at på vide mig lär dig få vet reda eg meg ut ginn si chci chcem chcę się hogy meg voglio quiero quero vull fazla fazlasini mult multe shume edinin bilgi o a na`);
+const ABOUT = words(`about on how why what in at from over hoe waarom om über wie warum in im zu zum zur sur comment dans sobre acerca cómo su sui sulle sugli sull come nel como no na despre cum în la o ob jak w v ve vo ako k u az kako za про о об в для относно за how hvordan hvorfor i hur varför hvernig um miten kohta kuidas par kā apie kaip hakkında për maidir faoi am dwar για σχετικά στο στην`);
+export const learnMore = (raw) => {
+  const t = norm(raw);
+  if (TURKISH.test(t) && !ACTS.some((l) => l.test(t.replace(TURKISH, ' ')))) return true;
+  const all = t.trim().split(' ');
+  const at = all.findIndex((w) => BOTH.test(w) || MORE.test(w) || LEARN.test(w));
+  if (at < 0 || all.length > 14) return false;
+  let end = at, more = false, learn = false, info = false, both = false;
+  for (; end < all.length; end++) {
+    const w = all[end];
+    if (BOTH.test(w)) both = true; else if (MORE.test(w)) more = true; else if (LEARN.test(w)) learn = true; else if (INFO.test(w)) info = true; else if (!FILLER.test(w)) break;
+  }
+  // "Mehr über Cookies erfahren", "více o cookies".
+  if (!both && !(more && (learn || info || ABOUT.test(all[end]) || ABOUT.test(all[end - 1])))) return false;
+  const before = ` ${all.slice(0, at).join(' ')} `, after = ` ${all.slice(end).join(' ')} `;
+  if (ACTS.some((l) => l.test(before)) || PURPOSES[1].test(t)) return false;
+  // "Learn more about rejecting cookies" is one too, "learn more and customise" or "more information / settings" is not.
+  return !ACTS.some((l) => l.test(after)) || (ABOUT.test(all[end]) || ABOUT.test(all[end - 1])) && !/[&/|+,]/.test(String(raw)) && !AND.test(after) && !OR.test(after);
+};
+const AND = / (?:and|und|et|og|och|ja|un|ir|ve|si|και|та|es|ter|dhe) /u;
+const ACTS = [ACCEPT, new RegExp(REJECT.source, 'u'), WITHOUT_CONSENT, SAVE_VERB, SETTINGS, CHOOSE, ONLY, NECESSARY, PAY];

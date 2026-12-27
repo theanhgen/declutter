@@ -13,6 +13,7 @@ import { ABOUT_THEM, ELSEWHERE, isWallText, viewsCookies } from '../extension/co
 import { chipFor, badgeFor, outcomeDetail, statusKey, FRESH_OUTCOME } from '../extension/lib.js';
 import { useTable } from '../extension/i18n.js';
 import { LANGS } from './general/langs.mjs';
+import { MORE, MORE_ABOUT, MORE_AND } from './general/more.mjs';
 import { LOOKALIKES } from './general/lookalikes.mjs';
 import { score } from './general/labels.mjs';
 
@@ -33,6 +34,11 @@ test('general refuser: buttons mean the same in every language', () => {
     assert.ok(isWallText(d.pay[0], norm(d.pay[0])), `${lang} wall`);
     for (const t of d.t) assert.ok(!isWallText(t, norm(t)) && !ELSEWHERE.test(norm(t)), `${lang}: ${norm(t).match(ELSEWHERE)?.[0]}`);
   }
+});
+test('general refuser: "learn more" is never an answer', () => {
+  for (const [lang, list] of Object.entries(MORE)) for (const x of [...list, ...list.map((l) => l.toUpperCase()), ...list.map((l) => `${l} »`)]) assert.equal(classify(x), 'other', `${lang} ${x}`);
+  for (const x of MORE_ABOUT) assert.equal(classify(x), 'other', x);
+  for (const [kind, list] of Object.entries(MORE_AND)) for (const x of list) assert.equal(classify(x), kind, x);
 });
 test('general refuser: labels that flip the meaning are never a refusal', () => {
   for (const x of ['Accept all, including non-essential', 'Accept all (incl. necessary)', 'Accept or reject', 'Reject and subscribe', 'Refuser et s’abonner', 'Odmítnout a předplatit',

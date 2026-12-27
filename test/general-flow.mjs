@@ -147,6 +147,10 @@ PAGES['/gaveup-wall'] = didomi(`${b('accept', 'Accept all')}${b('pay', 'Subscrib
 PAGES['/rulepressed'] = page(`<div id="cookieConsentWidgetDiv"><div class="cookie-banner" id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}<button data-role="reject" id="banner-cookie-consent-reject-all">Reject all</button></div></div>`);
 PAGES['/rule-yes'] = page(`<div id="cookieConsentWidgetDiv"><div class="cookie-banner" id="b1" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}<button data-role="reject" id="banner-cookie-consent-reject-all">Reject all</button></div></div><script>document.addEventListener('click',(e)=>{if(e.target.closest('[data-role=reject]')){${STORES.onetrust};document.getElementById('b1').remove();}});</script>`);
 PAGES['/pressed'] = page(`<div id="b1"><div id="CookieBanner"><div id="onetrust-banner-sdk" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><p>${TEXT}</p>${b('accept', 'Accept all')}<button data-role="settings" id="onetrust-pc-btn-handler">Settings</button>${b('reject', 'Reject all')}</div></div></div>${GO}`);
+// The live recheck after the third exam. "Află mai multe" (learn more) was read as "no": agentii.getsbet.ro.
+const LEARN = (label, yes, text, role = 'info') => page(`<div role="dialog" aria-label="cookieconsent" class="cc-window cc-banner cc-type-info cc-theme-classic cc-bottom" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:20px;z-index:99"><div id="b1"><span id="cookieconsent:desc" class="cc-message">${text} <a aria-label="learn more about cookies" role="button" tabindex="0" class="cc-link" data-role="${role}" href="#">${label}</a></span><div class="cc-compliance"><a aria-label="dismiss cookie message" role="button" tabindex="0" class="cc-btn cc-dismiss" data-role="accept">${yes}</a></div></div></div>`);
+READER['learn-more-ro'] = [LEARN('Află mai multe', 'Am înțeles!', 'Acest site folosește cookie-uri pentru a vă oferi cea mai bună experiență, pentru analiză și reclame personalizate.'), ''];
+READER['learn-more-refusing'] = [LEARN('En savoir plus sur le refus des cookies', 'J’ai compris', 'Nous utilisons des cookies pour améliorer votre expérience, mesurer l’audience et afficher des publicités personnalisées.'), ''];
 for (const [name, [html]] of Object.entries(READER)) PAGES[`/reader-${name}`] = html;
 const { ctx, sw, close } = await launch();
 await setSettings(sw, { general: true }); // off by default (D13)
@@ -286,6 +290,13 @@ v = await visit('/dud', { until: 'done', general: true, wait: 25000 });
 check('a rule that pressed something else than an answer, and failed: the reader takes over', v.clicked.join() === 'dud,reject' && v.state.cmp === 'general' && v.state.consent === 'done', `${v.clicked} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
 v = await visit('/complianz-hidden', { until: 'done', wait: 9000 });
 check('a notice whose rule pressed a button nobody sees is hidden, and said so', !v.clicked.includes('accept') && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent}`); await v.p.close();
+PAGES['/getsbet'] = PAGES['/reader-learn-more-ro'].replace('aria-label="cookieconsent"', 'aria-label="cookieconsent" aria-describedby="cookieconsent:desc"');
+for (const general of [false, true]) {
+  await setSettings(sw, { general });
+  v = await visit('/getsbet', { host: `gb${Number(general)}.test`, until: 'done', wait: 9000 }); await v.p.waitForTimeout(3000);
+  check(`a notice with "learn more" and one button is hidden, nothing pressed (refuser ${general ? 'on' : 'off'})`, !v.clicked.length && !v.there && v.state.consent === 'done' && v.state.cosmetic, `${v.clicked} ${v.there} ${v.state.consent} ${v.state.cmp}`); await v.p.close();
+}
+await setSettings(sw, { general: true });
 for (const [path, want, what] of [['/groups-fixed', 'done', 'groups the site keeps on for everybody are no yes'], ['/groups-optout', 'failed', 'all groups still on after the refusal: a yes'], ['/groups-yes', 'failed', 'groups that were off before and are on now: a yes']]) {
   for (const general of [false, true]) {
     await setSettings(sw, { general });
