@@ -40,11 +40,11 @@ const wordsOf = (name) => name.normalize('NFD').replace(/\p{M}/gu, '').replace(/
 const GENERIC = /^(checkbox|cookielawinfo|cookies?|consents?|gdpr|dsgvo|rgpd|privacy|souhlas|cc|cmp|ccm|tcf|storage|policy|settings?|categor(y|ies)|groups?|types?|enabled|allowed|is|has|the|only|value|site|web|user|law|eu)$/;
 // "necessary_status", "accept_necessary"
 const OF_NAMES = /^(status|state|level|accept(ed)?|allow|agreed?|granted|choice|v\d?)$/;
-const NECESSARY = /^(necessary|necessarycookies|necessaire|necesarias?|necessari[ao]?|essentials?|essenti?ell?e?|required|technical|technisch\w*|technicke|strict(ly)?|nezbytn\w*|nutne|notwendig\w*|noodzakelijk\w*|mandatory|basic|basis|base|core|default|function\w*|funct\w*|funkc\w*|funkt\w*|funzional\w*|security|c0001|niezbedne)$/;
-const OF_THE_NOTICE = /^(counts?|counter|clicks?|views?|viewed|tabs?|panel|steps?|screen|scroll|seen|shown?|hidden|hide|closed?|dismiss(ed)?|visible|open|opened|ok|expanded|dates?|time|timestamp|stamp|expires?|expiry|expiration|ttl|days?|max|age|updated|created|v|ver|version|rev|revision|uuid|uid|id|hash|url|lang(uage)?|locale|region|country|method|submitted|saved|stored|asked|answered|known|done|interact(ion|ed)?|banner|bar|popup|modal|dialog|layer|overlay|notice|toast|anon|gpc|iab|global|scope|flag|int|visits?|datestamp|landing|path|session|reload|width|height|num|set)$/;
+const NECESSARY = /^(necessary|necessarycookies|necessaire|necesarias?|necessari[ao]?|essentials?|essenti?ell?e?|required|technical|technisch[a-z]{0,7}|technicke|strict(ly)?|nezbytn[a-z]{0,7}|nutne|notwendig[a-z]{0,7}|noodzakelijk[a-z]{0,7}|mandatory|basic|basis|base|core|default|function[a-z]{0,7}|funct[a-z]{0,7}|funkc[a-z]{0,7}|funkt[a-z]{0,7}|funzional[a-z]{0,7}|security|c0001|niezbedne)$/;
+const OF_THE_NOTICE = /^(counts?|counter|clicks?|views?|viewed|tabs?|panel|steps?|screen|scroll|seen|shown?|hidden|hide|closed?|dismiss(ed)?|visible|open|opened|ok|expanded|dates?|time|timestamp|stamp|expires?|expiry|expiration|ttl|days?|max|age|updated|created|v|ver|version|rev|revision|uuid|uid|id|hash|url|lang(uage)?|locale|region|country|method|submitted|saved|stored|asked|answered|known|done|interact(ion|ed)?|banner|bar|popup|modal|dialog|layer|overlay|notice|toast|anon|gpc|global|scope|flag|int|visits?|datestamp|landing|path|session|reload|width|height|num|set)$/;
 const TURNED = /^(reject(ed)?|refused?|denied|declined|opt|optout|out|disabled|withdrawn|revoked|blocked)$/;
 // The page's own settings, beside the answer: neither a no nor a yes.
-const OF_THE_PAGE = /^(dark|light|theme|mode|compact|dense|sound|audio|volume|muted?|autoplay|sidebar|menu|nav|contrast|font|fonts|size|motion|animations?|wide|grid|beta|currency|sticky|zoom|sort|filters?|tour|onboarding|hints?|tips?)$/;
+const OF_THE_PAGE = /^(dark|light|theme|mode|compact|dense|sound|audio|volume|muted?|autoplay|sidebar|menu|nav|contrast|font|size|motion|animations?|wide|grid|beta|currency|sticky|zoom|sort|filters?|tour|onboarding|hints?|tips?)$/;
 const A_NO = /^(no|not|none|dont|do|0|false|reject|deny|decline|all|refuse|disagree|disallow|allow|allowed|accept|minimal|agree|agreed|granted|given|to|explicit|implicit|odmitnuto|odmitnout|nesouhlas\w*|ablehnen|abgelehnt)$/;
 const NOT = /^(non|not|un|no|nicht|optional|additional|extra|other|others|all|unnecessary|nonessential|nonnecessary)$/;
 // Kinds of groups known by name; the shorter and vaguer ones only inside a value.
@@ -298,8 +298,9 @@ export function judge({ none, refused, accepted, returns = false }) {
   // values without a telling name do not prove a no beside it.
   const keysOf = [...new Set([...r.values(), ...a.values()].filter((p) => p.where !== 'sent').map((p) => p.key))];
   const begins = keysOf.map((x) => wordsOf(x).slice(0, 1)[0]).filter(Boolean);
-  const shared = new Set(begins.filter((w, i) => begins.indexOf(w) !== i && !OPTIONAL.test(w) && !PURPOSE.test(w) && !/^(google|youtube|yt|facebook|fb|meta|bing|matomo|vimeo|hotjar|clarity|criteo|tiktok|linkedin|twitter|x|instagram|pinterest)$/.test(w)));
-  const stay = [], answers = new Map(), told0 = [...good, ...kept0, ...later];
+  const ofProof = new Set([...good, ...kept0, ...later].map((g) => wordsOf(g.p.key)[0]));
+  const shared = new Set(begins.filter((w, i) => begins.indexOf(w) !== i && ofProof.has(w) && !OPTIONAL.test(w) && !PURPOSE.test(w) && !/^(google|youtube|yt|facebook|fb|meta|bing|matomo|vimeo|hotjar|clarity|criteo|tiktok|linkedin|twitter|x|instagram|pinterest)$/.test(w)));
+  const stay = [], answers = new Map(), answered = new Set(), told0 = [...good, ...kept0, ...later];
   const on = (v, other) => ON.test(v) || SMALL.test(v) && v === other || v.length < 30 && !NO.test(v) && (YES.test(v) || /^(\d{10}|\d{13}|y|t|x|ja|full|opt(ed)?[-_ ]?in|active|given|checked|selected|in|si|tak|igen|aan|an|ein|valid)$/i.test(v));
   for (const m of each) for (const [k, p] of m) {
     // What was sent counts when the proof rests on it alone.
@@ -309,7 +310,10 @@ export function judge({ none, refused, accepted, returns = false }) {
     // Also what is not called consent, when it came with the answer: "recaptcha=Y", { d: "granted" }.
     if (!here && !(fresh(p, k) && a.has(k))) continue;
     const add = (q, is = leftOn(q, shared, (at) => told0.some((g) => g.p.where === p.where && g.p.path.startsWith(`${p.key}.${at}`)))) => {
+      // { consent: true } kept for something else ("player") is a yes to that.
+      if (is === 'answer' && !bare && !told0.some((g) => g.p.where === p.where && g.p.key === p.key) && wordsOf(p.key).some((w) => !GENERIC.test(w) && !OF_NAMES.test(w) && !shared.has(w))) is = 'group';
       if (is === 'group') stay.push(q);
+      if (is === 'fine' && wordsOf(whose(q.path)).some((w) => /^(answered|submitted|saved|stored|done|set|known|interact(ed|ion)?|asked|closed?|dismissed)$/.test(w))) answered.add(bare ? 'keys' : `${p.where}|${p.key}`);
       if (is === 'answer') { const f = bare ? 'keys' : `${p.where}|${p.key}`; answers.set(f, new Set([...(answers.get(f) ?? []), q.path])); }
     };
     // "no_partners: false" leaves the partners on.
@@ -330,7 +334,7 @@ export function judge({ none, refused, accepted, returns = false }) {
     } else if (on(p.value, a.get(k)?.value)) add(p);
   }
   for (const f of answers.values()) if (f.size > 1) stay.push({ where: 'stored', path: [...f][1], value: 'yes', key: '' });
-  const beside = (g) => answers.has('keys') || answers.has(`${g.p.where}|${g.p.key}`);
+  const beside = (g) => ['keys', `${g.p.where}|${g.p.key}`].some((x) => answers.has(x) || answered.has(x));
   // Formats only their own tool can read, such as a TCF string.
   const wide = no.find((x) => x.known && x.known !== none.known);
   if (wide) allowed.push(`${wide.known} (its own format)`);
