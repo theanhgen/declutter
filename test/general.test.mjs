@@ -144,6 +144,8 @@ test('general refuser: what counts as a stored yes', () => {
   };
   const yes = [`euconsent-v2=${tcf(1, 2, 3, 4)}`, `OptanonConsent=${encodeURIComponent('isGpcEnabled=0&groups=C0001:1,C0002:1,C0003:1,C0004:1&x=1')}`, `CookieConsent=${encodeURIComponent('{stamp:-1,necessary:true,preferences:false,statistics:true,marketing:true,ver:1}')}`];
   const no = [`euconsent-v2=${tcf()}`, `euconsent-v2=${tcf(1)}`, `OptanonConsent=${encodeURIComponent('groups=C0001:1,C0002:0,C0003:0,C0004:0')}`, `OptanonConsent=${encodeURIComponent('groups=1:1,2:0,3:0,4:0')}`, `CookieConsent=${encodeURIComponent('{necessary:true,preferences:false,statistics:false,marketing:false}')}`, 'a=b', 'cookieconsent_x=marketing:true'];
+  // Packed data (gzip in base64) that happens to hold something shaped like a consent string.
+  no.push(`cookie_consent_data=H4sIAAAA/${tcf(1, 2, 3, 4)}+Zm9v/w==`, `cookie_consent_data=H4sIAAAA+${tcf(1, 2, 3, 4)}/AA`);
   for (const c of yes) assert.ok(read(c), c);
   for (const c of no) assert.equal(read(c), '', c);
   // Everybody else's own form: only when written since the press.

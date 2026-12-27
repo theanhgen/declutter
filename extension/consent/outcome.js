@@ -15,9 +15,9 @@ export function optionalGranted(snapshot = false) {
   const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const tcf = (s) => {
     const bit = (n) => (LETTERS.indexOf(s[Math.floor(n / 6)]) >> (5 - n % 6)) & 1;
-    let made = 0;
-    for (let n = 6; n < 42; n++) made = made * 2 + bit(n);
-    if (made < 1.5e10 || made > 2.5e10) return false; // tenths of a second: 2017 to 2049
+    const time = (from) => { let t = 0; for (let n = from; n < from + 36; n++) t = t * 2 + bit(n); return t; };
+    const made = time(6), changed = time(42);
+    if (made < 1.5e10 || changed > 2.5e10 || changed < made) return false; // tenths of a second: 2017 to 2049
     for (let p = 2; p <= 10; p++) if (bit(151 + p)) return true;
     return false;
   };
@@ -32,8 +32,9 @@ export function optionalGranted(snapshot = false) {
     } else if (name === 'CookieConsent' && /necessary:/.test(value)) {
       if (/(?:statistics|marketing):true/.test(value)) return 'Cookiebot';
     }
-    // A consent string, in a cookie or inside a stored object. Its first part has the purposes.
-    for (const [, s] of value.matchAll(/(?:^|[^\w-])(C[\w-]{38,})(?=$|[^\w-])/g)) if (/tc|consent|cmp|iab|fccdcf|privacy/i.test(name) && tcf(s)) return `consent string (${name.slice(0, 40)})`;
+    // A consent string, in a cookie or inside a stored object. Its first part has the purposes. It is written without + and /,
+    // so a piece between those belongs to something else, such as gzip in base64 (cookie_consent_data of the "stright" rule's tool).
+    for (const [, s] of value.matchAll(/(?:^|[^\w+/-])(C[\w-]{38,})(?=$|[^\w+/-])/g)) if (/tc|consent|cmp|iab|fccdcf|privacy/i.test(name) && tcf(s)) return `consent string (${name.slice(0, 40)})`;
     // Everybody else's own form counts only when it was written since, and in something named after consent.
     if (!before || before.store.get(key) === value || !/cookie|consent|cmp|gdpr|privacy|cmplz|klaro|iub/i.test(name)) continue;
     if (/^cmplz_(?:marketing|statistics)$/.test(name) && value === 'allow') return name;
