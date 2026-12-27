@@ -30,7 +30,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
 // Every case has a host of its own: what the refuser remembers of a site (settings without an answer, a wall) stays with it.
-const own = (id) => `http://c${id.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40)}.localhost:${server.address().port}`;
+const siteOf = (id) => `http://c${id.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40)}.localhost:${server.address().port}`;
 
 const { ctx, sw, close } = await launch({ mobile: flag('mobile') });
 await setSettings(sw, { chip: false, general: true });
@@ -51,7 +51,7 @@ async function worker() {
   while (queue.length) {
     const c = queue.shift();
     const page = await ctx.newPage();
-    const url = `${own(c.id)}/${encodeURIComponent(c.id)}.html`;
+    const url = `${siteOf(c.id)}/${encodeURIComponent(c.id)}.html`;
     let clicked = [], gone = false, error = '';
     try {
       await page.goto(url, { waitUntil: 'load', timeout: 60000 });
