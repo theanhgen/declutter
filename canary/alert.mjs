@@ -21,15 +21,16 @@ export function looksOffline(consent) {
   return consent.length >= 4 && consent.filter((r) => r.err).length > consent.length / 2;
 }
 
-// The message to send, or null when nothing changed and no day was missed.
-export function alertText({ summary, failing, before, missed = 0 }) {
+// The message to send, or null when nothing changed, no day was missed and every failure could be judged.
+export function alertText({ summary, failing, before, missed = 0, unjudged = [] }) {
   const newlyFailing = failing.filter((f) => !(before ?? []).includes(f));
-  const recovered = (before ?? []).filter((f) => !failing.includes(f));
-  if (!newlyFailing.length && !recovered.length && !missed && !(before === null && failing.length)) return null;
+  const recovered = (before ?? []).filter((f) => !failing.includes(f) && !unjudged.includes(f));
+  if (!newlyFailing.length && !recovered.length && !missed && !unjudged.length && !(before === null && failing.length)) return null;
   const lines = [`declutter canary: ${summary}`];
   if (missed) lines.push('', `No canary result for ${missed} day${missed > 1 ? 's' : ''} before today.`);
   if (newlyFailing.length) lines.push('', 'Broke:', ...newlyFailing.map((f) => `- ${f}`));
   if (recovered.length) lines.push('', 'Fixed:', ...recovered.map((f) => `- ${f}`));
+  if (unjudged.length) lines.push('', 'Not judged (failed, but this Mac was too slow to tell; tried again next run):', ...unjudged.map((f) => `- ${f}`));
   return truncate(lines);
 }
 

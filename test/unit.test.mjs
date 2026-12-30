@@ -7,6 +7,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { alertText, looksOffline, missedDays, previousFile } from '../canary/alert.mjs';
+import { triage } from '../canary/triage.mjs';
 import { applyCategories } from '../extension/consent/categories.js';
 import { collectDates, videoIdOf } from '../extension/shorts/dates-lib.js';
 import { badgeFor, chipFor, currencyFor, gpcExcludeMatches, gpcRule, reportUrl, choiceMode, hostMatches, keepRemoteLists, mergeData, redirectTarget, validData, siteEntry, siteHost, siteMode, siteModePatch, outcomeDetail, FRESH_OUTCOME, fetchRuleList, ruleListLine, ruleListStatus, updateOutcome, REASONS, REASON_WORD, reasonsFor, reasonWord, markFixed, siteRules, restoreItem, restoreReports, restoreStats, bannerSuspected, countNewlyHidden, shortsStatsText, shortsSummary, aboutSummary, STATUS, TONE_COLOR, statusKey } from '../extension/lib.js';
@@ -945,6 +946,30 @@ test('canary: alert on change or missed days, stay quiet otherwise', () => {
   const long = alertText({ summary: 's', failing: Array.from({ length: 200 }, (_, i) => `consent site-${i}.example.cz: done`), before: [] });
   assert.ok(long.length < 4096, 'fits a Telegram message');
   assert.match(long, /more lines/);
+});
+
+test('canary: a new failure counts only when it fails again on a Mac that keeps up', async () => {
+  const run = (names, passes, times) => {
+    const calls = [];
+    const t = [...times];
+    return triage(names, { retry: async (n) => { calls.push(n); if (passes[n] === 'throws') throw new Error('x'); return !!passes[n]; }, control: async () => t.shift() ?? 700 })
+      .then((r) => ({ ...r, calls }));
+  };
+  assert.deepEqual(await run(['a', 'b'], { a: true }, []), { failing: ['b'], flaky: ['a'], unjudged: [], calls: ['a', 'b'] });
+  const short = await run(['a'], {}, [9000, 700, 700, Infinity]);
+  assert.deepEqual(short.failing, ['a'], 'two slow attempts, then one on a Mac that keeps up');
+  assert.deepEqual(short.calls, ['a', 'a', 'a']);
+  assert.deepEqual((await run(['a'], { a: true }, [Infinity])).flaky, ['a'], 'a pass counts however slow the Mac is');
+  assert.deepEqual((await run(['a'], { a: 'throws' }, [])).failing, ['a'], 'a retry that throws is a failure');
+  const busy = await run(['a', 'b', 'c', 'd', 'e'], {}, Array(20).fill(Infinity));
+  assert.deepEqual(busy.unjudged, ['a', 'b', 'c', 'd', 'e']);
+  assert.deepEqual(busy.calls, ['a', 'a', 'a'], 'gives up after three slow attempts in a row');
+});
+
+test('canary: unjudged checks are reported apart, never as broken or fixed', () => {
+  const t = alertText({ summary: 's', failing: ['a'], before: ['a'], unjudged: ['b'] });
+  assert.match(t, /Not judged[^\n]*:\n- b/);
+  assert.doesNotMatch(t, /Broke|Fixed/);
 });
 
 test('canary: most sites not loading is an outage, not 90 broken rules', () => {

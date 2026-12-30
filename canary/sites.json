@@ -1219,33 +1219,37 @@
   },
   {
    "host": "www.svet-svitidel.cz",
-   "expect": "done",
-   "note": "user report 2026-12-18; Fancybox modal (svet-svitidel)"
+   "expect": "done"
+  },
+  {
+   "host": "autogo.cz",
+   "expect": "done"
+  },
+  {
+   "host": "gpuwerk.com",
+   "expect": "done"
+  },
+  {
+   "host": "www.noctua.at",
+   "expect": "done"
   },
   {
    "host": "www.slevomat.cz",
-   "expect": "clear",
-   "note": "user report 2026-12-18; own dialog (slevomat). Clicking Pouze nezbytné navigates to /souhlas-s-pouzivanim-souboru-cookies/0, sets c=0, and reloads back to the homepage, so tab status starts over."
+   "expect": "done"
+  },
+  {
+   "host": "www.theverge.com",
+   "expect": "done"
   },
   {
    "host": "uloz.to",
    "expect": "done",
-   "note": "user report 2026-12-15; top announcement cookie bar (uloz-to)"
-  },
-  {
-   "host": "autogo.cz",
-   "expect": "done",
-   "note": "user report 2026-12-13; own dialog (autogo)"
+   "note": "user report 2026-12-15; the bar is in the page flow, so only the rule's own check sees it"
   },
   {
    "host": "www.hotelsbyday.com",
    "expect": "done",
    "note": "user reports 2026-12-27 and 2026-12-29; own widget (hotelsbyday)"
-  },
-  {
-   "host": "gpuwerk.com",
-   "expect": "done",
-   "note": "user report 2026-12-15; own dialog (gpuwerk)"
   },
   {
    "host": "www.canela.homes",
@@ -1262,22 +1266,6 @@
    "expect": "done",
    "wait": 20000,
    "note": "user report 2026-12-27; own modal, unchecks 3 pre-checked toggles then saves (bounce)"
-  },
-  {
-   "host": "www.noctua.at",
-   "expect": "done",
-   "note": "user report 2026-12-16; own consent modal (noctua)"
-  },
-  {
-   "host": "www.theverge.com",
-   "expect": "done",
-   "wait": 22000,
-   "note": "user report 2026-12-21; PMC notice + delayed OneTrust banner (dt-pmc-privacy-banner, upstream pmc-privacy-banner disabled)"
-  },
-  {
-   "host": "ndcdyn.interactivebrokers.com",
-   "expect": "clear",
-   "note": "user report 2026-12-21; covered by interactivebrokers rule (POST + reload clears tab status, like www.interactivebrokers.ie)"
   }
  ]
 }

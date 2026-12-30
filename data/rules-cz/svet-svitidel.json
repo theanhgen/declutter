@@ -1,37 +1,37 @@
 {
   "name": "svet-svitidel",
-  "_comment": "Svět svítidel's Fancybox cookie modal (#cookieSetting; user report www.svet-svitidel.cz 2026-12-18, Safari, state none). Buttons: Odmítnout volitelné (#btn-cookie-accept-essencial, site's spelling), Více informací (#btn-cookie-showmore), Souhlasím (#btn-cookie-accept-all).",
+  "_comment": "Svět svítidel's own cookie dialog in a Fancybox modal (user report 2026-12-18, Safari 1.3.3, state none). Buttons have ids: Odmítnout volitelné (#btn-cookie-accept-essencial), Více informací, Souhlasím (#btn-cookie-accept-all).",
   "runContext": {
     "urlPattern": "^https://([a-z0-9-]+\\.)*svet-svitidel\\.cz/"
   },
   "detectCmp": [
     {
-      "exists": "#cookieSetting #btn-cookie-accept-essencial"
+      "exists": "#btn-cookie-accept-essencial"
     }
   ],
   "detectPopup": [
     {
-      "visible": "#cookieSetting #btn-cookie-accept-essencial"
+      "visible": "#btn-cookie-accept-essencial"
     }
   ],
   "optIn": [
     {
-      "waitForThenClick": "#cookieSetting #btn-cookie-accept-all"
+      "waitForThenClick": "#btn-cookie-accept-all"
     }
   ],
   "optOut": [
     {
-      "waitForThenClick": "#cookieSetting #btn-cookie-accept-essencial"
+      "waitForThenClick": "#btn-cookie-accept-essencial"
     },
     {
-      "waitForVisible": "#cookieSetting",
+      "waitForVisible": "#btn-cookie-accept-essencial",
       "check": "none",
       "timeout": 5000
     }
   ],
   "test": [
     {
-      "waitForVisible": "#cookieSetting",
+      "waitForVisible": "#btn-cookie-accept-essencial",
       "check": "none",
       "timeout": 3000
     }

@@ -9,7 +9,7 @@
 	<array>
 		<string>/bin/bash</string>
 		<string>-lc</string>
-		<string>cd "__REPO__" &amp;&amp; node canary/run.mjs --build</string>
+		<string>cd "__REPO__" &amp;&amp; { git pull -q --ff-only; npm install --no-save --no-audit --no-fund --loglevel=error; node canary/run.mjs --build; }</string>
 	</array>
 	<key>StartCalendarInterval</key>
 	<dict>

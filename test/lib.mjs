@@ -31,10 +31,16 @@ export async function launch({ extension = true, mobile = false, walls = 'manual
     args: ['--disable-blink-features=AutomationControlled', '--lang=en-US', '--accept-lang=cs-CZ,cs',
       ...(extension ? [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] : [])],
   });
-  const sw = extension ? (ctx.serviceWorkers()[0] ?? await ctx.waitForEvent('serviceworker')) : null;
-  if (sw && walls) await sw.evaluate((w) => chrome.storage.local.set({ settings: { walls: w } }), walls);
   const close = async () => { await ctx.close(); fs.rmSync(profile, { recursive: true, force: true }); };
-  return { ctx, sw, close };
+  try {
+    const sw = extension ? (ctx.serviceWorkers()[0] ?? await ctx.waitForEvent('serviceworker')) : null;
+    if (sw && walls) await sw.evaluate((w) => chrome.storage.local.set({ settings: { walls: w } }), walls);
+    return { ctx, sw, close };
+  } catch (e) {
+    // The caller never gets close(): without this the browser and its profile stay behind.
+    await close().catch(() => {});
+    throw e;
+  }
 }
 
 export function reporter() {
