@@ -1,0 +1,39 @@
+{
+  "name": "uloz-to",
+  "_comment": "Ulož.to Disk top announcement cookie bar (.cookies-bar inside #announcementList; user report uloz.to 2026-12-15, Safari, state none). Accept is a.accept (event=yes), Reject is a.cancel (event=no) on /announcement/event?…source=cookiesUsage.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*uloz\\.to/"
+  },
+  "detectCmp": [
+    {
+      "exists": ".cookies-bar a.cancel[href*=\"cookiesUsage\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": ".cookies-bar a.cancel[href*=\"cookiesUsage\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": ".cookies-bar a.accept[href*=\"cookiesUsage\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": ".cookies-bar a.cancel[href*=\"cookiesUsage\"]"
+    },
+    {
+      "waitForVisible": ".cookies-bar a.cancel[href*=\"cookiesUsage\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": ".cookies-bar a.cancel[href*=\"cookiesUsage\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "autogo",
+  "_comment": "AutoGo's own bottom cookie dialog (#agCookie[role=dialog]; user report autogo.cz 2026-12-13, Safari, state none). Buttons use data-act: all ('Povolit vše'), sel ('Povolit výběr'), deny ('Odmítnout').",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*autogo\\.cz/"
+  },
+  "detectCmp": [
+    {
+      "exists": "#agCookie button[data-act=\"deny\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#agCookie button[data-act=\"deny\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#agCookie button[data-act=\"all\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#agCookie button[data-act=\"deny\"]"
+    },
+    {
+      "waitForVisible": "#agCookie",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#agCookie",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

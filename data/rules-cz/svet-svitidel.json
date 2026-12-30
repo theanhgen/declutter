@@ -1,0 +1,39 @@
+{
+  "name": "svet-svitidel",
+  "_comment": "Svět svítidel's Fancybox cookie modal (#cookieSetting; user report www.svet-svitidel.cz 2026-12-18, Safari, state none). Buttons: Odmítnout volitelné (#btn-cookie-accept-essencial, site's spelling), Více informací (#btn-cookie-showmore), Souhlasím (#btn-cookie-accept-all).",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*svet-svitidel\\.cz/"
+  },
+  "detectCmp": [
+    {
+      "exists": "#cookieSetting #btn-cookie-accept-essencial"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#cookieSetting #btn-cookie-accept-essencial"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#cookieSetting #btn-cookie-accept-all"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#cookieSetting #btn-cookie-accept-essencial"
+    },
+    {
+      "waitForVisible": "#cookieSetting",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#cookieSetting",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

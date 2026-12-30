@@ -1,0 +1,39 @@
+{
+  "name": "hotelsbyday",
+  "_comment": "HotelsByDay's own cookie widget (#cookie-consent; user reports www.hotelsbyday.com 2026-12-27 and 2026-12-29, Chrome, state none). Both #cookie-consent-prompt and hidden #cookie-consent-settings have [data-consent-action=reject|accept] buttons, so scope to #cookie-consent-prompt so visibility checks match only the visible prompt.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*hotelsbyday\\.com/"
+  },
+  "detectCmp": [
+    {
+      "exists": "#cookie-consent-prompt button[data-consent-action=\"reject\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#cookie-consent-prompt button[data-consent-action=\"reject\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#cookie-consent-prompt button[data-consent-action=\"accept\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#cookie-consent-prompt button[data-consent-action=\"reject\"]"
+    },
+    {
+      "waitForVisible": "#cookie-consent",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#cookie-consent",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

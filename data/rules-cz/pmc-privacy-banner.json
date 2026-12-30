@@ -1,0 +1,101 @@
+{
+  "name": "dt-pmc-privacy-banner",
+  "_comment": "Replaces autoconsent's pmc-privacy-banner (disabled in consent.json; user report www.theverge.com 2026-12-21). PMC/Vox sites show aside[aria-labelledby=pmc-privacy-banner-heading] immediately on load, then load OneTrust (#onetrust-banner-sdk) ~6-10 s later for EU visitors. autoconsent's built-in rule closed the PMC notice, reported done, and stopped, leaving OneTrust open on screen. This rule closes the PMC notice and also answers OneTrust if it appears.",
+  "detectCmp": [
+    {
+      "exists": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"] button"
+    },
+    {
+      "waitForVisible": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]",
+      "check": "none",
+      "timeout": 5000
+    },
+    {
+      "waitForVisible": "#onetrust-banner-sdk",
+      "timeout": 12000,
+      "optional": true
+    },
+    {
+      "if": {
+        "visible": "#onetrust-banner-sdk"
+      },
+      "then": [
+        {
+          "waitForThenClick": "#onetrust-accept-btn-handler"
+        },
+        {
+          "waitForVisible": "#onetrust-banner-sdk",
+          "check": "none",
+          "timeout": 5000
+        }
+      ]
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"] button"
+    },
+    {
+      "waitForVisible": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]",
+      "check": "none",
+      "timeout": 5000
+    },
+    {
+      "waitForVisible": "#onetrust-banner-sdk",
+      "timeout": 12000,
+      "optional": true
+    },
+    {
+      "if": {
+        "visible": "#onetrust-banner-sdk"
+      },
+      "then": [
+        {
+          "if": {
+            "visible": "#onetrust-reject-all-handler"
+          },
+          "then": [
+            {
+              "waitForThenClick": "#onetrust-reject-all-handler"
+            }
+          ],
+          "else": [
+            {
+              "waitForThenClick": "#onetrust-pc-btn-handler"
+            },
+            {
+              "waitForThenClick": ".ot-pc-refuse-all-handler, .save-preference-btn-handler"
+            }
+          ]
+        },
+        {
+          "waitForVisible": "#onetrust-banner-sdk",
+          "check": "none",
+          "timeout": 5000
+        }
+      ]
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "aside[aria-labelledby=\"pmc-privacy-banner-heading\"]",
+      "check": "none",
+      "timeout": 3000
+    },
+    {
+      "waitForVisible": "#onetrust-banner-sdk",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

@@ -1216,6 +1216,68 @@
    "host": "platform.claude.com",
    "expect": "done",
    "note": "console.anthropic.com redirects here; upstream anthropic rule accepted on it (2026-12-10), dt-anthropic refuses"
+  },
+  {
+   "host": "www.svet-svitidel.cz",
+   "expect": "done",
+   "note": "user report 2026-12-18; Fancybox modal (svet-svitidel)"
+  },
+  {
+   "host": "www.slevomat.cz",
+   "expect": "clear",
+   "note": "user report 2026-12-18; own dialog (slevomat). Clicking Pouze nezbytné navigates to /souhlas-s-pouzivanim-souboru-cookies/0, sets c=0, and reloads back to the homepage, so tab status starts over."
+  },
+  {
+   "host": "uloz.to",
+   "expect": "done",
+   "note": "user report 2026-12-15; top announcement cookie bar (uloz-to)"
+  },
+  {
+   "host": "autogo.cz",
+   "expect": "done",
+   "note": "user report 2026-12-13; own dialog (autogo)"
+  },
+  {
+   "host": "www.hotelsbyday.com",
+   "expect": "done",
+   "note": "user reports 2026-12-27 and 2026-12-29; own widget (hotelsbyday)"
+  },
+  {
+   "host": "gpuwerk.com",
+   "expect": "done",
+   "note": "user report 2026-12-15; own dialog (gpuwerk)"
+  },
+  {
+   "host": "www.canela.homes",
+   "expect": "done",
+   "note": "user report 2026-12-23; cookies-eu-banner library (cookies-eu-banner)"
+  },
+  {
+   "host": "www.hoppa.com",
+   "expect": "done",
+   "note": "user report 2026-12-27; Mantine cookie card (hoppa)"
+  },
+  {
+   "host": "bounce.com",
+   "expect": "done",
+   "wait": 20000,
+   "note": "user report 2026-12-27; own modal, unchecks 3 pre-checked toggles then saves (bounce)"
+  },
+  {
+   "host": "www.noctua.at",
+   "expect": "done",
+   "note": "user report 2026-12-16; own consent modal (noctua)"
+  },
+  {
+   "host": "www.theverge.com",
+   "expect": "done",
+   "wait": 22000,
+   "note": "user report 2026-12-21; PMC notice + delayed OneTrust banner (dt-pmc-privacy-banner, upstream pmc-privacy-banner disabled)"
+  },
+  {
+   "host": "ndcdyn.interactivebrokers.com",
+   "expect": "clear",
+   "note": "user report 2026-12-21; covered by interactivebrokers rule (POST + reload clears tab status, like www.interactivebrokers.ie)"
   }
  ]
 }

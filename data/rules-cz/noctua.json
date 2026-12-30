@@ -1,0 +1,39 @@
+{
+  "name": "noctua",
+  "_comment": "Noctua's own consent modal (section[role=dialog][aria-modal=true] holding the /data-protection-policy link; user report www.noctua.at 2026-12-16, Safari, state none). Modal id is a React useId() hash, so only semantic attributes and footer button order are matched: Save settings (1, Site statistics pre-checked), Reject optional (2), Accept all (3).",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*noctua\\.at/"
+  },
+  "detectCmp": [
+    {
+      "exists": "section[role=\"dialog\"][aria-modal=\"true\"]:has(a[href*=\"/data-protection-policy\"]) footer > button:nth-child(2)"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "section[role=\"dialog\"][aria-modal=\"true\"]:has(a[href*=\"/data-protection-policy\"])"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "section[role=\"dialog\"][aria-modal=\"true\"]:has(a[href*=\"/data-protection-policy\"]) footer > button:nth-child(3)"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "section[role=\"dialog\"][aria-modal=\"true\"]:has(a[href*=\"/data-protection-policy\"]) footer > button:nth-child(2)"
+    },
+    {
+      "waitForVisible": "section[role=\"dialog\"][aria-modal=\"true\"]:has(a[href*=\"/data-protection-policy\"])",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "section[role=\"dialog\"][aria-modal=\"true\"]:has(a[href*=\"/data-protection-policy\"])",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

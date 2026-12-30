@@ -1,0 +1,39 @@
+{
+  "name": "hoppa",
+  "_comment": "Hoppa's Mantine cookie banner (main.app > div.mantine-rtl-Paper-root; user report www.hoppa.com 2026-12-27, Chrome, state none). Emotion hash classes rotate per build, so only stable Mantine class names and button order are matched: Accept all (1), Reject all (2), Preferences (3).",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*hoppa\\.com/"
+  },
+  "detectCmp": [
+    {
+      "exists": "main.app > div.mantine-rtl-Paper-root:has(button.mantine-rtl-Button-root:nth-child(3))"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "main.app > div.mantine-rtl-Paper-root:has(button.mantine-rtl-Button-root:nth-child(3))"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "main.app > div.mantine-rtl-Paper-root:has(button.mantine-rtl-Button-root:nth-child(3)) button.mantine-rtl-Button-root:nth-child(1)"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "main.app > div.mantine-rtl-Paper-root:has(button.mantine-rtl-Button-root:nth-child(3)) button.mantine-rtl-Button-root:nth-child(2)"
+    },
+    {
+      "waitForVisible": "main.app > div.mantine-rtl-Paper-root:has(button.mantine-rtl-Button-root:nth-child(3))",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "main.app > div.mantine-rtl-Paper-root:has(button.mantine-rtl-Button-root:nth-child(3))",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

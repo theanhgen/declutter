@@ -1,0 +1,36 @@
+{
+  "name": "cookies-eu-banner",
+  "_comment": "Generic rule for the open-source cookies-eu-banner library (#cookies-eu-banner with #cookies-eu-reject and #cookies-eu-accept; user report www.canela.homes 2026-12-23, Chrome, state none). autoconsent only ships per-domain generated rules for it. Only matches when #cookies-eu-reject exists.",
+  "detectCmp": [
+    {
+      "exists": "#cookies-eu-banner #cookies-eu-reject"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "#cookies-eu-banner #cookies-eu-reject"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "#cookies-eu-banner #cookies-eu-accept"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "#cookies-eu-banner #cookies-eu-reject"
+    },
+    {
+      "waitForVisible": "#cookies-eu-banner",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "#cookies-eu-banner",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "gpuwerk",
+  "_comment": "GPUwerk's own cookie dialog (.gpw-consent[role=dialog]; user report gpuwerk.com 2026-12-15, Safari, state none). Buttons use data-act: reject ('Reject all'), details ('Options'), accept ('Accept all').",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*gpuwerk\\.com/"
+  },
+  "detectCmp": [
+    {
+      "exists": ".gpw-consent button[data-act=\"reject\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": ".gpw-consent button[data-act=\"reject\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": ".gpw-consent button[data-act=\"accept\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": ".gpw-consent button[data-act=\"reject\"]"
+    },
+    {
+      "waitForVisible": ".gpw-consent",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": ".gpw-consent",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

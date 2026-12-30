@@ -1,0 +1,39 @@
+{
+  "name": "slevomat",
+  "_comment": "Slevomat's own consent dialog (dialog.message-overlay; user report www.slevomat.cz 2026-12-18, Safari, state none). Refuse is a[data-ga-event=consent_decline] ('Pouze nezbytné'), accept is a[data-ga-event=consent_confirm] ('Přijmout vše'). Both are links to /souhlas-s-pouzivanim-souboru-cookies/{0,3}?backlink=….",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*slevomat\\.cz/"
+  },
+  "detectCmp": [
+    {
+      "exists": "dialog.message-overlay a[data-ga-event=\"consent_decline\"]"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "dialog.message-overlay[open] a[data-ga-event=\"consent_decline\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "dialog.message-overlay a[data-ga-event=\"consent_confirm\"]"
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": "dialog.message-overlay a[data-ga-event=\"consent_decline\"]"
+    },
+    {
+      "waitForVisible": "dialog.message-overlay[open] a[data-ga-event=\"consent_decline\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "dialog.message-overlay[open] a[data-ga-event=\"consent_decline\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}

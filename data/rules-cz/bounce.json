@@ -1,0 +1,105 @@
+{
+  "name": "bounce",
+  "_comment": "Bounce's own cookie modal ([data-testid=CookieModal]; user report bounce.com 2026-12-27, Safari, state none). First screen has Accept all (footer button 1) and Manage Preferences (button 2). Preferences screen has 3 pre-checked toggles (Functional, Analytics, Advertising) and footer buttons Accept all (1) and Save preferences (2). Toggles are clicked one by one on input:checked to avoid React batching dropping simultaneous clicks.",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*bounce\\.com/"
+  },
+  "detectCmp": [
+    {
+      "exists": "[data-testid=\"CookieModal\"] footer > button:nth-child(2)"
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": "[data-testid=\"CookieModal\"]"
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": "[data-testid=\"CookieModal\"] footer > button:nth-child(1)"
+    }
+  ],
+  "optOut": [
+    {
+      "if": {
+        "exists": "[data-testid=\"CookieModal\"]:not(:has([data-testid=\"toggle\"]))"
+      },
+      "then": [
+        {
+          "waitForThenClick": "[data-testid=\"CookieModal\"] footer > button:nth-child(2)"
+        },
+        {
+          "waitForVisible": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"]",
+          "timeout": 5000
+        }
+      ]
+    },
+    {
+      "if": {
+        "exists": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"] input:checked"
+      },
+      "then": [
+        {
+          "click": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"] input:checked"
+        },
+        {
+          "wait": 150
+        }
+      ]
+    },
+    {
+      "if": {
+        "exists": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"] input:checked"
+      },
+      "then": [
+        {
+          "click": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"] input:checked"
+        },
+        {
+          "wait": 150
+        }
+      ]
+    },
+    {
+      "if": {
+        "exists": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"] input:checked"
+      },
+      "then": [
+        {
+          "click": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"] input:checked"
+        },
+        {
+          "wait": 150
+        }
+      ]
+    },
+    {
+      "if": {
+        "exists": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"] input:checked"
+      },
+      "then": [
+        {
+          "click": "[data-testid=\"CookieModal\"] [data-testid=\"toggle\"] input:checked"
+        },
+        {
+          "wait": 150
+        }
+      ]
+    },
+    {
+      "waitForThenClick": "[data-testid=\"CookieModal\"] footer > button:nth-child(2)"
+    },
+    {
+      "waitForVisible": "[data-testid=\"CookieModal\"]",
+      "check": "none",
+      "timeout": 5000
+    }
+  ],
+  "test": [
+    {
+      "waitForVisible": "[data-testid=\"CookieModal\"]",
+      "check": "none",
+      "timeout": 3000
+    }
+  ]
+}
